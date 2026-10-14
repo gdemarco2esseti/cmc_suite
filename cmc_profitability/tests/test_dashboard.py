@@ -7,8 +7,9 @@ KPI 3 + reconciliation (KPI 3 = latest done IN period), DASH-ADR AD-003/005.
 - KPI ``profitability.result`` (slot "result", priority 10): operating_profit of the latest done run in the period.
   ``direct_costing.result`` (priority 20) competes for the same slot: lowest priority WITH a value wins; a slot shows
   one KPI only. Profit runs unreadable -> profitability does not emit, direct costing takes the slot (SC-082).
-- Alert ``profitability.unassigned`` (warning, scope run): unassigned_cost > 0 on the latest done run, domain
-  [("id", "=", run id)], card "profitability.run" -> card status "attention".
+- Alert ``profitability.unassigned`` (warning, scope run): F22 natural sign (AD-112) - unassigned_cost < 0 (cost
+  left unassigned by the engine) on the done run of the period (K1 / AD-123, scope "period"), amount shown as the
+  absolute value, domain [("id", "=", run id)], card "profitability.run" -> card status "attention".
 """
 
 from freezegun import freeze_time as _freeze_time
@@ -177,7 +178,8 @@ class TestProfitabilityDashboard(DashboardCase):
 
     def test_unassigned_alert_on_latest_done_run(self):
         # UX-002: "Unassigned costs (profitability)" on the latest done run, scoped to that run; the card turns "attention"
-        latest = self._profit("2026-01-01", "2026-12-31", operating_profit=1500.0, unassigned_cost=300.0)
+        # F22: the engine stores the unassigned cost with the natural sign (negative); the alert shows |amount|
+        latest = self._profit("2026-01-01", "2026-12-31", operating_profit=1500.0, unassigned_cost=-300.0)
         data = self._data()
         alert = self._item(data, "alerts", ALERT)
         self.assertTrue(alert)
@@ -193,9 +195,9 @@ class TestProfitabilityDashboard(DashboardCase):
         self._profit("2026-01-01", "2026-12-31", operating_profit=1500.0, unassigned_cost=0.0)
         self.assertIsNone(self._item(self._data(), "alerts", ALERT))
 
-    def test_no_unassigned_alert_when_negative(self):
-        # a negative unassigned cost (over-assignment) is not an alert: only > 0
-        self._profit("2026-01-01", "2026-12-31", operating_profit=1500.0, unassigned_cost=-424979.10)
+    def test_no_unassigned_alert_when_positive(self):
+        # F22 (inverted on purpose): a negative unassigned cost IS the alert; a positive one is no unassigned cost
+        self._profit("2026-01-01", "2026-12-31", operating_profit=1500.0, unassigned_cost=424979.10)
         self.assertIsNone(self._item(self._data(), "alerts", ALERT))
 
     def test_card_does_not_repeat_headline_kpi(self):
@@ -207,7 +209,7 @@ class TestProfitabilityDashboard(DashboardCase):
     def test_other_company_run_is_ignored(self):
         # AD-004: self.env.company only
         other = self.env["res.company"].create({"name": "DASH profit other"})
-        self._profit("2026-01-01", "2026-12-31", company=other, operating_profit=1500.0, unassigned_cost=300.0)
+        self._profit("2026-01-01", "2026-12-31", company=other, operating_profit=1500.0, unassigned_cost=-300.0)
         data = self._data()
         self.assertEqual(self._item(data, "cards", CARD)["status"], "empty")
         self.assertIsNone(self._item(data, "kpis", KPI))

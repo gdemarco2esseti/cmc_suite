@@ -7,7 +7,10 @@ CONTRACT (part of common.py)
 - DC-02: ``run.action_cmc_generate_direct_costing(dimension)`` on a computed run (draft -> UserError) creates
   a ``cmc.direct.costing`` of the run company and span, mode ``evoluto``, positive figures; one line per row
   of the dimension plus "Unassigned"; specific fixed = the costs of the row's own level, common fixed = the
-  rest of the run costs, so ``operating_result`` = run ``operating_profit``.
+  rest of the run costs, so ``operating_result`` = run ``operating_profit``. M103: the line revenue is the pocket
+  revenue where the dimension carries it (customer / segment: ``pocket_amount``); by product the off-invoice
+  amount (a customer-level figure) lowers the revenue of the "Unassigned" line, so the statement contribution =
+  run ``contribution_total``.
 """
 
 from datetime import date
@@ -46,13 +49,14 @@ class TestFloorDirectCosting(ProfitCase):
         dc = run.action_cmc_generate_direct_costing(dimension="product")
         self.assertEqual(dc._name, "cmc.direct.costing")
         self.assertRecordValues(dc, [{"company_id": self.company.id, "date_from": D_FROM, "date_to": D_TO, "mode": "evoluto",
-                                      "common_fixed_cost": 1405.0, "operating_result": 395.0}])
+                                      "common_fixed_cost": 1405.0, "operating_result": 295.0}])
         lines = {line.name: line for line in dc.line_ids}
         self.assertEqual(set(lines), {self.p1.display_name, self.p2.display_name, "Unassigned"})
+        # M103: the off-invoice -100 (freight C1, rebate C3) belongs to no product -> on the Unassigned line
         self.assertRecordValues(lines[self.p1.display_name] | lines[self.p2.display_name] | lines["Unassigned"], [
             {"revenue": 1900.0, "variable_cost": 800.0, "specific_fixed_cost": 200.0},
             {"revenue": 1400.0, "variable_cost": 560.0, "specific_fixed_cost": 140.0},
-            {"revenue": 200.0, "variable_cost": 0.0, "specific_fixed_cost": 0.0},
+            {"revenue": 100.0, "variable_cost": 0.0, "specific_fixed_cost": 0.0},
         ])
 
     def test_direct_costing_by_customer(self):
@@ -60,22 +64,24 @@ class TestFloorDirectCosting(ProfitCase):
         run = self._run()
         dc = run.action_cmc_generate_direct_costing(dimension="customer")
         lines = {line.name: line for line in dc.line_ids}
+        # M103: by customer the line revenue is the pocket revenue (C1 1740, C3 460)
         self.assertRecordValues(lines[self.c1.display_name] | lines[self.c2.display_name] | lines[self.c3.display_name], [
-            {"revenue": 1800.0, "variable_cost": 760.0, "specific_fixed_cost": 540.0},
+            {"revenue": 1740.0, "variable_cost": 760.0, "specific_fixed_cost": 540.0},
             {"revenue": 1000.0, "variable_cost": 400.0, "specific_fixed_cost": 400.0},
-            {"revenue": 500.0, "variable_cost": 200.0, "specific_fixed_cost": 600.0},
+            {"revenue": 460.0, "variable_cost": 200.0, "specific_fixed_cost": 600.0},
         ])
         self.assertAlmostEqual(dc.common_fixed_cost, 205.0)
-        self.assertAlmostEqual(dc.operating_result, 395.0)
+        self.assertAlmostEqual(dc.operating_result, 295.0)
 
     def test_direct_costing_by_segment(self):
         # DC-02: by segment (attribute snapshot): Key = C1, SME = C2 + C3
         run = self._run()
         dc = run.action_cmc_generate_direct_costing(dimension="segment")
         lines = {line.name: line for line in dc.line_ids}
-        self.assertAlmostEqual(lines[self.seg_sme.display_name].revenue, 1500.0)
+        # M103: SME pocket revenue = C2 1000 + C3 460
+        self.assertAlmostEqual(lines[self.seg_sme.display_name].revenue, 1460.0)
         self.assertAlmostEqual(lines[self.seg_sme.display_name].specific_fixed_cost, 1000.0)
-        self.assertAlmostEqual(dc.operating_result, 395.0)
+        self.assertAlmostEqual(dc.operating_result, 295.0)
 
     def test_direct_costing_needs_computed_run(self):
         # AD-113: a draft run has no figures to feed a statement

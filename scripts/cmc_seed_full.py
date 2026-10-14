@@ -1,10 +1,14 @@
 #!/usr/bin/env python
-"""Seed a COMPLETE demo of the whole CMC suite (8 modules) into cmc_all.
+"""Seed a COMPLETE demo of the whole CMC suite (core, costing methods and bridges) into cmc_all.
 
 Covers: cost taxonomy/centers, ribaltamento (closing), allocation, capacity,
 full costing (4 levels) + figurative, direct costing + CVR/break-even, ABC,
 joint costs, and accounting integration (mapping + classification rule).
 Idempotent: skips if the demo centers already exist.
+
+WARNING: for demo/test databases only. The script sets the password of the
+``admin`` user to ``admin`` and adds it to the CMC Manager group: never run it
+on a shared or production database.
 """
 import datetime
 import os

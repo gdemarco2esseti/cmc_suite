@@ -23,10 +23,12 @@ Costruire la **base di costo** su cui poggiano tutte le metodologie di costing:
 2. Assegna all'utente il gruppo **Controllo di gestione / Manager** (o Utente) da
    *Impostazioni › Utenti*.
 3. Vai in **Controllo di gestione › Configurazione › Struttura dei costi**:
+
    - **Elementi di costo** (*Cost Elements*): crea la tassonomia per natura
      (es. Materie prime, Manodopera diretta, Ammortamenti). Marca come *figurativo*
      gli elementi che non transitano in co.ge. (es. interessi di computo).
    - **Cost Driver**: crea le basi di ripartizione (es. *Ore macchina*, *Ore servizio*).
+
 4. In **Rilevazione costi › Base di costo › Centri di costo** crea i centri e assegna il
    **Tipo di centro** (finale / ausiliario) oppure marca *centro di periodo* per i
    costi che restano fuori dal ribaltamento (es. Commerciale).
@@ -39,9 +41,11 @@ Costruire la **base di costo** su cui poggiano tutte le metodologie di costing:
    analitica porta centro, importo, comportamento ed elemento di costo.
 2. **Servizi inter-centro**: *Rilevazione costi › Base di costo › Servizi inter-centro* — dichiara le
    prestazioni dei centri ausiliari verso gli altri centri (provider → receiver, driver, quantità).
-3. **Ribaltamento**: *Rilevazione costi › Base di costo › Ripartizioni di costo* → nuovo record, scegli il **Metodo**
+3. **Ribaltamento**: *Rilevazione costi › Base di costo › Chiusure* → nuovo record, scegli il **Metodo**
    (diretto / step-down / reciproco) e premi **Calcola**. I centri ausiliari si azzerano
-   sui finali; la matrice centro × elemento viene generata.
+   sui finali; la matrice centro × elemento viene generata. Le **Ripartizioni di costo**
+   (stesso menu *Base di costo*) sono un'altra funzione: distribuiscono un importo su più
+   destinatari in base a un driver e non eseguono il ribaltamento dei centri ausiliari.
 
    ![Ribaltamento](static/description/closing.png)
 
@@ -103,12 +107,10 @@ Sotto, una scheda per ogni elaborazione, raggruppate per area (le stesse del men
 Rilevazione costi, Calcolo costi, Budget e scenari, Analisi e decisioni, Performance, Analisi di
 bilancio). Ogni scheda mostra uno stato; facendo clic si apre l'elenco delle elaborazioni.
 
-| Stato | Significato |
-|---|---|
-| **Aggiornato** | L'ultima elaborazione completata copre la fine del periodo. |
-| **Da aggiornare** | L'ultima elaborazione termina prima della fine del periodo: va rieseguita. |
-| **Attenzione** | Per quell'area c'è almeno un elemento in *Da verificare*. |
-| **Nessuna elaborazione** | Il modulo è installato ma non è ancora stata fatta alcuna elaborazione. Il collegamento **Crea** permette di avviarne una. |
+- **Aggiornato**: L'ultima elaborazione completata copre la fine del periodo.
+- **Da aggiornare**: L'ultima elaborazione termina prima della fine del periodo: va rieseguita.
+- **Attenzione**: Per quell'area c'è almeno un elemento in *Da verificare*.
+- **Nessuna elaborazione**: Il modulo è installato ma non è ancora stata fatta alcuna elaborazione. Il collegamento **Crea** permette di avviarne una.
 
 ![Schede di stato per area](static/description/cruscotto_stato_aree.png)
 

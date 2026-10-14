@@ -1,9 +1,23 @@
 {
     "name": "CMC - Cost Management Suite (All-in-One)",
-    "summary": "Installs the whole CMC suite: base, ABC, TDABC, full and direct "
-               "costing, joint costs, and the account/hr_timesheet/mrp bridges",
-    "version": "19.0.1.0.0",
-    "category": "Accounting/Management Control",
+    "summary": "Installs the whole CMC suite (19 modules): base, ABC/TDABC, full "
+               "and direct costing, joint costs, budget, job and standard costing, "
+               "profitability, target/LCC, process costing, ABB, scenarios, KPI, "
+               "financial analysis and the account/hr_timesheet/mrp bridges",
+    "description": """
+CMC - Cost Management Suite (All-in-One)
+========================================
+
+Umbrella module: installs the 19 modules of the CMC suite in one step. It adds no
+models of its own.
+
+* ``cmc_kpi_mrp`` is installed automatically (``cmc_kpi`` + ``cmc_mrp``).
+* ``cmc_timesheet_grid`` is installed automatically only with Odoo Enterprise.
+* Odoo apps pulled in by the bridges: Accounting, Timesheet, Manufacturing, Inventory.
+* The app appears in the main menu as "Controllo di gestione".
+""",
+    "version": "19.0.1.1.0",
+    "category": "Accounting/Accounting",
     "license": "LGPL-3",
     "author": "2ST",
     "depends": [

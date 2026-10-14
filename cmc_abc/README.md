@@ -39,7 +39,9 @@ Costeggiare i prodotti con l'**ABC classico a due stadi**:
 
 - I pool sono aggregati direttamente sulla colonna-tag (`_read_group`), non plan-aware:
   il tag attività è un'unica colonna sulla riga analitica.
-- I costi possono essere negativi: il pool è letto in valore assoluto.
+- Il pool è il **costo netto** delle righe con l'**Attività ABC**: i costi si registrano
+  in negativo e il sistema ne inverte il segno, quindi un costo di 1.000 con uno storno di
+  200 produce un pool di 800. Non è un valore assoluto: gli storni riducono il pool.
 - Ricalcolo idempotente (lock `FOR UPDATE`, unlink+create).
 - Per l'evoluzione **Time-Driven ABC** (capacità, tariffa €/min, time equations, capacità
   inutilizzata) vedi il modulo `cmc_tdabc`.

@@ -34,8 +34,8 @@ def undeclared_run_outputs(env, module):
     for model in _run_models(env):
         # why the result One2many too: write() of the mixin already refuses them like the outputs
         declared = (
-            set(model._cmc_input_fields) | set(model._cmc_editable_when_done)
-            | set(model._cmc_output_fields) | set(model._cmc_result_fields)
+            set(model._cmc_input_fields) | set(model._cmc_extended("_cmc_editable_when_done"))
+            | set(model._cmc_extended("_cmc_output_fields")) | set(model._cmc_result_fields)
         )
         for fname, field in model._fields.items():
             if (

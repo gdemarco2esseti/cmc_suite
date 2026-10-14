@@ -58,3 +58,11 @@ class TestTdabcReclass(TransactionCase):
         self.assertIn("Absorbed cost · actual", labels)
         self.assertNotIn("Total absorbed cost", labels)
         self.assertFalse([r for r in rows if r["kind"] == "subtotal"])
+
+    def test_report_renders_subtract_row_without_values(self):
+        # integration B (todo 12): the unused-capacity row has values=None; the PDF template must still render it
+        run, _p1 = self._run()
+        self.assertTrue([r for r in run._cmc_reclass()["rows"] if r["kind"] == "subtract" and r["values"] is None])
+        # the report is referenced by its action: the abc report shares the same template name
+        html, _type = self.env["ir.actions.report"]._render_qweb_html("cmc_tdabc.action_report_tdabc_reclass", run.ids)
+        self.assertIn(b"Unused capacity", html)

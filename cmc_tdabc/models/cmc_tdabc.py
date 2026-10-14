@@ -135,6 +135,7 @@ class CmcTdabcResource(models.Model):
 
 class CmcTdabcActivity(models.Model):
     _name = "cmc.tdabc.activity"
+    _inherit = ["cmc.tdabc.edit.mixin"]
     _description = "TDABC Activity"
     _order = "code, name"
     _check_company_auto = True

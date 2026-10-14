@@ -12,7 +12,7 @@ class CmcRate(models.Model):
     _order = "date desc, id"
 
     holder_model = fields.Char(required=True)
-    holder_id = fields.Many2oneReference(model_field="holder_model", required=True)
+    holder_id = fields.Many2oneReference("Holder ID", model_field="holder_model", required=True)
     driver_id = fields.Many2one("cmc.cost.driver", string="Unit", index=True)
     cost_element_id = fields.Many2one("cmc.cost.element", index=True)
     component = fields.Selection(

@@ -14,6 +14,8 @@ EVM_INPUTS = ("project_id", "cmc_rate_driver_id", "management_reserve_percent", 
 class CmcPlanVersion(models.Model):
     _inherit = "cmc.plan.version"
 
+    _cmc_output_fields = ("cmc_superseded",)
+
     version_type = fields.Selection(selection_add=[("baseline", "Baseline")], ondelete={"baseline": "set default"})
     project_id = fields.Many2one("project.project", string="Job", check_company=True, index=True)
     cmc_rate_driver_id = fields.Many2one("cmc.cost.driver", string="Rate Card Unit", help="The unit of the hourly rates of the rate card.")
@@ -23,7 +25,7 @@ class CmcPlanVersion(models.Model):
         help="The actual cost of the status reports: the full job cost (with overhead) or the prime cost, as the estimate was priced.",
     )
     cmc_superseded = fields.Boolean(
-        string="Superseded", copy=False, help="A newer approved re-baseline replaced it: status reports no longer offer it.",
+        string="Superseded", copy=False, readonly=True, help="A newer approved re-baseline replaced it: status reports no longer offer it.",
     )
     estimate_line_ids = fields.One2many("cmc.evm.estimate.line", "version_id", copy=True)
     baseline_line_ids = fields.One2many("cmc.evm.baseline.line", "version_id")
@@ -76,9 +78,6 @@ class CmcPlanVersion(models.Model):
             raise ValidationError(self.env._("The management reserve cannot be negative."))
 
     def write(self, vals):
-        # why not readonly + _cmc_output_fields: other modules redefine that whole tuple on this model
-        if "cmc_superseded" in vals and not self._cmc_state_unlocked():
-            raise UserError(self.env._("A baseline is superseded by approving its re-baseline."))
         if not set(EVM_INPUTS).isdisjoint(vals):
             self._cmc_check_editable()
         return super().write(vals)

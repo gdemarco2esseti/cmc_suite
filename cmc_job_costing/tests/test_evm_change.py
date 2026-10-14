@@ -44,7 +44,8 @@ class TestEvmChange(EvmCase):
         added = new.estimate_line_ids.filtered(lambda line: line.name == "CR-01 extra welding")
         self.assertRecordValues(added, [{"task_id": self.t2.id, "material_cost": 1500.0, "date_start": APR, "date_end": APR}])
         april_t2 = new.baseline_line_ids.filtered(lambda r: r.task_id == self.t2 and r.date == APR)
-        self.assertAlmostEqual(sum(april_t2.mapped("planned_value")), 9200.0, places=2)
+        # C6 / M64 (changed on purpose): Build April by days 7786.52 + 1500
+        self.assertAlmostEqual(sum(april_t2.mapped("planned_value")), 9286.52, places=2)
         # the reference baseline is untouched
         self.assertEqual(baseline.state, "done")
         self.assertAlmostEqual(baseline.bac, 32200.0, places=2)
@@ -111,8 +112,9 @@ class TestEvmChange(EvmCase):
             set(final.estimate_line_ids.mapped("name")), {"Design", "Build", "Test", "CR-01 extra welding", "CR-02 extra test bench"},
         )
         april = final.baseline_line_ids.filtered(lambda r: r.date == APR)
-        self.assertAlmostEqual(sum(april.filtered(lambda r: r.task_id == self.t2).mapped("planned_value")), 9200.0, places=2)
-        self.assertAlmostEqual(sum(april.filtered(lambda r: r.task_id == self.t3).mapped("planned_value")), 2725.0, places=2)
+        # C6 / M64 (changed on purpose): April by days, Build 7786.52 + 1500, Test 1893.44 + 800
+        self.assertAlmostEqual(sum(april.filtered(lambda r: r.task_id == self.t2).mapped("planned_value")), 9286.52, places=2)
+        self.assertAlmostEqual(sum(april.filtered(lambda r: r.task_id == self.t3).mapped("planned_value")), 2693.44, places=2)
         # the copied versions are untouched
         self.assertAlmostEqual(first.bac, 33700.0, places=2)
         self.assertAlmostEqual(baseline.bac, 32200.0, places=2)
@@ -153,5 +155,6 @@ class TestEvmChange(EvmCase):
         self.assertRecordValues(added, [{"material_cost": -1500.0, "cost_expected": -1500.0, "cost_sigma": 0.0}])
         self.assertAlmostEqual(new.bac, 30700.0, places=2)
         april_t2 = new.baseline_line_ids.filtered(lambda r: r.task_id == self.t2 and r.date == APR)
-        self.assertAlmostEqual(sum(april_t2.mapped("planned_value")), 6200.0, places=2)
+        # C6 / M64 (changed on purpose): Build April by days 7786.52 - 1500
+        self.assertAlmostEqual(sum(april_t2.mapped("planned_value")), 6286.52, places=2)
         self.assertAlmostEqual(new.estimate_expected, 30700.0, places=2)

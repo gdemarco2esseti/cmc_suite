@@ -18,15 +18,16 @@ APR_END = date(2026, 4, 30)
 @tagged("post_install", "-at_install")
 class TestEvmRun(EvmCase):
     def test_prj04_indices_at_status_date(self):
-        # PRJ-04 (PCM Ch10): BAC 32200, PV 20650, EV 16800, AC 17000 at March 31
+        # PRJ-04 (PCM Ch10): BAC 32200, PV 20563.48, EV 16800, AC 17000 at March 31
+        # C6 / M64 (changed on purpose): PV by days (was 20650 evenly) -> SV, SPI and the composite EAC move
         _jan, _feb, mar = self._history(self._baseline())
         self.assertEqual(mar.state, "done")
         self.assertRecordValues(mar, [{
-            "bac": 32200.0, "pv": 20650.0, "ev": 16800.0, "ac": 17000.0, "cv": -200.0, "sv": -3850.0,
-            "eac": 32583.33, "etc": 15583.33, "vac": -383.33, "eac_atypical": 32400.0, "eac_composite": 36154.51,
+            "bac": 32200.0, "pv": 20563.48, "ev": 16800.0, "ac": 17000.0, "cv": -200.0, "sv": -3763.48,
+            "eac": 32583.33, "etc": 15583.33, "vac": -383.33, "eac_atypical": 32400.0, "eac_composite": 36074.26,
         }])
         self.assertAlmostEqual(mar.cpi, 16800 / 17000, places=3)
-        self.assertAlmostEqual(mar.spi, 16800 / 20650, places=3)
+        self.assertAlmostEqual(mar.spi, 16800 / 20563.48, places=3)
         self.assertAlmostEqual(mar.tcpi, 15400 / 15200, places=3)
 
     def test_prj04_indices_of_an_earlier_status(self):
@@ -34,8 +35,9 @@ class TestEvmRun(EvmCase):
         baseline = self._baseline()
         feb = self._evm(baseline, self.job_feb, FEB_END, {self.t1: 100.0, self.t2: 20.0, self.t3: 0.0})
         self.assertRecordValues(feb, [{
-            "pv": 12950.0, "ev": 9870.0, "ac": 11000.0, "cv": -1130.0, "sv": -3080.0,
-            "eac": 35886.52, "eac_atypical": 33330.0, "eac_composite": 43652.53,
+            # C6 / M64 (changed on purpose): PV by days 12517.41 (was 12950)
+            "pv": 12517.41, "ev": 9870.0, "ac": 11000.0, "cv": -1130.0, "sv": -2647.41,
+            "eac": 35886.52, "eac_atypical": 33330.0, "eac_composite": 42561.79,
         }])
         self.assertAlmostEqual(feb.tcpi, 22330 / 21200, places=3)
 
@@ -44,7 +46,8 @@ class TestEvmRun(EvmCase):
         _jan, _feb, mar = self._history(self._baseline())
         self.assertRecordValues(mar.task_line_ids.sorted(lambda line: line.task_id.id), [
             {"task_id": self.t1.id, "bac": 5250.0, "percent_complete": 100.0, "pv": 5250.0, "ev": 5250.0, "sv": 0.0},
-            {"task_id": self.t2.id, "bac": 23100.0, "percent_complete": 50.0, "pv": 15400.0, "ev": 11550.0, "sv": -3850.0},
+            # C6 / M64 (changed on purpose): Build PV by days Feb 7267.41 + Mar 8046.07
+            {"task_id": self.t2.id, "bac": 23100.0, "percent_complete": 50.0, "pv": 15313.48, "ev": 11550.0, "sv": -3763.48},
             {"task_id": self.t3.id, "bac": 3850.0, "percent_complete": 0.0, "pv": 0.0, "ev": 0.0, "sv": 0.0},
         ])
 
@@ -61,12 +64,13 @@ class TestEvmRun(EvmCase):
         _jan, _feb, mar = self._history(self._baseline())
         curve = mar.curve_ids.sorted("date")
         self.assertRecordValues(curve[:3], [
-            {"date": JAN, "pv_cumulative": 2625.0, "ev_cumulative": 2625.0, "ac_cumulative": 3000.0, "is_forecast": False},
-            {"date": FEB, "pv_cumulative": 12950.0, "ev_cumulative": 9870.0, "ac_cumulative": 11000.0, "is_forecast": False},
-            {"date": MAR, "pv_cumulative": 20650.0, "ev_cumulative": 16800.0, "ac_cumulative": 17000.0, "is_forecast": False},
+            # C6 / M64 (changed on purpose): cumulative PV by days
+            {"date": JAN, "pv_cumulative": 2758.47, "ev_cumulative": 2625.0, "ac_cumulative": 3000.0, "is_forecast": False},
+            {"date": FEB, "pv_cumulative": 12517.41, "ev_cumulative": 9870.0, "ac_cumulative": 11000.0, "is_forecast": False},
+            {"date": MAR, "pv_cumulative": 20563.48, "ev_cumulative": 16800.0, "ac_cumulative": 17000.0, "is_forecast": False},
         ])
         self.assertRecordValues(curve[3:], [
-            {"date": APR, "pv_cumulative": 30275.0, "is_forecast": True},
+            {"date": APR, "pv_cumulative": 30243.44, "is_forecast": True},
             {"date": MAY, "pv_cumulative": 32200.0, "is_forecast": True},
             {"date": JUN, "pv_cumulative": 32200.0, "is_forecast": True},
         ])
@@ -82,10 +86,11 @@ class TestEvmRun(EvmCase):
         # PRJ-03: monthly PV / EV / AC and cost variance; |cv| above the 800 limit is out of control
         _jan, _feb, mar = self._history(self._baseline())
         self.assertRecordValues(mar.curve_ids.sorted("date")[:4], [
-            {"date": JAN, "pv": 2625.0, "ev": 2625.0, "ac": 3000.0, "cv": -375.0, "out_of_control": False},
-            {"date": FEB, "pv": 10325.0, "ev": 7245.0, "ac": 8000.0, "cv": -755.0, "out_of_control": False},
-            {"date": MAR, "pv": 7700.0, "ev": 6930.0, "ac": 6000.0, "cv": 930.0, "out_of_control": True},
-            {"date": APR, "pv": 9625.0, "ev": 0.0, "ac": 0.0, "cv": 0.0, "out_of_control": False},
+            # C6 / M64 (changed on purpose): monthly PV by days
+            {"date": JAN, "pv": 2758.47, "ev": 2625.0, "ac": 3000.0, "cv": -375.0, "out_of_control": False},
+            {"date": FEB, "pv": 9758.94, "ev": 7245.0, "ac": 8000.0, "cv": -755.0, "out_of_control": False},
+            {"date": MAR, "pv": 8046.07, "ev": 6930.0, "ac": 6000.0, "cv": 930.0, "out_of_control": True},
+            {"date": APR, "pv": 9679.96, "ev": 0.0, "ac": 0.0, "cv": 0.0, "out_of_control": False},
         ])
         self.assertRecordValues(mar, [{"out_of_control_count": 1, "rule_of_seven": False}])
 

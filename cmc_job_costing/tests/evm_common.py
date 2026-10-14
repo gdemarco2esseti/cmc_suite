@@ -31,11 +31,11 @@ PRJ-01/02 Baseline = ``cmc.plan.version`` with ``version_type = 'baseline'`` (AD
   management reserve (PCM: MR outside the baseline).
 - ``action_cmc_evm_plan()`` (draft only, UserError on an approved version): (1) sets ``hourly_rate`` of every
   estimate line with hours from the version rate card at the month of ``date_start``
-  (``cmc.rate._cmc_lookup(center, cmc_rate_driver_id, date_start, origin=version)``; missing -> UserError naming
-  the center; a rate of a run or of another version never counts); (2) REPLACES the baseline lines: each
-  estimate line's ``cost_expected`` (rounded to the currency) phased evenly over the months of
-  [date_start, date_end] with ``cmc_utils.phase_by_month`` (parts re-sum exactly), one row per task x month
-  (rows of the same task and month are summed).
+  (C6 / M63 "valid from": the latest rate of the version with ``date <= month``, phases priced month by month;
+  missing -> UserError naming the center; a rate of a run or of another version never counts); (2) REPLACES the
+  baseline lines: each estimate line's ``cost_expected`` (rounded to the currency) phased over the months of
+  [date_start, date_end] by the DAYS of each month (C6 / M64, AD-127; parts re-sum exactly), one row per task x
+  month (rows of the same task and month are summed).
 - ``action_approve()`` of a baseline runs the plan first (always consistent), then locks. No estimate line ->
   UserError. Approved = locked inputs (estimate lines / risks are ``cmc.run.line.mixin`` lines of the version:
   create/write/unlink -> UserError). Only ``group_cmc_manager`` approves (AD-104).
@@ -111,19 +111,20 @@ Fixture (company A; hand numbers, 2026)
     T2 Y, hours 200/240/340 + mat. 3100, Feb-Apr -> E 250 h, cost 19100/22300/30300 -> E 23100, sigma 1866.67
     T3 Z, hours 40/60/110 + mat. 600, Apr-May    -> E 65 h, cost 2600/3600/6100 -> E 3850, sigma 583.33
     project E 32200, sigma sqrt(4165000) = 2040.83, band 28118.33 .. 36281.67.
-    PV: T1 Jan 2625, Feb 2625; T2 Feb/Mar/Apr 7700; T3 Apr/May 1925. Monthly 2625, 10325, 7700, 9625, 1925, 0;
-    cumulative 2625, 12950, 20650, 30275, 32200, 32200; BAC 32200.
+    PV by days (C6 / M64): T1 Jan 2758.47, Feb 2491.53; T2 Feb 7267.41, Mar 8046.07, Apr 7786.52; T3 Apr 1893.44,
+    May 1956.56. Monthly 2758.47, 9758.94, 8046.07, 9679.96, 1956.56, 0; cumulative 2758.47, 12517.41, 20563.48,
+    30243.44, 32200, 32200; BAC 32200.
     Risks: R1 40 % x 5000 = 2000, R2 25 % x 4000 = 1000, R3 50 % x -1200 = -600 -> CR 2400; cost baseline
     34600; MR 3460; project budget 38060.
   Actual cost (direct MP lines stamped with P's cost object): Jan 3000, Feb 8000, Mar 6000 (+ Apr 5000 after
   every status date); job runs (overhead 0) Jan / Feb / Mar -> job-to-date AC 3000 / 11000 / 17000.
-  Status reports: Jan 31 (T1 50 %) EV 2625; Feb 28 (T1 100, T2 20) EV 9870, PV 12950;
-    Mar 31 (T1 100, T2 50, T3 0) EV 16800, PV 20650, AC 17000 -> CV -200, SV -3850, CPI 0.9882, SPI 0.8136,
-    EAC 32583.33, ETC 15583.33, VAC -383.33, EAC atypical 32400, EAC composite 36154.51, TCPI 1.0132.
+  Status reports: Jan 31 (T1 50 %) EV 2625; Feb 28 (T1 100, T2 20) EV 9870, PV 12517.41;
+    Mar 31 (T1 100, T2 50, T3 0) EV 16800, PV 20563.48, AC 17000 -> CV -200, SV -3763.48, CPI 0.9882, SPI 0.8170,
+    EAC 32583.33, ETC 15583.33, VAC -383.33, EAC atypical 32400, EAC composite 36074.26, TCPI 1.0132.
     Monthly cv: Jan -375, Feb -755, Mar +930 -> limit 800: only March out of control; no rule of seven.
-  Change request on T2, April, +1500 -> new baseline BAC 33700 (T2 April 9200).
-  RN-001: then a second CR on T3, April, +800 -> copied from that new baseline: BAC 34500 (T3 April 2725).
-  RN-002: CR on T2, April, -1500 (descope) -> new baseline BAC 30700 (T2 April 6200).
+  Change request on T2, April, +1500 -> new baseline BAC 33700 (T2 April 9286.52).
+  RN-001: then a second CR on T3, April, +800 -> copied from that new baseline: BAC 34500 (T3 April 2693.44).
+  RN-002: CR on T2, April, -1500 (descope) -> new baseline BAC 30700 (T2 April 6286.52).
   RN-003: CR on T2, April, +3150 -> B' BAC 35350 (T2 BAC 26250), approved; April job run (Apr 1-30) job-to-date
     AC 22000; April 30 report on B' (T1 100, T2 60, T3 0) EV 21000. Curve Jan..Apr from the B runs + this one:
     EV cum 2625 / 9870 / 16800 / 21000, AC cum 3000 / 11000 / 17000 / 22000, monthly cv -375 / -755 / +930 / -800

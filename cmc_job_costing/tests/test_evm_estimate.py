@@ -58,8 +58,10 @@ class TestEvmEstimate(EvmCase):
 
     def test_prj01_missing_rate_names_the_center(self):
         # PRJ-01: an hour estimate without a rate in the card is an error, never a silent zero
+        # C6 / M63 (changed on purpose): a rate is valid FROM its month, so the Y February row covers April;
+        # the gap is now a phase starting before the first row of its center
         estimates = self._estimate_vals()
-        estimates[2]["center_id"] = self.y.id  # Y has a rate in February only, the Test task starts in April
+        estimates[0]["center_id"] = self.y.id  # Y has its first rate in February, the Design task starts in January
         version = self._baseline(approve=False, estimates=estimates)
         with self.assertRaises(UserError) as caught:
             version.action_cmc_evm_plan()

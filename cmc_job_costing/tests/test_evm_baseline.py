@@ -14,23 +14,25 @@ from .evm_common import APR, FEB, JAN, MAR, MAY, EvmCase
 @tagged("post_install", "-at_install")
 class TestEvmBaseline(EvmCase):
     def test_prj02_approve_builds_time_phased_baseline(self):
-        # PRJ-02 / AD-105: approval phases each task's expected cost evenly over its months (PV per task per month)
+        # PRJ-02 / AD-105: approval phases each task's expected cost over its months (PV per task per month)
+        # C6 / M64 / AD-127 (changed on purpose): by the days of the phase in each month, no longer evenly
         version = self._baseline()
         self.assertEqual(version.state, "done")
         rows = version.baseline_line_ids.sorted(lambda r: (r.task_id.id, r.date))
         self.assertRecordValues(rows, [
-            {"task_id": self.t1.id, "date": JAN, "planned_value": 2625.0},
-            {"task_id": self.t1.id, "date": FEB, "planned_value": 2625.0},
-            {"task_id": self.t2.id, "date": FEB, "planned_value": 7700.0},
-            {"task_id": self.t2.id, "date": MAR, "planned_value": 7700.0},
-            {"task_id": self.t2.id, "date": APR, "planned_value": 7700.0},
-            {"task_id": self.t3.id, "date": APR, "planned_value": 1925.0},
-            {"task_id": self.t3.id, "date": MAY, "planned_value": 1925.0},
+            {"task_id": self.t1.id, "date": JAN, "planned_value": 2758.47},
+            {"task_id": self.t1.id, "date": FEB, "planned_value": 2491.53},
+            {"task_id": self.t2.id, "date": FEB, "planned_value": 7267.41},
+            {"task_id": self.t2.id, "date": MAR, "planned_value": 8046.07},
+            {"task_id": self.t2.id, "date": APR, "planned_value": 7786.52},
+            {"task_id": self.t3.id, "date": APR, "planned_value": 1893.44},
+            {"task_id": self.t3.id, "date": MAY, "planned_value": 1956.56},
         ])
         self.assertAlmostEqual(version.bac, 32200.0, places=2)
 
     def test_prj02_phasing_conserves_the_task_total(self):
         # PRJ-02: 100.00 over three months re-sums to 100.00 (no cent lost or created)
+        # C6 / M64 (changed on purpose): 31 / 28 / 31 days -> 34.45 / 31.11 / 34.44
         version = self._baseline(risks=False, rate_card=(), estimates=[
             {"name": "Permits", "task_id": self.t1.id, "hours_optimistic": 0, "hours_most_likely": 0, "hours_pessimistic": 0,
              "material_cost": 100.0, "date_start": JAN, "date_end": date(2026, 3, 31)},
@@ -38,7 +40,7 @@ class TestEvmBaseline(EvmCase):
         values = version.baseline_line_ids.mapped("planned_value")
         self.assertEqual(len(values), 3)
         self.assertAlmostEqual(sum(values), 100.0, places=2)
-        self.assertTrue(all(round(v, 2) in (33.33, 33.34) for v in values), values)
+        self.assertEqual(sorted(round(v, 2) for v in values), [31.11, 34.44, 34.45])
 
     def test_prj02_two_lines_of_a_task_in_the_same_month_are_summed(self):
         # PRJ-02: the baseline grain is task x month, not estimate line x month
@@ -47,8 +49,9 @@ class TestEvmBaseline(EvmCase):
                           "hours_pessimistic": 0, "material_cost": 400.0, "date_start": FEB, "date_end": date(2026, 2, 28)})
         version = self._baseline(risks=False, estimates=estimates)
         self.assertRecordValues(version.baseline_line_ids.sorted("date"), [
-            {"task_id": self.t1.id, "date": JAN, "planned_value": 2625.0},
-            {"task_id": self.t1.id, "date": FEB, "planned_value": 3025.0},
+            # C6 / M64 (changed on purpose): Design by days 2758.47 / 2491.53, + the 400 licence in February
+            {"task_id": self.t1.id, "date": JAN, "planned_value": 2758.47},
+            {"task_id": self.t1.id, "date": FEB, "planned_value": 2891.53},
         ])
 
     def test_prj02_plan_replaces_the_baseline_lines(self):

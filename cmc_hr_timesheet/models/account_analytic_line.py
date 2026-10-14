@@ -28,7 +28,11 @@ class AccountAnalyticLine(models.Model):
     def _cmc_stamp_project_object(self):
         """Hours on a project are cost of that project (AD-106); one batch per company."""
         # why sudo: employees logging hours have no CMC group nor rights on the registry
-        lines = self.sudo().filtered("project_id")
+        # M61: only an empty or project-type object is the bridge's own; a hand-set object of another type stays
+        lines = self.sudo().filtered(
+            lambda line: line.project_id
+            and (not line.cmc_cost_object_id or line.cmc_cost_object_id.object_type == "project")
+        )
         for company in lines.company_id:
             company_lines = lines.filtered(lambda line: line.company_id == company)
             objects = self.env["cmc.cost.object"]._cmc_ensure_objects(
@@ -44,28 +48,22 @@ class AccountAnalyticLine(models.Model):
         # and write project/employee/hours afterwards.
         return super()._cmc_classify_trigger_fields() | {
             "project_id", "employee_id", "unit_amount",
+            # M60: directness depends on the resolved object, which the stamp writes after create
+            "cmc_cost_object_id",
         }
 
     def _cmc_is_timesheet_mod(self):
-        """A timesheet line booking DIRECT labor.
-
-        Having a project, an employee and hours is not enough: direct labor is
-        by definition attributable to the cost object, so only hours landing on
-        a FINAL (productive) cost center are MOD. Hours booked on auxiliary,
-        administrative, R&D or period centers are indirect labor and must stay
-        indirect, otherwise the direct/indirect split the whole suite rests on
-        is wrong at the source.
-        """
+        """Direct labour (K12): hours with a project, an employee, and the shared direct-labour predicate."""
         self.ensure_one()
-        if not (self.project_id and self.employee_id):
-            return False
-        if float_is_zero(self.unit_amount, precision_digits=2):
-            return False
-        return self.cmc_center_id.cmc_center_type == "final"
+        return bool(
+            self.project_id and self.employee_id
+            and not float_is_zero(self.unit_amount, precision_digits=2)
+            and self._cmc_is_direct_labour()
+        )
 
     @api.model
     def _cmc_bridge_profiles(self):
-        # direct labor (MOD): hours on a final center, scaling with the hours
+        # direct labor (MOD): hours on a productive center, scaling with the hours
         return super()._cmc_bridge_profiles() + [{
             "key": "timesheet_mod",
             "match": "_cmc_is_timesheet_mod",

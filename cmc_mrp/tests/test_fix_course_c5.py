@@ -8,9 +8,10 @@ CONTRACT
 - M89: an unbuild reverses the material (MP) cost too: the components returned are booked back on the MO center at
   their value, element MP, cost object = the finished product; after a full unbuild the MP balance of the order on the
   center is 0 (see also ``test_mrp_integration.test_unbuild_reverses_material_cost``).
-- M91: the labour exclusion is per journal item, not entry-wide: on the labour entry posted by ``_post_labour`` the
-  items on the labour (expense) account are ``cmc_excluded``, the WIP (production location valuation account) item is
-  NOT; labour is still counted once on the center.
+- M91 (coordinator decision): the exclusion stays entry-wide, WIP item included (lifting it would count the labour
+  twice when the WIP account carries an analytic distribution, see ``test_mrp_labour_twin``). The unexplained amount
+  of the original anomaly is closed by B3/M30: the excluded cost shows in ``excluded_amount`` of the COGE-COAN
+  reconciliation, not in ``unexplained_amount``.
 """
 
 from odoo.tests.common import TransactionCase, tagged
@@ -201,12 +202,20 @@ class TestFixCourseC5MrpExclusion(C5MrpCase):
         self.assertTrue(stamped, "precondition: core _post_labour posted the labour entry")
         return stamped.move_id
 
-    def test_m91_wip_item_not_excluded(self):
-        # M91: the WIP side of the labour entry stays in the cost base (COGE-COAN reconciliation)
+    def test_m91_wip_item_stays_excluded_and_is_explained_in_reconciliation(self):
+        # M91: the WIP item stays excluded; its amount is explained in the COGE-COAN reconciliation, never unexplained
         entry = self._labour_entry()
         wip_items = entry.line_ids.filtered(lambda item: item.account_id == self.wip_account)
         self.assertTrue(wip_items, "precondition: the entry debits the WIP account")
-        self.assertFalse(any(wip_items.mapped("cmc_excluded")))
+        self.assertTrue(all(wip_items.mapped("cmc_excluded")))
+        rec = self.env["cmc.coge.reconciliation"].create({
+            "name": "C5 M91", "company_id": self.company.id,
+            "date_from": entry.date.replace(day=1), "date_to": entry.date,
+        })
+        rec.action_compute()
+        # the labour account is credited by the absorption: the excluded cost is negative, COGE carries the same figure
+        self.assertAlmostEqual(rec.excluded_amount, -LABOUR_COST, places=2)
+        self.assertAlmostEqual(rec.unexplained_amount, 0.0, places=2)
 
     def test_m91_labour_item_still_excluded(self):
         # M91 / AC4: the labour (expense) item and its analytic twin stay excluded, labour counted once

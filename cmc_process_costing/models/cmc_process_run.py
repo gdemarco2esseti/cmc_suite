@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
@@ -31,12 +33,19 @@ class CmcProcessRun(models.Model):
         "beginning_cost_transferred_in", "beginning_cost_materials", "beginning_cost_conversion", "units_started", "units_completed",
         "units_spoiled", "ending_units", "ending_pct_materials", "ending_pct_conversion",
     )
+    _cmc_output_fields = (
+        "units_normal_spoiled", "units_abnormal_spoiled", "cost_to_account", "transferred_out_cost", "normal_spoilage_cost",
+        "ending_wip_cost", "abnormal_loss", "unit_cost_transferred", "control_difference",
+    )
     _cmc_result_fields = ("line_ids",)
 
     name = fields.Char(required=True, default=lambda self: self.env._("Process costing"))
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
-    center_id = fields.Many2one("account.analytic.account", string="Department", required=True, check_company=True, index=True)
+    center_id = fields.Many2one(
+        "account.analytic.account", string="Department", required=True, check_company=True, index=True,
+        domain=[("cmc_center_type", "!=", False)],
+    )
     product_id = fields.Many2one("product.product", string="Process Output", required=True, check_company=True)
     date_from = fields.Date(required=True)
     date_to = fields.Date(required=True)
@@ -101,8 +110,10 @@ class CmcProcessRun(models.Model):
     def _check_sources(self):
         for run in self:
             prev, dept = run.previous_run_id, run.previous_dept_run_id
-            if prev and (prev.center_id != run.center_id or prev.product_id != run.product_id or prev.date_to >= run.date_from):
-                raise ValidationError(self.env._("The previous month run must be of the same department and product, in an earlier month."))
+            if prev and (prev.center_id != run.center_id or prev.product_id != run.product_id
+                    or prev.date_to + timedelta(days=1) != run.date_from):
+                # M94: FIFO continuity needs the month immediately before, a gap would silently skip a month of WIP
+                raise ValidationError(self.env._("The previous month run must be of the same department and product, in the month immediately before."))
             if dept and (dept.center_id == run.center_id or dept.date_from != run.date_from):
                 raise ValidationError(self.env._("The upstream run must be of another department, in the same month."))
 
@@ -113,22 +124,32 @@ class CmcProcessRun(models.Model):
             raise UserError(self.env._("Reset a computed run to draft before deleting it."))
         return super().unlink()
 
-    def _cmc_reset_values(self):
-        return dict.fromkeys(
-            ("units_normal_spoiled", "units_abnormal_spoiled", "cost_to_account", "transferred_out_cost", "normal_spoilage_cost",
-             "ending_wip_cost", "abnormal_loss", "unit_cost_transferred", "control_difference"),
-            0.0,
-        )
-
     # ---- prefill --------------------------------------------------------
 
     def action_cmc_prefill(self):
         self.check_access("write")
         if self.filtered(lambda run: run.state != "draft"):
             raise UserError(self.env._("Prefill works on draft runs only."))
+        without_facts = self.browse()
         for run in self:
-            run.write(run._cmc_prefill_values())
-        return True
+            vals = run._cmc_prefill_values()
+            run.write(vals)
+            if "units_completed" not in vals:
+                without_facts |= run
+        if not without_facts:
+            return True
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "warning",
+                "title": self.env._("Prefill"),
+                "message": self.env._(
+                    "No MRP quantity was found for %(runs)s: the typed completed and spoiled units are unchanged.",
+                    runs=", ".join(without_facts.mapped("display_name")),
+                ),
+            },
+        }
 
     def _cmc_prefill_values(self):
         """Quantity schedule from MRP (produced and scrap feeders), beginning WIP and starts from the source runs."""
@@ -153,8 +174,12 @@ class CmcProcessRun(models.Model):
                 product=self.product_id.display_name, center=self.center_id.display_name,
                 month=format_date(self.env, self.date_from, date_format="MMMM yyyy"),
             ))
-        spoiled = totals.get(scrap.id, 0.0)
-        vals = {"units_spoiled": spoiled, "units_completed": totals.get(produced.id, 0.0) - spoiled}
+        vals = {}
+        if totals:
+            spoiled = totals.get(scrap.id, 0.0)
+            vals = {"units_spoiled": spoiled, "units_completed": totals.get(produced.id, 0.0) - spoiled}
+        # F21: without MRP facts the typed quantities stay
+        completed, spoiled = vals.get("units_completed", self.units_completed), vals.get("units_spoiled", self.units_spoiled)
         if self.previous_run_id:
             vals.update(self._cmc_beginning_values(self.previous_run_id))
         beginning = vals.get("beginning_units", self.beginning_units)
@@ -162,7 +187,7 @@ class CmcProcessRun(models.Model):
             self._cmc_require_computed(self.previous_dept_run_id)
             vals["units_started"] = self.previous_dept_run_id.units_completed
         else:
-            vals["units_started"] = max(0.0, vals["units_completed"] + spoiled + self.ending_units - beginning)
+            vals["units_started"] = max(0.0, completed + spoiled + self.ending_units - beginning)
         return vals
 
     def _cmc_beginning_values(self, previous):
@@ -266,8 +291,8 @@ class CmcProcessRun(models.Model):
         mp = self.env.ref("cmc_base.cmc_element_mp")
         domain = Domain([
             ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
-            ("cmc_excluded", "=", False), (self.center_id.plan_id._column_name(), "=", self.center_id.id),
-        ])
+            (self.center_id.plan_id._column_name(), "=", self.center_id.id),
+        ]) & Domain(Line._cmc_cost_base_domain())  # AD-124: revenues are not conversion cost
         materials = conversion = 0.0
         for element, cost in Line._cmc_cost_read_group(domain, ["cmc_cost_element_id"]):
             if element == mp:

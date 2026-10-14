@@ -1,5 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_cmc_abb_run_user,cmc.abb.run.user,model_cmc_abb_run,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_abb_run_user,cmc.abb.run.user,model_cmc_abb_run,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_abb_run_manager,cmc.abb.run.manager,model_cmc_abb_run,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abb_bill_line_user,cmc.abb.bill.line.user,model_cmc_abb_bill_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_abb_bill_line_manager,cmc.abb.bill.line.manager,model_cmc_abb_bill_line,cmc_base.group_cmc_manager,1,1,1,1
@@ -9,7 +9,7 @@ access_cmc_abb_driver_override_user,cmc.abb.driver.override.user,model_cmc_abb_d
 access_cmc_abb_driver_override_manager,cmc.abb.driver.override.manager,model_cmc_abb_driver_override,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abb_time_state_user,cmc.abb.time.state.user,model_cmc_abb_time_state,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_abb_time_state_manager,cmc.abb.time.state.manager,model_cmc_abb_time_state,cmc_base.group_cmc_manager,1,1,1,1
-access_cmc_abb_variance_run_user,cmc.abb.variance.run.user,model_cmc_abb_variance_run,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_abb_variance_run_user,cmc.abb.variance.run.user,model_cmc_abb_variance_run,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_abb_variance_run_manager,cmc.abb.variance.run.manager,model_cmc_abb_variance_run,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abb_activity_result_user,cmc.abb.activity.result.user,model_cmc_abb_activity_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abb_activity_result_manager,cmc.abb.activity.result.manager,model_cmc_abb_activity_result,cmc_base.group_cmc_manager,1,1,1,1

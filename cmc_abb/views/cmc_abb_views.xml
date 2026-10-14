@@ -55,6 +55,7 @@
                 <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="done" string="Computed" domain="[('state', '=', 'done')]"/>
                 <filter name="warning" string="Extrapolation warning" domain="[('extrapolation_warning', '=', True)]"/>
+                <filter name="no_bill" string="Object without bill" domain="[('warning_ids.warning_type', '=', 'no_bill')]"/>
                 <filter name="what_if" string="What-if" domain="[('baseline_run_id', '!=', False)]"/>
             </search>
         </field>
@@ -82,6 +83,9 @@
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not extrapolation_warning">
                         The planned volume or mix lies outside the range the rates were calibrated on: see the Warnings tab.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not compute_warning">
+                        <field name="compute_warning" nolabel="1"/>
                     </div>
                     <div class="alert alert-info" role="alert" invisible="not driver_override_ids">
                         An activity driver quantity is overridden: the cost object results are not reconciled to the activity demand.
@@ -148,6 +152,7 @@
                             <field name="activity_result_ids" readonly="1">
                                 <list>
                                     <field name="activity_id"/>
+                                    <field name="is_new" widget="boolean_badge" string="New" optional="show"/>
                                     <field name="driver_id" optional="hide"/>
                                     <field name="demand_qty"/>
                                     <field name="calibration_qty" optional="show"/>
@@ -207,10 +212,11 @@
                                 </list>
                             </field>
                         </page>
-                        <page name="warnings" string="Warnings" invisible="not extrapolation_warning">
+                        <page name="warnings" string="Warnings" invisible="state != 'done' or not warning_ids">
                             <field name="warning_ids" readonly="1">
                                 <list>
                                     <field name="warning_type"/>
+                                    <field name="is_new" widget="boolean_badge" string="New"/>
                                     <field name="activity_id"/>
                                     <field name="cost_object_id"/>
                                     <field name="calibration_qty"/>
@@ -270,8 +276,9 @@
                     <h1><field name="name" readonly="state == 'done'"/></h1>
                     <group>
                         <group>
-                            <field name="baseline_run_id" readonly="1"/>
-                            <field name="source_version_id" readonly="1"/>
+                            <field name="baseline_run_id" readonly="state == 'done'"/>
+                            <field name="source_version_id" readonly="state == 'done'"/>
+                            <field name="output_measure_id" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                         <group invisible="state != 'done'">
@@ -328,6 +335,52 @@
                                     <field name="budgeted_cost" sum="Budgeted"/>
                                     <field name="delta_cost" sum="Delta"/>
                                     <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="demand" string="Demand by Activity" invisible="state != 'done'">
+                            <field name="activity_result_ids" readonly="1">
+                                <list>
+                                    <field name="activity_id"/>
+                                    <field name="is_new" widget="boolean_badge" string="New"/>
+                                    <field name="demand_qty"/>
+                                    <field name="rate"/>
+                                    <field name="assigned_cost" sum="Assigned"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="objects" string="Cost Objects" invisible="state != 'done'">
+                            <field name="object_result_ids" readonly="1">
+                                <list>
+                                    <field name="cost_object_id"/>
+                                    <field name="planned_qty"/>
+                                    <field name="unit_cost"/>
+                                    <field name="amount" sum="Amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="capacity" string="Capacity States" invisible="state != 'done'">
+                            <field name="capacity_state_ids" readonly="1">
+                                <list>
+                                    <field name="resource_id"/>
+                                    <field name="state"/>
+                                    <field name="mode"/>
+                                    <field name="quantity"/>
+                                    <field name="cost" sum="Cost"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="warnings" string="Warnings" invisible="state != 'done' or not warning_ids">
+                            <field name="warning_ids" readonly="1">
+                                <list>
+                                    <field name="warning_type"/>
+                                    <field name="is_new" widget="boolean_badge" string="New"/>
+                                    <field name="activity_id"/>
+                                    <field name="cost_object_id"/>
+                                    <field name="planned_qty"/>
                                 </list>
                             </field>
                         </page>
@@ -401,7 +454,8 @@
         <field name="name">Capacity Time States</field>
         <field name="res_model">cmc.abb.capacity.state</field>
         <field name="view_mode">list,pivot</field>
-        <field name="context">{'search_default_unused': 1, 'search_default_group_resp': 1}</field>
+        <field name="domain">[('run_id.baseline_run_id', '=', False)]</field>
+        <field name="context">{'search_default_unused': 1, 'search_default_group_run': 1, 'search_default_group_resp': 1}</field>
     </record>
 
     <!-- ===== Bottleneck: first constraining resource per activity ===== -->
@@ -422,10 +476,30 @@
         </field>
     </record>
 
+    <record id="view_cmc_abb_activity_result_search" model="ir.ui.view">
+        <field name="name">cmc.abb.activity.result.search</field>
+        <field name="model">cmc.abb.activity.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="activity_id"/>
+                <field name="constraining_resource_id"/>
+                <field name="run_id"/>
+                <filter name="constrained" string="Constrained" domain="[('constraining_resource_id', '!=', False)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'activity_id'}"/>
+                    <filter name="group_resource" string="Constraining resource" context="{'group_by': 'constraining_resource_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_abb_bottleneck" model="ir.actions.act_window">
         <field name="name">Bottlenecks</field>
         <field name="res_model">cmc.abb.activity.result</field>
         <field name="view_mode">list</field>
+        <field name="domain">[('run_id.baseline_run_id', '=', False)]</field>
+        <field name="context">{'search_default_group_run': 1}</field>
     </record>
 
     <!-- ===== ABC variance ===== -->

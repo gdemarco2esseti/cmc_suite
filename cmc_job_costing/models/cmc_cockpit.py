@@ -17,13 +17,14 @@ class CmcCockpit(models.TransientModel):
         Run = self.env["cmc.job.cost.run"]
         if not Run.has_access("read"):
             return []
-        run = self._cmc_dashboard_latest_run(Run, ["name", "date_from", "date_to", "wip_total", "completed_total"], "date_to desc, id desc")
+        run = self._cmc_dashboard_period_run(period, Run, ["name", "date_from", "date_to", "wip_total", "completed_total"])
         figures = run and [
             self._cmc_dashboard_figure("job_costing.wip", self.env._("Work in progress"), run["wip_total"], "monetary"),
             self._cmc_dashboard_figure("job_costing.completed", self.env._("Completed jobs"), run["completed_total"], "monetary"),
         ]
         return [self._cmc_dashboard_card(
-            "job_costing.jobs", "costing", 70, self.env._("Job costing"), run, period, figures, "cmc_job_costing.action_cmc_job_cost_run")]
+            "job_costing.jobs", "costing", 70, self.env._("Job costing"), run, period, figures, "cmc_job_costing.action_cmc_job_cost_run",
+            scope=run and run["scope"])]
 
     @api.model
     def _cmc_dashboard_job_evm_alerts(self, period):

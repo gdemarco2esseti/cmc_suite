@@ -15,10 +15,38 @@
                        invisible="version_type != 'baseline'"/>
                 <field name="cmc_rate_driver_id" readonly="state == 'done'" invisible="version_type != 'baseline'"/>
                 <field name="management_reserve_percent" readonly="state == 'done'" invisible="version_type != 'baseline'"/>
+                <field name="evm_cost_basis" readonly="state == 'done'" invisible="version_type != 'baseline'"/>
+                <field name="cmc_superseded" readonly="1" invisible="not cmc_superseded"/>
             </field>
             <field name="currency_id" position="after">
                 <field name="currency_id" invisible="1"/>
             </field>
+            <page name="rates" position="attributes">
+                <attribute name="string">Rate Card</attribute>
+            </page>
+            <field name="rate_ids" position="before">
+                <p class="text-muted" invisible="version_type != 'baseline'">
+                    A row is valid from its month onwards: type a new row only when the rate of the center changes.
+                </p>
+            </field>
+            <field name="rate_ids" position="attributes">
+                <attribute name="context">{'default_origin_model': 'cmc.plan.version', 'default_driver_id': cmc_rate_driver_id}</attribute>
+            </field>
+            <xpath expr="//field[@name='rate_ids']/list/field[@name='holder_ref']" position="attributes">
+                <attribute name="string">Center</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rate_ids']/list/field[@name='driver_id']" position="attributes">
+                <attribute name="string">Unit</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rate_ids']/list/field[@name='component']" position="attributes">
+                <attribute name="column_invisible">parent.version_type == 'baseline'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rate_ids']/list/field[@name='cost_element_id']" position="attributes">
+                <attribute name="column_invisible">parent.version_type == 'baseline'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rate_ids']/list/field[@name='date']" position="attributes">
+                <attribute name="string">Valid from</attribute>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="evm_estimate" string="Estimate" invisible="version_type != 'baseline'">
                     <field name="estimate_line_ids" readonly="state == 'done'">
@@ -97,12 +125,24 @@
         </field>
     </record>
 
+    <record id="view_cmc_plan_version_search_evm" model="ir.ui.view">
+        <field name="name">cmc.plan.version.search.evm</field>
+        <field name="model">cmc.plan.version</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_plan_version_search"/>
+        <field name="arch" type="xml">
+            <filter name="approved" position="after">
+                <filter name="not_superseded" string="Current" domain="[('cmc_superseded', '=', False)]"/>
+                <filter name="superseded" string="Superseded" domain="[('cmc_superseded', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+
     <record id="action_cmc_evm_baseline" model="ir.actions.act_window">
         <field name="name">Baselines</field>
         <field name="res_model">cmc.plan.version</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('version_type', '=', 'baseline')]</field>
-        <field name="context">{'default_version_type': 'baseline'}</field>
+        <field name="context">{'default_version_type': 'baseline', 'search_default_not_superseded': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a project baseline</p>
             <p>Estimate the work packages with three points, rate the hours from the rate card, then approve to freeze the time-phased cost baseline.</p>
@@ -136,7 +176,8 @@
                     <button name="action_approve" type="object" string="Approve" class="oe_highlight"
                             invisible="state != 'draft'" groups="cmc_base.group_cmc_manager"
                             confirm="Approving creates a new draft baseline including this change. Continue?"/>
-                    <button name="action_reject" type="object" string="Reject" invisible="state != 'draft'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'draft'"
+                            groups="cmc_base.group_cmc_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

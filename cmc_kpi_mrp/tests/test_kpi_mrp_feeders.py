@@ -128,9 +128,13 @@ class TestKpiMrpFeeders(KpiMrpCase):
                                                 "cmc_center_id": self.press.id, "date_start": dt(1, 30)})
         with freeze_time(dt(1, 30)):
             mo.action_confirm()
+        # M85 (C7, changed on purpose): Cut 17:18-17:48 then Assemble 17:48-18:00, one after the other (logged at the
+        # same instant they would overlap and the MO-wide union would count 30, not 42, value-added minutes)
+        cut, assemble = mo.workorder_ids.sorted(lambda wo: wo.operation_id.id)
+        with freeze_time(dt(1, 30, 17, 48)):
+            cut.duration = 30.0
         with freeze_time(dt(1, 30, 18)):
-            for workorder, minutes in zip(mo.workorder_ids.sorted(lambda wo: wo.operation_id.id), (30.0, 12.0)):
-                workorder.duration = minutes
+            assemble.duration = 12.0
         with freeze_time(dt(2, 2, 9)):
             self._close(mo, 1.0)
         self._refresh()

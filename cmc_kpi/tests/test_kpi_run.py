@@ -114,12 +114,13 @@ class TestKpiRun(KpiCase):
         self.assertEqual(self._val(run, kpi, MAR).trend, "stable")
 
     def test_trend_from_a_previous_run(self):
-        # KPI-01: the previous month computed by an earlier run feeds the trend of a new run
+        # KPI-01 / M80 (C7, changed on purpose): the trend comes from the run itself only; an earlier run's January
+        # (possibly an old snapshot) never feeds the February of a new run
         lib = self._library()
         self._run(JAN)
         feb = self._val(self._run(FEB), lib["otd"], FEB)
-        self.assertAlmostEqual(feb.previous_value, 75.0, places=4)
-        self.assertEqual(feb.trend, "improving")
+        self.assertAlmostEqual(feb.previous_value, 0.0, places=4)
+        self.assertEqual(feb.trend, "none")
 
     def test_not_computable_row(self):
         # KPI-01 / DL-010: a measure KPI without facts in the month is "No data" (not computable, no score, no trend)

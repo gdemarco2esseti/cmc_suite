@@ -6,3 +6,4 @@ from . import test_kpi_mrp_overlap
 from . import test_kpi_mrp_performance
 from . import test_kpi_mrp_routed
 from . import test_kpi_mrp_security
+from . import test_fix_course_c7

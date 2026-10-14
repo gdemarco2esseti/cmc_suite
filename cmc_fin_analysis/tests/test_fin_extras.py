@@ -105,11 +105,12 @@ class TestFinExtras(FinAnalysisCommon):
     def test_liquidity_dynamics_2026(self):
         # FIN-09 (Fazzini 7.8): generated 211,000; absorbed by op. current 47,000, op. non-current 60,000,
         # debt 38,000, equity 30,000 -> residual 36,000 = 17.06% of generated = cash change
+        # M50 (C7, changed on purpose): the share is a fraction (0.1706) like the percent ratios, no longer x100
         self.assertValues(self.analysis, 2026, {
             "liq_generated": 211000, "liq_abs_op_c": 47000, "liq_abs_op_nc": 60000, "liq_abs_debt": 38000,
             "liq_abs_equity": 30000, "liq_residual": 36000,
         })
-        self.assertAlmostEqual(self._val(self.analysis, "liq_residual_pct", 2026), 36000 / 211000 * 100, places=4)
+        self.assertAlmostEqual(self._val(self.analysis, "liq_residual_pct", 2026), 36000 / 211000, places=6)
 
     def test_liquidity_residual_equals_cash_change_every_year(self):
         # FIN-09: the liquidity table closes on the functional cash flow (2025 reads 2024 from history)

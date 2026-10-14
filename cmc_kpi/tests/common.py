@@ -93,16 +93,17 @@ the KPI-02 feeders read ``stock.scrap`` / ``stock.picking``; see the report to t
    ``static``, ``gap_pct``, ``status`` ``green`` / ``amber`` / ``red`` / ``none``, ``score``,
    ``previous_value``, ``trend_delta``, ``trend`` ``improving`` / ``worsening`` / ``stable`` / ``none``.
    One row per KPI x month (not computable included: value 0, status none, score 0, trend none).
-   DL-010: ``status`` also ``no_data`` ("No data"): a measure KPI without facts in the month, or a value 0 against
-   a target 0 -> ``no_data``, score 0, computable False, reason "No data for the month"; a real value against a
-   0 target (variance KPIs) keeps the traffic light below.
+   DL-010: ``status`` also ``no_data`` ("No data"): a measure KPI without facts in the month -> ``no_data``, score 0,
+   computable False, reason "No data for the month"; a real value against a 0 target (variance KPIs) keeps the
+   traffic light below. M78 (C7): a value 0 against a target 0 WITH data is on target (no longer ``no_data``).
+   M88 (C7): no static target (``has_target`` False) and no version target -> ``no_target``, not scored.
    - target = ``cmc.kpi.target`` of (run version, kpi, month) -> ``version``, else ``kpi.target_value`` -> ``static``.
    - gap_pct = (value - target) / abs(target) x 100 (higher) or (target - value) / abs(target) x 100 (lower);
      target 0 -> the signed difference itself (value - target, or target - value). Positive = better.
    - status: gap >= -amber_tolerance -> green; gap >= -red_tolerance -> amber; else red.
    - score = min(max(100 + gap_pct, 0), 150).
-   - previous_value = value of the previous month: the row of this run, else the latest computed
-     ``cmc.kpi.value`` (another run, same company) of (kpi, month - 1); none -> trend ``none``.
+   - previous_value = value of the previous month: the computable row of this run only (M80, C7: never another
+     run); none -> trend ``none``.
      trend_delta = value - previous_value; trend improving / worsening by the sign of delta x direction
      (abs(delta) < 1e-6 -> stable).
    ``cmc.kpi.scorecard.result``: ``run_id``, ``company_id``, ``scorecard_id``, ``date``, ``perspective``

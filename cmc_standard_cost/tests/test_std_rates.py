@@ -38,12 +38,17 @@ class TestStdRates(StdCase):
     def test_prefill_center_without_capacity_fails_loud(self):
         # FC-08: a budgeted center without capacity analysis gets no silent rate 0
         orphan = self._center("STD orphan")
-        self._budget_line(orphan, self.rent, "fixed", 500)
+        # M118 (C4): the fixture budget is approved (locked), so the orphan figure lives in its own approved budget
+        budget = self.Version.create(
+            {"name": "STD orphan budget", "version_type": "budget", "company_id": self.company.id, "date_from": Y_FROM, "date_to": Y_TO}
+        )
+        self._budget_line(orphan, self.rent, "fixed", 500, version=budget)
+        budget.with_user(self.manager).action_approve()
         version = self.Version.create(
             {"name": "STD orphan", "version_type": "standard", "company_id": self.company.id, "date_from": Y_FROM, "date_to": Y_TO}
         )
         with self.assertRaisesRegex(UserError, "STD orphan"):
-            version.action_cmc_std_prefill_rates(self.budget)
+            version.action_cmc_std_prefill_rates(budget)
 
     def test_manual_rate_kept(self):
         # FC-08: a manual rate (permanent change only, rate aging) is typed and not recomputed

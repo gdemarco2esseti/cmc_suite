@@ -8,3 +8,5 @@ from . import test_std_performance
 from . import test_std_stress_fixes
 from . import test_stress_rilancio
 from . import test_dashboard
+from . import test_fix_course_c4
+from . import test_run_output_contract

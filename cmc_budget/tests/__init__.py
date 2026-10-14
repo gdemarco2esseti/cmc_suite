@@ -12,3 +12,5 @@ from . import test_budget_scenario_evaluator
 from . import test_budget_stress_fixes
 from . import test_stress_rilancio
 from . import test_dashboard
+from . import test_fix_course_c4
+from . import test_run_output_contract

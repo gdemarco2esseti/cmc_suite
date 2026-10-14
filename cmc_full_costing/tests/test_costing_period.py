@@ -4,6 +4,8 @@ import psycopg2
 
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
+
+from .produced_common import produced_measure
 from odoo.tools import mute_logger
 
 
@@ -37,6 +39,8 @@ class TestCostingPeriod(TransactionCase):
             {"name": "Q1", "method": "direct", "date_from": date(cls.year, 1, 1), "date_to": date(cls.year, 3, 31)}
         )
         cls.closing_q1.action_compute()
+        # M53: the standard prime cost is a unit price x the produced quantity
+        cls.produced = produced_measure(cls.env, cls.product, date(cls.year, 2, 15))
 
     def _costing_vals(self, closing, date_from, date_to):
         return {
@@ -45,6 +49,7 @@ class TestCostingPeriod(TransactionCase):
             "date_from": date_from,
             "date_to": date_to,
             "base": "multiple",
+            "produced_measure_id": self.produced.id,
             "product_ids": [(6, 0, self.product.ids)],
             "line_ids": [
                 (0, 0, {"center_id": self.center.id, "product_id": self.product.id,

@@ -67,6 +67,8 @@ class TestWp04Rates(Wp04Case):
         run = self._run_a()
         run_id = run.id
         self.assertTrue(self._rates(run))
+        run.action_reset_to_draft()  # F03: a computed run cannot be deleted
+        self.assertFalse(self._rates(run))
         run.unlink()
         self.assertFalse(self.env["cmc.rate"].search_count([("origin_model", "=", "cmc.costing.run"), ("origin_id", "=", run_id)]))
 

@@ -17,3 +17,5 @@ from . import test_wp04_performance
 from . import test_wp04_ronin_regressions
 from . import test_fx004_prefill_guard
 from . import test_dashboard
+from . import test_fix_course_c3
+from . import test_run_output_contract

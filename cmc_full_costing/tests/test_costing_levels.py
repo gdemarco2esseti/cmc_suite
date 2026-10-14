@@ -3,6 +3,8 @@ from datetime import date
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
+from .produced_common import produced_measure
+
 
 @tagged("post_install", "-at_install")
 class TestCostingLevels(TransactionCase):
@@ -31,6 +33,8 @@ class TestCostingLevels(TransactionCase):
         cls.closing.action_compute()
         cls.p1 = cls.env["product.product"].create({"name": "P1", "standard_price": 50})
         cls.p2 = cls.env["product.product"].create({"name": "P2", "standard_price": 80})
+        # M53: the standard prime cost is a unit price x the produced quantity (1 each: same figures as the unit price)
+        cls.produced = produced_measure(cls.env, cls.p1 | cls.p2, date(date.today().year, 6, 15))
         # figurative cost: 100 direct to P1
         cls.fig_el = cls.env["cmc.cost.element"].create(
             {"name": "Interessi di computo", "code": "INT", "cmc_kind": "figurative"}
@@ -73,6 +77,7 @@ class TestCostingLevels(TransactionCase):
                 "date_from": date(date.today().year, 1, 1),
                 "date_to": date(date.today().year, 12, 31),
                 "base": "multiple",
+                "produced_measure_id": self.produced.id,
                 "product_ids": [(6, 0, (self.p1 | self.p2).ids)],
                 "line_ids": [(0, 0, ln) for ln in lines],
             }
@@ -153,6 +158,9 @@ class TestCostingLevels(TransactionCase):
              "amount": 999, "cmc_directness": "indirect",
              "date_from": date(2020, 1, 1), "date_to": date(2020, 12, 31)}
         )
+        # M53: a part-period run cannot carry a produced measure (RN-003): only a zero standard price computes without
+        for product in self.p1 | self.p2:
+            product.standard_price = 0.0
         run = self.env["cmc.costing.run"].create(
             {
                 "name": "Costing 2026",
@@ -173,9 +181,17 @@ class TestCostingLevels(TransactionCase):
                 ],
             }
         )
+        # F34 (C3) / AD-127: a dated figurative is prorated by days of overlap with the run (January = 31 days)
+        year = date.today().year
+        days = (date(year, 12, 31) - date(year, 1, 1)).days + 1
+        self.env["cmc.figurative.cost"].create(
+            {"name": "Annuale", "cost_element_id": self.fig_el.id, "method": "lump",
+             "amount": float(days), "cmc_directness": "indirect",
+             "date_from": date(year, 1, 1), "date_to": date(year, 12, 31)}
+        )
         run.action_compute()
-        # only the undated direct fig (100 on P1) counts, not the 2020 one
-        self.assertEqual(sum(run.result_ids.mapped("cost_figurativo")), 100.0)
+        # the undated direct fig (100 on P1) counts whole, the 2020 one not at all, the yearly one for 31 days
+        self.assertAlmostEqual(sum(run.result_ids.mapped("cost_figurativo")), 131.0, places=2)
 
     # Gate fix2 — un centro di periodo NON può ricevere un servizio
     def test_period_center_cannot_receive(self):

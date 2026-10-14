@@ -22,16 +22,18 @@ class CmcCockpit(models.TransientModel):
         Cvr = self.env["cmc.cvr.analysis"]
         if not Cvr.has_access("read"):
             return []
-        run = self._cmc_dashboard_latest_run(
-            Cvr, ["name", "date_from", "date_to", "bep_revenue", "mos_ratio", "has_breakeven"], "date_to desc, id desc")
+        run = self._cmc_dashboard_period_run(
+            period, Cvr, ["name", "date_from", "date_to", "bep_revenue", "mos_ratio", "has_breakeven"])
+        # F06: without a break-even both figures are "n.d.", never a margin of safety of the whole revenue
+        reachable = run and run["has_breakeven"]
         figures = run and [
             self._cmc_dashboard_figure(
-                "direct_costing.bep", self.env._("Break-even revenue"), run["bep_revenue"] if run["has_breakeven"] else None, "monetary"),
-            self._cmc_dashboard_figure("direct_costing.mos", self.env._("Margin of safety"), run["mos_ratio"], "percent"),
+                "direct_costing.bep", self.env._("Break-even revenue"), run["bep_revenue"] if reachable else None, "monetary"),
+            self._cmc_dashboard_figure("direct_costing.mos", self.env._("Margin of safety"), run["mos_ratio"] if reachable else None, "percent"),
         ]
         return [self._cmc_dashboard_card(
             "direct_costing.cvr", "decision", 20, self.env._("Cost-volume-profit"), run, period, figures,
-            "cmc_direct_costing.action_cmc_cvr_analysis")]
+            "cmc_direct_costing.action_cmc_cvr_analysis", scope=run and run["scope"])]
 
     @api.model
     def _cmc_dashboard_direct_latest(self, period):
@@ -62,7 +64,9 @@ class CmcCockpit(models.TransientModel):
         Decision = self.env["cmc.decision"]
         if not Decision.has_access("read"):
             return []
-        run = self._cmc_dashboard_latest_run(Decision, ["name", "date", "verdict", "differential"], "date desc, id desc")
+        # F08: a Mix writes neither verdict nor differential, so the card follows the decisions that have a verdict
+        run = self._cmc_dashboard_period_run(
+            period, Decision, ["name", "date", "verdict", "differential"], date_fields=("date",), domain=[("verdict", "!=", False)])
         figures = run and [
             self._cmc_dashboard_figure("direct_costing.differential", self.env._("Differential"), run["differential"], "monetary"),
             self._cmc_dashboard_figure(
@@ -71,7 +75,7 @@ class CmcCockpit(models.TransientModel):
         ]
         return [self._cmc_dashboard_card(
             "direct_costing.decision", "decision", 40, self.env._("Decisions"), run, period, figures,
-            "cmc_direct_costing.action_cmc_decision", date_to=run and run["date"])]
+            "cmc_direct_costing.action_cmc_decision", date_to=run and run["date"], scope=run and run["scope"])]
 
     @api.model
     def _cmc_dashboard_direct_kpi(self, period):

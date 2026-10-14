@@ -89,14 +89,20 @@ class TestWp04RoninRegressions(Wp04Case):
         p2 = self._rates(run).filtered(lambda r: r.holder_id == self.obj_p2.id and r.component == "total")
         self.assertAlmostEqual(p2.value, 100.16, places=2)
 
+    def _zero_standard_price(self):
+        for product in self.p1 | self.p2:
+            product.with_company(self.company_a).standard_price = 0.0
+
     def test_rn001_standard_without_measure_keeps_v1(self):
-        # RN-001: no produced measure -> the v1 per-unit standard prime, no unit costs, no rates
+        # RN-001 / M53: no produced measure is only allowed for products without a standard price (a unit price is
+        # not added to period totals): no prime, no unit costs, no rates
+        self._zero_standard_price()
         run = self._run_a(prime_cost_source="standard", produced_measure_id=False)
         self.assertRecordValues(
             self._res(run, self.p1) | self._res(run, self.p2),
             [
-                {"cost_primo": 50.0, "produced_qty": 0.0, "unit_cost_primo": 0.0, "unit_cost_complessivo": 0.0},
-                {"cost_primo": 80.0, "produced_qty": 0.0, "unit_cost_primo": 0.0, "unit_cost_complessivo": 0.0},
+                {"cost_primo": 0.0, "produced_qty": 0.0, "unit_cost_primo": 0.0, "unit_cost_complessivo": 0.0},
+                {"cost_primo": 0.0, "produced_qty": 0.0, "unit_cost_primo": 0.0, "unit_cost_complessivo": 0.0},
             ],
         )
         self.assertFalse(self._rates(run))
@@ -157,6 +163,7 @@ class TestWp04RoninRegressions(Wp04Case):
 
     def test_rn003_standard_v1_shorter_period_allowed(self):
         # RN-003: the v1 standard run without produced measure may still sit inside a longer closing
+        self._zero_standard_price()  # M53: without the produced measure only a zero standard price computes
         run = self._run_a(prime_cost_source="standard", produced_measure_id=False, date_to=D_MID)
         self.assertEqual(run.state, "done")
 

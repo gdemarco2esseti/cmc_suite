@@ -82,11 +82,11 @@ class TestWp04ActualPrimeCost(Wp04Case):
         self.assertEqual(self._res(run, self.p1).prime_cost_origin, "actual")
 
     def test_fc04_standard_option_keeps_standard_price(self):
-        # FC-04: standard_price stays available as the fallback option
-        run = self._run_a(prime_cost_source="standard", produced_measure_id=False)
+        # FC-04 / M53: standard_price stays available as the option, as a unit price x the produced quantity (P1 100, P2 50)
+        run = self._run_a(prime_cost_source="standard")
         self.assertRecordValues(
             self._res(run, self.p1) | self._res(run, self.p2),
-            [{"cost_primo": 50.0}, {"cost_primo": 80.0}],
+            [{"cost_primo": 5000.0}, {"cost_primo": 4000.0}],
         )
 
     def test_fc04_standard_mode_keeps_direct_lines_in_pool(self):
@@ -96,14 +96,14 @@ class TestWp04ActualPrimeCost(Wp04Case):
             self.closing.line_ids.filtered(lambda l: l.center_type == "final").mapped("cost_residual")
         )
         self.assertAlmostEqual(residual, 2370.0, places=2)  # Z 1200 + 570 direct + W 600
-        run = self._run_a(prime_cost_source="standard", produced_measure_id=False)
+        run = self._run_a(prime_cost_source="standard")  # M53: the produced measure is required
         self.assertAlmostEqual(sum(run.result_ids.mapped("cost_indiretto")), residual, places=2)
         self.assertRecordValues(
             self._res(run, self.p1) | self._res(run, self.p2),
             [
                 # Z 1770 / 100 h = 17.7/h, W 600 / 60 h = 10/h
-                {"cost_primo": 50.0, "cost_indiretto": 1362.0, "prime_cost_origin": "standard"},
-                {"cost_primo": 80.0, "cost_indiretto": 1008.0, "prime_cost_origin": "standard"},
+                {"cost_primo": 5000.0, "cost_indiretto": 1362.0, "prime_cost_origin": "standard"},
+                {"cost_primo": 4000.0, "cost_indiretto": 1008.0, "prime_cost_origin": "standard"},
             ],
         )
         primo_cfg = self._res(run, self.p1).config_ids.filtered(lambda c: c.level == "primo")

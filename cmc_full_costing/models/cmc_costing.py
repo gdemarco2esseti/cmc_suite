@@ -1,11 +1,12 @@
 from collections import defaultdict
+from datetime import date
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_is_zero, float_round
 
-from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
+from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, prorate, qty_rounding, spread
 
 
 class CmcCostingRun(models.Model):
@@ -83,6 +84,7 @@ class CmcCostingRun(models.Model):
         "prime_cost_source", "produced_measure_id", "capacity_basis", "markup_percent",
     )
     _cmc_result_fields = ("result_ids", "capacity_ids")
+    _cmc_output_fields = ("unabsorbed_cost",)
 
     _dates_ok = models.Constraint(
         "CHECK(date_to >= date_from)", "End date must be on/after start date."
@@ -302,8 +304,10 @@ class CmcCostingRun(models.Model):
                     name=self.closing_run_id.display_name,
                 )
             )
+        self._cmc_check_standard_needs_quantity()
         # why sudo: feeders write engine facts of the run company; the user need not own them
-        self.env["cmc.measure.quantity"].sudo()._cmc_refresh_feeders(self.date_from, self.date_to, company=self.company_id)
+        self.env["cmc.measure.quantity"].sudo()._cmc_refresh_feeders(
+            self.date_from, self.date_to, company=self.company_id, keys=self._cmc_used_feeder_keys())
         totals = self._final_center_totals()
         direct = self._direct_costs(list(totals)) if self.prime_cost_source == "actual" else {}
         stamped = self._cmc_object_products(obj for _c, obj, _b in direct)
@@ -317,10 +321,7 @@ class CmcCostingRun(models.Model):
         if self.capacity_basis == "practical":
             center_map, capacity_vals = self._practical_capacity(center_map)
         indirect, indirect_variable, quotas = self._indirect_quotas(center_map)
-        # units consumed per product (allocation base for period & figurative)
-        prod_units = defaultdict(float)
-        for ln in self.line_ids:
-            prod_units[ln.product_id.id] += ln.driver_qty
+        prod_units = self._plant_units()
         # TS-006: commercial/administrative period costs allocated to products
         period_total, period_variable = self._period_pool()
         comm_admin = self._spread_by_units(period_total, prod_units)
@@ -338,6 +339,27 @@ class CmcCostingRun(models.Model):
         self.write({"unabsorbed_cost": sum(vals["unabsorbed_cost"] for vals in capacity_vals)})
         self._publish_rates(res_vals, objects)
         self._cmc_record_usage(self.closing_run_id)
+
+    def _cmc_check_standard_needs_quantity(self):
+        """M53: a unit standard price must not be added to period totals; a zero price adds nothing incoherent."""
+        if self.prime_cost_source != "standard" or self.produced_measure_id:
+            return
+        products = (self.product_ids | self.line_ids.product_id).with_company(self.company_id)
+        if any(not float_is_zero(price, precision_rounding=self.company_id.currency_id.rounding) for price in products.mapped("standard_price")):
+            raise UserError(self.env._(
+                "The prime cost on the standard price is a unit price: fill in the %(field)s, so that it is multiplied "
+                "by the produced quantity.",
+                field=self._fields["produced_measure_id"]._description_string(self.env),
+            ))
+
+    def _cmc_used_feeder_keys(self):
+        """M58: keys of the feeders of the drivers this run reads (line drivers, produced measure, plant driver)."""
+        used = self.line_ids.driver_id | self.produced_measure_id | self.single_driver_id
+        profiles = self.env["cmc.measure.quantity"]._cmc_feeder_profiles()
+        return [
+            profile["key"] for profile in profiles
+            if (self.env.ref(profile["driver"]) if isinstance(profile["driver"], str) else profile["driver"]) in used
+        ]
 
     def _prime_costs(self, products, direct, stamped, produced):
         """{product id: (prime cost, variable part, origin)}."""
@@ -359,6 +381,19 @@ class CmcCostingRun(models.Model):
                 fallback = price * produced.get(p, 0.0)
                 prime[p] = (fallback, fallback, "standard_fallback")
         return prime
+
+    def _plant_units(self):
+        """M55: {product id: units} of ONE homogeneous driver, the base of period and figurative costs; None when the
+        lines mix several drivers and no plant-wide driver says which one counts."""
+        lines = self.line_ids
+        if self.single_driver_id:
+            lines = lines.filtered(lambda ln: ln.driver_id == self.single_driver_id)
+        elif len(lines.driver_id) > 1:
+            return None
+        units = defaultdict(float)
+        for ln in lines:
+            units[ln.product_id.id] += ln.driver_qty
+        return units
 
     def _center_pools(self, totals, direct):
         """{center id: (fixed pool, variable pool)} left to spread after the prime cost taken out in actual
@@ -468,7 +503,8 @@ class CmcCostingRun(models.Model):
         qty_step = qty_rounding(self.env)
         consume = defaultdict(lambda: defaultdict(float))
         for ln in self.line_ids:
-            consume[ln.center_id.id][ln.product_id.id] += ln.driver_qty
+            if self.base != "single" or ln.driver_id == self.single_driver_id:
+                consume[ln.center_id.id][ln.product_id.id] += ln.driver_qty
         if self.base == "single":
             if not self.single_driver_id:
                 raise ValidationError(
@@ -480,7 +516,7 @@ class CmcCostingRun(models.Model):
             for pq in consume.values():
                 for p, q in pq.items():
                     prod_qty[p] += q
-            # one virtual plant-wide center (key False)
+            # one virtual plant-wide center (key False); lines on other drivers stay out of the base (M55)
             center_map = {False: (fixed, variable, dict(prod_qty))}
         else:
             center_map = {c: (*pools[c], consume.get(c, {})) for c in pools}
@@ -537,6 +573,15 @@ class CmcCostingRun(models.Model):
         rounding = self.company_id.currency_id.rounding
         if float_is_zero(pool, precision_rounding=rounding):
             return {}
+        if prod_units is None:
+            raise ValidationError(
+                self.env._(
+                    "Costing run %(name)s has %(amt)s of period or figurative cost to spread, but its lines use "
+                    "different drivers that cannot be summed: set the Plant-wide Driver.",
+                    name=self.display_name,
+                    amt=pool,
+                )
+            )
         if float_is_zero(sum(prod_units.values()), precision_rounding=qty_rounding(self.env)):
             raise ValidationError(
                 self.env._(
@@ -574,6 +619,8 @@ class CmcCostingRun(models.Model):
             variable = float_round(cost_variable + indirect_variable.get(p, 0.0) + comm_variable.get(p, 0.0), precision_rounding=rounding)
             ref = refs.get(p, 0.0)
             unit_complessivo = unit(complessivo)
+            # M54: a unit delta needs the produced quantity; without it the comparison is "n.c."
+            delta = float_round(unit(industriale) - ref, precision_rounding=rounding) if qty > 0 else 0.0
             levels = (
                 (10, "primo", primo, primo, source[origin]),
                 (20, "industriale", industriale, ind, "pool"),
@@ -603,7 +650,8 @@ class CmcCostingRun(models.Model):
                     "unit_cost_fixed": unit(complessivo - variable),
                     "price_cost_plus": float_round(unit_complessivo * (1 + self.markup_percent / 100), precision_rounding=rounding),
                     "standard_price_ref": float_round(ref, precision_rounding=rounding),
-                    "std_price_delta": float_round(industriale - ref, precision_rounding=rounding),
+                    "std_price_delta": delta,
+                    "std_price_delta_not_computable": qty <= 0,
                     "quota_ids": [(0, 0, q) for q in quotas.get(p, [])],
                     "config_ids": [
                         (0, 0, {"sequence": seq, "level": level, "amount": amount, "increment": increment,
@@ -642,17 +690,27 @@ class CmcCostingRun(models.Model):
         result = defaultdict(float)
         indirect_pool = 0.0
         prod_ids = set(products.ids)
+        run = (self.date_from, self.date_to)
+        year = (date(self.date_from.year, 1, 1), date(self.date_from.year, 12, 31))
         for fc in figs:
             ref = fc.cost_object_ref
+            # F34 / K5: interest is an annual amount (months of the run / 12), a dated lump sum counts for the days
+            # of the run it covers, an undated one is an amount per computation
+            if fc.method == "interest":
+                amount = prorate(fc.amount, year, run, "months")
+            elif fc.date_from and fc.date_to:
+                amount = prorate(fc.amount, (fc.date_from, fc.date_to), run, "days")
+            else:
+                amount = fc.amount
             if (
                 fc.cmc_directness == "direct"
                 and ref
                 and ref._name == "product.product"
                 and ref.id in prod_ids
             ):
-                result[ref.id] += fc.amount
+                result[ref.id] += amount
             else:
-                indirect_pool += fc.amount
+                indirect_pool += amount
         for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
             result[p] += amount
         return result
@@ -740,10 +798,10 @@ class CmcCostingResult(models.Model):
     standard_price_ref = fields.Monetary(string="Std Price (ref)")
     std_price_delta = fields.Monetary(
         string="Industrial vs Std Delta",
-        help="Indicative: total industrial cost minus the reference unit standard "
-        "price. A true per-unit inventory reconciliation requires the produced "
-        "quantity (not modelled here).",
+        help="Industrial unit cost minus the reference unit standard price. It needs the produced quantity: "
+        "without it the delta is not computable (shown as n.c.).",
     )
+    std_price_delta_not_computable = fields.Boolean(string="Delta not computable")
     cost_variable = fields.Monetary()
     cost_fixed = fields.Monetary()
     produced_qty = fields.Float(digits="Product Unit", help="Actual facts of the produced measure in the period (snapshot).")
@@ -870,6 +928,15 @@ class CmcCostingSimulate(models.TransientModel):
     covers_full_cost = fields.Boolean(compute="_compute_bid_check")
     covers_variable_cost = fields.Boolean(compute="_compute_bid_check")
     curve_line_ids = fields.One2many("cmc.costing.simulate.line", "wizard_id")
+    qty_warning = fields.Char(compute="_compute_qty_warning")
+
+    @api.depends("result_id.produced_qty")
+    def _compute_qty_warning(self):
+        for wizard in self:
+            wizard.qty_warning = False if wizard.result_id.produced_qty > 0 else self.env._(
+                "This result has no produced quantity: its unit costs are 0, so the bid check and the curve are not meaningful. "
+                "Set the Produced Quantity Measure on the run and compute it again."
+            )
 
     @api.depends("result_id", "bid_price")
     def _compute_bid_check(self):
@@ -880,6 +947,8 @@ class CmcCostingSimulate(models.TransientModel):
 
     def action_cmc_curve(self):
         self.ensure_one()
+        if self.qty_warning:
+            raise UserError(self.qty_warning)
         try:
             volumes = [float(token) for token in (self.volumes or "").split(",") if token.strip()]
         except ValueError as err:

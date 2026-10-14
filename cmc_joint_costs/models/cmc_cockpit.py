@@ -10,8 +10,8 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_joint_run(self, period):
-        return self._cmc_dashboard_memo(period, CARD, lambda: self._cmc_dashboard_latest_run(
-            self.env[MODEL], ["name", "date_from", "date_to", "joint_cost", "method"], "id desc"))
+        return self._cmc_dashboard_period_run(
+            period, self.env[MODEL], ["name", "date_from", "date_to", "joint_cost", "method"])
 
     @api.model
     def _cmc_dashboard_cards(self, period):
@@ -26,5 +26,5 @@ class CmcCockpit(models.TransientModel):
                     self._cmc_dashboard_figure("joint_costs.method", self.env._("Method"), methods.get(run["method"], run["method"]), "text"),
                 ]
             cards.append(self._cmc_dashboard_card(
-                CARD, "costing", 30, self.env._("Joint costs"), run, period, figures, ACTION))
+                CARD, "costing", 30, self.env._("Joint costs"), run, period, figures, ACTION, scope=run and run["scope"]))
         return cards

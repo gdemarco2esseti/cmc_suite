@@ -2,6 +2,8 @@ from datetime import date
 
 from odoo.tests.common import TransactionCase, tagged
 
+from .produced_common import produced_measure
+
 
 @tagged("post_install", "-at_install")
 class TestFullCostingExtra(TransactionCase):
@@ -42,6 +44,7 @@ class TestFullCostingExtra(TransactionCase):
         p1 = self.env["product.product"].create({"name": "P1", "standard_price": 10})
         run = self.env["cmc.costing.run"].create(
             {"name": "cst", "closing_run_id": closing.id, "base": "multiple",
+             "produced_measure_id": produced_measure(self.env, p1, date(date.today().year, 6, 15)).id,
              "date_from": date(date.today().year, 1, 1),
              "date_to": date(date.today().year, 12, 31),
              "product_ids": [(6, 0, p1.ids)],

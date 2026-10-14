@@ -17,6 +17,7 @@ from . import cmc_cockpit
 from . import cmc_reclass_mixin
 from . import cmc_plan_version
 from . import cmc_measure_quantity
+from . import cmc_rate_holder_mixin
 from . import cmc_rate
 from . import cmc_cost_function
 from . import cmc_responsibility

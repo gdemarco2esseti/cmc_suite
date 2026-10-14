@@ -25,7 +25,8 @@
                         <field name="value_current"/>
                         <field name="value_reference"/>
                         <field name="difference" optional="show"/>
-                        <field name="change_pct" optional="show"/>
+                        <field name="change_pct" optional="show" invisible="change_not_computable"/>
+                        <field name="change_not_computable" string="n.c." widget="boolean" optional="show"/>
                         <field name="warning" widget="boolean" optional="hide"/>
                         <field name="message"/>
                     </list>

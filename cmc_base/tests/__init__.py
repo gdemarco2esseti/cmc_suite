@@ -41,3 +41,7 @@ from . import test_dashboard_contract
 from . import test_dashboard_tour
 from . import test_fix_course_b1
 from . import test_run_output_contract
+from . import test_fix_course_b2
+from . import test_fix_course_b2_costs
+from . import test_fix_course_b2_utils
+from . import test_fix_course_b2_checks

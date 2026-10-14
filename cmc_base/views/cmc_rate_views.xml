@@ -10,8 +10,7 @@
                 <field name="cost_element_id"/>
                 <field name="component"/>
                 <field name="value"/>
-                <field name="holder_model" optional="hide"/>
-                <field name="holder_id" optional="hide"/>
+                <field name="holder_ref" optional="show"/>
                 <field name="origin_model" optional="hide"/>
                 <field name="origin_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>

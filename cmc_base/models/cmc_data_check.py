@@ -21,7 +21,8 @@ class CmcDataCheck(models.AbstractModel):
         # why sudo: totals of the whole company, whatever the caller's rules show
         env = self.sudo().env
         typed = defaultdict(float, env["cmc.center.service"]._read_group(
-            Domain("company_id", "in", [False, company.id]), ["driver_id"], ["quantity:sum"],
+            Domain("company_id", "in", [False, company.id]) & env["cmc.center.service"]._cmc_period_domain(date_from, date_to),
+            ["driver_id"], ["quantity:sum"],
         ))
         system = env["cmc.measure.quantity"]._read_group(
             Domain("version_id", "=", False) & Domain("company_id", "=", company.id)
@@ -75,7 +76,7 @@ class CmcDataCheckWizard(models.TransientModel):
     threshold = fields.Float(default=0.5, help="Relative change of a center cost vs the prior period.")
     line_ids = fields.One2many("cmc.data.check.wizard.line", "wizard_id")
 
-    def action_run(self):
+    def _cmc_check_lines(self):
         self.ensure_one()
         Check = self.env["cmc.data.check"]
         lines = [
@@ -89,7 +90,7 @@ class CmcDataCheckWizard(models.TransientModel):
             {
                 "check_type": "prior_period", "center_id": w["center"].id, "value_current": w["current"],
                 "value_reference": w["prior"], "difference": w["current"] - w["prior"],
-                "change_pct": (w["change"] or 0.0) * 100, "warning": True,
+                "change_pct": (w["change"] or 0.0) * 100, "change_not_computable": w["change"] is False, "warning": True,
                 "message": self.env._("Cost moved more than the threshold vs the prior period."),
             }
             for w in Check._cmc_check_prior_period(self.company_id, self.date_from, self.date_to, self.threshold)
@@ -100,7 +101,11 @@ class CmcDataCheckWizard(models.TransientModel):
             "change_pct": share["share"], "warning": share["warning"],
             "message": self.env._("Share of the indirect cost spread by convention (guardrail 10%).") if share["warning"] else "",
         })
-        self.line_ids = [fields.Command.clear()] + [fields.Command.create(vals) for vals in lines]
+        return lines
+
+    def action_run(self):
+        self.ensure_one()
+        self.line_ids = [fields.Command.clear()] + [fields.Command.create(vals) for vals in self._cmc_check_lines()]
         return {
             "type": "ir.actions.act_window",
             "res_model": self._name,
@@ -125,5 +130,6 @@ class CmcDataCheckWizardLine(models.TransientModel):
     value_reference = fields.Float()
     difference = fields.Float()
     change_pct = fields.Float(string="Change %")
+    change_not_computable = fields.Boolean(string="Change n.c.", help="The prior period has no cost: the change cannot be computed.")
     warning = fields.Boolean()
     message = fields.Char()

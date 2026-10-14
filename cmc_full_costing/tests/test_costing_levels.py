@@ -173,9 +173,17 @@ class TestCostingLevels(TransactionCase):
                 ],
             }
         )
+        # F34 (C3) / AD-127: a dated figurative is prorated by days of overlap with the run (January = 31 days)
+        year = date.today().year
+        days = (date(year, 12, 31) - date(year, 1, 1)).days + 1
+        self.env["cmc.figurative.cost"].create(
+            {"name": "Annuale", "cost_element_id": self.fig_el.id, "method": "lump",
+             "amount": float(days), "cmc_directness": "indirect",
+             "date_from": date(year, 1, 1), "date_to": date(year, 12, 31)}
+        )
         run.action_compute()
-        # only the undated direct fig (100 on P1) counts, not the 2020 one
-        self.assertEqual(sum(run.result_ids.mapped("cost_figurativo")), 100.0)
+        # the undated direct fig (100 on P1) counts whole, the 2020 one not at all, the yearly one for 31 days
+        self.assertAlmostEqual(sum(run.result_ids.mapped("cost_figurativo")), 131.0, places=2)
 
     # Gate fix2 — un centro di periodo NON può ricevere un servizio
     def test_period_center_cannot_receive(self):

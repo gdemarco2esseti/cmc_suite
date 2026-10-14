@@ -13,3 +13,5 @@ from . import test_wp10_performance
 from . import test_cvr_scenario_evaluator
 from . import test_fx_stress_2026_10
 from . import test_dashboard
+from . import test_fix_course_c3
+from . import test_run_output_contract

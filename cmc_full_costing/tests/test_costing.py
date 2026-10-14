@@ -75,14 +75,13 @@ class TestCosting(TransactionCase):
     def _result(self, run, product):
         return run.result_ids.filtered(lambda r: r.product_id == product)
 
-    # T2 — base MULTIPLA: un coefficiente per centro finale
+    # T2 / M53 (C3) — base MULTIPLA in "Prezzo standard" SENZA misura prodotta: il v1 sommava il primo
+    # unitario (50) agli indiretti totali (900) = 950, numero incoerente; ora il Calcola chiede la misura
     def test_multiple_base(self):
-        run = self._run("multiple", self._lines())
-        r1 = self._result(run, self.p1)
-        # Z: 10*60=600 ; W: 10*30=300 -> 900 indiretto ; primo 50
-        self.assertEqual(r1.cost_primo, 50.0)
-        self.assertEqual(r1.cost_indiretto, 900.0)
-        self.assertEqual(r1.cost_industriale, 950.0)
+        with self.assertRaises(UserError) as caught:  # ValidationError is a UserError
+            self._run("multiple", self._lines())
+        label = self.env["cmc.costing.run"]._fields["produced_measure_id"]._description_string(self.env)
+        self.assertIn(label, str(caught.exception))
 
     # T5 — conservazione: la somma degli indiretti = totale pool finali (1600)
     def test_conservation_multiple(self):

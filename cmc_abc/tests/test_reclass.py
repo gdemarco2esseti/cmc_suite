@@ -137,3 +137,7 @@ class TestAbcReclass(TransactionCase):
         self.assertAlmostEqual(total_row["total"], 1000.0, 2)
         self.assertAlmostEqual(total_row["total"], run.total_object_cost, 2)
         self._assert_squares(d)
+        # integration B (todo 6): the PDF renders the subtract row that carries values
+        self.assertTrue([r for r in d["rows"] if r["kind"] == "subtract" and r["values"]])
+        html, _type = self.env["ir.actions.report"]._render_qweb_html("cmc_abc.action_report_abc_reclass", run.ids)
+        self.assertIn(b"Passed on to other objects", html)

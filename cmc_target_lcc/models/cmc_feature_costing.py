@@ -134,7 +134,7 @@ class CmcFeatureVariable(models.Model):
     alternative_id = fields.Many2one("cmc.feature.alternative", required=True, ondelete="cascade", domain="[('costing_id', '=', costing_id)]")
     name = fields.Char(required=True)
     holder_model = fields.Char(required=True)
-    holder_id = fields.Many2oneReference(model_field="holder_model", required=True)
+    holder_id = fields.Many2oneReference("Holder ID", model_field="holder_model", required=True)
     driver_id = fields.Many2one("cmc.cost.driver", string="Driver", required=True)
     quantity = fields.Float(digits="Product Unit")
     guideline_id = fields.Many2one("cmc.design.guideline", string="Guideline", check_company=True)

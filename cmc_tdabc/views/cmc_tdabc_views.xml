@@ -68,7 +68,8 @@
         <field name="arch" type="xml">
             <notebook position="inside">
                 <page string="TDABC" name="tdabc" groups="cmc_base.group_cmc_user">
-                    <field name="tdabc_char_value_ids">
+                    <field name="cmc_tdabc_can_edit" invisible="1"/>
+                    <field name="tdabc_char_value_ids" readonly="not cmc_tdabc_can_edit">
                         <list editable="bottom">
                             <field name="characteristic_id"/>
                             <field name="value"/>
@@ -86,7 +87,8 @@
         <field name="arch" type="xml">
             <notebook position="inside">
                 <page string="TDABC" name="tdabc" groups="cmc_base.group_cmc_user">
-                    <field name="tdabc_char_value_ids">
+                    <field name="cmc_tdabc_can_edit" invisible="1"/>
+                    <field name="tdabc_char_value_ids" readonly="not cmc_tdabc_can_edit">
                         <list editable="bottom">
                             <field name="characteristic_id"/>
                             <field name="value"/>
@@ -158,7 +160,8 @@
                     </group>
                     <notebook>
                         <page string="Time Equation Terms" name="terms">
-                            <field name="term_ids">
+                            <field name="cmc_tdabc_can_edit" invisible="1"/>
+                            <field name="term_ids" readonly="not cmc_tdabc_can_edit">
                                 <list editable="bottom">
                                     <field name="characteristic_id"/>
                                     <field name="coefficient"/>

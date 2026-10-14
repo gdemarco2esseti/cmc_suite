@@ -59,7 +59,7 @@ class CmcRunMixin(models.AbstractModel):
             raise UserError(
                 self.env._("Use Compute or Reset to Draft to change the state of a run.")
             )
-        if not set(self._cmc_result_fields + self._cmc_output_fields).isdisjoint(vals) and not self._cmc_state_unlocked():
+        if not set(self._cmc_result_fields + self._cmc_extended("_cmc_output_fields")).isdisjoint(vals) and not self._cmc_state_unlocked():
             raise UserError(self.env._("The results of a run are written by Compute only."))
         if not self._cmc_state_unlocked() and self._cmc_locked_fields(vals):
             # no env.su bypass: the classification gate writes as superuser
@@ -129,7 +129,7 @@ class CmcRunMixin(models.AbstractModel):
 
     def _cmc_reset_values(self):
         """Header outputs of the engine to clear on reset, as write() vals."""
-        return dict.fromkeys(self._cmc_output_fields, False)
+        return dict.fromkeys(self._cmc_extended("_cmc_output_fields"), False)
 
     def _cmc_check_no_dependents(self):
         """Raise UserError when another computed document reads these runs and
@@ -212,12 +212,17 @@ class CmcRunMixin(models.AbstractModel):
     def _cmc_state_unlocked(self):
         return self.env.context.get("cmc_run_state") is CMC_RUN_STATE
 
+    def _cmc_extended(self, attr):
+        # why: several modules extend the same tuple on one model (e.g. cmc.plan.version): the union over the
+        # classes of the MRO does not depend on the module load order, a plain override would
+        return tuple(dict.fromkeys(name for cls in type(self).__mro__ for name in vars(cls).get(attr, ())))
+
     def _cmc_set_state(self, state):
         self.with_context(cmc_run_state=CMC_RUN_STATE).write({"state": state})
 
     def _cmc_locked_fields(self, vals):
         """Written stored fields (and input relations) a computed run refuses."""
-        free = {"state", *self._cmc_editable_when_done}
+        free = {"state", *self._cmc_extended("_cmc_editable_when_done")}
         return {
             fname for fname in vals
             if fname not in free

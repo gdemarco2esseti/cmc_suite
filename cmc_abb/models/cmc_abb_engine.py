@@ -1,6 +1,5 @@
 import math
 from collections import defaultdict
-from inspect import signature
 
 from odoo import models
 from odoo.exceptions import UserError
@@ -357,14 +356,12 @@ class CmcAbbRun(models.Model):
     def _cmc_write_budget(self, target, resources, supply, profile):
         """One budget batch per resource: centre x element x behavior, never an analytic line (AD-110)."""
         months = target._cmc_months()
-        # why: `weights` arrives with cmc_budget C4; drop the guard once it is merged
-        seasonal = "weights" in signature(target._cmc_budget_add).parameters
         for res_id, res in resources.items():
             cost = supply[res_id]["budgeted_cost"]
             if not cost:
                 continue
             variable = res["spending_profile"] not in COMMITTED
-            extra = {"weights": {month: profile[res_id].get(month, 0.0) for month in months}} if seasonal and variable and profile.get(res_id) else {}
+            extra = {"weights": {month: profile[res_id].get(month, 0.0) for month in months}} if variable and profile.get(res_id) else {}
             target._cmc_budget_add(
                 {
                     "kind": "cost", "center_id": res["center_id"], "element_id": res["element_id"],

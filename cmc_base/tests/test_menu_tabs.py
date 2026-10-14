@@ -122,6 +122,9 @@ ANCESTOR = {
 # F15 (fix pre-course, deliberate change): the "Budget & Scenarios" tab opens to group_cmc_responsible, so the
 # Responsible reaches Budget vs Actual (its menu already names the group) and the group-less Budget Lines menu,
 # whose model he reads; the other children keep their groups / ACL and stay hidden.
+# Fix pre-course, deliberate changes for user and manager: + Benchmark Lines (M24, group-less like its sibling
+# Activity Benchmark, hidden from the Responsible by its section); the unclassified-lines menu now opens the server
+# action ``action_cmc_unclassified_queue`` (F04, group_cmc_user) instead of the window action.
 ACTIONS_RESPONSIBLE = {
     "cmc_budget.action_cmc_budget_bva",
     "cmc_budget.action_cmc_budget_line",
@@ -144,6 +147,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abc_traditional",
     "cmc_abc.action_cmc_abc_unused_capacity",
     "cmc_abc.action_cmc_abm_benchmark",
+    "cmc_abc.action_cmc_abm_benchmark_line",
     "cmc_abc.action_cmc_abm_coq",
     "cmc_abc.action_cmc_abm_initiative",
     "cmc_abc.action_cmc_abm_matrix",
@@ -154,7 +158,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abm_value_added",
     "cmc_abc.action_cmc_abm_waste",
     "cmc_account.action_cmc_coge_reconciliation",
-    "cmc_account.action_cmc_unclassified_lines",
+    "cmc_account.action_cmc_unclassified_queue",
     "cmc_base.action_cmc_allocation",
     "cmc_base.action_cmc_analytic_lines",
     "cmc_base.action_cmc_capacity",

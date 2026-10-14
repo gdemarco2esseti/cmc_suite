@@ -270,7 +270,7 @@ class CmcLccCostLine(models.Model):
     actual_amount = fields.Monetary(help="What happened, used in an actual year.")
     actual_zero = fields.Boolean(string="Confirmed Zero", help="The actual is a confirmed zero: the estimated cost did not happen.")
     holder_model = fields.Char()
-    holder_id = fields.Many2oneReference(model_field="holder_model")
+    holder_id = fields.Many2oneReference("Holder ID", model_field="holder_model")
     driver_id = fields.Many2one("cmc.cost.driver", string="Driver")
     quantity = fields.Float(digits="Product Unit")
     rate_value = fields.Float(readonly=True, copy=False, digits=(16, 6))

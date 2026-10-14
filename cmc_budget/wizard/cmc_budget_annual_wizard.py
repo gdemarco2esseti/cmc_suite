@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class CmcBudgetAnnualWizard(models.TransientModel):
@@ -34,6 +35,8 @@ class CmcBudgetAnnualWizard(models.TransientModel):
 
     def action_apply(self):
         self.ensure_one()
+        if self.amount < 0:
+            raise ValidationError(self.env._("The annual figure cannot be negative."))
         vals = {name: self[name].id if self._fields[name].type == "many2one" else self[name]
                 for name in ("kind", "center_id", "element_id", "behavior", "driver_id") if self[name]}
         self.version_id._cmc_budget_add(vals, self.amount, self.seasonality_id or None)

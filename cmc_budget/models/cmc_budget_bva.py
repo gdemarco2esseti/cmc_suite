@@ -12,7 +12,7 @@ class CmcBudgetBva(models.Model):
         "cmc.plan.version": ["company_id", "state", "version_type", "date_from", "date_to", "alert_threshold"],
         "account.analytic.line": ["company_id", "account_id", "date", "amount", "cmc_cost_element_id", "cmc_behavior", "cmc_excluded"],
         "account.analytic.account": ["cmc_center_type"],
-        "account.move.line": ["company_id", "account_id", "date", "balance", "parent_state"],
+        "account.move.line": ["company_id", "account_id", "date", "balance", "parent_state", "analytic_distribution"],
         "account.account": ["account_type"],
     }
 
@@ -41,15 +41,20 @@ class CmcBudgetBva(models.Model):
     @property
     def _table_query(self):
         # grain version x month x kind x center x element; amounts are summed in natural sign (cost < 0), then
-        # costs are presented positive. Only approved budget/forecast versions are compared (the actual is joined once each)
+        # costs are presented positive. Only approved budget/forecast versions are compared (the actual is joined once each).
+        # why dynamic: a center lives on any analytic plan, so its cost sits in the column of that plan (M33); the
+        # cost base is the one of the suite (AD-124). A revenue plan line with a center meets the revenue posted on
+        # its analytic account; the center-less row keeps the rest, so the GL revenue is never counted twice (M39)
+        columns = SQL(", ").join(SQL("(l.%s)", SQL.identifier(column)) for column in self.env["account.analytic.line"]._get_plan_fnames())
         return SQL(
             """
             WITH actual AS (
                 SELECT l.company_id, date_trunc('month', l.date)::date AS date, 'cost'::varchar AS kind,
-                       l.account_id AS center_id, l.cmc_cost_element_id AS element_id, SUM(l.amount) AS amount
+                       c.id AS center_id, l.cmc_cost_element_id AS element_id, SUM(l.amount) AS amount
                   FROM account_analytic_line l
-                  JOIN account_analytic_account c ON c.id = l.account_id AND c.cmc_center_type IS NOT NULL
-                 WHERE l.cmc_excluded IS NOT TRUE
+                 CROSS JOIN LATERAL (VALUES %(columns)s) AS col(account_id)
+                  JOIN account_analytic_account c ON c.id = col.account_id AND c.cmc_center_type IS NOT NULL
+                 WHERE l.cmc_excluded IS NOT TRUE AND (l.cmc_behavior IS NOT NULL OR l.amount < 0)
               GROUP BY 1, 2, 4, 5
                  UNION ALL
                 SELECT m.company_id, date_trunc('month', m.date)::date, 'revenue'::varchar,
@@ -58,6 +63,16 @@ class CmcBudgetBva(models.Model):
                   JOIN account_account a ON a.id = m.account_id
                  WHERE m.parent_state = 'posted' AND a.account_type IN ('income', 'income_other')
               GROUP BY 1, 2
+            ), revenue_center AS (
+                SELECT m.company_id, date_trunc('month', m.date)::date AS date, acc::int AS center_id,
+                       -SUM(m.balance * kv.value::numeric / 100) AS amount
+                  FROM account_move_line m
+                  JOIN account_account a ON a.id = m.account_id
+                 CROSS JOIN LATERAL jsonb_each_text(m.analytic_distribution) kv
+                 CROSS JOIN LATERAL unnest(string_to_array(kv.key, ',')) acc
+                 WHERE m.parent_state = 'posted' AND a.account_type IN ('income', 'income_other')
+                   AND m.analytic_distribution IS NOT NULL
+              GROUP BY 1, 2, 3
             ), version AS (
                 SELECT id, company_id, version_type, alert_threshold, date_from, date_to
                   FROM cmc_plan_version
@@ -71,6 +86,20 @@ class CmcBudgetBva(models.Model):
                            AND date_trunc('month', date_from) <= CURRENT_DATE
                            AND date_to >= date_trunc('month', CURRENT_DATE)) DESC,
                           date_to DESC, id DESC
+            ), revenue_attributed AS (
+                SELECT v.id AS version_id, r.date, r.center_id, r.amount, 0.0 AS prior_amount
+                  FROM revenue_center r
+                  JOIN version v ON v.company_id = r.company_id
+                   AND r.date BETWEEN date_trunc('month', v.date_from)::date AND v.date_to
+                 WHERE EXISTS (SELECT 1 FROM cmc_budget_line b
+                                WHERE b.version_id = v.id AND b.kind = 'revenue' AND b.center_id = r.center_id)
+                 UNION ALL
+                SELECT v.id, (r.date + INTERVAL '12 months')::date, r.center_id, 0.0, r.amount
+                  FROM revenue_center r
+                  JOIN version v ON v.company_id = r.company_id
+                   AND (r.date + INTERVAL '12 months')::date BETWEEN date_trunc('month', v.date_from)::date AND v.date_to
+                 WHERE EXISTS (SELECT 1 FROM cmc_budget_line b
+                                WHERE b.version_id = v.id AND b.kind = 'revenue' AND b.center_id = r.center_id)
             ), parts AS (
                 SELECT l.version_id, l.date, l.kind, l.center_id,
                        CASE WHEN l.kind = 'cost' THEN l.element_id END AS element_id,
@@ -83,6 +112,12 @@ class CmcBudgetBva(models.Model):
                   FROM actual a
                   JOIN version v ON v.company_id = a.company_id
                    AND a.date BETWEEN date_trunc('month', v.date_from)::date AND v.date_to
+                 UNION ALL
+                SELECT version_id, date, 'revenue'::varchar, center_id, NULL::int, NULL::varchar, NULL::int, 0.0, amount, prior_amount
+                  FROM revenue_attributed
+                 UNION ALL
+                SELECT version_id, date, 'revenue'::varchar, NULL::int, NULL::int, NULL::varchar, NULL::int, 0.0, -amount, -prior_amount
+                  FROM revenue_attributed
                  UNION ALL
                 SELECT v.id, (a.date + INTERVAL '12 months')::date, a.kind, a.center_id, a.element_id, NULL::varchar, NULL::int,
                        0.0, 0.0, a.amount
@@ -111,5 +146,6 @@ class CmcBudgetBva(models.Model):
                    (g.plan_amount <> 0 AND ABS(g.actual_amount - g.plan_amount) / ABS(g.plan_amount) * 100 > g.alert_threshold) AS is_alert,
                    (g.version_id IN (SELECT id FROM latest)) AS is_latest_version
               FROM grouped g
-            """
+            """,
+            columns=columns,
         )

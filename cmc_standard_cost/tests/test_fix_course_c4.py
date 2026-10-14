@@ -130,13 +130,11 @@ class TestFixCourseC4Standard(StdCase):
         self.assertAlmostEqual(line.budget_fixed, -1200.0 * share, places=2)
         self.assertAlmostEqual(line.capacity_qty, 120.0 * share, places=4)
 
-    def test_m119_whole_month_by_days_too(self):
-        # M119 / AD-127 ("assorbimento -> giorni"): a whole month weighs its days of the year, not a flat 1/12
+    def test_m119_whole_month_by_months(self):
+        # M119 / AD-127: a run covering a whole month weighs 1/12 of the yearly budget (months base); days only for cut months
         run = self._run(self._std_version())
-        days = (P_FROM.replace(month=P_FROM.month % 12 + 1, year=Y + (P_FROM.month == 12)) - P_FROM).days
-        share = days / ((Y_TO - Y_FROM).days + 1)
         line = run.absorption_ids.filtered(lambda absorption: absorption.center_id == self.z)
-        self.assertAlmostEqual(line.budget_fixed, -1200.0 * share, places=2)
+        self.assertAlmostEqual(line.budget_fixed, -1200.0 / 12, places=2)
 
     # ---- M120 / K4: semi-variable and missing behavior --------------------------------------------------
 

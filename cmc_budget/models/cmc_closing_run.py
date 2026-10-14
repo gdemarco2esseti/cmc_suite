@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.cmc_closing import CmcClosingRun as BaseClosingRun
@@ -30,13 +30,15 @@ class CmcClosingRun(models.Model):
                 raise ValidationError(self.env._("A dual rate closing needs a budget or forecast version."))
 
     def _cmc_compute(self):
+        if self.allocation_basis == "dual_rate" and self.method != "direct":
+            raise UserError(self.env._("The dual rate basis works with the direct method only: choose the direct method or the actual cost basis."))
         if self.allocation_basis == "dual_rate":
             # raises unless the version is approved; locks it against a reset while this closing is computed
             self._cmc_record_usage(self.gpk_version_id)
         return super()._cmc_compute()
 
     def _run_sequential(self, to_close, initial, prop_full, prop_final):
-        if self.allocation_basis != "dual_rate" or self.method != "direct":
+        if self.allocation_basis != "dual_rate":
             return super()._run_sequential(to_close, initial, prop_full, prop_final)
         charges = self._cmc_gpk_charges(to_close)
         # providers without a pooled budget line in the version keep the actual basis
@@ -84,7 +86,8 @@ class CmcClosingRun(models.Model):
         served = {
             (provider, receiver, driver): quantity
             for provider, receiver, driver, quantity in self.env["cmc.center.service"]._read_group(
-                Domain([("provider_id", "in", providers.ids), ("driver_id", "in", drivers.ids), ("company_id", "in", [False, company.id])]),
+                Domain([("provider_id", "in", providers.ids), ("driver_id", "in", drivers.ids), ("company_id", "in", [False, company.id])])
+                & self.env["cmc.center.service"]._cmc_period_domain(self.date_from, self.date_to),
                 ["provider_id", "receiver_id", "driver_id"], ["quantity:sum"],
             )
         }

@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
-from odoo.addons.cmc_base.models.cmc_utils import month_range
+from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, prorate
 
 from .cmc_standard_mixin import PRECISE
 
@@ -23,6 +23,7 @@ class CmcStandardVarianceRun(models.Model):
 
     _cmc_input_fields = ("company_id", "version_id", "date_from", "date_to")
     _cmc_result_fields = ("line_ids", "absorption_ids")
+    _cmc_output_fields = ("std_amount_total", "actual_amount_total", "variance_total", "skipped_count", "compute_warning")
 
     name = fields.Char(required=True, default=lambda self: self.env._("Standard cost variances"))
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
@@ -36,6 +37,7 @@ class CmcStandardVarianceRun(models.Model):
     actual_amount_total = fields.Monetary(readonly=True, copy=False)
     variance_total = fields.Monetary(readonly=True, copy=False, help="Actual minus standard, natural sign: positive is favourable.")
     skipped_count = fields.Integer(readonly=True, copy=False, help="Manufacturing orders of the period whose product has no card.")
+    compute_warning = fields.Text(readonly=True, copy=False, help="Overheads treated as fixed because no cost function tells their variable part.")
     line_ids = fields.One2many("cmc.standard.variance.line", "run_id")
     absorption_ids = fields.One2many("cmc.standard.absorption.line", "run_id")
 
@@ -49,7 +51,7 @@ class CmcStandardVarianceRun(models.Model):
                 raise ValidationError(self.env._("The period must be ordered and inside the span of %s.", version.display_name))
 
     def _cmc_reset_values(self):
-        return dict.fromkeys(("std_amount_total", "actual_amount_total", "variance_total", "skipped_count"), 0)
+        return {**super()._cmc_reset_values(), **dict.fromkeys(("std_amount_total", "actual_amount_total", "variance_total", "skipped_count"), 0)}
 
     # ---- engine ---------------------------------------------------------
 
@@ -68,7 +70,10 @@ class CmcStandardVarianceRun(models.Model):
             for line_type in ("material", "labour"):
                 vals_list += self._cmc_std_vals(mo, output.get(mo.id, 0.0), line_type, standard[mo.product_id.id][line_type], actual[line_type].get(mo.id, {}))
         hours = defaultdict(lambda: {"actual": 0.0, "standard": 0.0})
-        for centers in actual["labour"].values():
+        # why carded only: the standard hours (SH) of an MO without card are not in the base, so neither are its actual hours (AH)
+        for mo_id, centers in actual["labour"].items():
+            if mo_id not in carded.ids:
+                continue
             for center, (qty, _amount) in centers.items():
                 hours[center]["actual"] += qty
         for vals in vals_list:
@@ -77,11 +82,12 @@ class CmcStandardVarianceRun(models.Model):
         self.env["cmc.standard.variance.line"].create(vals_list)
         std_total = sum(vals["std_amount"] for vals in vals_list)
         actual_total = sum(vals["actual_amount"] for vals in vals_list)
+        absorption, warning = self._cmc_std_absorption_vals(version, hours)
         self.write({
             "std_amount_total": std_total, "actual_amount_total": actual_total, "variance_total": actual_total - std_total,
-            "skipped_count": len(mos) - len(carded),
+            "skipped_count": len(mos) - len(carded), "compute_warning": warning,
         })
-        self.env["cmc.standard.absorption.line"].create(self._cmc_std_absorption_vals(version, hours))
+        self.env["cmc.standard.absorption.line"].create(absorption)
 
     def _cmc_std_productions(self):
         return self.env["mrp.production"].search([
@@ -142,8 +148,9 @@ class CmcStandardVarianceRun(models.Model):
             [("production_id", "in", mos.ids)], ["production_id", "wc_analytic_account_line_ids"]
         ):
             orders.update(dict.fromkeys(workorder.wc_analytic_account_line_ids.ids, workorder.production_id.id))
-        for line in Line.search_fetch([("id", "in", list(orders))], ["account_id", "unit_amount", "amount"]):
-            entry = actual["labour"][orders[line.id]][line.account_id.id]
+        # the center sits on any plan column, as the roll-up reads it from the work center
+        for line in Line.search_fetch([("id", "in", list(orders))], ["cmc_center_id", "unit_amount", "amount"]):
+            entry = actual["labour"][orders[line.id]][line.cmc_center_id.id]
             entry[0] += line.unit_amount
             entry[1] += line.amount
         return actual
@@ -157,6 +164,8 @@ class CmcStandardVarianceRun(models.Model):
             std_qty = unit_qty * output
             std_price = unit_amount / unit_qty if unit_qty else 0.0
             actual_qty, actual_amount = actual.get(key, (0.0, 0.0))
+            # an unplanned use has no standard price: it is valued at the actual one, so it is all quantity variance
+            value_price = std_price or (-actual_amount / actual_qty if actual_qty and not unit_qty else 0.0)
             vals_list.append({
                 "run_id": self.id, "production_id": mo.id, "product_id": mo.product_id.id, "line_type": line_type,
                 "output_qty": output, key_field: key,
@@ -164,8 +173,8 @@ class CmcStandardVarianceRun(models.Model):
                 "actual_price": -actual_amount / actual_qty if actual_qty else 0.0,
                 "std_amount": -std_price * std_qty, "actual_amount": actual_amount,
                 # amount-based, so price + quantity = actual - standard also when a value is posted without quantity
-                "price_variance": std_price * actual_qty + actual_amount,
-                "quantity_variance": (std_qty - actual_qty) * std_price,
+                "price_variance": value_price * actual_qty + actual_amount,
+                "quantity_variance": (std_qty - actual_qty) * value_price,
                 "mix_variance": 0.0, "yield_variance": 0.0,
                 "total_variance": actual_amount + std_price * std_qty,
             })
@@ -179,26 +188,42 @@ class CmcStandardVarianceRun(models.Model):
         return vals_list
 
     def _cmc_std_indirect(self, centers):
-        """{center id: {"fixed": amount, "variable": amount}} indirect analytic cost of the period, natural sign."""
+        """({center id: {"fixed": amount, "variable": amount}}, warning) indirect analytic cost of the period, natural sign.
+        Semi-variable and unclassified rows are split by the cost functions of the center (AD-126)."""
         Line = self.env["account.analytic.line"].sudo()  # why sudo: same as the actuals above
         base = Domain([
             ("company_id", "=", self.company_id.id), ("cmc_excluded", "=", False), ("cmc_directness", "=", "indirect"),
             ("date", ">=", self.date_from), ("date", "<=", self.date_to),
         ])
         indirect = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
+        to_split = defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             column = plan._column_name()
-            for center, behavior, amount in Line._read_group(base & Domain(column, "in", accounts.ids), [column, "cmc_behavior"], ["amount:sum"]):
-                indirect[center.id]["variable" if behavior == "variable" else "fixed"] += amount
-        return indirect
+            for center, element, behavior, month, amount in Line._read_group(
+                base & Domain(column, "in", accounts.ids), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"], ["amount:sum"]
+            ):
+                if behavior in ("semi_variable", False):
+                    to_split[(center, element, month)] -= amount
+                else:
+                    indirect[center.id]["variable" if behavior == "variable" else "fixed"] += amount
+        split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
+            [(*key, cost) for key, cost in to_split.items()], self.company_id
+        )
+        for (center_id, _element_id, _month), part in split["split"].items():
+            indirect[center_id]["fixed"] -= part["fixed"]
+            indirect[center_id]["variable"] -= part["variable"]
+        return indirect, split["warning"]
 
     def _cmc_std_absorption_vals(self, version, hours):
+        """([result values], warning) of the overhead rates of the version."""
         rates = version.std_rate_ids.filtered(lambda line: line.rate_kind == "overhead")
         if not rates:
-            return []
-        # the yearly budget and capacity of the rate table apply to the months of the run
-        share = len(month_range(self.date_from, self.date_to)) / len(version._cmc_months())
-        indirect = self._cmc_std_indirect(rates.center_id)
+            return [], False
+        # why: the yearly budget and capacity apply by whole months (n/12) when the run covers whole months, as the
+        # controller reads them; a run cut inside a month is pro-rated by days (AD-127)
+        base = "months" if is_whole_months(self.date_from, self.date_to) else "days"
+        share = prorate(1.0, (version.date_from, version.date_to), (self.date_from, self.date_to), base)
+        indirect, warning = self._cmc_std_indirect(rates.center_id)
         vals_list = []
         for rate in rates:
             center = rate.center_id.id
@@ -222,7 +247,7 @@ class CmcStandardVarianceRun(models.Model):
                 "spending_fixed": actual_fixed - budget_fixed,
                 "volume_variance": (standard - capacity) * rate.fixed_rate,
             })
-        return vals_list
+        return vals_list, warning
 
 
 class CmcStandardVarianceLine(models.Model):

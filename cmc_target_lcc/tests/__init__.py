@@ -7,3 +7,6 @@ from . import test_security
 from . import test_target_cost
 from . import test_lcc_stress_fixes
 from . import test_dashboard
+from . import test_fix_course_c9
+from . import test_fix_course_c9_dashboard
+from . import test_run_output_contract

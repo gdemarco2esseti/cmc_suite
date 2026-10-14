@@ -6,3 +6,7 @@ from . import test_security
 from . import test_performance
 from . import test_real_evaluators
 from . import test_dashboard
+from . import test_fix_course_c9
+from . import test_fix_course_c9_evaluators
+from . import test_fix_course_c9_dashboard
+from . import test_run_output_contract

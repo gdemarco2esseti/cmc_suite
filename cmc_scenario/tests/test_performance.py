@@ -75,8 +75,10 @@ class TestPerformance(ScenarioCase):
 
     def test_consolidation_independent_of_lines(self):
         # INT-04 / AD-114: two children of 30 centers cost the same queries as two of 3
-        small_children = self._wide_version(3, approve=True)[0] | self._wide_version(3, approve=True)[0]
-        big_children = self._wide_version(30, approve=True)[0] | self._wide_version(30, approve=True)[0]
+        # C9 / M107: the children descend from the consolidated parent
+        kids = {"approve": True, "parent_id": self.baseline.id}
+        small_children = self._wide_version(3, **kids)[0] | self._wide_version(3, **kids)[0]
+        big_children = self._wide_version(30, **kids)[0] | self._wide_version(30, **kids)[0]
         small = self._consolidation(self.baseline, small_children)
         big = self._consolidation(self.baseline, big_children)
         self._assert_flat(small, big)

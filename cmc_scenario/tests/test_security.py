@@ -43,7 +43,10 @@ class TestSecurity(ScenarioCase):
         self.assertEqual(run.total_amount, 1300.0)
 
     def _approved_child(self):
-        child = self._version("WP11 sec child", {self.center_a: (10.0, 1000.0, 6.0, 3000.0), self.center_b: (20.0, 100.0, 12.0, 500.0)})
+        # C9 / M107: the child descends from the consolidated parent (the baseline)
+        child = self._version(
+            "WP11 sec child", {self.center_a: (10.0, 1000.0, 6.0, 3000.0), self.center_b: (20.0, 100.0, 12.0, 500.0)}, parent_id=self.baseline.id,
+        )
         child.action_approve()
         return child
 

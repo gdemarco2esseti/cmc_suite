@@ -5,19 +5,21 @@ from odoo.tests.common import TransactionCase, new_test_user, tagged
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 PERIOD = {"kind": "year", "ref": "2026-06-15"}
-QUERY_BUDGET = 45
+QUERY_BUDGET = 54
 
 
 @tagged("post_install", "-at_install")
 class TestDashboardQueryBudget(TransactionCase):
     """AD-004 / F4: the WHOLE controller-dashboard payload, with every contributor installed, costs at most
-    45 SQL queries (warm cache), whatever the data volume.
+    54 SQL queries (warm cache), whatever the data volume.
 
     Margin: the per-module allowances of DASH-devlead.md section 2 add up to 41 queries (base 9, account 1,
     full_costing 1, abc 2, joint_costs 1, tdabc 3, process_costing 1, standard_cost 1, job_costing 4,
     direct_costing 3, budget 3, abb 1, scenario 2, target_lcc 3, profitability 1 + 1 lazy, kpi 2,
     fin_analysis 2) -> 4 queries of headroom (~10%) for the ACL/record-rule lookups of the first read of a
-    model in a transaction. Only the total is pinned (F4); allowances are guidance.
+    model in a transaction. AD-123 (K1) adds one fallback search_read ("last run ever") for each
+    card without a run in the period (+9 in the worst case, 13 cards: ~+1 each), F25 one dedup read
+    on the kpi tile: ceiling 45 -> 54, still constant in the data volume. Only the total is pinned (F4); allowances are guidance.
 
     The budget is a CEILING (fewer queries only logs). The volume fixture is what makes it meaningful: with
     one record per model any implementation is cheap, so the base cost data has many elements/lines/

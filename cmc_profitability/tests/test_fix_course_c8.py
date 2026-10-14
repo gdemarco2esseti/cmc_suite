@@ -147,6 +147,21 @@ class TestFixCourseC8(ProfitCase):
         ])
         self.assertEqual(statements, 2, "one statement per run and dimension")
 
+    def test_f24_statement_linked_to_run_and_refreshed_after_recompute(self):
+        # F24 / punto 13: the statement is tied to its run (profit_run_id) and a recompute never leaves stale figures
+        run = self._run()
+        dc = run.action_cmc_generate_direct_costing(dimension="product")
+        self.assertEqual(dc.profit_run_id, run)
+        revenue = sum(dc.line_ids.mapped("revenue"))
+        run.action_reset_to_draft()
+        self._invoice(self.c2, [(self.p1, 1, 500.0, 0.0)], date(2027, 3, 20), user=self.salesperson_2)
+        run.action_compute()
+        again = run.action_cmc_generate_direct_costing(dimension="product")
+        self.assertEqual(again, dc)
+        self.assertAlmostEqual(sum(dc.line_ids.mapped("revenue")), revenue + 500.0)
+        self.assertAlmostEqual(dc.operating_result, run.operating_profit)
+        self.assertEqual(self.env["cmc.direct.costing"].search_count([("profit_run_id", "=", run.id)]), 1)
+
     # ---- M16 -----------------------------------------------------------------
 
     def test_m16_draft_cost_version_message(self):

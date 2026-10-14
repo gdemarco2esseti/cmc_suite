@@ -1,4 +1,5 @@
 from . import account_analytic_line
+from . import cmc_direct_costing
 from . import cmc_profit_config
 from . import cmc_profit_result
 from . import cmc_profit_run

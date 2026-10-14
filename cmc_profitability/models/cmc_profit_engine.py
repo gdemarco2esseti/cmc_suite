@@ -526,11 +526,7 @@ class CmcProfitRun(models.Model):
         if dimension not in ("product", "customer", "segment"):
             raise UserError(self.env._("Unknown dimension %s.", dimension))
         name = self.env._("%(run)s - %(dimension)s", run=self.name, dimension=self._cmc_dimension_label(dimension))
-        existing = self.env["cmc.direct.costing"].search([
-            ("name", "=", name), ("company_id", "=", self.company_id.id), ("date_from", "=", self.date_from), ("date_to", "=", self.date_to),
-        ], limit=1)
-        if existing:
-            return existing
+        existing = self.env["cmc.direct.costing"].search([("profit_run_id", "=", self.id), ("name", "=", name)], limit=1)
         unassigned = self.env._("Unassigned")
         lines = defaultdict(lambda: defaultdict(float))
         if dimension == "product":
@@ -551,11 +547,17 @@ class CmcProfitRun(models.Model):
                 line["variable_cost"] -= row.variable_cost
                 line["specific_fixed_cost"] -= row.product_sustaining_cost + row.cost_to_serve + row.channel_cost
         specific = sum(line["specific_fixed_cost"] for line in lines.values())
-        return self.env["cmc.direct.costing"].create({
-            "name": name,
-            "company_id": self.company_id.id, "date_from": self.date_from, "date_to": self.date_to, "mode": "evoluto",
+        vals = {
             "common_fixed_cost": self._cmc_round(self.contribution_total - specific - self.operating_profit),
-            "line_ids": [Command.create({"name": name, **vals}) for name, vals in lines.items()],
+            "line_ids": [Command.clear()] + [Command.create({"name": label, **line}) for label, line in lines.items()],
+        }
+        if existing:
+            # why: the run may have been recomputed since the statement was generated: never show stale figures
+            existing.write(vals)
+            return existing
+        return self.env["cmc.direct.costing"].create({
+            "name": name, "profit_run_id": self.id, "company_id": self.company_id.id,
+            "date_from": self.date_from, "date_to": self.date_to, "mode": "evoluto", **vals,
         })
 
     def _cmc_dimension_label(self, dimension):

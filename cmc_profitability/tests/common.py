@@ -220,7 +220,7 @@ class ProfitCase(AccountTestInvoicingCommon):
         cls.receipts = cls._driver("WP09RCV", "transaction")
         # ---- standard unit costs (AD-108: planned rates are inputs of a draft version, then approved)
         cls.version = cls.env["cmc.plan.version"].create({
-            "name": "WP09 standard 2027", "version_type": "standard", "company_id": cls.company.id,
+            "name": "WP09 standard 2027", "version_type": "budget", "company_id": cls.company.id,
             "date_from": date(2027, 1, 1), "date_to": date(2027, 12, 31),
         })
         unit_costs = {cls.obj_p1: (40.0, 60.0), cls.obj_p2: (20.0, 30.0), cls.obj_p3: (20.0, 35.0), cls.obj_p4: (10.0, 30.0)}
@@ -401,7 +401,7 @@ class ProfitCase(AccountTestInvoicingCommon):
         self.p5 = self.env["product.product"].create({"name": "WP09 P5 packaged", "list_price": 10.0, "uom_id": self.env.ref("uom.product_uom_unit").id})
         obj_p5 = self.env["cmc.cost.object"]._cmc_ensure_objects(self.p5, company=self.company)
         version = self.env["cmc.plan.version"].create({
-            "name": "WP09 RN-001 std", "version_type": "standard", "company_id": self.company.id,
+            "name": "WP09 RN-001 std", "version_type": "budget", "company_id": self.company.id,
             "date_from": date(2027, 1, 1), "date_to": date(2027, 12, 31),
         })
         self.env["cmc.rate"]._cmc_publish(version, [

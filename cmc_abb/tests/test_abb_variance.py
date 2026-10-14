@@ -165,7 +165,8 @@ class TestAbbVariance(AbbCase):
         trend = self.env["cmc.abb.variance.run"]._cmc_idle_trend(self.tech, date(2027, 1, 1), date(2027, 12, 31))
         self.assertEqual([(row["month"], row["resource"]) for row in trend],
                          [(date(2027, 1, 1), self.tech), (date(2027, 2, 1), self.tech)])
-        self.assertAlmostEqual(trend[0]["unused_cost"], 5000.0, places=2)
-        self.assertAlmostEqual(trend[0]["unused_percent"], 62.5, places=2)
-        self.assertAlmostEqual(trend[1]["unused_cost"], 3500.0, places=2)
-        self.assertAlmostEqual(trend[1]["unused_percent"], 43.75, places=2)
+        # M12 (C2): unused = budgeted unused (8,000 - 1,760 / 12 x 30), the graph's definition, not budget - assigned
+        self.assertAlmostEqual(trend[0]["unused_cost"], 3600.0, places=2)
+        self.assertAlmostEqual(trend[0]["unused_percent"], 45.0, places=2)
+        self.assertAlmostEqual(trend[1]["unused_cost"], 3600.0, places=2)
+        self.assertAlmostEqual(trend[1]["unused_percent"], 45.0, places=2)

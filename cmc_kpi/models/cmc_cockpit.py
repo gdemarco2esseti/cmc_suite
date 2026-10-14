@@ -1,6 +1,6 @@
 from odoo import api, models
 
-SCORE_FIELDS = ["score", "date"]
+SCORE_FIELDS = ["score", "date", "scorecard_id"]
 
 
 class CmcCockpit(models.TransientModel):
@@ -8,7 +8,7 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_kpi_scores(self, period):
-        """Overall scores (newest first, at most two) of done runs up to the period end; None when unreadable."""
+        """The newest overall score of done runs up to the period end and the one before it of the same scorecard; None when unreadable."""
         def compute():
             Result = self.env["cmc.kpi.scorecard.result"]
             # why: the domain traverses run_id.state, so the run must be readable too
@@ -18,9 +18,13 @@ class CmcCockpit(models.TransientModel):
             # month-dated readings: the running month is not closed yet
             cut = self._cmc_dashboard_closed_months_cut(period)
             upper = [("date", "<", cut.isoformat())] if cut else [("date", "<=", period["date_to"].isoformat())] if period["date_to"] else []
-            rows = Result.search_read(
-                domain + upper,
-                SCORE_FIELDS, limit=2, order="date desc, id desc")
+            order = "date desc, id desc"
+            rows = Result.search_read(domain + upper, SCORE_FIELDS, limit=1, order=order)
+            if rows:
+                # why: another scorecard's score is no baseline (F25)
+                rows += Result.search_read(
+                    domain + upper + [("scorecard_id", "=", rows[0]["scorecard_id"][0]), ("date", "<", rows[0]["date"])],
+                    SCORE_FIELDS, limit=1, order=order)
             # a result before the period end exists or not: only then the tile shows a dash instead of vanishing
             return {"rows": rows, "ever": bool(rows) or bool(Result.search_count(domain, limit=1))}
         return self._cmc_dashboard_memo(period, "kpi.scores", compute)
@@ -33,9 +37,11 @@ class CmcCockpit(models.TransientModel):
             if not self._cmc_dashboard_readable(Value, "cmc.kpi.run"):
                 return None
             domain = [("run_id.state", "=", "done")] + self._cmc_dashboard_company_domain(Value) + self._cmc_dashboard_period_domain(period, closed_months=True)
-            groups = Value._read_group(domain, ["status"], ["__count", "date:max"])
-            return {"counts": {status: count for status, count, _last in groups},
-                    "last": max((last for _s, _c, last in groups), default=None), "domain": domain}
+            # why: a month measured by several runs counts once, with the most recently computed value (F25)
+            latest = Value._read_group(domain, ["kpi_id", "date:month"], ["id:max"])
+            domain = [("id", "in", [value_id for _kpi, _month, value_id in latest])]
+            groups = Value._read_group(domain, ["status"], ["__count"])
+            return {"counts": dict(groups), "last": max((month for _kpi, month, _id in latest), default=None), "domain": domain}
         return self._cmc_dashboard_memo(period, "kpi.values", compute)
 
     @api.model

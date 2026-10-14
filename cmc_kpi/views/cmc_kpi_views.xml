@@ -45,6 +45,7 @@
                         </group>
                         <group string="Target and thresholds">
                             <field name="target_input"/>
+                            <field name="has_target"/>
                             <field name="amber_tolerance_pct"/>
                             <field name="red_tolerance_pct"/>
                         </group>

@@ -3,27 +3,36 @@ from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
 
-# (code, name, measure xmlid or formula, unit, direction, perspective); a "." in the source = measure
-LIBRARY = [
-    ("mrp_produced", _lt("Produced quantity"), "cmc_mrp.cmc_measure_produced_qty", "number", "higher", "internal"),
-    ("mrp_scrapped", _lt("Scrapped quantity"), "cmc_mrp.cmc_measure_scrap_qty", "number", "lower", "internal"),
-    ("mrp_reworked", _lt("Reworked quantity"), "cmc_kpi_mrp.cmc_measure_rework_qty", "number", "lower", "internal"),
-    ("mrp_wo_minutes", _lt("Work order minutes"), "cmc_kpi_mrp.cmc_measure_wo_minutes", "number", "lower", "internal"),
-    ("mrp_value_added", _lt("Value-added minutes"), "cmc_kpi_mrp.cmc_measure_value_added_minutes", "number", "higher", "internal"),
-    ("mrp_lead_minutes", _lt("Manufacturing lead minutes"), "cmc_kpi_mrp.cmc_measure_mo_lead_minutes", "number", "lower", "internal"),
-    ("mrp_routed_lead_minutes", _lt("Routed manufacturing lead minutes"), "cmc_kpi_mrp.cmc_measure_routed_mo_lead_minutes", "number", "lower", "internal"),
-    ("mrp_routed_produced", _lt("Routed produced quantity"), "cmc_kpi_mrp.cmc_measure_routed_produced_qty", "number", "higher", "internal"),
-    ("mrp_mo_done", _lt("Manufacturing orders done"), "cmc_kpi_mrp.cmc_measure_mo_done", "number", "higher", "internal"),
-    ("mrp_first_pass", _lt("First-pass units"), "mrp_produced - mrp_reworked", "number", "higher", "internal"),
-    ("mrp_cycle_time", _lt("Cycle time (min per unit)"), "mrp_wo_minutes / mrp_routed_produced", "number", "lower", "internal"),
-    ("mrp_lead_time", _lt("Manufacturing lead time (days)"), "mrp_lead_minutes / mrp_mo_done / 1440", "days", "lower", "internal"),
-    ("mrp_ppm", _lt("Defective parts per million"), "mrp_scrapped / mrp_produced * 1000000", "number", "lower", "internal"),
-    ("mrp_fpy", _lt("First-pass yield (%)"), "(mrp_first_pass - mrp_reworked - mrp_scrapped) / mrp_first_pass * 100", "percent", "higher", "internal"),
-    ("mrp_mce", _lt("Manufacturing cycle efficiency (%)"), "mrp_value_added / mrp_routed_lead_minutes * 100", "percent", "higher", "internal"),
-    ("delivery_shipments", _lt("Shipments"), "cmc_kpi.cmc_measure_shipments", "number", "higher", "customer"),
-    ("delivery_lead_minutes", _lt("Delivery lead minutes"), "cmc_kpi_mrp.cmc_measure_delivery_lead_minutes", "number", "lower", "customer"),
-    ("delivery_lead_time", _lt("Delivery lead time (days)"), "delivery_lead_minutes / delivery_shipments / 1440", "days", "lower", "customer"),
-]
+# code -> (name, measure xmlid or formula, unit, direction, perspective); a "." in the source = measure
+# why a dict: the Odoo extractor would otherwise export the code following a _lt() call as a translatable term (T13)
+_SPEC = {
+    "mrp_produced": (_lt("Produced quantity"), "cmc_mrp.cmc_measure_produced_qty", "number", "higher", "internal"),
+    "mrp_scrapped": (_lt("Scrapped quantity"), "cmc_mrp.cmc_measure_scrap_qty", "number", "lower", "internal"),
+    "mrp_reworked": (_lt("Reworked quantity"), "cmc_kpi_mrp.cmc_measure_rework_qty", "number", "lower", "internal"),
+    "mrp_wo_minutes": (_lt("Work order minutes"), "cmc_kpi_mrp.cmc_measure_wo_minutes", "number", "lower", "internal"),
+    "mrp_value_added": (_lt("Value-added minutes"), "cmc_kpi_mrp.cmc_measure_value_added_minutes", "number", "higher", "internal"),
+    "mrp_lead_minutes": (_lt("Manufacturing lead minutes"), "cmc_kpi_mrp.cmc_measure_mo_lead_minutes", "number", "lower", "internal"),
+    "mrp_routed_lead_minutes": (_lt("Routed manufacturing lead minutes"), "cmc_kpi_mrp.cmc_measure_routed_mo_lead_minutes", "number", "lower", "internal"),
+    "mrp_routed_produced": (_lt("Routed produced quantity"), "cmc_kpi_mrp.cmc_measure_routed_produced_qty", "number", "higher", "internal"),
+    "mrp_mo_done": (_lt("Manufacturing orders done"), "cmc_kpi_mrp.cmc_measure_mo_done", "number", "higher", "internal"),
+    "mrp_first_pass": (_lt("First-pass units"), "mrp_produced - mrp_reworked", "number", "higher", "internal"),
+    "mrp_cycle_time": (_lt("Cycle time (min per unit)"), "mrp_wo_minutes / mrp_routed_produced", "number", "lower", "internal"),
+    "mrp_lead_time": (_lt("Manufacturing lead time (days)"), "mrp_lead_minutes / mrp_mo_done / 1440", "days", "lower", "internal"),
+    "mrp_ppm": (_lt("Defective parts per million"), "mrp_scrapped / mrp_produced * 1000000", "number", "lower", "internal"),
+    "mrp_fpy": (_lt("First-pass yield (%)"), "(mrp_first_pass - mrp_reworked - mrp_scrapped) / mrp_first_pass * 100", "percent", "higher", "internal"),
+    "mrp_mce": (_lt("Manufacturing cycle efficiency (%)"), "mrp_value_added / mrp_routed_lead_minutes * 100", "percent", "higher", "internal"),
+    "delivery_shipments": (_lt("Shipments"), "cmc_kpi.cmc_measure_shipments", "number", "higher", "customer"),
+    "delivery_lead_minutes": (_lt("Delivery lead minutes"), "cmc_kpi_mrp.cmc_measure_delivery_lead_minutes", "number", "lower", "customer"),
+    "delivery_lead_time": (_lt("Delivery lead time (days)"), "delivery_lead_minutes / delivery_shipments / 1440", "days", "lower", "customer"),
+}
+LIBRARY = [(code, *spec) for code, spec in _SPEC.items()]
+# why: one reworked unit is one unit that failed the first pass (the rework order re-processes failed units, it does not make new ones)
+DESCRIPTIONS = {
+    "mrp_fpy": _lt(
+        "Share of produced units that passed at the first attempt. Assumes that every unit produced by a rework order is a unit that "
+        "failed the first pass: first pass = produced - reworked, minus the scrapped units."
+    ),
+}
 
 
 class CmcKpi(models.Model):
@@ -41,6 +50,8 @@ class CmcKpi(models.Model):
                 continue
             vals = {"code": code, "name": str(name), "company_id": company.id, "unit": unit, "direction": direction,
                     "perspective": perspective, "sequence": 100 + sequence}
+            if code in DESCRIPTIONS:
+                vals["description"] = str(DESCRIPTIONS[code])
             if "." in source:
                 vals.update(source_type="measure", driver_id=self.env.ref(source).id)
             else:

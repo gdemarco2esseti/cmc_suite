@@ -57,6 +57,9 @@ class _Mapper:
         return not self.infos[account_id]["include_initial_balance"] and self.infos[account_id]["account_type"] != "off_balance"
 
     def behavior(self, account_id):
+        # why: a behavior classifies costs; a revenue account classified by mistake stays revenue (M51)
+        if not (self.infos[account_id]["account_type"] or "").startswith("expense"):
+            return False
         code = self.infos[account_id]["code"] or ""
         for rule in self.behavior_rules:
             if rule.general_account_id and rule.general_account_id.id != account_id:
@@ -98,27 +101,26 @@ class CmcFinAnalysis(models.Model):
     year_from = fields.Integer(required=True, default=lambda self: fields.Date.today().year - 2, aggregator=False)
     year_to = fields.Integer(required=True, default=lambda self: fields.Date.today().year, aggregator=False)
     scheme_ids = fields.Many2many("cmc.fin.scheme", default=lambda self: self._default_scheme_ids())
-    excluded_journal_ids = fields.Many2many("account.journal", check_company=True, copy=False, groups="account.group_account_readonly", help="Journals ignored by the general ledger read (e.g. year-end closing).")
+    excluded_journal_ids = fields.Many2many(
+        "account.journal", check_company=True, default=lambda self: self._default_excluded_journal_ids(),
+        help="Journals ignored by the general ledger read (e.g. year-end closing). Preset to the journals flagged as year-end closing.",
+    )
     reduced_mode = fields.Boolean(help="Abbreviated statements: ratios needing detail are flagged not computable.")
     ateco_code = fields.Char(help="Sector (ATECO) of the benchmarks shown next to the ratios.")
+    compute_warning = fields.Text(readonly=True, copy=False, help="Findings of the last computation that do not stop it.")
     value_ids = fields.One2many("cmc.fin.analysis.value", "run_id")
     ratio_value_ids = fields.One2many("cmc.fin.ratio.value", "run_id")
 
     _cmc_input_fields = ("company_id", "year_from", "year_to", "scheme_ids", "excluded_journal_ids", "reduced_mode", "ateco_code")
     _cmc_result_fields = ("value_ids", "ratio_value_ids")
+    _cmc_output_fields = ("compute_warning",)
 
     def _default_scheme_ids(self):
         company_domain = Domain("company_id", "=", False) | Domain("company_id", "parent_of", self.env.company.id)
         return self.env["cmc.fin.scheme"].search(Domain("active", "=", True) & company_domain)
 
-    def copy(self, default=None):
-        copies = super().copy(default)
-        if not (default and "excluded_journal_ids" in default):
-            # why sudo: the field is accounting-gated, so the standard copy cannot read it for a CMC user (hence copy=False) and the
-            # duplicate would re-include the year-end closing journals; only the ids are carried over
-            for run, copied in zip(self.sudo(), copies.sudo()):
-                copied.excluded_journal_ids = run.excluded_journal_ids
-        return copies
+    def _default_excluded_journal_ids(self):
+        return self.env["account.journal"].search([("company_id", "=", self.env.company.id), ("cmc_year_end_closing", "=", True)])
 
     @api.constrains("year_from", "year_to")
     def _check_years(self):
@@ -139,8 +141,9 @@ class CmcFinAnalysis(models.Model):
         self._fin_check_names(schemes, ratios)
         breaks = self._fin_breaks(years)
         balances = self._fin_balances(years)
-        mapper = _Mapper(self, schemes, {acc for accounts, _source in balances.values() for acc in accounts})
         overrides = self._fin_overrides(schemes, years)
+        override_accounts = {override.account_id.id for rows in overrides.values() for override in rows}
+        mapper = _Mapper(self, schemes, {acc for accounts, _source in balances.values() for acc in accounts} | override_accounts)
         benchmarks = self._fin_benchmarks(years)
         value_vals, ratio_vals = [], []
         prev = {}
@@ -170,8 +173,8 @@ class CmcFinAnalysis(models.Model):
                 value_vals.append({
                     "run_id": self.id, "company_id": company.id, "year": year, "scheme_id": scheme.id, "line_id": line.id,
                     "code": line.code, "sequence": line.sequence, "value": value, "source": source,
-                    "common_size_pct": value / base * 100 if base else 0.0,
-                    "yoy_computable": computable, "yoy_pct": (value - before) / before * 100 if computable else 0.0,
+                    "common_size_pct": value / base * 100 if base else 0.0, "common_size_computable": bool(base),
+                    "yoy_computable": computable, "yoy_pct": (value - before) / abs(before) * 100 if computable else 0.0,
                     "comparability_break": line.code in breaks.get(year, ()),
                 })
             prev = {line.code: value for _scheme, line, value in entries}
@@ -179,6 +182,8 @@ class CmcFinAnalysis(models.Model):
         # why sudo: results are written by the engine only, under the run sentinel of action_compute
         self.env["cmc.fin.analysis.value"].sudo().create(value_vals)
         self.env["cmc.fin.ratio.value"].sudo().create(ratio_vals)
+        warnings = self._fin_warnings(schemes, years, balances, overrides, mapper) + self._fin_history_gaps(balances)
+        self.compute_warning = "\n".join(warnings) or False
 
     def _fin_ratios(self):
         company_domain = Domain("company_id", "=", False) | Domain("company_id", "parent_of", self.company_id.id)
@@ -186,7 +191,8 @@ class CmcFinAnalysis(models.Model):
 
     def _fin_check_codes(self, schemes, ratios, inputs):
         counts = Counter(line.code for scheme in schemes for line in scheme.line_ids) + Counter(ratios.mapped("code"))
-        counts += Counter(code for year_inputs in inputs.values() for code in year_inputs)
+        # why: the same input typed for several years is one code
+        counts += Counter({code for year_inputs in inputs.values() for code in year_inputs})
         duplicates = sorted(code for code, count in counts.items() if count > 1)
         if duplicates:
             raise UserError(self.env._("These codes are defined more than once: %s", ", ".join(duplicates)))
@@ -209,6 +215,44 @@ class CmcFinAnalysis(models.Model):
             if strict and missing:
                 raise UserError(self.env._("%(label)s needs lines of schemes not selected in the run: %(names)s", label=label, names=", ".join(missing)))
 
+    def _fin_warnings(self, schemes, years, balances, overrides, mapper):
+        """Findings that do not stop the computation: a closed P&L (F29) and ignored choices (M45)."""
+        warnings = []
+        for year in years:
+            accounts, source = balances[year]
+            if source == "gl" and any(map(mapper.is_balance_sheet, accounts)) and not any(map(mapper.is_income_statement, accounts)):
+                warnings.append(self.env._("%s: the income statement is at zero but the balance sheet is not (year-end closing entry not excluded?).", year))
+        types = {scheme.id: scheme.scheme_type for scheme in schemes}
+        for (scheme_id, year), rows in sorted(overrides.items(), key=lambda item: item[0][1]):
+            accounts = balances[year][0]
+            fits = mapper.is_balance_sheet if types[scheme_id] == "balance_sheet" else mapper.is_income_statement
+            for override in rows:
+                acc, code = override.account_id.id, mapper.infos[override.account_id.id]["code"]
+                if not fits(acc):
+                    warnings.append(self.env._("%(year)s: the choice on account %(code)s is ignored, it is outside the type of the scheme.", year=year, code=code))
+                elif acc not in accounts:
+                    warnings.append(self.env._("%(year)s: the choice on account %(code)s is ignored, the account has no balance that year.", year=year, code=code))
+        return warnings
+
+    def _fin_rounding(self):
+        # why sudo: the company rounding is no user data; it spares the per-user currency rule lookup, whose cache state would make the query count of a computation vary
+        return self.company_id.sudo().currency_id.rounding
+
+    def _fin_history_gaps(self, balances):
+        """M46: the imported history replaces the GL of its year; accounts with a GL balance the history lacks are named."""
+        years = [year for year, (_accounts, source) in balances.items() if source == "history"]
+        if not years:
+            return []
+        company, rounding = self.company_id, self._fin_rounding()
+        Account, excluded, warnings = self.env["account.account"].sudo().with_company(company), self.excluded_journal_ids, []
+        for year in years:
+            gl = self.env["account.move.line"]._cmc_gl_balances_at(company, self._fin_balance_date(year), excluded)
+            missing = [acc.id for acc, bal in gl.items() if acc.id not in balances[year][0] and not float_is_zero(bal, precision_rounding=rounding)]
+            if missing:
+                codes = ", ".join(sorted(Account.browse(missing).mapped("code")))
+                warnings.append(self.env._("%(year)s: the imported history does not cover the accounts with a general ledger balance: %(codes)s.", year=year, codes=codes))
+        return warnings
+
     def _fin_balance_date(self, year):
         # why sudo: with account_accountant the fiscal-year lookup needs accounting rights a CMC user lacks
         company = self.company_id.sudo()
@@ -219,15 +263,14 @@ class CmcFinAnalysis(models.Model):
 
     def _fin_balances(self, years):
         """{year: ({account_id: balance}, source)}: imported history wins over the GL (AD-116)."""
-        company = self.company_id
-        rounding = company.currency_id.rounding
+        company, rounding = self.company_id, self._fin_rounding()
         history = defaultdict(dict)
         for year, account, balance in self.env["cmc.fin.history"]._read_group(
             [("company_id", "=", company.id), ("year", "in", years)], ["year", "account_id"], ["balance:sum"]
         ):
             history[year][account.id] = balance
         Line = self.env["account.move.line"]
-        excluded = self.sudo().excluded_journal_ids  # why sudo: only the ids are used, and CMC users have no accounting rights on journals
+        excluded = self.excluded_journal_ids
         balances = {}
         for year in years:
             if year in history:
@@ -329,10 +372,11 @@ class CmcFinAnalysis(models.Model):
         self.ensure_one()
         values = defaultdict(lambda: defaultdict(dict))  # code -> field -> {year: x}
         years = set()
-        for row in self.env["cmc.fin.analysis.value"].search_read([("run_id", "=", self.id)], ["code", "year", "value", "common_size_pct", "comparability_break"]):
+        for row in self.env["cmc.fin.analysis.value"].search_read([("run_id", "=", self.id)], ["code", "year", "value", "common_size_pct", "common_size_computable", "comparability_break"]):
             years.add(row["year"])
             values[row["code"]]["values"][row["year"]] = row["value"]
-            values[row["code"]]["common_size"][row["year"]] = row["common_size_pct"]
+            if row["common_size_computable"]:
+                values[row["code"]]["common_size"][row["year"]] = row["common_size_pct"]
             if row["comparability_break"]:
                 values[row["code"]]["breaks"][row["year"]] = True
         schemes = [{
@@ -347,13 +391,15 @@ class CmcFinAnalysis(models.Model):
         by_ratio = defaultdict(dict)
         for row in rows:
             years.add(row["year"])
-            by_ratio[row["ratio_id"][0]][row["year"]] = {
-                "value": row["value"], "status": row["status"], "benchmark": row["benchmark"] if row["has_benchmark"] else None,
-            }
+            by_ratio[row["ratio_id"][0]][row["year"]] = {"value": row["value"], "status": row["status"], "benchmark": row["benchmark"] if row["has_benchmark"] else None}
         Ratio = self.env["cmc.fin.ratio"]
         labels = dict(Ratio._fields["area"]._description_selection(self.env))
         by_area = defaultdict(list)
         for ratio in Ratio.browse(by_ratio).sorted(lambda ratio: (ratio.sequence, ratio.id)):
+            percent = ratio.unit == "percent"
+            for cell in by_ratio[ratio.id].values():
+                cell["display"] = format_figure(self.env, cell["value"], percent)
+                cell["benchmark_display"] = None if cell["benchmark"] is None else format_figure(self.env, cell["benchmark"], percent)
             by_area[ratio.area].append({"code": ratio.code, "name": ratio.name, "unit": ratio.unit, "values": by_ratio[ratio.id]})
         ratios = [{"area": area, "area_label": label, "rows": by_area[area]} for area, label in labels.items() if by_area[area]]
         return {"years": sorted(years), "schemes": schemes, "ratios": ratios}
@@ -376,6 +422,7 @@ class CmcFinAnalysisValue(models.Model):
     value = fields.Float(aggregator="sum")
     source = fields.Selection([("gl", "General ledger"), ("history", "Imported history")])
     common_size_pct = fields.Float(aggregator="avg")
+    common_size_computable = fields.Boolean(help="False when the scheme has no base line or the base is zero that year (the percentage is then 0, not real).")
     yoy_pct = fields.Float(aggregator="avg")
     yoy_computable = fields.Boolean()
     comparability_break = fields.Boolean(help="A valuation-criteria change makes this year, and its YoY, not comparable.")
@@ -397,7 +444,7 @@ class CmcFinRatioValue(models.Model):
     unit = fields.Selection(related="ratio_id.unit")
     threshold_op = fields.Selection(related="ratio_id.threshold_op")
     threshold = fields.Float(related="ratio_id.threshold", aggregator=False)
-    value = fields.Float(aggregator=False)
+    value = fields.Float(aggregator="avg")
     status = fields.Selection([("ok", "OK"), ("alert", "Alert"), ("not_computable", "Not computable")])
     benchmark = fields.Float()
     has_benchmark = fields.Boolean()

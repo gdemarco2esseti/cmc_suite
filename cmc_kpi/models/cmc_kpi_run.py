@@ -97,8 +97,8 @@ class CmcKpiRun(models.Model):
 
     @api.model
     def _cmc_kpi_evaluators(self):
-        """Engines register here (``super()`` + their key): ``callable(run, kpis, month) -> {kpi.id: float | None}``."""
-        return {"cmc_rate": _eval_cmc_rate}
+        """Engines register here (``super()`` + their key): ``{"name", "evaluate": callable(run, kpis, month) -> {kpi.id: float | None}, "required": KPI field names}``."""
+        return {"cmc_rate": {"name": self.env._("Center rate"), "evaluate": _eval_cmc_rate, "required": ("center_id", "driver_id")}}
 
     # ---- compute --------------------------------------------------------
 
@@ -231,7 +231,7 @@ class CmcKpiRun(models.Model):
         evaluators = self._cmc_kpi_evaluators()
         for key, group in hooks.grouped("hook_key").items():
             for month in months:
-                values.update({(kpi_id, month): value for kpi_id, value in evaluators[key](self, group, month).items()})
+                values.update({(kpi_id, month): value for kpi_id, value in evaluators[key]["evaluate"](self, group, month).items()})
         return values, no_data
 
     def _cmc_measure_values(self, kpis, months):
@@ -318,20 +318,8 @@ class CmcKpiRun(models.Model):
         targets = self.env["cmc.kpi.target"].search([("version_id", "=", self.version_id.id), ("kpi_id", "in", kpis.ids), ("date", "in", months)])
         return {(target.kpi_id.id, target.date): target.target_value for target in targets}
 
-    def _cmc_previous_values(self, kpis, months):
-        """Latest computed value of the month before each month, from other runs (one grouped read)."""
-        previous = sorted({month_start(month - timedelta(days=1)) for month in months})
-        Value = self.env["cmc.kpi.value"]
-        groups = Value._read_group(
-            [("run_id", "!=", self.id), ("company_id", "=", self.company_id.id), ("computable", "=", True),
-             ("kpi_id", "in", kpis.ids), ("date", "in", previous)],
-            ["kpi_id", "date:month"], ["id:max"],
-        )
-        return {(row.kpi_id.id, row.date): row.value for row in Value.browse([group[2] for group in groups])}
-
     def _cmc_rows(self, ordered, children, formula_names, months, sources, no_data=frozenset()):
         targets = self._cmc_targets(ordered, months)
-        others = self._cmc_previous_values(ordered, months)
         rows = {}
         for month in months:
             current, empty_codes = {}, set()
@@ -354,31 +342,34 @@ class CmcKpiRun(models.Model):
                 if inputs_empty:
                     reason = self.env._("No data for %s", ", ".join(sorted(formula_names[kpi.id])))
                 if kpi.source_type == "cascade":
-                    target, source, direction = CASCADE_TARGET, "static", "higher"
+                    target = (CASCADE_TARGET, "static", "higher", True)
                 elif (kpi.id, month) in targets:
-                    target, source, direction = targets[kpi.id, month], "version", kpi.direction
+                    target = (targets[kpi.id, month], "version", kpi.direction, True)
                 else:
-                    target, source, direction = kpi.target_value, "static", kpi.direction
+                    target = (kpi.target_value, "static", kpi.direction, kpi.has_target)
+                # why: the trend reads this run only; an older run's month may be a stale snapshot (M80)
                 before = rows.get((kpi.id, previous_month))
-                before = before["value"] if before and before["computable"] else others.get((kpi.id, previous_month))
-                rows[kpi.id, month] = self._cmc_row(kpi, month, value, (target, source, direction), before, reason, empty)
+                before = before["value"] if before and before["computable"] else None
+                rows[kpi.id, month] = self._cmc_row(kpi, month, value, target, before, reason, empty)
         return rows
 
     def _cmc_row(self, kpi, month, value, target, before, reason, empty=False):
-        target, source, direction = target
+        target, source, direction, has_target = target
         vals = {
             "run_id": self.id, "company_id": self.company_id.id, "kpi_id": kpi.id, "code": kpi.code, "perspective": kpi.perspective,
             "responsibility_id": kpi.responsibility_id.id, "date": month, "value": value or 0.0, "computable": value is not None, "reason": reason,
             "target": target, "target_source": source, "gap_pct": 0.0, "status": "none", "score": 0.0,
             "previous_value": 0.0, "trend_delta": 0.0, "trend": "none",
         }
-        # why: a formula returning a real 0 against a 0 target (0 ppm) is on target; its inputs already carry the no_data
-        if empty or (value is not None and not value and not target and kpi.source_type != "formula"):
+        if empty:
             return vals | {"computable": False, "status": "no_data", "reason": reason or self.env._("No data for the month")}
         if value is None:
             return vals
-        gap, status, score = _measure(kpi, value, target, direction)
-        vals |= {"gap_pct": gap, "status": status, "score": score}
+        if has_target:
+            gap, status, score = _measure(kpi, value, target, direction)
+            vals |= {"gap_pct": gap, "status": status, "score": score}
+        else:
+            vals["status"] = "no_target"
         if before is not None:
             delta = value - before
             better = delta if direction == "higher" else -delta
@@ -408,7 +399,7 @@ class CmcKpiRun(models.Model):
             return None
 
     def _cmc_cascade_value(self, kids, rows, month):
-        weighted = [(kid.cascade_weight, rows[kid.id, month]["score"]) for kid in kids if rows[kid.id, month]["computable"]]
+        weighted = [(kid.cascade_weight, rows[kid.id, month]["score"]) for kid in kids if self._cmc_is_scored(rows[kid.id, month])]
         total = sum(weight for weight, _score in weighted)
         return sum(weight * score for weight, score in weighted) / total if total else None
 
@@ -422,7 +413,7 @@ class CmcKpiRun(models.Model):
                 for perspective, weight in weights.items():
                     scored = [
                         (line.weight, rows[line.kpi_id.id, month]["score"]) for line in lines.get(perspective, ())
-                        if (line.kpi_id.id, month) in rows and rows[line.kpi_id.id, month]["computable"]
+                        if (line.kpi_id.id, month) in rows and self._cmc_is_scored(rows[line.kpi_id.id, month])
                     ]
                     score = self._cmc_weighted(scored)
                     results.append(self._cmc_scorecard_row(scorecard, month, perspective, weight, score))
@@ -431,6 +422,10 @@ class CmcKpiRun(models.Model):
                         overall[1] += weight
                 results.append(self._cmc_scorecard_row(scorecard, month, False, 100.0, overall[0] / overall[1] if overall[1] else None))
         return results
+
+    @api.model
+    def _cmc_is_scored(self, row):
+        return row["computable"] and row["status"] != "no_target"
 
     @api.model
     def _cmc_weighted(self, scored):
@@ -475,11 +470,14 @@ class CmcKpiRun(models.Model):
         month = month_start(month or self.date_to)
         rank = {key: index for index, (key, _label) in enumerate(PERSPECTIVES)}
         labels = dict(PERSPECTIVES)
-        values = self.env["cmc.kpi.value"].search([("run_id", "=", self.id), ("date", "=", month)])
+        Value = self.env["cmc.kpi.value"]
+        # why: the pack prints the labels the user reads, never the technical codes (F26)
+        status_labels, trend_labels = (dict(Value._fields[name]._description_selection(self.env)) for name in ("status", "trend"))
+        values = Value.search([("run_id", "=", self.id), ("date", "=", month)])
         kpis = [{
             "kpi": row.kpi_id, "value": row.value, "computable": row.computable, "target": row.target,
             "value_display": row.value_display, "target_display": row.target_display,
-            "status": row.status, "trend": row.trend, "score": row.score,
+            "status": row.status, "status_label": status_labels[row.status], "trend": row.trend, "trend_label": trend_labels[row.trend], "score": row.score,
         } for row in values.sorted(lambda row: (rank[row.perspective], row.kpi_id.sequence, row.code))]
         results = self.env["cmc.kpi.scorecard.result"].search([("run_id", "=", self.id), ("date", "=", month)])
         scorecards = []
@@ -496,6 +494,7 @@ class CmcKpiRun(models.Model):
         bva = self.env["cmc.kpi.run.bva"].search([("run_id", "=", self.id), ("date", "=", month)])
         ratios = self.env["cmc.kpi.run.ratio"].search([("run_id", "=", self.id), ("year", "=", month.year)])
         # why: the pack prints percent ratios like the screens (RN-008); a company ratio overrides the shared one
+        ratio_labels = dict(self.env["cmc.kpi.run.ratio"]._fields["status"]._description_selection(self.env))
         ratio_units = {
             ratio.code: ratio.unit for ratio in self.env["cmc.fin.ratio"].search(
                 [("code", "in", ratios.mapped("code")), ("company_id", "in", [False, self.company_id.id])],
@@ -505,7 +504,7 @@ class CmcKpiRun(models.Model):
             "month": month, "kpis": kpis, "scorecards": scorecards,
             "bva": [{"center_id": row.center_id} | {key: row[key] for key in BVA_KEYS} for row in bva],
             "ratios": [{
-                "code": row.code, "name": row.name, "value": row.value, "status": row.status,
+                "code": row.code, "name": row.name, "value": row.value, "status": row.status, "status_label": ratio_labels.get(row.status, ""),
                 "value_display": format_figure(self.env, row.value, ratio_units.get(row.code) == "percent"),
             } for row in ratios],
         }

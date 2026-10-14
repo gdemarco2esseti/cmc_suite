@@ -16,7 +16,7 @@
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.external_layout">
                     <t t-set="data" t-value="doc._cmc_pack_data()"/>
-                    <t t-set="light" t-value="{'green': 'text-bg-success', 'amber': 'text-bg-warning', 'red': 'text-bg-danger', 'none': 'text-bg-secondary', 'ok': 'text-bg-success', 'alert': 'text-bg-danger', 'not_computable': 'text-bg-secondary', 'no_data': 'text-bg-secondary'}"/>
+                    <t t-set="light" t-value="{'green': 'text-bg-success', 'amber': 'text-bg-warning', 'red': 'text-bg-danger', 'none': 'text-bg-secondary', 'ok': 'text-bg-success', 'alert': 'text-bg-danger', 'not_computable': 'text-bg-secondary', 'no_data': 'text-bg-secondary', 'no_target': 'text-bg-secondary'}"/>
                     <div class="page">
                         <h2>Management Pack: <span t-field="doc.name"/></h2>
                         <p><span t-out="data['month']" t-options='{"widget": "date", "format": "MMMM yyyy"}'/></p>
@@ -41,8 +41,8 @@
                                             <t t-else="">n.c.</t>
                                         </td>
                                         <td class="text-end"><t t-out="row['target_display']"/></td>
-                                        <td><span t-att-class="'badge ' + light[row['status']]" t-out="row['status']"/></td>
-                                        <td><t t-out="row['trend']"/></td>
+                                        <td><span t-att-class="'badge ' + light[row['status']]" t-out="row['status_label']"/></td>
+                                        <td><t t-out="row['trend_label']"/></td>
                                     </tr>
                                 </t>
                             </tbody>
@@ -114,7 +114,7 @@
                                             <t t-if="row['status'] != 'not_computable'" t-out="row['value_display']"/>
                                             <t t-else="">n.c.</t>
                                         </td>
-                                        <td><span t-att-class="'badge ' + light[row['status']]" t-out="row['status']"/></td>
+                                        <td><span t-att-class="'badge ' + light[row['status']]" t-out="row['status_label']"/></td>
                                     </tr>
                                 </tbody>
                             </table>

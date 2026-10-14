@@ -18,7 +18,7 @@
                 <field name="gap_pct" invisible="not computable"/>
                 <field name="status" widget="badge"
                        decoration-success="status == 'green'" decoration-warning="status == 'amber'"
-                       decoration-danger="status == 'red'" decoration-muted="status in ('none', 'no_data')"/>
+                       decoration-danger="status == 'red'" decoration-muted="status in ('none', 'no_data', 'no_target')"/>
                 <field name="score" invisible="not computable" optional="show"/>
                 <field name="trend" widget="badge"
                        decoration-success="trend == 'improving'" decoration-danger="trend == 'worsening'"
@@ -47,7 +47,6 @@
         <field name="model">cmc.kpi.value</field>
         <field name="arch" type="xml">
             <pivot>
-                <field name="perspective" type="row"/>
                 <field name="kpi_id" type="row"/>
                 <field name="date" interval="month" type="col"/>
                 <field name="value" type="measure"/>
@@ -67,6 +66,7 @@
                 <filter name="red" string="Off target" domain="[('status', '=', 'red')]"/>
                 <filter name="amber" string="Attention" domain="[('status', '=', 'amber')]"/>
                 <filter name="no_data" string="No data" domain="[('status', '=', 'no_data')]"/>
+                <filter name="no_target" string="Target missing" domain="[('status', '=', 'no_target')]"/>
                 <filter name="not_computable" string="Not computable" domain="[('computable', '=', False)]"/>
                 <group>
                     <filter name="group_perspective" string="Perspective" context="{'group_by': 'perspective'}"/>
@@ -154,7 +154,7 @@
                                     <field name="target_display"/>
                                     <field name="status" widget="badge"
                                            decoration-success="status == 'green'" decoration-warning="status == 'amber'"
-                                           decoration-danger="status == 'red'" decoration-muted="status in ('none', 'no_data')"/>
+                                           decoration-danger="status == 'red'" decoration-muted="status in ('none', 'no_data', 'no_target')"/>
                                     <field name="trend" widget="badge"
                                            decoration-success="trend == 'improving'" decoration-danger="trend == 'worsening'"
                                            decoration-muted="trend in ('stable', 'none')"/>

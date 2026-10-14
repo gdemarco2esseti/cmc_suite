@@ -1131,7 +1131,7 @@
             <field name="code">liq_residual_pct</field>
             <field name="name">Residual liquidity on generated (%)</field>
             <field name="line_type">formula</field>
-            <field name="formula">liq_residual/liq_generated*100</field>
+            <field name="formula">liq_residual/liq_generated</field>
             <field name="sign">1</field>
         </record>
 </odoo>

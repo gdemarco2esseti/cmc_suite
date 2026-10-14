@@ -4,7 +4,7 @@ CONTRACT (binding for the developer)
 ====================================
 FX-018: every list / form / kanban view of the module showing a calendar-year Integer (``year``, ``year_from``,
   ``year_to`` of the ``cmc.fin.*`` models) sets ``options="{'enable_formatting': false}"`` ("2026", not "2.026");
-  ``cmc.fin.ratio.value`` ``value`` and ``threshold`` have no aggregator (no group sum of ratios / thresholds).
+  ``cmc.fin.ratio.value`` ``value`` averages (M48) and ``threshold`` has no aggregator (no group sum of ratios / thresholds).
 FX-017: the callable selection ``cmc.fin.mapping.rule.account_type`` returns the translated labels of
   ``account.account.account_type``.
 FX-019: a CMC user WITHOUT accounting groups opens an existing ``cmc.fin.analysis`` (``excluded_journal_ids`` filled
@@ -69,7 +69,8 @@ class TestFinStressFixes(TransactionCase):
     def test_fx018_ratio_values_and_thresholds_not_summed(self):
         # FX-018: grouped by area the ratio values must not show the sum of ratios and thresholds
         fields = self.env["cmc.fin.ratio.value"].fields_get(["value", "threshold"], ["aggregator"])
-        self.assertFalse(fields["value"].get("aggregator"), fields)
+        # M48: one value per (ratio, year), so the pivot shows it through avg (never a sum of ratios)
+        self.assertEqual(fields["value"].get("aggregator"), "avg", fields)
         self.assertFalse(fields["threshold"].get("aggregator"), fields)
 
     def test_fx017_mapping_rule_account_type_translated(self):
@@ -101,7 +102,8 @@ class TestFinFormNonAccountant(FinAnalysisCommon):
 
     def test_fx019_fixture_user_has_no_accounting_rights(self):
         # guard: the user is a pure CMC user, otherwise the test below proves nothing
-        self.assertFalse(self.env["account.journal"].with_user(self.cmc_user).has_access("read"))
+        # F29: the CMC user reads journals (to exclude the year-end closing one), never journal entries
+        self.assertFalse(self.env["account.move"].with_user(self.cmc_user).has_access("read"))
 
     def test_fx019_cmc_user_opens_analysis_form(self):
         # FX-019: get_views + web_read of the form as the web client does, no AccessError on the journals
@@ -129,7 +131,8 @@ class TestFinCopyNonAccountant(FinAnalysisCommon):
 
     def test_rn005_fixture_user_has_no_accounting_rights(self):
         # guard: a pure CMC user, and the original really excludes journals
-        self.assertFalse(self.env["account.journal"].with_user(self.cmc_user).has_access("read"))
+        # F29: the CMC user reads journals (to exclude the year-end closing one), never journal entries
+        self.assertFalse(self.env["account.move"].with_user(self.cmc_user).has_access("read"))
         self.assertEqual(self.run_record.sudo().excluded_journal_ids, self.journals)
 
     def test_rn005_cmc_user_copies_analysis(self):

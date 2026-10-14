@@ -20,14 +20,14 @@ class CmcKpiValue(models.Model):
     perspective = fields.Selection(related="kpi_id.perspective", store=True)
     responsibility_id = fields.Many2one(related="kpi_id.responsibility_id", store=True, index=True)
     date = fields.Date(string="Month", required=True, index=True)
-    value = fields.Float(aggregator="avg", digits=(16, 4))
+    value = fields.Float(aggregator=False, digits=(16, 4))
     computable = fields.Boolean()
     reason = fields.Char(help="Why the value is not computable; empty when it is.")
     target = fields.Float(aggregator="avg", digits=(16, 4))
     target_source = fields.Selection([("version", "Plan version"), ("static", "KPI")])
     gap_pct = fields.Float(string="Gap %", aggregator="avg")
     status = fields.Selection(
-        [("green", "On target"), ("amber", "Attention"), ("red", "Off target"), ("none", "Not computable"), ("no_data", "No data")],
+        [("green", "On target"), ("amber", "Attention"), ("red", "Off target"), ("none", "Not computable"), ("no_data", "No data"), ("no_target", "Target missing")],
         default="none",
     )
     score = fields.Float(aggregator="avg")

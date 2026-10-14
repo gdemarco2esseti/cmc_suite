@@ -7,6 +7,9 @@ import statistics
 from datetime import timedelta
 
 from odoo.tools import float_round, formatLang
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 
 def largest_remainder(total, raw, rounding):
@@ -22,7 +25,7 @@ def largest_remainder(total, raw, rounding):
         i = 0
         while float_round(residual, precision_rounding=rounding) != 0:
             if i > max_iter:
-                raise ValueError("largest_remainder did not converge")
+                raise ValueError(_lt("largest_remainder did not converge"))
             k = order[i % len(order)]
             rounded[k] = float_round(rounded[k] + step, precision_rounding=rounding)
             residual = float_round(residual - step, precision_rounding=rounding)
@@ -55,13 +58,29 @@ def month_end(day):
 def month_range(date_from, date_to):
     """First day of every calendar month touched by the span, both ends inclusive."""
     if date_to < date_from:
-        raise ValueError("date_to is before date_from")
+        raise ValueError(_lt("date_to is before date_from"))
     months = []
     month = month_start(date_from)
     while month <= date_to:
         months.append(month)
         month = month_start(month_end(month) + timedelta(days=1))
     return months
+
+
+def is_whole_months(date_from, date_to):
+    return date_from == month_start(date_from) and date_to == month_end(date_to)
+
+
+def prorate(amount, source, target, base="days"):
+    """Share of `amount` (defined on `source`) falling in `target`; (from, to) pairs, bounds included."""
+    if source[1] < source[0]:
+        raise ValueError(_lt("The source period ends before it starts."))
+    start, end = max(source[0], target[0]), min(source[1], target[1])
+    if end < start:
+        return 0.0
+    if base == "months":
+        return amount * len(month_range(start, end)) / len(month_range(*source))
+    return amount * ((end - start).days + 1) / ((source[1] - source[0]).days + 1)
 
 
 def phase_by_month(total, date_from, date_to, rounding, weights=None):
@@ -71,7 +90,7 @@ def phase_by_month(total, date_from, date_to, rounding, weights=None):
     months = month_range(date_from, date_to)
     month_weights = {m: 1 if weights is None else weights.get(m.month, 0) for m in months}
     if not sum(month_weights.values()):
-        raise ValueError("the weights of the span sum to zero")
+        raise ValueError(_lt("the weights of the span sum to zero"))
     return spread(total, month_weights, rounding)
 
 
@@ -79,11 +98,11 @@ def high_low(points):
     """(K, v) of C = K + v*Q through the points with the lowest and highest Q."""
     points = list(points)
     if len(points) < 2:
-        raise ValueError("at least two points are needed")
+        raise ValueError(_lt("at least two points are needed"))
     low = min(points, key=lambda p: p[0])
     high = max(points, key=lambda p: p[0])
     if high[0] == low[0]:
-        raise ValueError("the quantities are all equal")
+        raise ValueError(_lt("the quantities are all equal"))
     v = (high[1] - low[1]) / (high[0] - low[0])
     return low[1] - v * low[0], v
 
@@ -92,13 +111,13 @@ def ols_fit(points):
     """(K, v, r2) of the least squares line C = K + v*Q; r2 is 1.0 on a flat cost."""
     points = list(points)
     if len(points) < 2:
-        raise ValueError("at least two points are needed")
+        raise ValueError(_lt("at least two points are needed"))
     n = len(points)
     mean_q = sum(q for q, _c in points) / n
     mean_c = sum(c for _q, c in points) / n
     sxx = sum((q - mean_q) ** 2 for q, _c in points)
     if not sxx:
-        raise ValueError("the quantities are all equal")
+        raise ValueError(_lt("the quantities are all equal"))
     sxy = sum((q - mean_q) * (c - mean_c) for q, c in points)
     syy = sum((c - mean_c) ** 2 for _q, c in points)
     v = sxy / sxx
@@ -117,7 +136,7 @@ class MultipleIrrError(ValueError):
 def irr(flows, precision=1e-9):
     """Rate (fraction) with npv = 0, by bisection. ValueError when there is none to find."""
     if not (any(f > 0 for f in flows) and any(f < 0 for f in flows)):
-        raise ValueError("The flows do not change sign: no IRR")
+        raise ValueError(_lt("The flows do not change sign: no IRR"))
     signs = [f > 0 for f in flows if f]
     if sum(a != b for a, b in zip(signs, signs[1:], strict=False)) > 1:
         raise MultipleIrrError("The flows change sign more than once: multiple IRR")
@@ -126,7 +145,7 @@ def irr(flows, precision=1e-9):
     while npv_low * npv(high, flows) > 0:
         high *= 2
         if high > 1e6:
-            raise ValueError("No IRR found")
+            raise ValueError(_lt("No IRR found"))
     for _i in range(200):
         mid = (low + high) / 2
         npv_mid = npv(mid, flows)
@@ -174,9 +193,14 @@ def equivalent_units(method, completed, ending_units, ending_pct, beginning_unit
     """Equivalent units of ONE cost element (percentages 0..100). Weighted average merges the beginning WIP;
     FIFO subtracts the work it already carries (V = P + alpha Rsf - beta Rsi)."""
     if method not in ("weighted_average", "fifo"):
-        raise ValueError("unknown method %s" % method)
+        raise ValueError(_lt("Unknown method %s.", method))
     units = completed + ending_units * ending_pct / 100.0 + spoiled_units * spoiled_pct / 100.0
-    return units - beginning_units * beginning_pct / 100.0 if method == "fifo" else units
+    if method != "fifo":
+        return units
+    units -= beginning_units * beginning_pct / 100.0
+    if units < -1e-9:
+        raise ValueError(_lt("FIFO equivalent units are negative: the beginning work in process exceeds the work of the period."))
+    return units
 
 
 def spoilage_split(spoiled_units, good_units, normal_pct):
@@ -191,7 +215,7 @@ def process_cost_report(method, units, elements, rounding=None):
     spoiled = units["normal_spoiled"] + units["abnormal_spoiled"]
     accounted = units["completed"] + units["ending"] + spoiled
     if abs(units["beginning"] + units["started"] - accounted) > 1e-6:
-        raise ValueError("units to account for differ from units accounted for")
+        raise ValueError(_lt("units to account for differ from units accounted for"))
     result = {"elements": {}, "cost_to_account": 0.0, "transferred": 0.0, "ending": 0.0, "abnormal": 0.0, "normal_spoilage": 0.0}
     for key, element in elements.items():
         eu = equivalent_units(
@@ -201,7 +225,7 @@ def process_cost_report(method, units, elements, rounding=None):
         basis = to_account if method == "weighted_average" else element["period_cost"]
         if abs(eu) < 1e-9:
             if abs(basis) > 1e-9:
-                raise ValueError("element %s has cost but no equivalent units" % key)
+                raise ValueError(_lt("Element %s has cost but no equivalent units.", key))
             cost_per_eu = 0.0
         else:
             cost_per_eu = basis / eu
@@ -220,13 +244,13 @@ def process_cost_report(method, units, elements, rounding=None):
 
 
 def simple_payback(one_time_cost, annual_saving):
-    """Years to recover the investment; 0.0 when there is no saving to recover it with."""
-    return one_time_cost / annual_saving if annual_saving > 0 else 0.0
+    """Years to recover the investment; None when there is no saving to recover it with."""
+    return one_time_cost / annual_saving if annual_saving > 0 else None
 
 
 def _check_three_points(o, m, p):
     if not o <= m <= p:
-        raise ValueError("Three-point estimate needs optimistic <= most likely <= pessimistic")
+        raise ValueError(_lt("Three-point estimate needs optimistic <= most likely <= pessimistic"))
 
 
 def pert_estimate(o, m, p):
@@ -251,7 +275,7 @@ def pert_total(estimates, z=2.0):
 def emv(probability, impact):
     """Expected monetary value; `probability` is a fraction, a negative impact is an opportunity."""
     if not 0 <= probability <= 1:
-        raise ValueError("A probability lies between 0 and 1")
+        raise ValueError(_lt("A probability lies between 0 and 1"))
     return probability * impact
 
 
@@ -304,21 +328,21 @@ _DISTRIBUTION_KEYS = {"normal": ("mean", "stdev"), "triangular": ("low", "mode",
 def _check_distribution(distribution, params):
     keys = _DISTRIBUTION_KEYS.get(distribution)
     if keys is None:
-        raise ValueError("Unknown distribution %s." % distribution)
+        raise ValueError(_lt("Unknown distribution %s.", distribution))
     p = [params[key] for key in keys]
     if distribution == "normal" and p[1] < 0:
-        raise ValueError("The standard deviation cannot be negative.")
+        raise ValueError(_lt("The standard deviation cannot be negative."))
     if distribution == "triangular" and not (p[0] <= p[1] <= p[2] and p[0] < p[2]):
-        raise ValueError("A triangular distribution needs low <= mode <= high and low < high.")
+        raise ValueError(_lt("A triangular distribution needs low <= mode <= high and low < high."))
     if distribution == "uniform" and p[0] >= p[1]:
-        raise ValueError("A uniform distribution needs low < high.")
+        raise ValueError(_lt("A uniform distribution needs low < high."))
     return p
 
 
 def inverse_cdf(distribution, params, p):
     values = _check_distribution(distribution, params)
     if not 0.0 <= p <= 1.0:
-        raise ValueError("A probability lies in [0, 1].")
+        raise ValueError(_lt("A probability lies in [0, 1]."))
     if distribution == "normal":
         mean, stdev = values
         # why: inv_cdf is undefined at 0 and 1 and for a zero deviation (a constant)
@@ -334,7 +358,7 @@ def inverse_cdf(distribution, params, p):
 def draw(distribution, params, n, rng, lhs=False):
     _check_distribution(distribution, params)
     if n < 1:
-        raise ValueError("At least one sample is needed.")
+        raise ValueError(_lt("At least one sample is needed."))
     if lhs:
         # one sample in each of the n equal-probability strata, in shuffled order
         probabilities = [(i + rng.random()) / n for i in range(n)]
@@ -346,9 +370,9 @@ def draw(distribution, params, n, rng, lhs=False):
 
 def percentile(values, q):
     if not values:
-        raise ValueError("No values.")
+        raise ValueError(_lt("No values."))
     if not 0 <= q <= 100:
-        raise ValueError("A percentile lies in [0, 100].")
+        raise ValueError(_lt("A percentile lies in [0, 100]."))
     ordered = sorted(values)
     position = (len(ordered) - 1) * q / 100
     low = int(position)
@@ -372,7 +396,7 @@ def ranks(values):
 
 def spearman(xs, ys):
     if len(xs) != len(ys) or len(xs) < 2:
-        raise ValueError("Two series of the same length, at least 2 points.")
+        raise ValueError(_lt("Two series of the same length, at least 2 points."))
     rx, ry = ranks(list(xs)), ranks(list(ys))
     mx, my = statistics.fmean(rx), statistics.fmean(ry)
     sxx = sum((a - mx) ** 2 for a in rx)
@@ -385,7 +409,7 @@ def spearman(xs, ys):
 
 def histogram(values, bins):
     if bins < 1 or not values:
-        raise ValueError("At least one bin and one value.")
+        raise ValueError(_lt("At least one bin and one value."))
     low, high = min(values), max(values)
     if low == high:
         return [(low, high, len(values))]

@@ -94,7 +94,8 @@ class AccountAnalyticAccount(models.Model):
         keeps the lines whose element is (True) or is not (False) controllable;
         a line without element is not controllable. `extra_domain` narrows the lines."""
         Line = self.env["account.analytic.line"]
-        base = Domain("cmc_excluded", "=", False) & (extra_domain or Domain.TRUE)
+        # AD-124: the one cost base (a positive unclassified line is revenue, not a cost reduction)
+        base = Domain(Line._cmc_cost_base_domain()) & (extra_domain or Domain.TRUE)
         if company:
             # why sudo: a certified figure must not depend on who presses
             # Compute (timesheet rules show a user only their own lines); the

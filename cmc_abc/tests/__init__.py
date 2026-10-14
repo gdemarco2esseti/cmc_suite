@@ -20,3 +20,4 @@ from . import test_abm_performance
 from . import test_abm_two_plans
 from . import test_fx004_prefill_guard
 from . import test_dashboard
+from . import test_fix_course_b2_holder

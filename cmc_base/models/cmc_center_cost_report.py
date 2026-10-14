@@ -1,4 +1,5 @@
 from odoo import fields, models, tools
+from odoo.fields import Domain
 from odoo.tools import SQL
 
 from .cmc_utils import month_end
@@ -24,16 +25,25 @@ class CmcCenterCostReport(models.Model):
     def _query(self):
         # one aggregated branch per ROOT plan column: the center sits in the column of its plan
         plans = self.env["account.analytic.plan"].sudo().search([("parent_id", "=", False)])
+        # why: the cost base is the ORM domain (cmc_account overrides it), the SQL only aggregates its lines
+        Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)
         booked = SQL(" UNION ALL ").join(
             SQL(
-                """SELECT l.company_id, l.%(col)s AS center_id, l.cmc_cost_element_id AS element_id,
-                          date_trunc('month', l.date)::date AS date, -SUM(l.amount) AS cost
-                     FROM account_analytic_line l
-                    WHERE l.cmc_excluded IS NOT TRUE AND l.%(col)s IS NOT NULL
+                """SELECT l.company_id, l.center_id, l.element_id, date_trunc('month', l.date)::date AS date, -SUM(l.amount) AS cost
+                     FROM (%(lines)s) l
                     GROUP BY 1, 2, 3, 4""",
-                col=SQL.identifier(plan._column_name()),
+                lines=Line._search(
+                    Domain(Line._cmc_cost_base_domain())
+                    & (Domain(f"{col}.cmc_center_type", "!=", False) | Domain(f"{col}.cmc_is_period", "=", True))
+                ).select(
+                    SQL.identifier("account_analytic_line", "company_id"),
+                    SQL("%s AS center_id", SQL.identifier("account_analytic_line", col)),
+                    SQL("%s AS element_id", SQL.identifier("account_analytic_line", "cmc_cost_element_id")),
+                    SQL.identifier("account_analytic_line", "date"),
+                    SQL.identifier("account_analytic_line", "amount"),
+                ),
             )
-            for plan in plans
+            for col in (plan._column_name() for plan in plans)
         )
         return SQL(
             """WITH RECURSIVE booked AS (%(booked)s),

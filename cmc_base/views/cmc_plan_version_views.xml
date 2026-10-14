@@ -60,6 +60,20 @@
                                 </list>
                             </field>
                         </page>
+                        <page name="rates" string="Rate list">
+                            <field name="rate_ids" readonly="state == 'done'"
+                                   context="{'default_origin_model': 'cmc.plan.version'}">
+                                <list editable="bottom">
+                                    <field name="holder_ref"/>
+                                    <field name="driver_id"/>
+                                    <field name="component"/>
+                                    <field name="cost_element_id"/>
+                                    <field name="date"/>
+                                    <field name="value"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>

@@ -4,7 +4,11 @@ from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from odoo.tools.translate import LazyTranslate
+
 from .cmc_run_mixin import CMC_RUN_STATE
+
+_lt = LazyTranslate(__name__)
 
 # why a sentinel: the context travels over RPC, so a plain True under
 # ``cmc_auto_classify`` could be forged by any client. An ``object()`` cannot be
@@ -170,12 +174,12 @@ class AccountAnalyticLine(models.Model):
     @api.model
     def _selection_cost_object(self):
         candidates = [
-            ("product.product", "Product"),
-            ("product.template", "Product Variant Template"),
-            ("sale.order.line", "Sale Line"),
-            ("project.project", "Project / Commessa"),
-            ("account.analytic.account", "Cost Center"),
-            ("res.partner", "Customer"),
+            ("product.product", _lt("Product")),
+            ("product.template", _lt("Product Template")),
+            ("sale.order.line", _lt("Sale Line")),
+            ("project.project", _lt("Project / Commessa")),
+            ("account.analytic.account", _lt("Cost Center")),
+            ("res.partner", _lt("Customer")),
         ]
         return [(model, label) for model, label in candidates if model in self.env]
 

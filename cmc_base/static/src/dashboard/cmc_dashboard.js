@@ -27,6 +27,11 @@ const CARD_STATUS = {
     empty: { label: _t("No computation"), icon: "fa-circle-o", cls: "text-bg-light border" },
 };
 
+const CARD_SCOPE = {
+    out_of_period: { label: _t("Outside the period"), icon: "fa-calendar-times-o" },
+    unlinked: { label: _t("Not tied to the period"), icon: "fa-unlink" },
+};
+
 const SEVERITY = {
     danger: { label: _t("Critical"), icon: "fa-times-circle text-danger" },
     warning: { label: _t("Warning"), icon: "fa-exclamation-triangle text-warning" },
@@ -128,6 +133,10 @@ export class CmcDashboard extends Component {
 
     cardsOf(area) {
         return this.state.data.cards.filter((card) => card.area === area.key);
+    }
+
+    cardScope(card) {
+        return CARD_SCOPE[card.scope];
     }
 
     cardStatus(card) {

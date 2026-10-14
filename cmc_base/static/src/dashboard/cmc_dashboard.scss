@@ -20,6 +20,10 @@
         background-color: var(--bs-body-bg);
     }
 
+    .o_cmc_dash_card_dim .card-body {
+        opacity: 0.65;
+    }
+
     .o_cmc_dash_card_link:hover {
         background-color: var(--bs-tertiary-bg);
     }

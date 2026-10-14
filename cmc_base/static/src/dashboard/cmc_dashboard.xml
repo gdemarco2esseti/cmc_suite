@@ -130,9 +130,10 @@
                             <div class="row g-3 mb-4">
                                 <t t-foreach="cardsOf(area)" t-as="card" t-key="card.key">
                                     <t t-set="st" t-value="cardStatus(card)"/>
+                                    <t t-set="scope" t-value="cardScope(card)"/>
                                     <div class="col-12 col-md-6 col-xl-3">
                                         <div class="card o_cmc_dash_card h-100" t-att-data-card="card.key"
-                                             t-att-class="{'o_cmc_dash_card_link': card.action}">
+                                             t-att-class="{'o_cmc_dash_card_link': card.action, 'o_cmc_dash_card_dim': card.scope === 'out_of_period'}">
                                             <div class="card-body">
                                                 <div class="d-flex flex-wrap align-items-start gap-2 mb-2">
                                                     <button t-if="card.action and card.status !== 'empty'" type="button"
@@ -143,6 +144,9 @@
                                                     <span t-attf-class="badge {{ st.cls }} text-nowrap flex-shrink-0">
                                                         <i t-attf-class="fa {{ st.icon }} me-1" aria-hidden="true"/><t t-esc="st.label"/>
                                                     </span>
+                                                </div>
+                                                <div t-if="scope" class="o_cmc_dash_scope small text-muted mb-2">
+                                                    <i t-attf-class="fa {{ scope.icon }} me-1" aria-hidden="true"/><t t-esc="scope.label"/>
                                                 </div>
                                                 <t t-if="card.status === 'empty'">
                                                     <p class="small text-muted mb-2" t-esc="card.subtitle"/>

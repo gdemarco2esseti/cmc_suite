@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_is_zero
 
@@ -41,6 +41,15 @@ class CmcAllocation(models.Model):
 
     _cmc_input_fields = ("company_id", "source_account_id", "driver_id", "amount", "date", "element_id", "behavior", "line_ids")
     _cmc_result_fields = ("posted_line_ids",)
+
+    @api.constrains("amount")
+    def _check_amount_positive(self):
+        if any(alloc.amount <= 0 for alloc in self):
+            raise ValidationError(self.env._("The amount to allocate must be greater than zero."))
+
+    @api.constrains("source_account_id", "line_ids")
+    def _check_targets_not_source(self):
+        self.line_ids._cmc_check_not_source()
 
     @api.constrains("amount", "line_ids")
     def _check_allocation_base(self):
@@ -96,11 +105,6 @@ class CmcAllocation(models.Model):
             for center, amount in postings
         ])
 
-    def unlink(self):
-        if self.filtered(lambda alloc: alloc.state == "done"):
-            raise UserError(self.env._("A computed allocation cannot be deleted: reset it to draft first."))
-        return super().unlink()
-
     @api.model
     def _cmc_allocated_share(self, company, date_from, date_to):
         """Share of the indirect cost of the span that is spread by convention (guardrail 10%)."""
@@ -108,7 +112,7 @@ class CmcAllocation(models.Model):
         # why sudo: aggregates of the whole company, whatever the lines' rules show the caller
         Line = self.env["account.analytic.line"].sudo()
         overhead = Line._cmc_cost_read_group(
-            Domain("company_id", "=", company.id) & Domain("cmc_excluded", "=", False)
+            Domain("company_id", "=", company.id) & Domain(Line._cmc_cost_base_domain())
             & Domain("cmc_directness", "=", "indirect") & Line._cmc_relocation_domain(include=False)
             & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
         )[0][0]
@@ -152,6 +156,15 @@ class CmcAllocationLine(models.Model):
         "CHECK(quantity >= 0)",
         "A driver quantity cannot be negative: it would invert the allocation.",
     )
+
+    @api.constrains("target_account_id", "allocation_id")
+    def _check_target_not_source(self):
+        self._cmc_check_not_source()
+
+    def _cmc_check_not_source(self):
+        # why: spreading a center's cost onto itself nets out silently
+        if any(line.target_account_id == line.allocation_id.source_account_id for line in self):
+            raise ValidationError(self.env._("An allocation cannot target its own common cost center."))
 
     @api.depends(
         "quantity",

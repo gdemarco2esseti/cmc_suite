@@ -328,6 +328,42 @@ class CmcCockpit(models.TransientModel):
         return rows[0] if rows else None
 
     @api.model
+    def _cmc_dashboard_period_run(self, period, Model, fields, date_fields=("date_from", "date_to"), domain=None):
+        """The computation a card shows (AD-123): the last done one intersecting the period, else the last one.
+
+        Returns the row plus `scope` (period / out_of_period / unlinked), None without any computed row.
+        Figures and alerts are computed only for scope == "period"."""
+        def compute():
+            base = list(domain or []) + self._cmc_dashboard_company_domain(Model)
+            if "state" in Model._fields:
+                base.append(("state", "=", "done"))
+            names = tuple(date_fields or ())
+            # why: the ORM cannot order by a dotted path, so those (and undated artefacts) order by id
+            plain = [name for name in names if "." not in name]
+            read = list(dict.fromkeys([*fields, *plain]))
+            order = "id desc" if not names or len(plain) < len(names) else "%s desc, id desc" % names[-1]
+            if not names:
+                row = Model.search_read(base, read, limit=1, order=order)
+                return {**row[0], "scope": "unlinked"} if row else None
+            if period["kind"] == "all":
+                rows, scope = Model.search_read(base, read, limit=1, order=order), "period"
+            else:
+                pfrom, pto = period["date_from"].isoformat(), period["date_to"].isoformat()
+                if len(names) == 1:
+                    inside = [(names[0], ">=", pfrom), (names[0], "<=", pto)]
+                else:
+                    inside = [(names[0], "<=", pto), (names[-1], ">=", pfrom)]
+                rows, scope = Model.search_read(base + inside, read, limit=1, order=order), "period"
+                if not rows:
+                    rows, scope = Model.search_read(base, read, limit=1, order=order), "out_of_period"
+            if rows and plain and len(plain) == len(names) and not any(rows[0][name] for name in plain):
+                scope = "unlinked"
+            return {**rows[0], "scope": scope} if rows else None
+        row = self._cmc_dashboard_memo(
+            period, ("period_run", Model._name, repr(domain), repr(tuple(fields)), repr(date_fields)), compute)
+        return dict(row) if row else None
+
+    @api.model
     def _cmc_dashboard_in_period(self, date_from, date_to, period):
         if period["kind"] == "all":
             return True
@@ -339,9 +375,12 @@ class CmcCockpit(models.TransientModel):
     @api.model
     def _cmc_dashboard_run_status(self, run_date_to, period):
         run_date_to = fields.Date.to_date(run_date_to)
-        if period["kind"] == "all" or not run_date_to or run_date_to >= period["date_to"]:
+        if period["kind"] == "all" or not run_date_to:
             return "up_to_date"
-        return "outdated"
+        # why: in the running period the last closed month is the reference, a run cannot cover a month not over yet
+        cut = self._cmc_dashboard_closed_months_cut(period)
+        reference = cut - relativedelta(days=1) if cut else period["date_to"]
+        return "up_to_date" if run_date_to >= reference else "outdated"
 
     @api.model
     def _cmc_dashboard_money(self, amount, short=False):
@@ -389,23 +428,30 @@ class CmcCockpit(models.TransientModel):
         return [by_slot[slot] for slot in KPI_SLOTS if slot in by_slot]
 
     @api.model
-    def _cmc_dashboard_card(self, key, area, sequence, title, run, period, figures, action, date_to=None, date_from=None):
+    def _cmc_dashboard_card(self, key, area, sequence, title, run, period, figures, action, date_to=None, date_from=None,
+                            scope=None):
         card = {"key": key, "area": area, "sequence": sequence, "title": str(title), "subtitle": "",
                 "status": "empty", "run_date_from": None, "run_date_to": None, "in_period": False,
-                "figures": [], "action": action, "domain": []}
+                "scope": None, "figures": [], "action": action, "domain": []}
         if not run:
             card["subtitle"] = self.env._("No computation yet. Create the first one to see results here.")
             return card
         date_from = fields.Date.to_date(date_from or run.get("date_from"))
         date_to = fields.Date.to_date(date_to or run.get("date_to"))
-        parts = [run.get("name"), date_to and format_date(self.env, date_to)]
+        if scope is None:
+            # undated artefacts (no date at all) are never "out of period"
+            in_period = self._cmc_dashboard_in_period(date_from, date_to, period) if (date_from or date_to) else True
+            scope = "period" if in_period else "out_of_period"
+        note = {"out_of_period": self.env._("Outside the selected period"),
+                "unlinked": self.env._("Not tied to the period")}.get(scope)
+        parts = [run.get("name"), date_to and format_date(self.env, date_to), note]
         card.update(
             subtitle=" · ".join(p for p in parts if p),
             status=self._cmc_dashboard_run_status(date_to, period),
             run_date_from=date_from and date_from.isoformat(),
             run_date_to=date_to and date_to.isoformat(),
-            # undated artefacts (no date at all) are never "out of period"
-            in_period=self._cmc_dashboard_in_period(date_from, date_to, period) if (date_from or date_to) else True,
+            in_period=scope != "out_of_period",
+            scope=scope,
             figures=figures,
         )
         return card
@@ -533,7 +579,8 @@ class CmcCockpit(models.TransientModel):
             self._cmc_dashboard_figure("base.capacity.fixed", self.env._("Fixed cost"), cap["fixed"], "monetary"),
         ]
         run = {"name": self.env._("%s analyses", cap["count"]), "date_from": cap["date_from"], "date_to": cap["date_to"]}
-        return [self._cmc_dashboard_card(*args, run, period, figures, "cmc_base.action_cmc_capacity")]
+        return [self._cmc_dashboard_card(
+            *args, run, period, figures, "cmc_base.action_cmc_capacity", scope="period" if cap["in_period"] else "out_of_period")]
 
     @api.model
     def _cmc_dashboard_base_closing(self, period):
@@ -542,12 +589,15 @@ class CmcCockpit(models.TransientModel):
             Run, Line = self.env["cmc.closing.run"], self.env["cmc.closing.line"]
             if not self._cmc_dashboard_readable(Run, Line):
                 return None
-            run = self._cmc_dashboard_latest_run(Run, ["name", "date_from", "date_to"], "date_to desc, id desc")
+            run = self._cmc_dashboard_period_run(period, Run, ["name", "date_from", "date_to"])
             distributed = residual = 0.0
             if run:
-                distributed, residual = Line._read_group(
-                    [("run_id", "=", run["id"])], [], ["cost_distributed:sum", "cost_residual:sum"])[0]
-            return {"run": run, "distributed": distributed or 0.0, "residual": residual or 0.0}
+                # why: the residual of a final center is its total cost by construction, not an unallocated cost
+                for center_type, dist, resid in Line._read_group(
+                        [("run_id", "=", run["id"])], ["center_type"], ["cost_distributed:sum", "cost_residual:sum"]):
+                    distributed += dist or 0.0
+                    residual += 0.0 if center_type == "final" else resid or 0.0
+            return {"run": run, "distributed": distributed, "residual": residual}
         return self._cmc_dashboard_memo(period, "base.closing", compute)
 
     @api.model
@@ -561,7 +611,8 @@ class CmcCockpit(models.TransientModel):
         ]
         return [self._cmc_dashboard_card(
             "base.closing", "recording", 10, self.env._("Period closing"), closing["run"], period, figures,
-            "cmc_base.action_cmc_closing_run")]
+            "cmc_base.action_cmc_closing_run",
+            scope=closing["run"] and closing["run"]["scope"])]
 
     @api.model
     def _cmc_dashboard_base_unclassified_alert(self, period):
@@ -583,7 +634,7 @@ class CmcCockpit(models.TransientModel):
     @api.model
     def _cmc_dashboard_base_residual_alert(self, period):
         closing = self._cmc_dashboard_base_closing(period)
-        if not closing or not closing["run"]:
+        if not closing or not closing["run"] or closing["run"]["scope"] != "period":
             return []
         residual = closing["residual"]
         if float_is_zero(residual, precision_rounding=self.env.company.currency_id.rounding):
@@ -601,17 +652,11 @@ class CmcCockpit(models.TransientModel):
             return []  # a company that never closes is not nagged
         prev_month = fields.Date.context_today(self) - relativedelta(months=1)
         month_end = date_utils.end_of(prev_month, "month").isoformat()
-        # the latest done closing decides; a query is needed only for a closing that starts after the month end
-        run = closing["run"]
-        date_to, date_from = fields.Date.to_date(run["date_to"]), fields.Date.to_date(run["date_from"])
-        end = date_utils.end_of(prev_month, "month")
-        if date_to >= end and date_from <= end:
+        # why a query: the closing shown is the one of the period, which may not be the latest of the company
+        Run = self.env["cmc.closing.run"]
+        if Run.search_count(self._cmc_dashboard_company_domain(Run) + [
+                ("state", "=", "done"), ("date_from", "<=", month_end), ("date_to", ">=", month_end)], limit=1):
             return []
-        if date_to > end:
-            Run = self.env["cmc.closing.run"]
-            if Run.search_count(self._cmc_dashboard_company_domain(Run) + [
-                    ("state", "=", "done"), ("date_from", "<=", month_end), ("date_to", ">=", month_end)], limit=1):
-                return []
         month = format_date(self.env, prev_month, date_format="LLLL yyyy")
         return [self._cmc_dashboard_alert(
             "base.closing_missing", "info", self.env._("%s closing not run", month), 1,

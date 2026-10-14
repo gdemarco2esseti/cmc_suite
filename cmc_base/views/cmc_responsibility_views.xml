@@ -104,6 +104,7 @@
                                decoration-danger="result &lt; 0"/>
                         <field name="invested_capital" optional="show"/>
                         <field name="roi" widget="percentage" optional="show"/>
+                        <field name="capital_warning" optional="show"/>
                         <field name="currency_id" column_invisible="1"/>
                     </list>
                 </field>

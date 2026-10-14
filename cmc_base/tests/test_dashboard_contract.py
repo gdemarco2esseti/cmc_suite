@@ -125,9 +125,12 @@ class DashboardCase(TransactionCase):
     def _classified(self, cost, day, element=None, center=None):
         return self._line(cost, day, element=element or self.el_mat, center=center)
 
-    def _closing(self, date_from, date_to, done=True, company=None, residual=(), distributed=0.0):
+    def _closing(self, date_from, date_to, done=True, company=None, residual=(), distributed=0.0,
+                 center_type="intermediate"):
         """A closing run of the real model; results are written as the engine does (sentinel context),
-        `done` forced the same way (computing a closing here would need a whole center network)."""
+        `done` forced the same way (computing a closing here would need a whole center network).
+        F01: the lines carry the frozen `center_type` as Compute writes it; the residual of a final center is
+        its total cost, not an anomaly, so the fixture residuals sit on a center to close."""
         company = company or self.company
         run = self.env["cmc.closing.run"].create(
             {"date_from": date_from, "date_to": date_to, "method": "direct", "company_id": company.id}
@@ -140,6 +143,7 @@ class DashboardCase(TransactionCase):
                 {
                     "run_id": run.id,
                     "center_id": target.id,
+                    "center_type": center_type,
                     "cost_distributed": distributed if idx == 0 else 0.0,
                     "cost_residual": amount,
                 }
@@ -612,7 +616,9 @@ class TestDashboardCurrentPeriodCap(DashboardCase):
         period = self._p("year", "2026-10-13")
         cockpit = self._cockpit()
         self.assertEqual(cockpit._cmc_dashboard_run_status(date(2026, 10, 13), period), "up_to_date")
-        self.assertEqual(cockpit._cmc_dashboard_run_status(date(2026, 9, 30), period), "outdated")
+        # F02 (deliberate change): the reference is the end of the last closed month, not today
+        self.assertEqual(cockpit._cmc_dashboard_run_status(date(2026, 9, 30), period), "up_to_date")
+        self.assertEqual(cockpit._cmc_dashboard_run_status(date(2026, 8, 31), period), "outdated")
 
 
 # ======================================================================================================== alerts

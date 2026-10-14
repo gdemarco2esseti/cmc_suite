@@ -39,3 +39,5 @@ from . import test_stress_rilancio
 from . import test_menu_tabs
 from . import test_dashboard_contract
 from . import test_dashboard_tour
+from . import test_fix_course_b1
+from . import test_run_output_contract

@@ -67,6 +67,14 @@ class CmcRunMixin(models.AbstractModel):
         return super().write(vals)
 
     def unlink(self):
+        computed = self.filtered(lambda run: run.state == "done")
+        if computed:
+            raise UserError(
+                self.env._(
+                    "Run %(runs)s is computed. Reset it to draft before deleting it.",
+                    runs=", ".join(computed.mapped("display_name")),
+                )
+            )
         self._cmc_check_no_dependents()
         self._cmc_release_published(rates=True)
         return super().unlink()
@@ -160,12 +168,7 @@ class CmcRunMixin(models.AbstractModel):
         origins._cmc_lock_rows()
         draft = origins.filtered(lambda origin: origin.state != "done")
         if draft:
-            raise UserError(
-                self.env._(
-                    "%(origins)s is not computed: a computed run can only read computed sources.",
-                    origins=", ".join(draft.mapped("display_name")),
-                )
-            )
+            raise UserError(draft._cmc_not_computed_message())
         Usage = self.env["cmc.run.usage"].sudo()
         known = {
             (u.consumer_id, u.origin_model, u.origin_id)
@@ -183,6 +186,13 @@ class CmcRunMixin(models.AbstractModel):
             for origin in origins
             if (run.id, origin._name, origin.id) not in known
         ])
+
+    def _cmc_not_computed_message(self):
+        """Message for draft sources read by a computed run (a version overrides the wording)."""
+        return self.env._(
+            "%(origins)s is not computed: a computed run can only read computed sources.",
+            origins=", ".join(self.mapped("display_name")),
+        )
 
     def _cmc_release_published(self, rates):
         """Drop what these runs registered as consumers (usages) and, when

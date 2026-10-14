@@ -18,7 +18,8 @@ TABS = [
     ("cmc_base.menu_cmc_cockpit", 1, "cmc_base.group_cmc_user"),
     ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_user"),
     ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_tab_planning", 30, "cmc_base.group_cmc_user"),
+    # F15: open to the Responsible (group_cmc_user implies it)
+    ("cmc_base.menu_cmc_tab_planning", 30, "cmc_base.group_cmc_responsible"),
     ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_user"),
     ("cmc_base.menu_cmc_responsibility", 50, "cmc_base.group_cmc_responsible"),
     ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_user"),
@@ -118,8 +119,12 @@ ANCESTOR = {
 
 # Reachable actions per role, pinned from the menu tree BEFORE the reorganisation
 # (db with every cmc_* module installed, computed through load_menus on 2026-10-13).
-# Responsible-only: Budget vs Actual is NOT reachable today (its parent Operations is user-only): kept as is.
+# F15 (fix pre-course, deliberate change): the "Budget & Scenarios" tab opens to group_cmc_responsible, so the
+# Responsible reaches Budget vs Actual (its menu already names the group) and the group-less Budget Lines menu,
+# whose model he reads; the other children keep their groups / ACL and stay hidden.
 ACTIONS_RESPONSIBLE = {
+    "cmc_budget.action_cmc_budget_bva",
+    "cmc_budget.action_cmc_budget_line",
     "cmc_base.action_cmc_center_cost_report",
     "cmc_base.action_cmc_responsibility_center",
     "cmc_base.action_cmc_responsibility_summary",

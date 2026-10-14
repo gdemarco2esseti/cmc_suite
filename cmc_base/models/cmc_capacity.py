@@ -179,7 +179,10 @@ class CmcCapacityAnalysis(models.Model):
         """Refresh derived figures from the underlying analytic lines."""
         self.invalidate_recordset(
             ["fixed_cost", "fixed_cost_coefficient", "imputed_fixed_cost",
-             "unused_capacity_cost", "utilization_rate"]
+             "unused_capacity_cost", "utilization_rate", "total_cost",
+             "coefficient_theoretical", "coefficient_practical", "coefficient_normal",
+             "coefficient_budget", "coefficient_actual"]
         )
         self._compute_capacity()
+        self._compute_levels()
         return True

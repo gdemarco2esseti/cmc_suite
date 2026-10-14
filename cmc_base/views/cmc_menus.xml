@@ -27,8 +27,11 @@
     <menuitem id="menu_cmc_tab_planning"
               name="Budget &amp; Scenarios"
               parent="menu_cmc_root"
-              sequence="30"
-              groups="cmc_base.group_cmc_user"/>
+              sequence="30"/>
+    <!-- F15: menuitem groups only ADD on update; replace the old user-only group on existing databases -->
+    <record id="menu_cmc_tab_planning" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('cmc_base.group_cmc_responsible')])]"/>
+    </record>
     <menuitem id="menu_cmc_tab_decision"
               name="Analysis &amp; Decisions"
               parent="menu_cmc_root"

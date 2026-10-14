@@ -52,8 +52,10 @@
                     <group>
                         <group string="Inputs">
                             <field name="scenario_id" readonly="state == 'done'"/>
-                            <field name="baseline_id" readonly="state == 'done'"/>
+                            <field name="baseline_id"/>
                             <field name="evaluator_key" readonly="state == 'done'"/>
+                            <field name="evaluator_param_ref" readonly="state == 'done'" required="evaluator_needs_param" invisible="not evaluator_needs_param"/>
+                            <field name="evaluator_needs_param" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
@@ -221,7 +223,9 @@
             <form string="Simulation">
                 <header>
                     <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_rerun_without_dominant" type="object" string="Re-run without Dominant Inputs" invisible="state == 'draft'"/>
+                    <button name="action_cmc_add_uncertain_inputs" type="object" string="Add uncertain inputs" invisible="state == 'done'"/>
+                    <button name="action_rerun_without_dominant" type="object" string="Re-run without Dominant Inputs" invisible="state == 'draft' or not rerun_possible"/>
+                    <field name="rerun_possible" invisible="1"/>
                     <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -239,12 +243,14 @@
                         <group string="Inputs">
                             <field name="version_id" readonly="state == 'done'"/>
                             <field name="evaluator_key" readonly="state == 'done'"/>
+                            <field name="evaluator_param_ref" readonly="state == 'done'" required="evaluator_needs_param" invisible="not evaluator_needs_param"/>
+                            <field name="evaluator_needs_param" invisible="1"/>
                             <field name="trials" readonly="state == 'done'"/>
                             <field name="seed" readonly="state == 'done'"/>
                             <field name="sampling" readonly="state == 'done'"/>
                             <field name="swing_pct" readonly="state == 'done'"/>
-                            <field name="significance_threshold" readonly="state == 'done'"/>
-                            <field name="dominant_threshold" readonly="state == 'done'"/>
+                            <field name="significance_threshold" string="Significant if |ρ| ≥ threshold (not a statistical test)" readonly="state == 'done'"/>
+                            <field name="dominant_threshold" string="Dominant if |ρ| ≥ threshold (not a statistical test)" readonly="state == 'done'"/>
                             <field name="bin_count" readonly="state == 'done'"/>
                             <field name="parent_simulation_id" invisible="not parent_simulation_id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
@@ -267,7 +273,7 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
-                                    <field name="input_path"/>
+                                    <field name="input_path" column_invisible="1"/>
                                     <field name="distribution"/>
                                     <field name="mean" readonly="distribution != 'normal'"/>
                                     <field name="stdev" readonly="distribution != 'normal'"/>
@@ -358,6 +364,8 @@
                             <field name="version_id" readonly="state == 'done'"/>
                             <field name="child_version_ids" widget="many2many_tags" readonly="state == 'done'"/>
                             <field name="evaluator_key" readonly="state == 'done'"/>
+                            <field name="evaluator_param_ref" readonly="state == 'done'" required="evaluator_needs_param" invisible="not evaluator_needs_param"/>
+                            <field name="evaluator_needs_param" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
@@ -386,4 +394,26 @@
     </record>
     <menuitem id="menu_cmc_scenario_consolidation" name="Consolidation" parent="menu_cmc_sec_scenario"
               action="action_cmc_scenario_consolidation" sequence="30"/>
+
+    <record id="view_cmc_scenario_input_wizard_form" model="ir.ui.view">
+        <field name="name">cmc.scenario.input.wizard.form</field>
+        <field name="model">cmc.scenario.input.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Uncertain Inputs">
+                <field name="simulation_id" invisible="1"/>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="selected"/>
+                        <field name="label"/>
+                        <field name="base_value"/>
+                        <field name="input_path" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Add" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
 </odoo>

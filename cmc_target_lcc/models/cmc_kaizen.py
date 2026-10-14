@@ -38,6 +38,11 @@ class CmcKaizenTarget(models.Model):
     _cmc_result_fields = ("line_ids",)
     _cmc_output_fields = ("base_unit_cost", "target_unit_cost", "target_total", "achieved_pct", "variance", "target_met")
 
+    @api.constrains("reduction_pct")
+    def _check_reduction_pct(self):
+        if any(not 0 <= kaizen.reduction_pct <= 100 for kaizen in self):
+            raise ValidationError(self.env._("The reduction must be between 0% and 100%."))
+
     @api.constrains("basis", "product_id", "unit_driver_id", "base_date", "date_from", "date_to")
     def _check_unit_basis(self):
         for kaizen in self.filtered(lambda k: k.basis == "unit"):
@@ -63,6 +68,8 @@ class CmcKaizenTarget(models.Model):
         currency = self.currency_id
         base_month = month_start(self.base_date)
         months = month_range(self.date_from, self.date_to)
+        if base_month >= months[0]:
+            raise UserError(self.env._("The base month must come before the tracked months."))
         obj = self.env["cmc.cost.object"]._cmc_ensure_objects(self.product_id, company=self.company_id)
         rates = self._tlc_rates({(obj._name, obj.id, self.unit_driver_id.id, month) for month in [base_month, *months]})
         base_rate = rates.get((obj._name, obj.id, self.unit_driver_id.id, base_month))
@@ -80,9 +87,11 @@ class CmcKaizenTarget(models.Model):
                     "achieved_pct": round((base - actual) / base * 100, 2) if base else 0.0,
                     "variance": currency.round(target - actual), "met": actual <= target,
                 })
+        if not vals_list:
+            raise UserError(self.env._("No actual unit cost published for %(product)s in the tracked months.", product=self.product_id.display_name))
         # why sudo: users read the tracking, the engine writes it
         self.env["cmc.kaizen.target.line"].sudo().create(vals_list)
-        last = vals_list[-1] if vals_list else {}
+        last = vals_list[-1]
         self.write({
             "base_unit_cost": base, "target_unit_cost": target, "achieved_pct": last.get("achieved_pct", 0.0),
             "variance": last.get("variance", 0.0), "target_met": last.get("met", False),

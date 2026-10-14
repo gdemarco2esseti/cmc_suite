@@ -176,6 +176,9 @@ class CmcLccModel(models.Model):
                 "is_actual": t in years and years[t].is_actual,
                 "incremental_flow": net[t] - baseline_net.get(self.start_year + t, 0.0) if self.baseline_id else 0.0,
             })
+        if not seen_negative:
+            # M123: a cumulative net never negative breaks even from the start
+            breakeven = self.start_year
         phase_vals = [
             {
                 "model_id": self.id, "phase": phase, "category": category, "amount": amount, "pv_amount": pv_phase[phase, category],
@@ -248,7 +251,7 @@ class CmcLccYear(models.Model):
 
 class CmcLccCostLine(models.Model):
     _name = "cmc.lcc.cost.line"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.run.line.mixin", "cmc.rate.holder.mixin"]
     _description = "Life-Cycle Cost Line"
     _order = "year, id"
     _cmc_run_field = "model_id"
@@ -261,7 +264,7 @@ class CmcLccCostLine(models.Model):
     category = fields.Selection(CATEGORIES, required=True, default="usual")
     recurrence = fields.Selection([("recurring", "Recurring"), ("non_recurring", "Non-recurring")], required=True, default="recurring")
     year = fields.Integer()
-    commit_year = fields.Integer(help="Year the cost is committed.")
+    commit_year = fields.Integer(compute="_compute_commit_year", store=True, readonly=False, help="Year the cost is committed (default: the year it is incurred).")
     amount = fields.Monetary(help="Estimate; for a driver line the snapshot of quantity x rate.")
     probability_pct = fields.Float(string="Probability %", default=100.0, digits=(16, 2), help="Below 100: a contingent liability weighs its expected value.")
     actual_amount = fields.Monetary(help="What happened, used in an actual year.")
@@ -271,6 +274,17 @@ class CmcLccCostLine(models.Model):
     driver_id = fields.Many2one("cmc.cost.driver", string="Driver")
     quantity = fields.Float(digits="Product Unit")
     rate_value = fields.Float(readonly=True, copy=False, digits=(16, 6))
+
+    @api.depends("year")
+    def _compute_commit_year(self):
+        for line in self:
+            line.commit_year = line.year
+
+    @api.constrains("year", "commit_year")
+    def _check_commit_year(self):
+        late = self.filtered(lambda line: line.commit_year > line.year)
+        if late:
+            raise ValidationError(self.env._("A cost cannot be committed after it is incurred: %s", ", ".join(late.mapped("name"))))
 
     @api.constrains("holder_model", "holder_id", "driver_id")
     def _check_driver_holder(self):

@@ -23,6 +23,9 @@
         <field name="model">cmc.costing.simulate</field>
         <field name="arch" type="xml">
             <form string="Simulate">
+                <div class="alert alert-warning" role="alert" invisible="not qty_warning">
+                    <field name="qty_warning" nolabel="1"/>
+                </div>
                 <group>
                     <group string="Bid">
                         <field name="result_id" readonly="1"/>

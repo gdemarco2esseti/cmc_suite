@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare
 
@@ -106,6 +106,12 @@ class CmcDecision(models.Model):
     _cmc_result_fields = ("mix_result_ids", "cash_flow_result_ids")
     _cmc_output_fields = OUTPUTS
 
+    def write(self, vals):
+        # F08: the Activities tab is hidden for Eliminate line: switching to it must not leave hidden rows behind
+        if vals.get("decision_type") == "drop_line":
+            vals = {**vals, "activity_ids": [*vals.get("activity_ids", []), Command.clear()]}
+        return super().write(vals)
+
     # ---- engine ---------------------------------------------------------
 
     def _cmc_compute(self):
@@ -181,7 +187,8 @@ class CmcDecision(models.Model):
             alt = (0.0 if line.line_type == "revenue" or line._cmc_is_avoidable() else line.amount_current) if derive else typed
             current += sign * line.amount_current
             alternative += sign * alt
-        activities = self._cmc_price_activities()
+        # F08: an Eliminate-line decision never prices activities, even rows that reached the record by import / RPC
+        activities = {} if self.decision_type == "drop_line" else self._cmc_price_activities()
         current -= activities.get("current", 0.0)
         alternative -= activities.get("alternative", 0.0)
         extra = {}
@@ -352,7 +359,7 @@ class CmcDecisionLine(models.Model):
 
 class CmcDecisionActivity(models.Model):
     _name = "cmc.decision.activity"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.run.line.mixin", "cmc.rate.holder.mixin"]
     _description = "Decision activity consumption (rate x quantity)"
     _order = "id"
     _check_company_auto = True

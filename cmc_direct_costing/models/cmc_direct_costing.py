@@ -111,6 +111,11 @@ class CmcDirectCostingLine(models.Model):
         string="MC %", compute="_compute_margins", store=True, digits=(16, 2)
     )
 
+    _non_negative = models.Constraint(
+        "CHECK(revenue >= 0 AND variable_cost >= 0)",
+        "Revenue and variable cost cannot be negative.",
+    )
+
     @api.depends("revenue", "variable_cost", "specific_fixed_cost")
     def _compute_margins(self):
         for line in self:

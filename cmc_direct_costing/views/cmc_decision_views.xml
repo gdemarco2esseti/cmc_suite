@@ -117,7 +117,7 @@
                                     <field name="line_type"/>
                                     <field name="element_id"/>
                                     <field name="cost_behavior"/>
-                                    <field name="amount_current"/>
+                                    <field name="amount_current" column_invisible="parent.decision_type == 'special_order'"/>
                                     <field name="amount_alternative" column_invisible="parent.decision_type in ('drop_line', 'make_or_buy')"/>
                                     <field name="avoidable"/>
                                     <field name="sunk"/>
@@ -131,8 +131,9 @@
                             <field name="activity_ids" readonly="state == 'done'">
                                 <list editable="bottom">
                                     <field name="name"/>
-                                    <field name="holder_model"/>
-                                    <field name="holder_id"/>
+                                    <field name="holder_ref"/>
+                                    <field name="holder_model" column_invisible="1"/>
+                                    <field name="holder_id" column_invisible="1"/>
                                     <field name="driver_id"/>
                                     <field name="quantity"/>
                                     <field name="side" column_invisible="parent.decision_type == 'special_order'"/>

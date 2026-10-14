@@ -32,11 +32,14 @@ class TestAbcReclass(TransactionCase):
         return run, p1, p2, z, act, el
 
     def _assert_squares(self, d):
+        # F10: rows above the subtotal add ("plain") or subtract ("subtract", e.g. cost forwarded to other
+        # objects); rows without values (unallocated pools) stay out of the columns
         total_row = next(r for r in d["rows"] if r["label"] == TOTAL_ROW)
-        act_rows = [r for r in d["rows"] if r["label"] != TOTAL_ROW]
+        sign = {"plain": 1, "subtract": -1}
+        rows = [r for r in d["rows"] if r["kind"] in sign and r["values"]]
         for c in d["columns"]:
             k = c["key"]
-            s = sum(r["values"][k] for r in act_rows)
+            s = sum(sign[r["kind"]] * r["values"].get(k, 0.0) for r in rows)
             self.assertAlmostEqual(s, total_row["values"][k], 2)
 
     def test_structure(self):
@@ -100,3 +103,37 @@ class TestAbcReclass(TransactionCase):
         after = run._cmc_reclass()
         self.assertEqual(before, after)
         self._assert_squares(after)
+
+    # --- F10: object -> object arcs are not counted twice -------------------
+    def test_f10_forwarded_cost_not_counted_twice(self):
+        # F10: P1 passes its whole 750 to customer C; the subtotal is the cost each object KEEPS
+        # (amount - forwarded_amount): P1 0, P2 250, C 750 -> 1000, not 1750
+        el = self.env.ref("cmc_base.cmc_element_mod")
+        z = self.env["account.analytic.account"].create(
+            {"name": "Zf", "plan_id": self._plan().id, "cmc_center_type": "final"})
+        act = self.env["cmc.abc.activity"].create({"name": "Fwd", "code": "F10FWD"})
+        self.env["account.analytic.line"].create(
+            {"name": "pool", "account_id": z.id, "amount": -1000,
+             "date": date(2026, 1, 15), "cmc_behavior": "variable",
+             "cmc_cost_element_id": el.id, "cmc_activity_id": act.id})
+        p1 = self.env["product.product"].create({"name": "F10 P1"})
+        p2 = self.env["product.product"].create({"name": "F10 P2"})
+        partner = self.env["res.partner"].create({"name": "F10 customer"})
+        Obj = self.env["cmc.cost.object"]
+        obj_p1 = Obj._cmc_ensure_objects(p1, company=self.env.company)
+        obj_c = Obj._cmc_ensure_objects(partner, company=self.env.company, object_type="customer")
+        run = self.env["cmc.abc.run"].create(
+            {"name": "ABC F10", "line_ids": [
+                (0, 0, {"activity_id": act.id, "product_id": p1.id, "driver_qty": 30}),
+                (0, 0, {"activity_id": act.id, "product_id": p2.id, "driver_qty": 10}),
+                (0, 0, {"source_object_id": obj_p1.id, "cost_object_id": obj_c.id, "driver_qty": 1}),
+            ]})
+        run.action_compute()
+        d = run._cmc_reclass()
+        total_row = next(r for r in d["rows"] if r["label"] == TOTAL_ROW)
+        self.assertAlmostEqual(total_row["values"]["p%s" % p1.id], 0.0, 2)
+        self.assertAlmostEqual(total_row["values"]["p%s" % p2.id], 250.0, 2)
+        self.assertAlmostEqual(total_row["values"]["o%s" % obj_c.id], 750.0, 2)
+        self.assertAlmostEqual(total_row["total"], 1000.0, 2)
+        self.assertAlmostEqual(total_row["total"], run.total_object_cost, 2)
+        self._assert_squares(d)

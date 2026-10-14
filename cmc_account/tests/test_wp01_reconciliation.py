@@ -5,7 +5,7 @@ CONTRACT
   ``parent_of``; ACL group_cmc_user r/w/c, manager full): ``name``, ``company_id`` (required, default
   env.company), ``date_from``, ``date_to`` (inputs), ``currency_id`` related; result header figures written
   by Compute and cleared by reset (``_cmc_reset_values``): ``coge_amount``, ``coan_amount``,
-  ``figurative_amount``, ``neutral_amount``, ``unexplained_amount``, ``coan_no_gl`` (Monetary).
+  ``figurative_amount``, ``neutral_amount``, ``excluded_amount`` (M30), ``unexplained_amount``, ``coan_no_gl`` (Monetary).
 - Compute (snapshot, AD-113; GL read through the cmc_account reader scope, AD-111; ``_read_group`` only):
   * COGE = sum(balance) of posted journal items of the company in the span on accounts of type ``expense``,
     ``expense_depreciation``, ``expense_direct_cost`` (credit notes net by sign);
@@ -16,7 +16,9 @@ CONTRACT
     if any, is booked without analytic (salaries -> neutral). Shown, NOT in COAN and NOT in unexplained;
   * figurative = the part of COAN whose element has ``cmc_kind = 'figurative'`` (never in the GL);
   * neutral = GL expense balance in COGE whose journal item has NO analytic distribution (never reaches COAN);
-  * unexplained = COGE - (COAN - figurative + neutral)   [closed system: COAN + excluded - figurative = COGE].
+  * excluded (M30) = cost of the company's EXCLUDED analytic lines in the span (system twins: their GL entry stays
+    in COGE, the analytic line is out of COAN) -- an explained difference;
+  * unexplained = COGE - (COAN + excluded - figurative + neutral)   [closed system: COAN + excluded - figurative + neutral = COGE].
 - A posting dated in the span AFTER compute does not change the computed figures (snapshot); reset + compute
   picks it up. Users without group_cmc_user cannot create/compute (AccessError). Other companies are ignored.
 
@@ -109,7 +111,7 @@ class TestCogeReconciliation(AccountTestInvoicingCommon):
         rec = self._compute()
         self.assertRecordValues(rec, [{
             "state": "done", "coge_amount": 1200.0, "coan_amount": 1300.0, "figurative_amount": 300.0,
-            "neutral_amount": 200.0, "unexplained_amount": 0.0, "coan_no_gl": 0.0,
+            "neutral_amount": 200.0, "unexplained_amount": 0.0, "coan_no_gl": 0.0, "excluded_amount": 0.0,
         }])
 
     def test_analytic_without_gl_goes_to_coan_no_gl(self):
@@ -141,7 +143,7 @@ class TestCogeReconciliation(AccountTestInvoicingCommon):
         self.assertAlmostEqual(rec.unexplained_amount, 0.0)
         self.assertRecordValues(rec, [{
             "coge_amount": 3200.0, "neutral_amount": 2200.0, "coan_amount": 1300.0, "figurative_amount": 300.0,
-            "coan_no_gl": 2000.0, "unexplained_amount": 0.0,
+            "coan_no_gl": 2000.0, "unexplained_amount": 0.0, "excluded_amount": 0.0,
         }])
 
     def test_partial_distribution_is_unexplained(self):

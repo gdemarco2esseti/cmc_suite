@@ -111,11 +111,24 @@ class TestDashboardAccount(TransactionCase):
         self.assertTrue(money["value"])
 
     def test_card_outdated_when_run_ends_before_period_end(self):
-        # DASH account: a done run ending before the period end stays visible (safety net) but is "outdated"
+        # DASH account / M32 (K1, F02): a run of the period ending before the last closed month is "outdated";
+        # the same run seen from a month after it is shown "out of period" (muted), not as the run of that month
         self._make_run(date(2026, 1, 1), date(2026, 3, 31), coge_amount=10.0, coan_amount=10.0)
         card = self._item(self._data()["cards"], CARD)
-        self.assertEqual(card["status"], "outdated")
-        self.assertEqual(self._item(self._data({"kind": "month", "ref": "2026-02-10"})["cards"], CARD)["status"], "up_to_date")
+        self.assertEqual((card["status"], card["scope"]), ("outdated", "period"))
+        february = self._item(self._data({"kind": "month", "ref": "2026-02-10"})["cards"], CARD)
+        self.assertEqual((february["status"], february["scope"]), ("up_to_date", "period"))
+        june = self._item(self._data({"kind": "month", "ref": "2026-06-10"})["cards"], CARD)
+        self.assertEqual(june["scope"], "out_of_period")
+        self.assertFalse(june["in_period"])
+
+    def test_card_outdated_run_of_period_preferred_to_newer(self):
+        # M32 / K1: Q1 shows its own run, up to date, even when a newer Q3 run exists
+        q1 = self._make_run(date(2026, 1, 1), date(2026, 3, 31), coge_amount=31.0)
+        self._make_run(date(2026, 7, 1), date(2026, 9, 30), coge_amount=93.0)
+        card = self._item(self._data({"kind": "quarter", "ref": "2026-02-10"})["cards"], CARD)
+        self.assertIn(q1.name, card["subtitle"])
+        self.assertEqual((card["status"], card["scope"]), ("up_to_date", "period"))
 
     def test_unexplained_alert_fires_on_nonzero(self):
         # DASH account: unexplained GL-CA difference != 0 (sign irrelevant) -> danger alert scoped on the run

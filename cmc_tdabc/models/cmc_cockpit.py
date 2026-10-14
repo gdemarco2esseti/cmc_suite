@@ -11,26 +11,31 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_tdabc(self, period):
-        """Latest done run + capacity totals of its chosen scenario (timesheet when present, else manual)."""
+        """The run of the period (AD-123) + capacity totals of its chosen scenario (timesheet when present, else manual)."""
         def compute():
             Result = self.env[RESULT]
-            run = self._cmc_dashboard_latest_run(self.env[MODEL], ["name", "date_from", "date_to"], "id desc")
+            run = self._cmc_dashboard_period_run(period, self.env[MODEL], ["name", "date_from", "date_to"])
             if not (run and Result.has_access("read")):
                 return {"run": run, "capacity": None}
             rows = Result._read_group(
                 [("run_id", "=", run["id"])], ["scenario", "over_capacity"],
-                ["__count", "unused_cost:sum", "capacity_use_pct:avg"])
+                ["__count", "unused_cost:sum", "required_time:sum", "unused_time:sum", "capacity_use_pct:avg"])
             by_scenario = {}
-            for scenario, over, count, unused, use_pct in rows:
-                total = by_scenario.setdefault(scenario, {"unused": 0.0, "weighted": 0.0, "count": 0, "over": 0})
+            for scenario, over, count, unused, required, unused_time, use_pct in rows:
+                total = by_scenario.setdefault(scenario, {"unused": 0.0, "required": 0.0, "capacity": 0.0, "plain": 0.0, "count": 0, "over": 0})
                 # why: over-capacity rows have a negative unused cost; they are the separate alert
                 total["unused"] += 0.0 if over else (unused or 0.0)
-                total["weighted"] += (use_pct or 0.0) * count
+                total["required"] += required or 0.0
+                total["capacity"] += (required or 0.0) + (unused_time or 0.0)
+                total["plain"] += (use_pct or 0.0) * count
                 total["count"] += count
                 total["over"] += count if over else 0
             chosen = by_scenario.get("timesheet") or by_scenario.get("manual")
+            # use = average weighted on the practical capacity of the resources; rows without times keep the plain average
             capacity = chosen and {
-                "unused": chosen["unused"], "use_pct": chosen["weighted"] / chosen["count"], "over": chosen["over"]}
+                "unused": chosen["unused"],
+                "use_pct": chosen["required"] / chosen["capacity"] * 100.0 if chosen["capacity"] else chosen["plain"] / chosen["count"],
+                "over": chosen["over"]}
             return {"run": run, "capacity": capacity or {"unused": None, "use_pct": None, "over": 0}}
         return self._cmc_dashboard_memo(period, CARD, compute)
 
@@ -43,7 +48,7 @@ class CmcCockpit(models.TransientModel):
         kpis = super()._cmc_dashboard_kpis(period)
         data = self._cmc_dashboard_tdabc_readable() and self._cmc_dashboard_tdabc(period)
         if data and data["run"] and data["capacity"]:  # results unreadable or no run: tile omitted
-            raw = data["capacity"]["unused"]
+            raw = data["capacity"]["unused"] if data["run"]["scope"] == "period" else None
             kpis.append(self._cmc_dashboard_kpi(
                 "capacity", 10, "tdabc.capacity", self.env._("Unused capacity"), raw, "monetary", self.env._("from TDABC"),
                 sub=None if raw is not None else self.env._("No data in this period")))
@@ -58,14 +63,15 @@ class CmcCockpit(models.TransientModel):
             figures = capacity and [
                 self._cmc_dashboard_figure("tdabc.use_pct", self.env._("Capacity use"), capacity["use_pct"], "percent")]
             cards.append(self._cmc_dashboard_card(
-                CARD, "costing", 40, self.env._("Time-driven ABC"), data["run"], period, figures or [], ACTION))
+                CARD, "costing", 40, self.env._("Time-driven ABC"), data["run"], period, figures or [], ACTION,
+                scope=data["run"] and data["run"]["scope"]))
         return cards
 
     @api.model
     def _cmc_dashboard_alerts(self, period):
         alerts = super()._cmc_dashboard_alerts(period)
         data = self._cmc_dashboard_tdabc_readable() and self._cmc_dashboard_tdabc(period)
-        over = data and data["capacity"] and data["capacity"]["over"]
+        over = data and data["run"] and data["run"]["scope"] == "period" and data["capacity"] and data["capacity"]["over"]
         if over:
             alerts.append(self._cmc_dashboard_alert(
                 "tdabc.over_capacity", "warning", self.env._("%s resources over capacity", over) if over > 1 else self.env._("1 resource over capacity"), over, ACTION,

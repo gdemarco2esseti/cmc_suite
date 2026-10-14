@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_is_zero, float_round
 
-from odoo.addons.cmc_base.models.cmc_utils import month_start, qty_rounding, spread
+from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
 
 from .cmc_abc import DRIVER_QTY_ROUNDING
 
@@ -44,7 +44,7 @@ class CmcAbcRun(models.Model):
 
     def _cmc_ledger_domains(self):
         """(cost base of the run, stamped direct lines)."""
-        base = Domain([("cmc_excluded", "=", False), ("company_id", "in", [False] + self.company_id.ids)])
+        base = Domain(self.env["account.analytic.line"]._cmc_cost_base_domain()) & Domain("company_id", "in", [False] + self.company_id.ids)
         if self.date_from:
             base &= Domain("date", ">=", self.date_from)
         if self.date_to:
@@ -53,10 +53,11 @@ class CmcAbcRun(models.Model):
         return base, stamped
 
     def _cmc_ledger_pools(self, resources):
-        """({(resource id, element id): [fixed, variable]}, in-scope cost, unassigned cost).
+        """({(resource id, element id): [fixed, variable]}, in-scope cost, unassigned cost, warning).
 
         A pool is the cost of center x element x behavior, without the lines tagged to an activity
-        (a direct charge of the activity) and the stamped direct ones (traced to their object)."""
+        (a direct charge of the activity) and the stamped direct ones (traced to their object).
+        Semi-variable cost is split by the cost function of the center (AD-126)."""
         # why sudo: a certified pool must not depend on who presses Compute; the company domain is the scope
         Line = self.env["account.analytic.line"].sudo()
         base, stamped = self._cmc_ledger_domains()
@@ -64,30 +65,39 @@ class CmcAbcRun(models.Model):
         by_center = defaultdict(list)
         for res in resources.read(["center_id", "cost_element_ids"], load=False):
             by_center[res["center_id"]].append(res)
-        pools = defaultdict(_pair)
+        groups = []
         in_scope = unassigned = 0.0
         for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
             col = plan._column_name()
             scope = base & Domain(col, "in", centers.ids)
             in_scope += Line._cmc_cost_read_group(scope)[0][0]
-            for center, element, behavior, cost in Line._cmc_cost_read_group(
-                scope & pooled, [col, "cmc_cost_element_id", "cmc_behavior"]
-            ):
-                covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
-                if len(covering) > 1:
-                    raise UserError(
-                        self.env._(
-                            "Several resources of %(center)s cover the same cost: it would be counted twice.",
-                            center=center.display_name,
-                        )
-                    )
-                if covering:
-                    pools[(covering[0]["id"], element.id)][behavior == "variable"] += cost
-                else:
-                    unassigned += cost
+            groups += Line._cmc_cost_read_group(scope & pooled, [col, "cmc_cost_element_id", "cmc_behavior", "date:month"])
             if not self.trace_direct:
                 unassigned += Line._cmc_cost_read_group(scope & Domain("cmc_activity_id", "=", False) & stamped)[0][0]
-        return pools, in_scope, unassigned
+        semi = [(center, element, month, cost) for center, element, behavior, month, cost in groups if behavior == "semi_variable"]
+        # why sudo: the cost functions of the run company are engine input, whoever presses Compute
+        split = self.env["cmc.cost.function"].sudo()._cmc_split_semi_variable(semi, self.company_id) if semi else {"split": {}, "warning": False}
+        pools = defaultdict(_pair)
+        for center, element, behavior, month, cost in groups:
+            covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
+            if len(covering) > 1:
+                raise UserError(
+                    self.env._(
+                        "Several resources of %(center)s cover the same cost: it would be counted twice.",
+                        center=center.display_name,
+                    )
+                )
+            if not covering:
+                unassigned += cost
+                continue
+            pool = pools[(covering[0]["id"], element.id)]
+            if behavior == "semi_variable":
+                part = split["split"][(center.id, element.id or False, month)]
+                pool[0] += part["fixed"]
+                pool[1] += part["variable"]
+            else:
+                pool[behavior == "variable"] += cost
+        return pools, in_scope, unassigned, split["warning"]
 
     def _cmc_quantities(self, driver, object_ids=None):
         """{cost object id: actual quantity of the driver in the period}."""
@@ -105,7 +115,7 @@ class CmcAbcRun(models.Model):
     # ---- stage 1: resources and tags -> activities --------------------------
 
     def _cmc_stage1(self, rounding):
-        """(flows, {activity id: [fixed, variable]}, in-scope cost, unassigned cost)."""
+        """(flows, {activity id: [fixed, variable]}, in-scope cost, unassigned cost, warning)."""
         lines = self.resource_line_ids.read(["resource_id", "activity_id", "percent", "quantity"], load=False)
         resources = self.resource_line_ids.resource_id
         basis = {r["id"]: r for r in resources.read(["name", "driver_basis", "center_id"], load=False)}
@@ -124,7 +134,7 @@ class CmcAbcRun(models.Model):
                         rule=self.env._("total 100%") if percent else self.env._("total more than zero"),
                     )
                 )
-        pools, in_scope, unassigned = self._cmc_ledger_pools(resources)
+        pools, in_scope, unassigned, warning = self._cmc_ledger_pools(resources)
         stage1 = defaultdict(_pair)
         flows = []
         for (res_id, element_id), (fixed, variable) in pools.items():
@@ -150,7 +160,7 @@ class CmcAbcRun(models.Model):
             stage1[act_id][0] += f
             stage1[act_id][1] += v
             flows.append(self._cmc_flow("tag", f, v, cost_element_id=element_id, target_activity_id=act_id, center_id=center_id))
-        return flows, stage1, in_scope, unassigned
+        return flows, stage1, in_scope, unassigned, warning
 
     def _cmc_flow(self, stage, fixed, variable, **vals):
         return {
@@ -281,6 +291,18 @@ class CmcAbcRun(models.Model):
                 ))
         return rows, flows, acc
 
+    def _cmc_edge_driver_warning(self, edges):
+        """Warning naming the activities whose edges are counted in a driver other than their own (M28)."""
+        activities = self.env["cmc.abc.activity"].browse({e["activity_id"] for e in edges if e["activity_id"]})
+        own = {a["id"]: a["driver_id"] for a in activities.read(["driver_id"], load=False)}
+        wrong = {e["activity_id"] for e in edges if e["activity_id"] and e["driver_id"] and own[e["activity_id"]] not in (False, e["driver_id"])}
+        if wrong:
+            return self.env._(
+                "The edges of these activities use a driver other than the driver of the activity: %s",
+                ", ".join(activities.browse(sorted(wrong)).mapped("name")),
+            )
+        return False
+
     def _cmc_sustaining_object(self):
         return self.env["cmc.cost.object"]._cmc_ensure_objects(
             self.company_id, company=self.company_id, object_type="sustaining"
@@ -355,7 +377,7 @@ class CmcAbcRun(models.Model):
             }
         return results
 
-    def _cmc_traditional(self, results, rounding):
+    def _cmc_traditional(self, results, rounding, warnings):
         """{cost object id: traditional cost} - volume base or approved rates (ABC-11)."""
         if self.traditional_basis == "volume":
             if not self.traditional_driver_id:
@@ -363,6 +385,10 @@ class CmcAbcRun(models.Model):
             volume = {oid: qty for oid, qty in self._cmc_quantities(self.traditional_driver_id).items() if oid in results}
             base = sum(volume.values())
             if float_is_zero(base, precision_rounding=DRIVER_QTY_ROUNDING):
+                warnings.append(self.env._(
+                    "The traditional comparison was skipped: the volume driver %s has no facts in the period.",
+                    self.traditional_driver_id.display_name,
+                ))
                 return {}
             # zero-sum (Kaplan & Cooper): the pool is the overhead ABC assigns to the compared objects, burdens included
             pool = sum(results[oid]["full_cost"] - results[oid]["traced_cost"] for oid in volume)
@@ -382,8 +408,8 @@ class CmcAbcRun(models.Model):
             return {rate.holder_id: rate.value * results[rate.holder_id]["quantity"] for rate in rates}
         return {}
 
-    def _cmc_compare(self, results, rounding):
-        for oid, trad in self._cmc_traditional(results, rounding).items():
+    def _cmc_compare(self, results, rounding, warnings):
+        for oid, trad in self._cmc_traditional(results, rounding, warnings).items():
             if not trad:
                 continue
             res = results[oid]
@@ -407,25 +433,26 @@ class CmcAbcRun(models.Model):
         return unused / base * 100.0, sustaining / base * 100.0
 
     def _cmc_publish_rates(self, rows, results):
-        """Activity rates and unit costs to the registry, for the month of date_from (AD-108)."""
+        """Activity rates and unit costs to the registry, for every month of the run (AD-108, M129)."""
         if not self.date_from:
             return
-        month = month_start(self.date_from)
         Activity, Driver, Object = self.env["cmc.abc.activity"], self.env["cmc.cost.driver"], self.env["cmc.cost.object"]
         components = (("total", "rate", "unit_cost"), ("fixed", "fixed_rate", "fixed_amount"), ("variable", "variable_rate", "variable_amount"))
         published = [
             {"holder": Activity.browse(row["activity_id"]), "driver": Driver.browse(row["driver_id"]), "component": component,
-             "date": month, "value": row[rate_field]}
+             "value": row[rate_field]}
             for row in rows if row["driver_id"] and row["used_qty"]
             for component, rate_field, _unit in components
         ]
         if self.output_measure_id:
             published += [
                 {"holder": Object.browse(res["cost_object_id"]), "driver": self.output_measure_id, "component": component,
-                 "date": month, "value": res[field] if component == "total" else res[field] / res["quantity"]}
+                 "value": res[field] if component == "total" else res[field] / res["quantity"]}
                 for res in results.values() if res["quantity"]
                 for component, _rate, field in components
             ]
+        # the run rate holds for every month of the period (target costing may date its lookup in any of them)
+        published = [{**rate, "date": month} for month in month_range(self.date_from, self.date_to or self.date_from) for rate in published]
         # why sudo: rates of a run are engine rows (the context carries the run sentinel)
         self.env["cmc.rate"].sudo()._cmc_publish(self, published)
 
@@ -457,10 +484,11 @@ class CmcAbcRun(models.Model):
         self.ensure_one()
         rounding = self.company_id.currency_id.rounding
         edges = self.line_ids.read(
-            ["activity_id", "source_object_id", "target_activity_id", "cost_object_id", "driver_qty"], load=False
+            ["activity_id", "source_object_id", "target_activity_id", "cost_object_id", "driver_qty", "driver_id"], load=False
         )
         caps = {c["activity_id"]: c["practical_capacity"] for c in self.capacity_line_ids.read(["activity_id", "practical_capacity"], load=False)}
-        flows, stage1, in_scope, unassigned = self._cmc_stage1(rounding)
+        flows, stage1, in_scope, unassigned, warning = self._cmc_stage1(rounding)
+        warnings = [warning, self._cmc_edge_driver_warning(edges)]
         traced, trace_flows = self._cmc_traced(rounding)
         rows, activity_flows, acc = self._cmc_propagate_activities(edges, stage1, caps, rounding)
         for oid, pair in traced.items():
@@ -479,7 +507,7 @@ class CmcAbcRun(models.Model):
             raise UserError(self.env._("The cost network does not conserve: %(inflow)s in, %(outflow)s out.",
                                        inflow=resource_cost + traced_cost, outflow=object_cost + unused + sustaining + unallocated))
         idle_rate, sustaining_rate = self._cmc_burdens(results, unused, sustaining, rounding)
-        self._cmc_compare(results, rounding)
+        self._cmc_compare(results, rounding, warnings)
         self._cmc_publish_rates(rows, results)
         self._cmc_abm_snapshot(rows, all_flows, results)
         self.env["cmc.abc.flow"].create(all_flows)
@@ -497,4 +525,5 @@ class CmcAbcRun(models.Model):
             "unassigned_cost": float_round(unassigned, precision_rounding=rounding),
             "idle_burden_rate": idle_rate, "sustaining_burden_rate": sustaining_rate,
             "sustaining_object_id": sustaining_flow["target_object_id"] if sustaining_flow else False,
+            "compute_warning": "\n".join(w for w in warnings if w) or False,
         })

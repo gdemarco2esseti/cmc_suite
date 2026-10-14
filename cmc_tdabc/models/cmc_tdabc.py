@@ -4,7 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, float_is_zero, float_round
 
-from odoo.addons.cmc_base.models.cmc_utils import largest_remainder
+from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_range
 
 # Times are kept in minutes throughout the module; one hundredth of a minute is
 # the smallest amount that is still meaningful. Used both to round stored times
@@ -36,6 +36,12 @@ class CmcTdabcCharacteristic(models.Model):
         "UNIQUE(code, company_id)",
         "Characteristic code must be unique per company.",
     )
+
+    @api.constrains("ttype")
+    def _check_ttype_values(self):
+        # a numeric 7.5 left on a characteristic turned into a flag would multiply its coefficient by 7.5
+        # why sudo: the values of every company must be checked, not only those the user sees
+        self.env["cmc.tdabc.char.value"].sudo().search([("characteristic_id", "in", self.ids)])._check_bool_value()
 
 
 class CmcTdabcCharValue(models.Model):
@@ -98,9 +104,9 @@ class CmcTdabcResource(models.Model):
     _order = "name"
 
     name = fields.Char(required=True, translate=True)
-    cost = fields.Monetary(string="Period Cost")
-    theoretical_time = fields.Float(string="Theoretical Time (min)")
-    util_factor = fields.Float(string="Utilization %", default=80.0)
+    cost = fields.Monetary(string="Monthly Cost", help="Cost of the resource for ONE month: a run of N months absorbs N times this cost.")
+    theoretical_time = fields.Float(string="Theoretical Time per Month (min)", help="Minutes the resource could work in ONE month.")
+    util_factor = fields.Float(string="Utilization %", default=80.0, help="Practical capacity as a percentage of the theoretical time (0 to 100).")
     practical_capacity = fields.Float(
         compute="_compute_capacity", store=True, string="Practical Capacity (min)"
     )
@@ -112,9 +118,9 @@ class CmcTdabcResource(models.Model):
     )
     currency_id = fields.Many2one(related="company_id.currency_id")
 
-    _util_factor_positive = models.Constraint(
-        "CHECK(util_factor >= 0)",
-        "Utilization % cannot be negative.",
+    _util_factor_range = models.Constraint(
+        "CHECK(util_factor >= 0 AND util_factor <= 100)",
+        "Utilization % must be between 0 and 100.",
     )
 
     @api.depends("cost", "theoretical_time", "util_factor")
@@ -143,6 +149,11 @@ class CmcTdabcActivity(models.Model):
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company, index=True
+    )
+
+    _code_uniq = models.Constraint(
+        "UNIQUE(code, company_id)",
+        "Activity code must be unique per company.",
     )
 
     def _char_map(self, product, partner, company=None):
@@ -219,15 +230,18 @@ class CmcTdabcRun(models.Model):
         self.ensure_one()
         # Aggregate analytic data ONCE and thread it through every scenario
         # (avoids re-running the same _read_group per scenario / per method).
-        hours = self.env["account.analytic.line"]._cmc_tdabc_hours(
-            self.date_from, self.date_to, self.company_id
+        objects = defaultdict(set)
+        for line in self.line_ids:
+            objects[line.activity_id.id].add(line._object_key())
+        hours, not_time, outside = self.env["account.analytic.line"]._cmc_tdabc_hours(
+            self.date_from, self.date_to, self.company_id, objects
         )
         derived_volumes = self._derived_volumes()
         scenarios = ["manual"]
         if any(not float_is_zero(v, precision_rounding=MINUTE_ROUNDING)
                for v in hours.values()):
             scenarios.append("timesheet")
-        result_vals, cap_vals, warnings = [], [], []
+        result_vals, cap_vals, warnings = [], [], self._cmc_input_warnings(not_time, outside, derived_volumes)
         for scenario in scenarios:
             r, c, w = self._scenario_results(scenario, hours, derived_volumes)
             result_vals += r
@@ -236,6 +250,31 @@ class CmcTdabcRun(models.Model):
         self.env["cmc.tdabc.result"].create(result_vals)
         self.env["cmc.tdabc.capacity.result"].create(cap_vals)
         self.scenario_warning = "\n".join(warnings) or False
+
+    def _cmc_input_warnings(self, not_time_ids, outside_minutes, derived_volumes):
+        """Warnings on the data read before the scenarios: M136 (lines not in a time unit), M140 (hours on objects
+        outside the run), M138 (derived volume without lines: the typed volume is kept)."""
+        activities = self.line_ids.activity_id
+        not_time = activities.filtered(lambda act: act.id in not_time_ids)
+        outside = activities.filtered(lambda act: act.id in outside_minutes)
+        warnings = []
+        if not_time:
+            warnings.append(self.env._("Lines not in a time unit were not counted as time: %s", ", ".join(not_time.mapped("name"))))
+        if outside:
+            warnings.append(self.env._(
+                "Hours booked on cost objects outside the run are left unassigned: %s",
+                ", ".join("%s (%.2f h)" % (act.name, outside_minutes[act.id] / 60.0) for act in outside),
+            ))
+        typed = self.line_ids.filtered(lambda ln: ln.volume_derived and (ln.activity_id.id, *ln._object_key()) not in derived_volumes)
+        if typed:
+            warnings.append(self.env._(
+                "No analytic line matches the derived volume, the typed volume is kept: %s", ", ".join(typed.activity_id.mapped("name"))
+            ))
+        return warnings
+
+    def _cmc_months(self):
+        # resource cost and time are monthly (AD-127): a run absorbs them once per month
+        return len(month_range(self.date_from, self.date_to)) if self.date_from and self.date_to else 1
 
     def _unit_times(self, scenario, hours, derived_volumes):
         """({run_line_id: unit_time_minutes}, [warning]) for the scenario.
@@ -261,7 +300,7 @@ class CmcTdabcRun(models.Model):
 
     def _resolve_volume(self, line, derived_volumes):
         if line.volume_derived:
-            return derived_volumes.get((line.activity_id.id,) + line._object_key(), 0)
+            return derived_volumes.get((line.activity_id.id,) + line._object_key(), line.volume)
         return line.volume
 
     def _derived_volumes(self):
@@ -318,6 +357,11 @@ class CmcTdabcRun(models.Model):
         flat, excluded, warnings = {}, set(), []
         for act_id, total_vol in vol_by_activity.items():
             minutes = hours.get(act_id, 0.0)
+            if total_vol and float_is_zero(minutes, precision_rounding=MINUTE_ROUNDING):
+                warnings.append(self.env._(
+                    "Activity %(a)s has volume but no actual hours: it absorbs no time in the timesheet scenario.",
+                    a=activity_by_id[act_id].display_name,
+                ))
             rate = 0.0 if float_is_zero(
                 total_vol, precision_rounding=VOLUME_ROUNDING
             ) else (minutes / total_vol)
@@ -424,10 +468,11 @@ class CmcTdabcRun(models.Model):
     def _capacity_rows(self, scenario, resources, required):
         """Capacity rows: unused cost is the exact residual of the absorbed."""
         rounding = self.company_id.currency_id.rounding
+        months = self._cmc_months()
         cap_vals = []
         for res in resources:
             req = required[res.id]
-            practical = res.practical_capacity
+            practical = res.practical_capacity * months
             target = float_round(req * res.rate, precision_rounding=rounding)
             cap_vals.append({
                 "run_id": self.id, "scenario": scenario, "resource_id": res.id,
@@ -437,7 +482,7 @@ class CmcTdabcRun(models.Model):
                 ),
                 # residual plug: guarantees absorbed + unused == cost exactly
                 "unused_cost": float_round(
-                    res.cost - target, precision_rounding=rounding
+                    res.cost * months - target, precision_rounding=rounding
                 ),
                 "capacity_use_pct": 0.0 if float_is_zero(
                     practical, precision_rounding=MINUTE_ROUNDING
@@ -471,10 +516,8 @@ class CmcTdabcRun(models.Model):
         labelmap = {"manual": self.env._("estimate"),
                     "timesheet": self.env._("actual")}
         by_scenario = defaultdict(lambda: defaultdict(float))
-        total_values = defaultdict(float)
         for r in res:
             by_scenario[r.scenario][okey(r)] += r.cost_absorbed
-            total_values[okey(r)] += r.cost_absorbed
         unused = defaultdict(float)
         for cres in self.capacity_result_ids:
             unused[cres.scenario] += cres.unused_cost
@@ -482,10 +525,7 @@ class CmcTdabcRun(models.Model):
         rows = [{"label": self.env._("Absorbed cost · %(scenario)s", scenario=labelmap[s]),
                  "kind": "plain", "values": dict(by_scenario[s]),
                  "total": sum(by_scenario[s].values())} for s in scenarios]
-        if len(scenarios) > 1:
-            rows.append({"label": self.env._("Total absorbed cost"),
-                         "kind": "subtotal", "values": dict(total_values),
-                         "total": sum(total_values.values())})
+        # no total across scenarios: the estimate and the actual cost the same time (F10)
         rows += [{"label": self.env._("Unused capacity · %(scenario)s", scenario=labelmap[s]),
                   "kind": "subtract", "values": None, "total": unused[s]} for s in scenarios]
         return self._reclass_payload(self.env._("TDABC absorbed cost (estimate vs actual)"), cols, rows)

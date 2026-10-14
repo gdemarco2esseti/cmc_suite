@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -127,7 +127,9 @@ msgid "Bep Revenue"
 msgstr "Ricavi di break-even"
 
 #. module: cmc_direct_costing
+#: model:ir.actions.act_window,name:cmc_direct_costing.action_cmc_cvr_curve
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_curve_graph
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Break-even Chart"
 msgstr "Profittogramma (break-even)"
 
@@ -149,6 +151,12 @@ msgstr "Quantità di pareggio (Q*)"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__bep_revenue
 msgid "Break-even Revenue"
+msgstr "Ricavo di pareggio"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Break-even revenue"
 msgstr "Ricavo di pareggio"
 
 #. module: cmc_direct_costing
@@ -335,6 +343,7 @@ msgstr "Analisi costi-volumi-risultati / punto di pareggio"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_direct_costing/models/cmc_scenario_evaluator.py:0
 msgid "Cost-volume-profit"
 msgstr "Costo-volume-profitto (CVP)"
@@ -528,24 +537,25 @@ msgid "Direct Costing / Contribution Margin"
 msgstr "Direct Costing / Margine di contribuzione"
 
 #. module: cmc_direct_costing
-#: model:ir.model,name:cmc_direct_costing.model_cmc_direct_costing
-msgid "Direct Costing / Contribution Margin Analysis"
-msgstr "Direct Costing / Analisi del margine di contribuzione"
-
-#. module: cmc_direct_costing
 #: model:ir.model,name:cmc_direct_costing.model_cmc_direct_costing_line
 msgid "Direct Costing Line (product/line margin)"
 msgstr "Riga Direct Costing (margine prodotto/linea)"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Direct costing"
+msgstr "Direct costing"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__discount_factor
 msgid "Discount Factor"
-msgstr "Fattore di sconto"
+msgstr "Fattore di attualizzazione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__discount_rate
 msgid "Discount Rate %"
-msgstr "Tasso di sconto %"
+msgstr "Tasso di attualizzazione %"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__discounted_payback_years
@@ -563,9 +573,7 @@ msgstr "Anni di payback attualizzato"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__display_name
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__display_name
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -684,9 +692,14 @@ msgid "Has Payback"
 msgstr "Ha payback"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_ref
 msgid "Holder"
 msgstr "Titolare"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_id
+msgid "Holder ID"
+msgstr "ID titolare"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_model
@@ -704,9 +717,7 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__id
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__id
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__id
 msgid "ID"
 msgstr "ID"
 
@@ -905,6 +916,12 @@ msgid "Margin of Safety %"
 msgstr "Margine di sicurezza %"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Margin of safety"
+msgstr "Margine di sicurezza"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__material_unit
 msgid "Material Unit"
 msgstr "Materiale unitario"
@@ -1015,6 +1032,12 @@ msgstr "Nessuna variazione di %(lever)s ripristina l'utile."
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
+
+#. module: cmc_direct_costing
+#. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "No rate published for: %(lines)s"
 msgstr "Nessuna tariffa pubblicata per: %(lines)s"
@@ -1053,6 +1076,7 @@ msgstr "Leva operativa (corrente / alternativa)"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
 msgid "Operating result"
 msgstr "Risultato operativo"
@@ -1066,11 +1090,6 @@ msgstr "Costo opportunità"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__payback_years
 msgid "Payback Years"
 msgstr "Anni di payback"
-
-#. module: cmc_direct_costing
-#: model:ir.model,name:cmc_direct_costing.model_cmc_plan_version
-msgid "Plan Version"
-msgstr "Versione di piano"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__planned_qty
@@ -1106,6 +1125,7 @@ msgstr "Prezzo unitario"
 
 #. module: cmc_direct_costing
 #: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_cvr_analysis_price_non_negative
+#: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_cvr_line_price_non_negative
 msgid "Price and variable cost cannot be negative."
 msgstr "Prezzo e costo variabile non possono essere negativi."
 
@@ -1202,7 +1222,7 @@ msgstr "Posizione"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__rate_basis
 msgid "Rate Basis"
-msgstr "Base della tariffa"
+msgstr "Base del tasso di attualizzazione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__rate_value
@@ -1300,6 +1320,11 @@ msgid "Revenue"
 msgstr "Ricavo"
 
 #. module: cmc_direct_costing
+#: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_direct_costing_line_non_negative
+msgid "Revenue and variable cost cannot be negative."
+msgstr "Ricavi e costi variabili non possono essere negativi."
+
+#. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Revenues & Costs"
 msgstr "Ricavi e costi"
@@ -1313,6 +1338,18 @@ msgstr "ROI"
 #: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_mix_line__resource_per_unit
 msgid "Scarce resource used by one unit."
 msgstr "Risorsa scarsa utilizzata da una unità."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Semi-gross margin"
+msgstr "Margine di contribuzione semilordo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Semi-gross margin %s"
+msgstr "Margine semilordo %s"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_dc_form
@@ -1561,7 +1598,7 @@ msgstr "Esito"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict_label
 msgid "Verdict Label"
-msgstr "Etichetta dell'esito"
+msgstr "Esito"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__volume
@@ -1588,58 +1625,12 @@ msgid "Year"
 msgstr "Anno"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_direct_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__draft
-msgid "Draft"
-msgstr "Bozza"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "Break-even revenue"
-msgstr "Ricavo di pareggio"
-
-#. module: cmc_direct_costing
-#: model:ir.model,name:cmc_direct_costing.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "Direct costing"
-msgstr "Direct costing"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "Margin of safety"
-msgstr "Margine di sicurezza"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "Semi-gross margin"
-msgstr "Margine di contribuzione semilordo"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
-msgid "Semi-gross margin %s"
-msgstr "Margine semilordo %s"
-
-#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 msgid "from Direct Costing"
 msgstr "da Direct costing"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "n.d."
+msgstr "n.d."

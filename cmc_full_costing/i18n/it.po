@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -355,6 +355,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
+"Costing run %(name)s has %(amt)s of period or figurative cost to spread, but"
+" its lines use different drivers that cannot be summed: set the Plant-wide "
+"Driver."
+msgstr ""
+"L'elaborazione di costo %(name)s ha %(amt)s di costi di periodo o figurativi"
+" da ripartire, ma le sue righe usano driver diversi che non si possono "
+"sommare: impostare il driver di stabilimento."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
 "Costing run %(name)s uses actual direct cost or a produced quantity: its "
 "period must equal the closing run period (%(start)s - %(end)s)."
 msgstr ""
@@ -440,6 +452,11 @@ msgstr "Data inizio"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_figurative_cost__date_to
 msgid "Date To"
 msgstr "Data fine"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__std_price_delta_not_computable
+msgid "Delta not computable"
+msgstr "Delta non calcolabile"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_figurative_cost__cmc_directness__direct
@@ -626,6 +643,12 @@ msgid "Full cost per product (stored result)"
 msgstr "Costo pieno per prodotto (risultato memorizzato)"
 
 #. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Full costing"
+msgstr "Costo pieno"
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_closing_run__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__id
@@ -652,17 +675,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__increment
 msgid "Increment"
 msgstr "Incremento"
-
-#. module: cmc_full_costing
-#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_result__std_price_delta
-msgid ""
-"Indicative: total industrial cost minus the reference unit standard price. A"
-" true per-unit inventory reconciliation requires the produced quantity (not "
-"modelled here)."
-msgstr ""
-"Indicativo: costo industriale totale meno il costo standard unitario di "
-"riferimento. Una vera riconciliazione di magazzino per unità richiede la "
-"quantità prodotta (non modellata qui)."
 
 #. module: cmc_full_costing
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_figurative_cost__cmc_directness__indirect
@@ -710,6 +722,16 @@ msgstr "Costo industriale"
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid "Industrial overhead"
 msgstr "Overhead industriale"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_result__std_price_delta
+msgid ""
+"Industrial unit cost minus the reference unit standard price. It needs the "
+"produced quantity: without it the delta is not computable (shown as n.c.)."
+msgstr ""
+"Costo industriale unitario meno il prezzo standard unitario di riferimento. "
+"Richiede la quantità prodotta: senza di essa il delta non è calcolabile "
+"(mostrato come n.c.)."
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__std_price_delta
@@ -932,6 +954,11 @@ msgid "Products in scope"
 msgstr "Prodotti considerati"
 
 #. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate__qty_warning
+msgid "Qty Warning"
+msgstr "Avviso sulla quantità"
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate_line__quantity
 msgid "Quantity"
 msgstr "Quantità"
@@ -1083,6 +1110,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
+"The prime cost on the standard price is a unit price: fill in the %(field)s,"
+" so that it is multiplied by the produced quantity."
+msgstr ""
+"Il costo primo al prezzo standard è un prezzo unitario: compilare %(field)s,"
+" così che sia moltiplicato per la quantità prodotta."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
 "There are no driver quantities of the allocation measures for the period "
 "(and the products) of this run: enter them in Cost Base > Driver Quantities,"
 " then prefill again. The current lines are unchanged."
@@ -1090,6 +1127,18 @@ msgstr ""
 "Non ci sono quantità driver delle misure di allocazione per il periodo (e i "
 "prodotti) di questa elaborazione: inseriscile in Base di costo > Quantità "
 "driver, poi precompila di nuovo. Le righe attuali non sono modificate."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"This result has no produced quantity: its unit costs are 0, so the bid check"
+" and the curve are not meaningful. Set the Produced Quantity Measure on the "
+"run and compute it again."
+msgstr ""
+"Questo risultato non ha quantità prodotta: i suoi costi unitari sono 0, "
+"quindi la verifica dell'offerta e la curva non sono significative. Impostare"
+" la misura della quantità prodotta sull'elaborazione e ricalcolarla."
 
 #. module: cmc_full_costing
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_result_form
@@ -1125,6 +1174,18 @@ msgstr "Non assorbito"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__unabsorbed_cost
 msgid "Unabsorbed Cost"
 msgstr "Costo non assorbito"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Unabsorbed cost"
+msgstr "Costo non assorbito"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Unabsorbed cost: %s"
+msgstr "Costi non assorbiti: %s"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate_line__unit_cost
@@ -1219,34 +1280,6 @@ msgid "e.g. Interest on capital"
 msgstr "es. interesse sul capitale"
 
 #. module: cmc_full_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_full_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__draft
-msgid "Draft"
-msgstr "Bozza"
-
-#. module: cmc_full_costing
-#: model:ir.model,name:cmc_full_costing.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_full_costing
-#. odoo-python
-#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
-msgid "Full costing"
-msgstr "Costo pieno"
-
-#. module: cmc_full_costing
-#. odoo-python
-#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
-msgid "Unabsorbed cost"
-msgstr "Costo non assorbito"
-
-#. module: cmc_full_costing
-#. odoo-python
-#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
-msgid "Unabsorbed cost: %s"
-msgstr "Costi non assorbiti: %s"
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_result_form
+msgid "n.c."
+msgstr "n.c."

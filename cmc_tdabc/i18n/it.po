@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "%s resources over capacity"
+msgstr "%s risorse oltre capacità"
 
 #. module: cmc_tdabc
 #: model:ir.actions.report,print_report_name:cmc_tdabc.action_report_tdabc_reclass
@@ -26,6 +32,12 @@ msgstr "'TDABC - %s' % object.name"
 #: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
 msgid "(no cost object)"
 msgstr "(nessun oggetto)"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "1 resource over capacity"
+msgstr "1 risorsa oltre capacità"
 
 #. module: cmc_tdabc
 #: model:ir.model.constraint,message:cmc_tdabc.constraint_cmc_tdabc_char_value_one_owner
@@ -86,11 +98,26 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
 msgid ""
+"Activity %(a)s has volume but no actual hours: it absorbs no time in the "
+"timesheet scenario."
+msgstr ""
+"L'attività %(a)s ha volume ma nessuna ora effettiva: non assorbe tempo nello"
+" scenario da fogli ore."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
+msgid ""
 "Activity %(a)s yields a negative unit time (%(t).2f min) for a cost object. "
 "Check the equation coefficients."
 msgstr ""
 "L'attività %(a)s produce un tempo unitario negativo (%(t).2f min) per un "
 "oggetto di costo. Controlla i coefficienti dell'equazione."
+
+#. module: cmc_tdabc
+#: model:ir.model.constraint,message:cmc_tdabc.constraint_cmc_tdabc_activity_code_uniq
+msgid "Activity code must be unique per company."
+msgstr "Il codice attività deve essere univoco per azienda."
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,help:cmc_tdabc.field_account_analytic_line__cmc_tdabc_activity_id
@@ -104,11 +131,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_tdabc_result__scenario__timesheet
 msgid "Actual (timesheet)"
 msgstr "Consuntivo (timesheet)"
-
-#. module: cmc_tdabc
-#: model:ir.model,name:cmc_tdabc.model_account_analytic_line
-msgid "Analytic Line"
-msgstr "Riga analitica"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__base_time
@@ -134,6 +156,12 @@ msgstr "Risultato di capacità"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__capacity_use_pct
 msgid "Capacity Use %"
 msgstr "Utilizzo capacità %"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "Capacity use"
+msgstr "Utilizzo capacità"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_char_value__characteristic_id
@@ -172,6 +200,16 @@ msgstr "Il codice caratteristica deve essere univoco per azienda."
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_characteristic_list
 msgid "Characteristics"
 msgstr "Caratteristiche"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__cmc_tdabc_can_edit
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_edit_mixin__cmc_tdabc_can_edit
+#: model:ir.model.fields,field_description:cmc_tdabc.field_product_product__cmc_tdabc_can_edit
+#: model:ir.model.fields,field_description:cmc_tdabc.field_product_template__cmc_tdabc_can_edit
+#: model:ir.model.fields,field_description:cmc_tdabc.field_res_partner__cmc_tdabc_can_edit
+#: model:ir.model.fields,field_description:cmc_tdabc.field_res_users__cmc_tdabc_can_edit
+msgid "Cmc Tdabc Can Edit"
+msgstr "Può modificare TDABC"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__code
@@ -213,10 +251,24 @@ msgid "Cost Absorbed"
 msgstr "Costo assorbito"
 
 #. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__cost_object_type
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run_line__cost_object_type
 msgid "Cost Object Type"
 msgstr "Tipo oggetto di costo"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_resource__cost
+msgid ""
+"Cost of the resource for ONE month: a run of N months absorbs N times this "
+"cost."
+msgstr ""
+"Costo della risorsa per UN mese: un'elaborazione di N mesi assorbe N volte "
+"questo costo."
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__rate
@@ -293,11 +345,12 @@ msgstr ""
 "togli la spunta a Volume derivato e inserisci il volume manualmente."
 
 #. module: cmc_tdabc
-#: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_char_value__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_characteristic__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_edit_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__display_name
@@ -315,11 +368,20 @@ msgid "Estimate (equation)"
 msgstr "Stima (equazione)"
 
 #. module: cmc_tdabc
-#: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__id
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
+msgid "Hours booked on cost objects outside the run are left unassigned: %s"
+msgstr ""
+"Le ore registrate su oggetti di costo esterni all'elaborazione restano non "
+"assegnate: %s"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_char_value__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_characteristic__id
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_edit_mixin__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__id
@@ -376,12 +438,45 @@ msgid "Line"
 msgstr "Riga"
 
 #. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
+msgid "Lines not in a time unit were not counted as time: %s"
+msgstr ""
+"Le righe non espresse in un'unità di tempo non sono state conteggiate come "
+"tempo: %s"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_resource__theoretical_time
+msgid "Minutes the resource could work in ONE month."
+msgstr "Minuti che la risorsa potrebbe lavorare in UN mese."
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__cost
+msgid "Monthly Cost"
+msgstr "Costo mensile"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_characteristic__name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__name
 msgid "Name"
 msgstr "Nome"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
+msgid ""
+"No analytic line matches the derived volume, the typed volume is kept: %s"
+msgstr ""
+"Nessuna riga analitica corrisponde al volume derivato, si mantiene il volume"
+" inserito: %s"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_tdabc_characteristic__ttype__number
@@ -401,14 +496,14 @@ msgid "Partner"
 msgstr "Partner"
 
 #. module: cmc_tdabc
-#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__cost
-msgid "Period Cost"
-msgstr "Costo di periodo"
-
-#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__practical_capacity
 msgid "Practical Capacity (min)"
 msgstr "Capacità pratica (min)"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_resource__util_factor
+msgid "Practical capacity as a percentage of the theoretical time (0 to 100)."
+msgstr "Capacità pratica in percentuale del tempo teorico (da 0 a 100)."
 
 #. module: cmc_tdabc
 #: model:ir.model,name:cmc_tdabc.model_product_template
@@ -613,14 +708,19 @@ msgid "TDABC absorbed cost (estimate vs actual)"
 msgstr "Costo assorbito TDABC (stima vs consuntivo)"
 
 #. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_cmc_tdabc_edit_mixin
+msgid "TDABC list editing right"
+msgstr "Diritto di modifica delle liste TDABC"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__term_ids
 msgid "Term"
 msgstr "Termine"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_resource__theoretical_time
-msgid "Theoretical Time (min)"
-msgstr "Tempo teorico (min)"
+msgid "Theoretical Time per Month (min)"
+msgstr "Tempo teorico al mese (min)"
 
 #. module: cmc_tdabc
 #: model:ir.model.constraint,message:cmc_tdabc.constraint_cmc_tdabc_char_value_partner_char_uniq
@@ -644,16 +744,16 @@ msgstr "Termini equazione di tempo"
 
 #. module: cmc_tdabc
 #: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_tdabc_run
-#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_sec_tdabc
 #: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_cfg_tdabc
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_sec_tdabc
 msgid "Time-Driven ABC"
 msgstr "Time-Driven ABC"
 
 #. module: cmc_tdabc
 #. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
-msgid "Total absorbed cost"
-msgstr "Costo assorbito totale"
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "Time-driven ABC"
+msgstr "Time-Driven ABC"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_characteristic__ttype
@@ -672,6 +772,12 @@ msgstr "Tempo inutilizzato (min)"
 
 #. module: cmc_tdabc
 #. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
+msgid "Unused capacity"
+msgstr "Capacità inutilizzata"
+
+#. module: cmc_tdabc
+#. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_tdabc.py:0
 msgid "Unused capacity · %(scenario)s"
 msgstr "Capacità inutilizzata · %(scenario)s"
@@ -682,9 +788,9 @@ msgid "Utilization %"
 msgstr "Utilizzo %"
 
 #. module: cmc_tdabc
-#: model:ir.model.constraint,message:cmc_tdabc.constraint_cmc_tdabc_resource_util_factor_positive
-msgid "Utilization % cannot be negative."
-msgstr "La % di utilizzo non può essere negativa."
+#: model:ir.model.constraint,message:cmc_tdabc.constraint_cmc_tdabc_resource_util_factor_range
+msgid "Utilization % must be between 0 and 100."
+msgstr "La % di utilizzo deve essere tra 0 e 100."
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_char_value__value
@@ -714,58 +820,7 @@ msgid "estimate"
 msgstr "stima"
 
 #. module: cmc_tdabc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tdabc_run__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_tdabc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tdabc_run__state__draft
-msgid "Draft"
-msgstr "Bozza"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "%s resources over capacity"
-msgstr "%s risorse oltre capacità"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "Capacity use"
-msgstr "Utilizzo capacità"
-
-#. module: cmc_tdabc
-#: model:ir.model,name:cmc_tdabc.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "Time-driven ABC"
-msgstr "Time-Driven ABC"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "Unused capacity"
-msgstr "Capacità inutilizzata"
-
-#. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
 msgid "from TDABC"
 msgstr "da TDABC"
-
-#. module: cmc_tdabc
-#. odoo-python
-#: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
-msgid "1 resource over capacity"
-msgstr "1 risorsa oltre capacità"

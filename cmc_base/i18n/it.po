@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -24,6 +24,12 @@ msgstr " (il metodo diretto ignora i servizi verso altri centri ausiliari)"
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(count)s unclassified cost lines (%(amount)s)"
+msgstr "%(count)s righe di costo non classificate (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "%(name)s is a manual function: there is nothing to estimate."
 msgstr "%(name)s è una funzione manuale: non c'è nulla da stimare."
@@ -33,6 +39,15 @@ msgstr "%(name)s è una funzione manuale: non c'è nulla da stimare."
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "%(name)s needs at least two months with both cost and quantity."
 msgstr "%(name)s richiede almeno due mesi con costo e quantità."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_center_service.py:0
+msgid ""
+"%(name)s overlaps another service with the same provider, receiver and unit."
+msgstr ""
+"%(name)s si sovrappone a un altro servizio con lo stesso fornitore, "
+"ricevente e unità."
 
 #. module: cmc_base
 #. odoo-python
@@ -55,9 +70,33 @@ msgstr ""
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(pct)s %% vs same period %(period)s"
+msgstr "%(pct)s %% vs stesso periodo %(period)s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_plan_version.py:0
+msgid "%(versions)s is not approved: approve the plan version first."
+msgstr "%(versions)s non è approvata: approvare prima la versione di piano."
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_plan_version.py:0
 msgid "%s (copy)"
 msgstr "%s (copia)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%s analyses"
+msgstr "%s analisi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%s closing not run"
+msgstr "Chiusura di %s non eseguita"
 
 #. module: cmc_base
 #: model:ir.actions.report,print_report_name:cmc_base.action_report_cmc_consuntivo
@@ -79,6 +118,12 @@ msgstr "0 = il centro stesso, 1 = il suo padre..."
 #: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_e1
 msgid "1 - Very low"
 msgstr "1 - Molto bassa"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "1 unclassified cost line (%(amount)s)"
+msgstr "1 riga di costo non classificata (%(amount)s)"
 
 #. module: cmc_base
 #: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_e2
@@ -109,14 +154,6 @@ msgstr "<strong>Metodo:</strong>"
 #: model:ir.model.constraint,message:cmc_base.constraint_cmc_closing_step_run_center_uniq
 msgid "A center appears once in the closing sequence."
 msgstr "Un centro compare una sola volta nella sequenza di chiusura."
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_allocation.py:0
-msgid "A computed allocation cannot be deleted: reset it to draft first."
-msgstr ""
-"Un ribaltamento calcolato non può essere eliminato: riportarlo prima in "
-"bozza."
 
 #. module: cmc_base
 #. odoo-python
@@ -151,6 +188,12 @@ msgstr ""
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "A percentile lies in [0, 100]."
+msgstr "Un percentile è compreso in [0, 100]."
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_center_service.py:0
 msgid ""
 "A period cost center cannot receive a service: the reallocated cost would be"
@@ -179,6 +222,18 @@ msgstr ""
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "A probability lies between 0 and 1"
+msgstr "Una probabilità è compresa tra 0 e 1"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "A probability lies in [0, 1]."
+msgstr "Una probabilità è compresa in [0, 1]."
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_attribute_mixin.py:0
 msgid "A record can carry only one value per attribute."
 msgstr "Un record può avere un solo valore per attributo."
@@ -195,12 +250,6 @@ msgid "A run records each origin once."
 msgstr "Un'elaborazione registra ogni origine una sola volta."
 
 #. module: cmc_base
-#: model:ir.model.constraint,message:cmc_base.constraint_cmc_center_service_provider_receiver_uniq
-msgid "A service line for this provider/receiver/driver already exists."
-msgstr ""
-"Esiste già una riga di servizio per questo fornitore/ricevente/driver."
-
-#. module: cmc_base
 #: model:ir.model.constraint,message:cmc_base.constraint_cmc_cost_function_step_qty_ordered
 msgid "A step must end above its start."
 msgstr "Uno scaglione deve terminare oltre il suo inizio."
@@ -210,6 +259,20 @@ msgstr "Uno scaglione deve terminare oltre il suo inizio."
 #: code:addons/cmc_base/models/cmc_cost_analysis.py:0
 msgid "A sunk cost cannot be avoidable."
 msgstr "Un costo sommerso non può essere evitabile."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "A triangular distribution needs low <= mode <= high and low < high."
+msgstr ""
+"Una distribuzione triangolare richiede minimo <= moda <= massimo e minimo < "
+"massimo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "A uniform distribution needs low < high."
+msgstr "Una distribuzione uniforme richiede minimo < massimo."
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__allocation_criterion__ability_to_bear
@@ -261,6 +324,14 @@ msgid "After Closing"
 msgstr "Post ribaltamento"
 
 #. module: cmc_base
+#. odoo-javascript
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "All"
+msgstr "Tutto"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__assignment__allocated
 msgid "Allocated"
 msgstr "Ribaltato"
@@ -285,7 +356,7 @@ msgstr "Ripartizione"
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_allocation.py:0
 msgid "Allocation %(name)s does not conserve the amount."
-msgstr "Il ribaltamento %(name)s non conserva l'importo."
+msgstr "La ripartizione %(name)s non conserva l'importo."
 
 #. module: cmc_base
 #. odoo-python
@@ -321,8 +392,7 @@ msgstr "L'arrotondamento della ripartizione non è riuscito a convergere."
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_allocation_id
 msgid "Allocation run that posted this system line."
-msgstr ""
-"Elaborazione di ribaltamento che ha registrato questa riga di sistema."
+msgstr "Ripartizione che ha registrato questa riga di sistema."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_element__cmc_sunk
@@ -331,6 +401,7 @@ msgstr "Già sostenuto: irrilevante per le decisioni."
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__amount
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__amount
 msgid "Amount"
 msgstr "Importo"
 
@@ -338,6 +409,14 @@ msgstr "Importo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__amount
 msgid "Amount to Allocate"
 msgstr "Importo da ripartire"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation.py:0
+msgid "An allocation cannot target its own common cost center."
+msgstr ""
+"Una ripartizione non può avere come destinazione il proprio centro di costo "
+"comune."
 
 #. module: cmc_base
 #. odoo-python
@@ -350,14 +429,16 @@ msgstr ""
 "già contato altrove."
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_decision
+msgid "Analysis & Decisions"
+msgstr "Analisi e decisioni"
+
+#. module: cmc_base
 #: model:ir.model,name:cmc_base.model_account_analytic_account
 msgid "Analytic Account"
 msgstr "Conto analitico"
-
-#. module: cmc_base
-#: model:ir.model,name:cmc_base.model_account_analytic_line
-msgid "Analytic Line"
-msgstr "Riga analitica"
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_account_analytic_plan
@@ -414,6 +495,24 @@ msgid "Assumptions"
 msgstr "Ipotesi"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "At least one bin and one value."
+msgstr "Servono almeno una classe e un valore."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "At least one sample is needed."
+msgstr "Serve almeno un campione."
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Attention"
+msgstr "Attenzione"
+
+#. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_attribute
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute_value__attribute_id
 msgid "Attribute"
@@ -453,6 +552,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_base.field_res_partner__cmc_attribute_value_ids
 #: model:ir.model.fields,field_description:cmc_base.field_res_users__cmc_attribute_value_ids
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_attribute
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_form
 msgid "Attributes"
 msgstr "Attributi"
 
@@ -524,6 +624,12 @@ msgid "Booked Here"
 msgstr "Contabilizzato qui"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Booked costs"
+msgstr "Costi rilevati"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_search
 msgid "Booked on"
@@ -533,6 +639,13 @@ msgstr "Contabilizzato su"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__budget
 msgid "Budget"
 msgstr "Budget"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_planning
+msgid "Budget & Scenarios"
+msgstr "Budget e scenari"
 
 #. module: cmc_base
 #: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_plan_version
@@ -570,6 +683,11 @@ msgid "CMC monthly bucket"
 msgstr "Periodo mensile CMC"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_rate_holder_mixin
+msgid "CMC rate holder"
+msgstr "Titolare di tariffa CMC"
+
+#. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_reclass_mixin
 msgid "CMC reclassified (transposed) report contract"
 msgstr "Contratto del report riclassificato (trasposto) CMC"
@@ -593,6 +711,12 @@ msgstr "Utilizzo elaborazioni CMC"
 #: model:ir.actions.server,name:cmc_base.ir_cron_cmc_measure_feeders_ir_actions_server
 msgid "CMC: refresh measure feeders"
 msgstr "CMC: aggiorna gli alimentatori delle misure"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Capacity"
+msgstr "Capacità"
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_capacity_form
@@ -650,6 +774,11 @@ msgid "Capacity values cannot be negative."
 msgstr "I valori di capacità non possono essere negativi."
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__capital_warning
+msgid "Capital Warning"
+msgstr "Avviso sul capitale"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__allocation_criterion__cause_effect
 msgid "Cause and effect"
 msgstr "Causa-effetto"
@@ -688,11 +817,12 @@ msgid "Change %"
 msgstr "Variazione %"
 
 #. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__check_type
-msgid "Check Type"
-msgstr "Tipo di controllo"
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__change_not_computable
+msgid "Change n.c."
+msgstr "Variazione n.c."
 
 #. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_evaluate_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
 msgid "Close"
@@ -909,11 +1039,6 @@ msgid "Consumer Model"
 msgstr "Modello consumatore"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_res_partner
-msgid "Contact"
-msgstr "Contatto"
-
-#. module: cmc_base
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "Continue"
@@ -1010,8 +1135,8 @@ msgstr "Ripartizioni di costo"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__cost_analysis_ids
-#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_list
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_analysis
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_list
 msgid "Cost Analysis"
 msgstr "Analisi dei costi"
 
@@ -1039,6 +1164,9 @@ msgid "Cost Behavior"
 msgstr "Comportamento del costo"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+#: code:addons/cmc_base/models/cmc_rate_holder_mixin.py:0
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_center_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__center_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__center_id
@@ -1053,11 +1181,6 @@ msgstr "Centro di costo"
 #: model:ir.model,name:cmc_base.model_cmc_closing_line
 msgid "Cost Center Closing Result Line"
 msgstr "Riga risultato chiusura centri"
-
-#. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_closing_run
-msgid "Cost Center Closing Run"
-msgstr "Elaborazione di ribaltamento"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_center_type
@@ -1117,11 +1240,6 @@ msgstr "Driver di costo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_search
 msgid "Cost Element"
 msgstr "Elemento di costo"
-
-#. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_cost_element
-msgid "Cost Element (nature)"
-msgstr "Elemento di costo (natura)"
 
 #. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_element
@@ -1187,14 +1305,12 @@ msgid "Cost Management & Controlling"
 msgstr "Controllo di gestione"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_rate_holder_mixin.py:0
 #: model:ir.model,name:cmc_base.model_cmc_cost_object
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_cost_object_ref
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__cost_object_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_form
 msgid "Cost Object"
 msgstr "Oggetto di costo"
 
@@ -1217,9 +1333,21 @@ msgid "Cost Received"
 msgstr "Costo ricevuto"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_recording
+msgid "Cost Recording"
+msgstr "Rilevazione costi"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_residual
 msgid "Cost Residual"
 msgstr "Costo residuo"
+
+#. module: cmc_base
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_cfg_master
+msgid "Cost Structure"
+msgstr "Struttura dei costi"
 
 #. module: cmc_base
 #. odoo-python
@@ -1288,6 +1416,12 @@ msgstr ""
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Cost distributed"
+msgstr "Costo ribaltato"
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid ""
 "Cost line %(name)s has no behavior classification (fixed/variable). Classify"
@@ -1327,6 +1461,11 @@ msgid "Cost per Center"
 msgstr "Costo per centro"
 
 #. module: cmc_base
+#: model:ir.ui.menu,name:cmc_base.menu_dash_cost_center
+msgid "Cost per Center (Closing)"
+msgstr "Costo per centro (chiusure)"
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_capacity_form
 msgid "Cost per Driver Unit by Capacity Level"
 msgstr "Costo per unità di driver per livello di capacità"
@@ -1344,6 +1483,12 @@ msgid "Costing methodologies"
 msgstr "Metodologie di costing"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Costs by nature"
+msgstr "Costi per natura"
+
+#. module: cmc_base
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "Costs by nature (element)"
@@ -1357,6 +1502,12 @@ msgid ""
 msgstr ""
 "Costi sui centri di costo, classificati per comportamento, elemento e\n"
 "               diretto/indiretto. Alimentano la chiusura e il costo di prodotto."
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Create"
+msgstr "Crea"
 
 #. module: cmc_base
 #: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_closing_run
@@ -1403,6 +1554,7 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__create_uid
@@ -1434,6 +1586,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__create_date
@@ -1456,6 +1609,12 @@ msgid "Criterion that justifies this base when the cost is allocated."
 msgstr "Criterio che giustifica questa base quando il costo viene ribaltato."
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Critical"
+msgstr "Critico"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__currency_id
@@ -1464,6 +1623,7 @@ msgstr "Criterio che giustifica questa base quando il costo viene ribaltato."
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__currency_id
@@ -1479,6 +1639,8 @@ msgid "Currency Rate"
 msgstr "Tasso di cambio"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__customer
 msgid "Customer"
 msgstr "Cliente"
@@ -1494,14 +1656,15 @@ msgid "Customers"
 msgstr "Clienti"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_data_check_wizard
-msgid "Data Check"
-msgstr "Controllo dati"
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Dashboard"
+msgstr "Cruscotto"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_data_check_wizard_line
-msgid "Data Check Result"
-msgstr "Esito del controllo dati"
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_dashboards
+msgid "Dashboards"
+msgstr "Dashboard"
 
 #. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_data_check_wizard
@@ -1509,6 +1672,11 @@ msgstr "Esito del controllo dati"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 msgid "Data Checks"
 msgstr "Controlli dati"
+
+#. module: cmc_base
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_data_quality
+msgid "Data Quality"
+msgstr "Qualità dei dati"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__date
@@ -1587,7 +1755,6 @@ msgstr "Discrezionale"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_plan__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__display_name
@@ -1598,23 +1765,17 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__display_name
@@ -1624,8 +1785,6 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_product_template__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1718,9 +1877,25 @@ msgid "Element"
 msgstr "Elemento"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "Element %s has cost but no equivalent units."
+msgstr "L'elemento %s ha un costo ma nessuna unità equivalente."
+
+#. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_measure_quantity__version_id
 msgid "Empty = actual quantity."
 msgstr "Vuoto = quantità a consuntivo."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_center_service__date_to
+msgid "Empty = valid forever."
+msgstr "Vuoto = valido senza scadenza."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_center_service__date_from
+msgid "Empty = valid since ever."
+msgstr "Vuoto = valido da sempre."
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_form
@@ -1748,6 +1923,23 @@ msgid "Estimation"
 msgstr "Stima"
 
 #. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_evaluate_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
+msgid "Evaluate Quantity"
+msgstr "Valuta quantità"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_cost_function_evaluate
+msgid "Evaluate a Cost Function"
+msgstr "Valuta una funzione di costo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "Evaluate quantity"
+msgstr "Valuta quantità"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_excluded
 msgid "Excluded from Cost Base"
 msgstr "Escluso dalla base di costo"
@@ -1765,6 +1957,16 @@ msgstr ""
 #: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_coq_external_failure
 msgid "External failure"
 msgstr "Difetto esterno"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid ""
+"FIFO equivalent units are negative: the beginning work in process exceeds "
+"the work of the period."
+msgstr ""
+"Le unità equivalenti FIFO sono negative: le rimanenze iniziali di "
+"semilavorati superano il lavoro del periodo."
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__allocation_criterion__fairness
@@ -1817,6 +2019,13 @@ msgid "Final / Common"
 msgstr "Finale / Comune"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_fin
+msgid "Financial Analysis"
+msgstr "Analisi di bilancio"
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 msgid "Findings"
 msgstr "Rilievi"
@@ -1859,6 +2068,12 @@ msgid "Fixed Cost per Practical Unit"
 msgstr "Costo fisso per unità pratica"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Fixed cost"
+msgstr "Costo fisso"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__forecast
 msgid "Forecast"
 msgstr "Previsione"
@@ -1875,6 +2090,7 @@ msgid "Full Costing"
 msgstr "Costo pieno"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__function_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__function_id
 msgid "Function"
 msgstr "Funzione"
@@ -1906,9 +2122,15 @@ msgid "History To"
 msgstr "Storico al"
 
 #. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__holder_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__holder_ref
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__holder_ref
 msgid "Holder"
 msgstr "Titolare"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__holder_id
+msgid "Holder ID"
+msgstr "ID titolare"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__holder_model
@@ -1917,7 +2139,6 @@ msgstr "Modello titolare"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__id
-#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_plan__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__id
@@ -1928,23 +2149,17 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__id
@@ -1954,8 +2169,6 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__id
-#: model:ir.model.fields,field_description:cmc_base.field_product_template__id
-#: model:ir.model.fields,field_description:cmc_base.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
@@ -1987,6 +2200,12 @@ msgstr "Costo fisso imputato"
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_directness__indirect
 msgid "Indirect"
 msgstr "Indiretto"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Info"
+msgstr "Info"
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
@@ -2024,6 +2243,12 @@ msgid "Internal failure"
 msgstr "Difetto interno"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Invalid dashboard period."
+msgstr "Periodo del cruscotto non valido."
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__capital_ids
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__invested_capital
@@ -2035,6 +2260,16 @@ msgstr "Capitale investito"
 #: model:ir.model,name:cmc_base.model_cmc_responsibility_capital
 msgid "Invested Capital of a Responsibility Center"
 msgstr "Capitale investito di un centro di responsabilità"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_responsibility.py:0
+msgid ""
+"Invested capital is typed for %(typed)s of %(months)s months: the missing "
+"months count as zero."
+msgstr ""
+"Il capitale investito è inserito per %(typed)s mesi su %(months)s: i mesi "
+"mancanti valgono zero."
 
 #. module: cmc_base
 #: model:ir.model.constraint,message:cmc_base.constraint_cmc_responsibility_capital_responsibility_month_uniq
@@ -2092,6 +2327,7 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__write_uid
@@ -2123,6 +2359,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__write_date
@@ -2163,6 +2400,7 @@ msgstr ""
 #. module: cmc_base
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
 msgid "Loading…"
 msgstr "Caricamento…"
 
@@ -2199,11 +2437,6 @@ msgstr "Natura della misura"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 msgid "Measure Quantities"
 msgstr "Quantità delle misure"
-
-#. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_measure_quantity
-msgid "Measure Quantity"
-msgstr "Quantità della misura"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__measure_type
@@ -2259,9 +2492,40 @@ msgstr "Natura del costo (materie, manodopera diretta, ammortamenti...)."
 
 #. module: cmc_base
 #. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Needs attention"
+msgstr "Da verificare"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Next period"
+msgstr "Periodo successivo"
+
+#. module: cmc_base
+#. odoo-javascript
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "Next step"
 msgstr "Prossimo passo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "No IRR found"
+msgstr "Nessun TIR trovato"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "No computation"
+msgstr "Nessuna elaborazione"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "No computation yet. Create the first one to see results here."
+msgstr ""
+"Nessuna elaborazione ancora. Crea la prima per vedere qui i risultati."
 
 #. module: cmc_base
 #. odoo-javascript
@@ -2269,6 +2533,18 @@ msgstr "Prossimo passo"
 msgid "No cost classified by element yet. Book costs to see them here."
 msgstr ""
 "Nessun costo classificato per elemento. Registra i costi per vederli qui."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "No issues in this period"
+msgstr "Nessuna anomalia nel periodo"
 
 #. module: cmc_base
 #. odoo-python
@@ -2291,6 +2567,12 @@ msgstr "Nessun dato riclassificato: elabora prima l'elaborazione."
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "No step of %(name)s covers the quantity %(qty)s."
 msgstr "Nessuno scaglione di %(name)s copre la quantità %(qty)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "No values."
+msgstr "Nessun valore."
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__non_controllable_cost
@@ -2320,6 +2602,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_search
 msgid "Not Controllable"
 msgstr "Non controllabile"
+
+#. module: cmc_base
+#. odoo-javascript
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Not tied to the period"
+msgstr "Non legato al periodo"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__note
@@ -2353,8 +2643,14 @@ msgstr ""
 #: code:addons/cmc_base/models/cmc_plan_version.py:0
 msgid "Only a Controlling Manager approves or reopens a plan version."
 msgstr ""
-"Solo un Responsabile del controllo di gestione approva o riapre una versione"
-" di piano."
+"Solo un Manager controllo di gestione approva o riapre una versione di "
+"piano."
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Open setup guide"
+msgstr "Avvia la guida configurazione"
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_closing_run__step_order
@@ -2375,9 +2671,46 @@ msgid "Origin Model"
 msgstr "Modello di origine"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Others"
+msgstr "Altri"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Outdated"
+msgstr "Da aggiornare"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Outside the period"
+msgstr "Fuori dal periodo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Outside the selected period"
+msgstr "Fuori dal periodo selezionato"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_parent_id
 msgid "Parent Cost Center"
 msgstr "Centro di costo padre"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_responsibility
+msgid "Performance"
+msgstr "Performance"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Period"
+msgstr "Periodo"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_is_period
@@ -2385,7 +2718,12 @@ msgid "Period Cost Center"
 msgstr "Centro di costo di periodo"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_plan_version
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Period closing"
+msgstr "Chiusura periodo"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__version_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
 msgid "Plan Version"
@@ -2410,6 +2748,11 @@ msgid "Planned"
 msgstr "Pianificato"
 
 #. module: cmc_base
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_cfg_planning
+msgid "Planning"
+msgstr "Pianificazione"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__posted_line_ids
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_allocation_form
 msgid "Posted Lines"
@@ -2431,15 +2774,35 @@ msgid "Prevention"
 msgstr "Prevenzione"
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Previous period"
+msgstr "Periodo precedente"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_data_check_wizard_line__check_type__prior_period
 msgid "Prior period"
 msgstr "Periodo precedente"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_product_template
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__product
 msgid "Product"
 msgstr "Prodotto"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_operations
+msgid "Product Costing"
+msgstr "Calcolo costi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "Product Template"
+msgstr "Modello di prodotto"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_type__intermediate
@@ -2467,6 +2830,12 @@ msgid "Project"
 msgstr "Progetto"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "Project / Commessa"
+msgstr "Progetto / Commessa"
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_search
 msgid "Projects"
 msgstr "Progetti"
@@ -2477,6 +2846,13 @@ msgid "Provider Center"
 msgstr "Centro fornitore"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Q%(quarter)s %(year)s"
+msgstr "T%(quarter)s %(year)s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__quantity
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__quantity
 msgid "Quantity"
 msgstr "Quantità"
@@ -2492,6 +2868,12 @@ msgstr ""
 "%(high)s)."
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Quarter"
+msgstr "Trimestre"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__r2
 msgid "R2"
 msgstr "R2"
@@ -2502,9 +2884,19 @@ msgid "ROI"
 msgstr "ROI"
 
 #. module: cmc_base
-#: model:ir.model,name:cmc_base.model_cmc_rate
-msgid "Rate"
-msgstr "Tariffa"
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__range_warning
+msgid "Range Warning"
+msgstr "Avviso di intervallo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__rate_ids
+msgid "Rate Card"
+msgstr "Listino tariffe"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
+msgid "Rate list"
+msgstr "Listino tariffe"
 
 #. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_rate
@@ -2679,10 +3071,27 @@ msgid "Residual"
 msgstr "Residuo"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Residual cost"
+msgstr "Costo residuo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Residual costs not allocated: %s"
+msgstr "Costi residui non ribaltati: %s"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__responsibility_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__responsibility_id
 msgid "Responsibility"
 msgstr "Responsabilità"
+
+#. module: cmc_base
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_responsibility
+msgid "Responsibility Accounting"
+msgstr "Contabilità per responsabilità"
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_responsibility_center
@@ -2779,6 +3188,14 @@ msgstr ""
 "dati di input."
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_run_mixin.py:0
+msgid "Run %(runs)s is computed. Reset it to draft before deleting it."
+msgstr ""
+"L'elaborazione %(runs)s è calcolata. Riportarla in bozza prima di "
+"eliminarla."
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 msgid "Run Checks"
 msgstr "Esegui controlli"
@@ -2790,6 +3207,12 @@ msgid "Run the computation to see the reclassified view."
 msgstr "Esegui il calcolo per vedere il riclassificato."
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "Sale Line"
+msgstr "Riga di vendita"
+
+#. module: cmc_base
 #: model:cmc.attribute,name:cmc_base.cmc_attribute_channel
 msgid "Sales channel"
 msgstr "Canale di vendita"
@@ -2799,6 +3222,13 @@ msgstr "Canale di vendita"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__semi_variable
 msgid "Semi-variable"
 msgstr "Semi-variabile"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "Semi-variable costs without a cost function are treated as fixed: %s"
+msgstr ""
+"I costi semivariabili senza funzione di costo sono trattati come fissi: %s"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute__sequence
@@ -2825,6 +3255,18 @@ msgid "Set the history span of %(name)s before estimating."
 msgstr "Impostare l'intervallo di storico di %(name)s prima di stimare."
 
 #. module: cmc_base
+#: model:ir.actions.client,name:cmc_base.action_cmc_setup_guide
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_setup_guide
+msgid "Setup Guide"
+msgstr "Guida configurazione"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Setup guide"
+msgstr "Guida configurazione"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__step_order__service_share
 msgid "Share of service to other centers"
 msgstr "Quota di servizio ad altri centri"
@@ -2840,6 +3282,24 @@ msgstr ""
 #: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__downtime_rate
 msgid "Share of the theoretical capacity lost to breaks and downtime."
 msgstr "Quota della capacità teorica persa in pause e fermi."
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Show all (%(n)s)"
+msgstr "Mostra tutti (%(n)s)"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Show less"
+msgstr "Mostra meno"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Show table"
+msgstr "Mostra tabella"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__simulation
@@ -2879,6 +3339,15 @@ msgid "Standard"
 msgstr "Standard"
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid ""
+"Start by setting up the cost base: centers, elements and allocation rules."
+msgstr ""
+"Inizia configurando la base costi: centri, elementi e regole di "
+"ribaltamento."
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__state
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__state
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__state
@@ -2899,6 +3368,12 @@ msgid "Status"
 msgstr "Stato"
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
+msgid "Status by area"
+msgstr "Stato per area"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__step
 msgid "Step"
 msgstr "Scaglione"
@@ -2906,7 +3381,7 @@ msgstr "Scaglione"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__step_order
 msgid "Step Order"
-msgstr "Ordine degli scaglioni"
+msgstr "Ordine dei passi"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__method__step_down
@@ -2956,6 +3431,12 @@ msgstr "Fornitori"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__target_account_id
 msgid "Target Account"
 msgstr "Conto destinazione"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation.py:0
+msgid "The amount to allocate must be greater than zero."
+msgstr "L'importo da ripartire deve essere maggiore di zero."
 
 #. module: cmc_base
 #. odoo-python
@@ -3009,9 +3490,27 @@ msgstr "La data di fine non può precedere la data di inizio."
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_center_service.py:0
+msgid "The end of the validity cannot precede its start."
+msgstr "La fine della validità non può precederne l'inizio."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "The flows do not change sign: no IRR"
+msgstr "I flussi non cambiano segno: nessun TIR"
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "The history of %(name)s cannot separate K from v: %(err)s"
 msgstr "Lo storico di %(name)s non permette di separare K da v: %(err)s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_rate_holder_mixin.py:0
+msgid "The holder must be one of: %s."
+msgstr "Il titolare deve essere uno tra: %s."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_is_relocation
@@ -3045,6 +3544,11 @@ msgid "The period end date cannot precede its start date."
 msgstr "La data di fine periodo non può precedere quella di inizio."
 
 #. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_data_check_wizard_line__change_not_computable
+msgid "The prior period has no cost: the change cannot be computed."
+msgstr "Il periodo precedente non ha costi: la variazione non è calcolabile."
+
+#. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_rate.py:0
 msgid "The rates of a run are written by Compute only."
@@ -3073,6 +3577,25 @@ msgstr "Il massimo del campo di rilevanza non può essere inferiore al minimo."
 #: code:addons/cmc_base/models/cmc_run_mixin.py:0
 msgid "The results of a run are written by Compute only."
 msgstr "I risultati di un calcolo li scrive solo il pulsante Calcola."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "The source period ends before it starts."
+msgstr "Il periodo di origine termina prima di iniziare."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "The standard deviation cannot be negative."
+msgstr "La deviazione standard non può essere negativa."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "Three-point estimate needs optimistic <= most likely <= pessimistic"
+msgstr ""
+"La stima a tre punti richiede ottimistica <= più probabile <= pessimistica"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__threshold
@@ -3141,6 +3664,12 @@ msgid "Transaction"
 msgstr "Transazione"
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "Two series of the same length, at least 2 points."
+msgstr "Servono due serie della stessa lunghezza, con almeno 2 punti."
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
@@ -3195,6 +3724,18 @@ msgid "Units of service provided by auxiliary/intermediate centers to others."
 msgstr "Unità di servizio fornite dai centri ausiliari/intermedi ad altri."
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "Unknown distribution %s."
+msgstr "Distribuzione %s sconosciuta."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "Unknown method %s."
+msgstr "Metodo %s sconosciuto."
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_capacity_list
 msgid "Unused"
 msgstr "Inutilizzata"
@@ -3213,6 +3754,18 @@ msgstr "Costo della capacità inutilizzata"
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Unused capacity"
+msgstr "Capacità inutilizzata"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Up to date"
+msgstr "Aggiornato"
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_run_mixin.py:0
 msgid "Usages are recorded by Compute only."
 msgstr "Gli utilizzi sono registrati solo dal calcolo."
@@ -3224,9 +3777,31 @@ msgid "Use Compute or Reset to Draft to change the state of a run."
 msgstr "Per cambiare lo stato di un calcolo usa Calcola o Riporta in bozza."
 
 #. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Utilisation"
+msgstr "Utilizzo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "Utilisation %s"
+msgstr "Utilizzo %s"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__utilization_rate
 msgid "Utilization %"
 msgstr "Utilizzo %"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_from
+msgid "Valid From"
+msgstr "Valido dal"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_to
+msgid "Valid To"
+msgstr "Valido al"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__value
@@ -3287,11 +3862,6 @@ msgstr ""
 "modificarla."
 
 #. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__version_type
-msgid "Version Type"
-msgstr "Tipo di versione"
-
-#. module: cmc_base
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__warning
@@ -3319,6 +3889,12 @@ msgid "Wizard"
 msgstr "Procedura guidata"
 
 #. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
+msgid "Year"
+msgstr "Anno"
+
+#. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "abc"
@@ -3326,9 +3902,27 @@ msgstr "ABC"
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "account.analytic.account"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "at least two points are needed"
+msgstr "servono almeno due punti"
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "closing"
 msgstr "Chiusura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_rate_holder_mixin.py:0
+msgid "cmc.cost.object"
+msgstr ""
 
 #. module: cmc_base
 #. odoo-python
@@ -3345,8 +3939,26 @@ msgstr "elaborazioni"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "costing"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "cvr"
 msgstr "CVR"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "date_to is before date_from"
+msgstr "la data di fine precede la data di inizio"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "decision"
+msgstr ""
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
@@ -3376,384 +3988,8 @@ msgstr "es. Reparto produzione"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "joint"
-msgstr "Congiunto"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "services"
-msgstr "servizi"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "state"
-msgstr "Stato"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "tdabc"
-msgstr "TDABC"
-
-#. module: cmc_base
-#: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
-msgid "· <strong>From:</strong>"
-msgstr "· <strong>Dal:</strong>"
-
-#. module: cmc_base
-#: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
-msgid "· <strong>To:</strong>"
-msgstr "· <strong>Al:</strong>"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
-msgid "— pick the one you need and apply it"
-msgstr "— scegli e applica quella che ti serve"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_decision
-msgid "Analysis & Decisions"
-msgstr "Analisi e decisioni"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_planning
-msgid "Budget & Scenarios"
-msgstr "Budget e scenari"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_recording
-msgid "Cost Recording"
-msgstr "Rilevazione costi"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_cfg_master
-msgid "Cost Structure"
-msgstr "Struttura dei costi"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_dash_cost_center
-msgid "Cost per Center (Closing)"
-msgstr "Costo per centro (chiusure)"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_dashboards
-msgid "Dashboards"
-msgstr "Dashboard"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_data_quality
-msgid "Data Quality"
-msgstr "Qualità dei dati"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_tab_fin
-msgid "Financial Analysis"
-msgstr "Analisi di bilancio"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_responsibility
-msgid "Performance"
-msgstr "Performance"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_cfg_planning
-msgid "Planning"
-msgstr "Pianificazione"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_operations
-msgid "Product Costing"
-msgstr "Calcolo costi"
-
-#. module: cmc_base
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_responsibility
-msgid "Responsibility Accounting"
-msgstr "Contabilità per responsabilità"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "%(count)s unclassified cost lines (%(amount)s)"
-msgstr "%(count)s righe di costo non classificate (%(amount)s)"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "%(pct)s %% vs same period %(period)s"
-msgstr "%(pct)s %% vs stesso periodo %(period)s"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "%s analyses"
-msgstr "%s analisi"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "%s closing not run"
-msgstr "Chiusura di %s non eseguita"
-
-#. module: cmc_base
-#. odoo-javascript
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "All"
-msgstr "Tutto"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Attention"
-msgstr "Attenzione"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Booked costs"
-msgstr "Costi rilevati"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Capacity"
-msgstr "Capacità"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Cost distributed"
-msgstr "Costo ribaltato"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Costs by nature"
-msgstr "Costi per natura"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Create"
-msgstr "Crea"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Critical"
-msgstr "Critico"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Dashboard"
-msgstr "Cruscotto"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Fixed cost"
-msgstr "Costo fisso"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Info"
-msgstr "Info"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Invalid dashboard period."
-msgstr "Periodo del cruscotto non valido."
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Needs attention"
-msgstr "Da verificare"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Next period"
-msgstr "Periodo successivo"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "No computation"
-msgstr "Nessuna elaborazione"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "No computation yet. Create the first one to see results here."
+msgid "financial"
 msgstr ""
-"Nessuna elaborazione ancora. Crea la prima per vedere qui i risultati."
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "No issues in this period"
-msgstr "Nessuna anomalia nel periodo"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Open setup guide"
-msgstr "Avvia la guida configurazione"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Others"
-msgstr "Altri"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Outdated"
-msgstr "Da aggiornare"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Period"
-msgstr "Periodo"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Period closing"
-msgstr "Chiusura periodo"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Previous period"
-msgstr "Periodo precedente"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Q%(quarter)s %(year)s"
-msgstr "T%(quarter)s %(year)s"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Quarter"
-msgstr "Trimestre"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Residual cost"
-msgstr "Costo residuo"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Residual costs not allocated: %s"
-msgstr "Costi residui non ribaltati: %s"
-
-#. module: cmc_base
-#: model:ir.actions.client,name:cmc_base.action_cmc_setup_guide
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_setup_guide
-msgid "Setup Guide"
-msgstr "Guida configurazione"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Setup guide"
-msgstr "Guida configurazione"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Show all (%(n)s)"
-msgstr "Mostra tutti (%(n)s)"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Show less"
-msgstr "Mostra meno"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Show table"
-msgstr "Mostra tabella"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid ""
-"Start by setting up the cost base: centers, elements and allocation rules."
-msgstr ""
-"Inizia configurando la base costi: centri, elementi e regole di "
-"ribaltamento."
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.xml:0
-msgid "Status by area"
-msgstr "Stato per area"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Unused capacity"
-msgstr "Capacità inutilizzata"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Up to date"
-msgstr "Aggiornato"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Utilisation"
-msgstr "Utilizzo"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "Utilisation %s"
-msgstr "Utilizzo %s"
-
-#. module: cmc_base
-#. odoo-javascript
-#: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
-msgid "Year"
-msgstr "Anno"
 
 #. module: cmc_base
 #. odoo-python
@@ -3770,5 +4006,98 @@ msgstr "da Registrazioni di costo"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
-msgid "1 unclassified cost line (%(amount)s)"
-msgstr "1 riga di costo non classificata (%(amount)s)"
+msgid "joint"
+msgstr "Congiunto"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "largest_remainder did not converge"
+msgstr "il metodo dei resti maggiori non è arrivato a convergenza"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
+msgid "n.c."
+msgstr "n.c."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "performance"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "planning"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "product.template"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "project.project"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "res.partner"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "sale.order.line"
+msgstr ""
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "state"
+msgstr "Stato"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "tdabc"
+msgstr "TDABC"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "the quantities are all equal"
+msgstr "le quantità sono tutte uguali"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "the weights of the span sum to zero"
+msgstr "i pesi dell'intervallo sommano a zero"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_utils.py:0
+msgid "units to account for differ from units accounted for"
+msgstr "le unità da giustificare differiscono dalle unità giustificate"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
+msgid "· <strong>From:</strong>"
+msgstr "· <strong>Dal:</strong>"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
+msgid "· <strong>To:</strong>"
+msgstr "· <strong>Al:</strong>"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
+msgid "— pick the one you need and apply it"
+msgstr "— scegli e applica quella che ti serve"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 16:15+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -19,20 +19,41 @@ msgstr ""
 #. module: cmc_standard_cost
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
-msgid "%(budget)s has no cost figure between %(date_from)s and %(date_to)s: enter them in the Budget tab of that version, then prefill again."
-msgstr "%(budget)s non ha importi di costo tra %(date_from)s e %(date_to)s: inseriscili nella scheda Budget di quella versione, poi precompila di nuovo."
+msgid ""
+"%(budget)s has no cost figure between %(date_from)s and %(date_to)s: enter "
+"them in the Budget tab of that version, then prefill again."
+msgstr ""
+"%(budget)s non ha importi di costo tra %(date_from)s e %(date_to)s: "
+"inseriscili nella scheda Budget di quella versione, poi precompila di nuovo."
 
 #. module: cmc_standard_cost
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
-msgid "%(center)s has budget figures but no capacity analysis covering %(version)s."
-msgstr "%(center)s ha valori di budget ma nessuna analisi di capacità che copra %(version)s."
+msgid ""
+"%(center)s has budget figures but no capacity analysis covering %(version)s."
+msgstr ""
+"%(center)s ha valori di budget ma nessuna analisi di capacità che copra "
+"%(version)s."
 
 #. module: cmc_standard_cost
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
-msgid "%(version)s: costs already pushed to the stock valuation on %(date)s. Create a new version."
-msgstr "%(version)s: costi già trasferiti alla valorizzazione di magazzino il %(date)s. Crea una nuova versione."
+msgid ""
+"%(version)s: costs already pushed to the stock valuation on %(date)s. Create"
+" a new version."
+msgstr ""
+"%(version)s: costi già trasferiti alla valorizzazione di magazzino il "
+"%(date)s. Crea una nuova versione."
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
+msgid ""
+"%(version)s: prices already pushed on %(date)s. Create a new version to push"
+" them again."
+msgstr ""
+"%(version)s: prezzi già trasferiti il %(date)s. Creare una nuova versione "
+"per trasferirli di nuovo."
 
 #. module: cmc_standard_cost
 #. odoo-python
@@ -43,13 +64,31 @@ msgstr "%s non è una versione standard."
 #. module: cmc_standard_cost
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
+msgid "%s is not an approved budget or forecast version."
+msgstr "%s non è una versione di budget o di forecast approvata."
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
 msgid "%s is not an approved standard version."
 msgstr "%s non è una versione standard approvata."
 
 #. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
+msgid "%s manufacturing orders without standard card"
+msgstr "%s ordini di produzione senza costo standard"
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
+msgid "1 manufacturing order without standard card"
+msgstr "1 ordine di produzione senza costo standard"
+
+#. module: cmc_standard_cost
 #: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_card_line__price
-msgid "A sub-assembly is priced at its card cost at roll-up time."
-msgstr "Un semilavorato è valorizzato al costo della sua scheda al momento del roll-up."
+msgid "A sub-assembly is priced at the unit cost of its card."
+msgstr "Un semilavorato è valorizzato al costo unitario della sua scheda."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__absorption_ids
@@ -236,8 +275,12 @@ msgstr "Società"
 
 #. module: cmc_standard_cost
 #: model_terms:ir.actions.act_window,help:cmc_standard_cost.action_cmc_standard_variance_run
-msgid "Compare the manufacturing orders of a period with an approved standard version."
-msgstr "Confronta gli ordini di produzione di un periodo con una versione standard approvata."
+msgid ""
+"Compare the manufacturing orders of a period with an approved standard "
+"version."
+msgstr ""
+"Confronta gli ordini di produzione di un periodo con una versione standard "
+"approvata."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card_line__product_id
@@ -249,6 +292,11 @@ msgstr "Componente"
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
 msgid "Compute"
 msgstr "Calcola"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
 
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_std_push_wizard_form
@@ -487,12 +535,16 @@ msgstr "Materiale"
 #. module: cmc_standard_cost
 #: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_variance_line__price_variance
 msgid "Material price variance; for labour the rate variance."
-msgstr "Scostamento di prezzo dei materiali; per la manodopera, scostamento di tariffa."
+msgstr ""
+"Scostamento di prezzo dei materiali; per la manodopera, scostamento di "
+"tariffa."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_variance_line__quantity_variance
 msgid "Material usage variance; for labour the efficiency variance."
-msgstr "Scostamento di impiego dei materiali; per la manodopera, scostamento di efficienza."
+msgstr ""
+"Scostamento di impiego dei materiali; per la manodopera, scostamento di "
+"efficienza."
 
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
@@ -524,8 +576,14 @@ msgstr "Nessuna tariffa di manodopera per %(center)s in %(version)s."
 #. module: cmc_standard_cost
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_standard_rollup.py:0
-msgid "No manufacturing bill of materials for %(products)s in %(company)s: create one in Manufacturing > Products > Bills of Materials (type 'Manufacture this product'), then roll up again."
-msgstr "Nessuna distinta base di produzione per %(products)s in %(company)s: creala in Produzione > Prodotti > Distinte base (tipo 'Produzione del prodotto'), poi rilancia il roll-up."
+msgid ""
+"No manufacturing bill of materials for %(products)s in %(company)s: create "
+"one in Manufacturing > Products > Bills of Materials (type 'Manufacture this"
+" product'), then roll up again."
+msgstr ""
+"Nessuna distinta base di produzione per %(products)s in %(company)s: creala "
+"in Produzione > Prodotti > Distinte base (tipo 'Produzione del prodotto'), "
+"poi rilancia il roll-up."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields.selection,name:cmc_standard_cost.selection__cmc_standard_prefill_wizard__basis__normal
@@ -557,7 +615,9 @@ msgstr "Una scheda di costo standard per prodotto in una versione."
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_plan_version.py:0
 msgid "Only a Controlling Manager pushes standard costs to the valuation."
-msgstr "Solo un Responsabile del controllo di gestione trasferisce i costi standard alla valorizzazione."
+msgstr ""
+"Solo un Manager controllo di gestione trasferisce i costi standard alla "
+"valorizzazione."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__output_qty
@@ -589,6 +649,15 @@ msgstr "Assorbimento dei costi indiretti"
 #: model:ir.model,name:cmc_standard_cost.model_cmc_standard_absorption_line
 msgid "Overhead Absorption Result"
 msgstr "Risultato dell'assorbimento dei costi indiretti"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_variance_run__compute_warning
+msgid ""
+"Overheads treated as fixed because no cost function tells their variable "
+"part."
+msgstr ""
+"Costi indiretti trattati come fissi perché nessuna funzione di costo ne "
+"indica la parte variabile."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_card_line__quantity
@@ -765,7 +834,8 @@ msgstr "Riporta in bozza"
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
 msgid "Resetting deletes the computed results. Continue?"
-msgstr "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
+msgstr ""
+"Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_rollup_wizard_form
@@ -889,6 +959,7 @@ msgstr "I dati di costo standard risiedono su una versione di tipo Standard."
 
 #. module: cmc_standard_cost
 #. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
 #: code:addons/cmc_standard_cost/models/cmc_standard_variance.py:0
 msgid "Standard cost variances"
 msgstr "Scostamenti di costo standard"
@@ -948,8 +1019,12 @@ msgstr "La base di capacità è Pratica o Normale."
 
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_std_push_wizard_form
-msgid "The card costs overwrite the standard price of the products valued at standard cost."
-msgstr "I costi della scheda sovrascrivono il prezzo standard dei prodotti valorizzati al costo standard."
+msgid ""
+"The card costs overwrite the standard price of the products valued at "
+"standard cost."
+msgstr ""
+"I costi della scheda sovrascrivono il prezzo standard dei prodotti "
+"valorizzati al costo standard."
 
 #. module: cmc_standard_cost
 #. odoo-python
@@ -973,6 +1048,12 @@ msgstr "Totale"
 #. module: cmc_standard_cost
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__total_variance
 msgid "Total Variance"
+msgstr "Scostamento totale"
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
+msgid "Total variance"
 msgstr "Scostamento totale"
 
 #. module: cmc_standard_cost
@@ -1089,7 +1170,9 @@ msgstr "Procedura guidata"
 #. odoo-python
 #: code:addons/cmc_standard_cost/models/cmc_standard_rollup.py:0
 msgid "Work center %s has no CMC cost center in its analytic distribution."
-msgstr "Il centro di lavoro %s non ha alcun centro di costo CMC nella propria distribuzione analitica."
+msgstr ""
+"Il centro di lavoro %s non ha alcun centro di costo CMC nella propria "
+"distribuzione analitica."
 
 #. module: cmc_standard_cost
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
@@ -1100,32 +1183,3 @@ msgstr "Resa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__yield_variance
 msgid "Yield Variance"
 msgstr "Scostamento di resa"
-
-#~ msgid "Computed"
-#~ msgstr "Calcolato"
-
-#~ msgid "Draft"
-#~ msgstr "Bozza"
-
-#. module: cmc_standard_cost
-#. odoo-python
-#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
-msgid "%s manufacturing orders without standard card"
-msgstr "%s ordini di produzione senza costo standard"
-
-#. module: cmc_standard_cost
-#: model:ir.model,name:cmc_standard_cost.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_standard_cost
-#. odoo-python
-#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
-msgid "Total variance"
-msgstr "Scostamento totale"
-
-#. module: cmc_standard_cost
-#. odoo-python
-#: code:addons/cmc_standard_cost/models/cmc_cockpit.py:0
-msgid "1 manufacturing order without standard card"
-msgstr "1 ordine di produzione senza costo standard"

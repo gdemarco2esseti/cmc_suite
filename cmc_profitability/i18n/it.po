@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -17,17 +17,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: cmc_profitability
-#. odoo-python
-#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
-msgid "%(run)s - by %(dimension)s"
-msgstr "%(run)s - per %(dimension)s"
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "% of the period."
+msgstr "% del periodo."
 
 #. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
-msgid "%s is not computed: a computed run reads certified sources only."
-msgstr ""
-"%s non è calcolata: un'esecuzione calcolata legge solo fonti certificate."
+msgid "%(run)s - %(dimension)s"
+msgstr "%(run)s - %(dimension)s"
 
 #. module: cmc_profitability
 #. odoo-python
@@ -46,7 +44,7 @@ msgstr ""
 #: model:ir.model.constraint,message:cmc_profitability.constraint_account_analytic_line_cmc_transfer_charge_requires_relocation
 msgid "A line linked to a chargeback run must be a relocation posting."
 msgstr ""
-"Una riga collegata a un'esecuzione di riaddebito deve essere una "
+"Una riga collegata a un'elaborazione di riaddebito deve essere una "
 "registrazione di riallocazione."
 
 #. module: cmc_profitability
@@ -55,14 +53,24 @@ msgid "ABC Activity"
 msgstr "Attività ABC"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__abc_coverage_pct
+msgid "ABC Coverage %"
+msgstr "Copertura ABC %"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__abc_run_id
 msgid "ABC Run"
-msgstr "Esecuzione ABC"
+msgstr "Elaborazione ABC"
 
 #. module: cmc_profitability
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_transfer_charge__criterion__abc
 msgid "ABC activity rate"
 msgstr "Tariffa dell'attività ABC"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "ABC covers only"
+msgstr "L'ABC copre solo il"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__account_ids
@@ -99,11 +107,6 @@ msgid ""
 msgstr ""
 "Un conto di ricavo è già parte del fatturato: non può essere un elemento di "
 "prezzo."
-
-#. module: cmc_profitability
-#: model:ir.model,name:cmc_profitability.model_account_analytic_line
-msgid "Analytic Line"
-msgstr "Riga analitica"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__ledger_cost
@@ -283,12 +286,12 @@ msgstr "Risultato del riaddebito"
 #: model:ir.actions.act_window,name:cmc_profitability.action_cmc_transfer_charge
 #: model:ir.ui.menu,name:cmc_profitability.menu_cmc_transfer_charge
 msgid "Chargeback Runs"
-msgstr "Esecuzioni di riaddebito"
+msgstr "Elaborazioni di riaddebito"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_account_analytic_line__cmc_transfer_charge_id
 msgid "Chargeback run that posted this system line."
-msgstr "Esecuzione di riaddebito che ha registrato questa riga di sistema."
+msgstr "Elaborazione di riaddebito che ha registrato questa riga di sistema."
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_sbu__equity
@@ -346,7 +349,7 @@ msgstr ""
 #: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
 msgid "Compute the run before generating a direct costing statement."
 msgstr ""
-"Calcolare l'esecuzione prima di generare un prospetto di direct costing."
+"Calcolare l'elaborazione prima di generare un prospetto di direct costing."
 
 #. module: cmc_profitability
 #. odoo-python
@@ -510,6 +513,13 @@ msgid "Customer Quadrants"
 msgstr "Quadranti dei clienti"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_customer__whatif_profit
+msgid "Customer profit plus the surcharge of the run on its small orders."
+msgstr ""
+"Utile del cliente più il sovrapprezzo dell'elaborazione sui suoi ordini "
+"piccoli."
+
+#. module: cmc_profitability
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Customers"
 msgstr "Clienti"
@@ -530,6 +540,11 @@ msgstr "Data da"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__date_to
 msgid "Date To"
 msgstr "Data a"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_direct_costing
+msgid "Direct Costing / Contribution Margin Analysis"
+msgstr "Direct Costing / Analisi del margine di contribuzione"
 
 #. module: cmc_profitability
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
@@ -558,7 +573,7 @@ msgid "Discount Amount"
 msgstr "Importo dello sconto"
 
 #. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__display_name
@@ -606,7 +621,7 @@ msgstr "Fatto"
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__fin_analysis_id
 msgid "Financial Analysis"
-msgstr "Analisi finanziaria"
+msgstr "Analisi di bilancio"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_fact__date
@@ -631,12 +646,19 @@ msgid "Full cost"
 msgstr "Costo pieno"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__reconciliation_difference
+msgid "General ledger revenue now less the revenue of this run."
+msgstr ""
+"Ricavi attuali della contabilità generale meno i ricavi di questa "
+"elaborazione."
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__gl_revenue
 msgid "Gl Revenue"
 msgstr "Ricavi da contabilità generale"
 
 #. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__id
@@ -821,6 +843,15 @@ msgid "Month"
 msgstr "Mese"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__abc_coverage_pct
+msgid ""
+"Months of the ABC run over the months of this run: below 100 the ABC costs "
+"cover part of the span only."
+msgstr ""
+"Mesi dell'elaborazione ABC sui mesi di questa elaborazione: sotto 100 i "
+"costi ABC coprono solo parte dell'intervallo."
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__name
@@ -853,6 +884,12 @@ msgstr "Flusso di cassa netto: MSLC meno la crescita del COIN."
 msgid "No ABC rate is published for the activity and the service unit."
 msgstr ""
 "Per l'attività e l'unità di servizio non è pubblicata alcuna tariffa ABC."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
 
 #. module: cmc_profitability
 #: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_channel
@@ -906,6 +943,12 @@ msgstr "Sconto in fattura"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__operating_profit
 msgid "Operating Profit"
 msgstr "Utile operativo"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
+msgid "Operating result"
+msgstr "Risultato operativo"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__order_count
@@ -1071,6 +1114,7 @@ msgstr "Fatti di profitto"
 
 #. module: cmc_profitability
 #. odoo-python
+#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
 #: code:addons/cmc_profitability/models/cmc_profit_run.py:0
 #: model:ir.ui.menu,name:cmc_profitability.menu_cmc_cfg_profitability
 #: model:ir.ui.menu,name:cmc_profitability.menu_cmc_sec_profitability
@@ -1078,20 +1122,26 @@ msgid "Profitability"
 msgstr "Redditività"
 
 #. module: cmc_profitability
+#: model:ir.ui.menu,name:cmc_profitability.menu_cmc_profit_quadrant
+msgid "Profitability Quadrants"
+msgstr "Quadranti di redditività"
+
+#. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__profit_run_id
 msgid "Profitability Run"
-msgstr "Esecuzione di redditività"
+msgstr "Elaborazione di redditività"
 
 #. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_sbu_input
 msgid "Profitability Run SBU Capital"
-msgstr "Capitale SBU dell'esecuzione di redditività"
+msgstr "Capitale SBU dell'elaborazione di redditività"
 
 #. module: cmc_profitability
 #: model:ir.actions.act_window,name:cmc_profitability.action_cmc_profit_run
 #: model:ir.ui.menu,name:cmc_profitability.menu_cmc_profit_run
 msgid "Profitability Runs"
-msgstr "Esecuzioni di redditività"
+msgstr "Elaborazioni di redditività"
 
 #. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_result
@@ -1182,6 +1232,16 @@ msgid "Reconciliation"
 msgstr "Riconciliazione"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__reconciliation_difference
+msgid "Reconciliation Difference"
+msgstr "Differenza di riconciliazione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__reconciliation_gl_revenue
+msgid "Reconciliation Gl Revenue"
+msgstr "Ricavi CoGe di riconciliazione"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__unassigned_cost
 msgid "Reported, never charged to a customer or a product."
 msgstr "Rendicontato, mai addebitato a un cliente o a un prodotto."
@@ -1233,15 +1293,31 @@ msgid "Revenue"
 msgstr "Ricavi"
 
 #. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
+msgid "Revenue %(revenue)s · Margin %(margin)s"
+msgstr "Ricavi %(revenue)s · Margine %(margin)s"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__revenue_total
 msgid "Revenue Total"
 msgstr "Ricavi totali"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__reconciliation_gl_revenue
+msgid "Revenue of the general ledger now."
+msgstr "Ricavi attuali della contabilità generale."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "Revenue reconciliation"
+msgstr "Riconciliazione dei ricavi"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__gl_revenue
 msgid "Revenue the general ledger had when the run was computed."
 msgstr ""
-"Ricavi che la contabilità generale aveva quando l'esecuzione è stata "
+"Ricavi che la contabilità generale aveva quando l'elaborazione è stata "
 "calcolata."
 
 #. module: cmc_profitability
@@ -1258,7 +1334,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
 msgid "Run"
-msgstr "Esecuzione"
+msgstr "Elaborazione"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__sbu_value_id
@@ -1349,7 +1425,7 @@ msgstr "Unità di servizio"
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_sbu_input__capital_key
 msgid "Share of the financial analysis capital that the SBU holds."
-msgstr "Quota del capitale dell'analisi finanziaria detenuta dalla SBU."
+msgstr "Quota del capitale dell'analisi di bilancio detenuta dalla SBU."
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__fin_analysis_id
@@ -1393,6 +1469,15 @@ msgstr "Costo totale di proprietà del fornitore"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Suppliers"
 msgstr "Fornitori"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__whatif_surcharge
+msgid ""
+"Surcharge per small order added to the customer profit in the what-if "
+"column; never written to the results."
+msgstr ""
+"Sovrapprezzo per ordine piccolo aggiunto all'utile del cliente nella colonna"
+" what-if; mai scritto nei risultati."
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__sustainable
@@ -1451,13 +1536,19 @@ msgstr ""
 #. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "The capital keys of the SBUs must add up to 100%% (now %s%%)."
+msgstr "Le chiavi di capitale delle SBU devono sommare a 100%% (ora %s%%)."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
 msgid ""
 "The cost assigned by the ABC run (%(assigned)s) exceeds the analytic cost "
 "base of the span (%(ledger)s): recompute the ABC run."
 msgstr ""
-"Il costo assegnato dall'esecuzione ABC (%(assigned)s) supera la base di "
-"costo analitica dell'arco temporale (%(ledger)s): ricalcolare l'esecuzione "
-"ABC."
+"Il costo assegnato dall'elaborazione ABC (%(assigned)s) supera la base di "
+"costo analitica dell'arco temporale (%(ledger)s): ricalcolare l'elaborazione"
+" ABC."
 
 #. module: cmc_profitability
 #: model:ir.model.constraint,message:cmc_profitability.constraint_cmc_profit_price_element_code_company_uniq
@@ -1502,6 +1593,15 @@ msgid "The service units of a receiver must be positive."
 msgstr "Le unità di servizio di un ricevente devono essere positive."
 
 #. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__whatif_min_order_amount
+msgid ""
+"The surcharge applies to the orders whose untaxed amount is below it (0 = "
+"every order)."
+msgstr ""
+"Il sovrapprezzo si applica agli ordini con imponibile inferiore a questo "
+"valore (0 = tutti gli ordini)."
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__tco
 msgid "Total Cost of Ownership"
 msgstr "Costo totale di proprietà"
@@ -1531,6 +1631,12 @@ msgstr "Non assegnati"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__unassigned_cost
 msgid "Unassigned Cost"
 msgstr "Costo non assegnato"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
+msgid "Unassigned costs (profitability): %s"
+msgstr "Costi non assegnati (redditività): %s"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__unit_cost
@@ -1599,6 +1705,12 @@ msgid "Whale Curve"
 msgstr "Curva della balena (whale curve)"
 
 #. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "Whale Curve - %s"
+msgstr "Curva della balena - %s"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__whale_peak
 msgid "Whale Peak"
 msgstr "Picco della curva della balena"
@@ -1615,8 +1727,38 @@ msgstr "Valore non realizzato della curva della balena"
 
 #. module: cmc_profitability
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "Whale curve"
+msgstr "Curva della balena"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Whale curve and quadrants"
 msgstr "Curva della balena e quadranti"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "What-if"
+msgstr "What-if"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__whatif_min_order_amount
+msgid "What-if Minimum Order"
+msgstr "Ordine minimo what-if"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__whatif_surcharge
+msgid "What-if Surcharge"
+msgstr "Sovrapprezzo what-if"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
+msgid "What-if profit"
+msgstr "Utile what-if"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__whatif_profit
+msgid "Whatif Profit"
+msgstr "Utile what-if"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__capital_rate
@@ -1624,58 +1766,12 @@ msgid "Yearly cost of the capital tied up in receivables."
 msgstr "Costo annuo del capitale immobilizzato nei crediti."
 
 #. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__growth
-msgid "g %"
-msgstr "g %"
-
-#. module: cmc_profitability
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_profit_run__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_profitability
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_profit_run__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__draft
-msgid "Draft"
-msgstr "Bozza"
-
-#. module: cmc_profitability
-#: model:ir.ui.menu,name:cmc_profitability.menu_cmc_profit_quadrant
-msgid "Profitability Quadrants"
-msgstr "Quadranti di redditività"
-
-#. module: cmc_profitability
-#: model:ir.model,name:cmc_profitability.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_profitability
-#. odoo-python
-#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_profitability
-#. odoo-python
-#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
-msgid "Operating result"
-msgstr "Risultato operativo"
-
-#. module: cmc_profitability
-#. odoo-python
-#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
-msgid "Revenue %(revenue)s · Margin %(margin)s"
-msgstr "Ricavi %(revenue)s · Margine %(margin)s"
-
-#. module: cmc_profitability
-#. odoo-python
-#: code:addons/cmc_profitability/models/cmc_cockpit.py:0
-msgid "Unassigned costs (profitability): %s"
-msgstr "Costi non assegnati (redditività): %s"
-
-#. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_cockpit.py:0
 msgid "from Profitability"
 msgstr "da Redditività"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__growth
+msgid "g %"
+msgstr "g %"

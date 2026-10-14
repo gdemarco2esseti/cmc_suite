@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,6 +30,18 @@ msgstr ""
 #: code:addons/cmc_job_costing/models/cmc_evm_run.py:0
 msgid "%(run)s holds no cost sheet of %(job)s."
 msgstr "%(run)s non contiene alcuna scheda di costo della commessa %(job)s."
+
+#. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
+msgid "%s EVM status reports out of control"
+msgstr "%s rapporti di stato EVM fuori controllo"
+
+#. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
+msgid "%s EVM status reports with CPI < 1"
+msgstr "%s rapporti di stato EVM con CPI < 1"
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -57,9 +69,13 @@ msgstr "%s non è approvata: misurare rispetto a una baseline approvata."
 
 #. module: cmc_job_costing
 #. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_evm_baseline.py:0
-msgid "%s: a probability is a percent between 0 and 100."
-msgstr "%s: una probabilità è una percentuale tra 0 e 100."
+#: code:addons/cmc_job_costing/models/cmc_job_cost_run.py:0
+msgid ""
+"%s timesheet lines carry more than one cost center: their hours are costed "
+"on one center only."
+msgstr ""
+"%s righe del foglio ore portano più di un centro di costo: le loro ore sono "
+"valorizzate su un solo centro."
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -104,6 +120,18 @@ msgstr "'Schede di costo di commessa - %s' % object.name"
 
 #. module: cmc_job_costing
 #. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
+msgid "1 EVM status report out of control"
+msgstr "1 rapporto di stato EVM fuori controllo"
+
+#. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
+msgid "1 EVM status report with CPI < 1"
+msgstr "1 rapporto di stato EVM con CPI < 1"
+
+#. module: cmc_job_costing
+#. odoo-python
 #: code:addons/cmc_job_costing/models/cmc_plan_version.py:0
 msgid "A baseline is the plan of one job."
 msgstr "Una baseline è il piano di una commessa."
@@ -125,6 +153,14 @@ msgstr "Una commessa chiusa richiede la data di chiusura."
 #: code:addons/cmc_job_costing/models/cmc_job_rate.py:0
 msgid "A computed rate needs net hours above zero."
 msgstr "Una tariffa calcolata richiede ore nette maggiori di zero."
+
+#. module: cmc_job_costing
+#: model:ir.model.fields,help:cmc_job_costing.field_cmc_plan_version__cmc_superseded
+msgid ""
+"A newer approved re-baseline replaced it: status reports no longer offer it."
+msgstr ""
+"Una nuova baseline approvata l'ha sostituita: i rapporti di stato non la "
+"propongono più."
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -151,6 +187,15 @@ msgstr ""
 #: model:ir.model.constraint,message:cmc_job_costing.constraint_cmc_job_rate_center_category_month_uniq
 msgid "A resource center has one rate per category and month."
 msgstr "Un centro risorsa ha una tariffa per categoria e mese."
+
+#. module: cmc_job_costing
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
+msgid ""
+"A row is valid from its month onwards: type a new row only when the rate of "
+"the center changes."
+msgstr ""
+"Una riga vale dal suo mese in poi: inserire una nuova riga solo quando "
+"cambia la tariffa del centro."
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve__ac
@@ -322,6 +367,7 @@ msgstr "Categoria"
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_rate_search
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
 msgid "Center"
 msgstr "Centro"
 
@@ -376,16 +422,25 @@ msgid "Completed Jobs"
 msgstr "Commesse completate"
 
 #. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
+msgid "Completed jobs"
+msgstr "Commesse completate"
+
+#. module: cmc_job_costing
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_evm_run_form
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_cost_run_form
 msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_cost_run__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_job_rate__rate_mode__computed
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_rate_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_evm_run__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_job_cost_run__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -490,6 +545,15 @@ msgid "Created on"
 msgstr "Creato il"
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,help:cmc_job_costing.field_cmc_evm_curve_series__value
+msgid ""
+"Cumulative figure of the report. Keep one report per job (Latest status "
+"report filter): summing then gives the portfolio curve."
+msgstr ""
+"Valore cumulato del rapporto. Tenere un rapporto per commessa (filtro Ultimo"
+" rapporto di stato): la somma dà allora la curva del portafoglio."
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__currency_id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_change_request__currency_id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve__currency_id
@@ -504,6 +568,11 @@ msgstr "Creato il"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__currency_id
 msgid "Currency"
 msgstr "Valuta"
+
+#. module: cmc_job_costing
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_search_evm
+msgid "Current"
+msgstr "Corrente"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_run__curve_ids
@@ -578,7 +647,7 @@ msgstr "Costi diretti"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_rate__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__display_name
-#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__display_name
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_rate__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_project__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_task__display_name
 msgid "Display Name"
@@ -586,8 +655,6 @@ msgstr "Nome visualizzato"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_evm_change_request__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_evm_run__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_job_cost_run__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -682,7 +749,7 @@ msgstr "Stato EVM"
 #. module: cmc_job_costing
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_evm_curve_series__series__ev
 msgid "Earned Value (EV)"
-msgstr "Valore guadagnato (EV)"
+msgstr "Valore maturato (EV)"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,help:cmc_job_costing.field_project_task__cmc_progress
@@ -754,6 +821,11 @@ msgstr ""
 "tempo."
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__evm_cost_basis
+msgid "Evm Cost Basis"
+msgstr "Base di costo EVM"
+
+#. module: cmc_job_costing
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
 msgid "Expected"
 msgstr "Atteso"
@@ -776,6 +848,11 @@ msgstr "Segnalazione"
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_evm_run_form
 msgid "Forecast"
 msgstr "Previsione"
+
+#. module: cmc_job_costing
+#: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_plan_version__evm_cost_basis__full
+msgid "Full cost"
+msgstr "Costo pieno"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_rate__gross_hours
@@ -830,7 +907,7 @@ msgstr "Ore pessimistiche"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_rate__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__id
-#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__id
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_rate__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_project__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_task__id
 msgid "ID"
@@ -919,7 +996,7 @@ msgstr "Schede di costo di commessa"
 #. module: cmc_job_costing
 #: model:ir.ui.menu,name:cmc_job_costing.menu_cmc_sec_job_costing
 msgid "Job Costing"
-msgstr "Costing di commessa"
+msgstr "Costo di commessa (job costing)"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__job_status
@@ -935,10 +1012,11 @@ msgstr "Costo di commessa"
 
 #. module: cmc_job_costing
 #. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_job_costing/models/cmc_job_cost_run.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.project_project_view_form_cmc_job
 msgid "Job costing"
-msgstr "Costing di commessa"
+msgstr "Costo di commessa (job costing)"
 
 #. module: cmc_job_costing
 #: model_terms:ir.actions.act_window,help:cmc_job_costing.action_cmc_job_rate
@@ -946,8 +1024,8 @@ msgid ""
 "Job costing values the hours of a job at these monthly rates, not at the "
 "employee cost."
 msgstr ""
-"Il costing di commessa valorizza le ore di una commessa a queste tariffe "
-"mensili, non al costo del dipendente."
+"Il calcolo del costo di commessa valorizza le ore di una commessa a queste "
+"tariffe mensili, non al costo del dipendente."
 
 #. module: cmc_job_costing
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_job_cost_sheet
@@ -959,6 +1037,12 @@ msgstr "Commessa a oggi"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_cost_run__project_ids
 msgid "Jobs"
 msgstr "Commesse"
+
+#. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_job_cost_run.py:0
+msgid "Jobs without an analytic account have no revenue: %s."
+msgstr "Le commesse senza conto analitico non hanno ricavi: %s."
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_cost_run__labour_ids
@@ -1153,8 +1237,7 @@ msgstr "Nessuna tariffa di registro per %(center)s in %(month)s."
 #. odoo-python
 #: code:addons/cmc_job_costing/models/project_project.py:0
 msgid "Only a Controlling Manager closes or reopens a job."
-msgstr ""
-"Solo un Responsabile del controllo di gestione chiude o riapre una commessa."
+msgstr "Solo un Manager controllo di gestione chiude o riapre una commessa."
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -1341,12 +1424,7 @@ msgstr "Avanzamento fisico (%)"
 #. module: cmc_job_costing
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
 msgid "Plan Baseline"
-msgstr "Baseline di piano"
-
-#. module: cmc_job_costing
-#: model:ir.model,name:cmc_job_costing.model_cmc_plan_version
-msgid "Plan Version"
-msgstr "Versione di piano"
+msgstr "Pianifica baseline"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__planned_value
@@ -1366,6 +1444,7 @@ msgstr "Costo primo"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_job_cost_run__overhead_base__direct_cost
+#: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_plan_version__evm_cost_basis__direct
 msgid "Prime cost"
 msgstr "Costo primo"
 
@@ -1387,9 +1466,15 @@ msgid "Project Budget"
 msgstr "Budget di progetto"
 
 #. module: cmc_job_costing
+#: model:ir.model,name:cmc_job_costing.model_cmc_rate
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__rate
 msgid "Rate"
 msgstr "Tariffa"
+
+#. module: cmc_job_costing
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
+msgid "Rate Card"
+msgstr "Listino tariffe"
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__cmc_rate_driver_id
@@ -1423,6 +1508,12 @@ msgstr "Tabella tariffe"
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_cost_run_form
 msgid "Rates"
 msgstr "Tariffe"
+
+#. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_evm_change.py:0
+msgid "Rebaseline %(n)s (%(request)s)"
+msgstr "Nuova baseline %(n)s (%(request)s)"
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -1618,6 +1709,12 @@ msgid "Status Report"
 msgstr "Rapporto di stato"
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__cmc_superseded
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_search_evm
+msgid "Superseded"
+msgstr "Sostituita"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_run__tcpi
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_evm_status
 msgid "TCPI"
@@ -1636,6 +1733,15 @@ msgstr "Attività"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_run__task_line_ids
 msgid "Task Line"
 msgstr "Riga attività"
+
+#. module: cmc_job_costing
+#: model:ir.model.fields,help:cmc_job_costing.field_cmc_plan_version__evm_cost_basis
+msgid ""
+"The actual cost of the status reports: the full job cost (with overhead) or "
+"the prime cost, as the estimate was priced."
+msgstr ""
+"Il costo effettivo dei rapporti di stato: il costo pieno della commessa (con"
+" gli indiretti) o il costo primo, come è stata valorizzata la stima."
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -1710,6 +1816,13 @@ msgid "The progress is a percent between 0 and 100."
 msgstr "L'avanzamento è una percentuale tra 0 e 100."
 
 #. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_rate.py:0
+msgid "The rate card of a baseline is held by CMC cost centers."
+msgstr ""
+"Il listino tariffe di una baseline è intestato ai centri di costo CMC."
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,help:cmc_job_costing.field_cmc_plan_version__cmc_rate_driver_id
 msgid "The unit of the hourly rates of the rate card."
 msgstr "L'unità delle tariffe orarie del listino."
@@ -1726,6 +1839,11 @@ msgstr ""
 #: model:ir.model.fields,help:cmc_job_costing.field_project_project__cmc_job_closed
 msgid "Transferred to finished goods."
 msgstr "Trasferito ai prodotti finiti."
+
+#. module: cmc_job_costing
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
+msgid "Unit"
+msgstr "Unità"
 
 #. module: cmc_job_costing
 #. odoo-python
@@ -1770,6 +1888,11 @@ msgid "Vacation, holidays, sick leave."
 msgstr "Ferie, festività, malattia."
 
 #. module: cmc_job_costing
+#: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
+msgid "Valid from"
+msgstr "Valido dal"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve_series__value
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_evm_status
 msgid "Value"
@@ -1786,6 +1909,11 @@ msgstr "Versione"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__version_type
 msgid "Version Type"
 msgstr "Tipo di versione"
+
+#. module: cmc_job_costing
+#: model:ir.model.fields,help:cmc_job_costing.field_cmc_job_cost_run__compute_warning
+msgid "What the last computation could not read cleanly."
+msgstr "Ciò che l'ultimo calcolo non è riuscito a leggere correttamente."
 
 #. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_estimate_line__task_id
@@ -1805,47 +1933,12 @@ msgstr "Lavori in corso"
 
 #. module: cmc_job_costing
 #. odoo-python
-#: code:addons/cmc_job_costing/models/project_project.py:0
-msgid "project_id"
-msgstr "Progetto"
-
-#. module: cmc_job_costing
-#. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
-msgid "%s EVM status reports out of control"
-msgstr "%s rilevazioni EVM fuori controllo"
-
-#. module: cmc_job_costing
-#. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
-msgid "%s EVM status reports with CPI < 1"
-msgstr "%s rilevazioni EVM con CPI < 1"
-
-#. module: cmc_job_costing
-#. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
-msgid "Completed jobs"
-msgstr "Commesse completate"
-
-#. module: cmc_job_costing
-#: model:ir.model,name:cmc_job_costing.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_job_costing
-#. odoo-python
 #: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
 msgid "Work in progress"
 msgstr "Lavori in corso"
 
 #. module: cmc_job_costing
 #. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
-msgid "1 EVM status report out of control"
-msgstr "1 rilevazione EVM fuori controllo"
-
-#. module: cmc_job_costing
-#. odoo-python
-#: code:addons/cmc_job_costing/models/cmc_cockpit.py:0
-msgid "1 EVM status report with CPI < 1"
-msgstr "1 rilevazione EVM con CPI < 1"
+#: code:addons/cmc_job_costing/models/project_project.py:0
+msgid "project_id"
+msgstr "Progetto"

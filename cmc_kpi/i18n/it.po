@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 16:26+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -60,9 +60,31 @@ msgstr "%(code)s: nomi sconosciuti nella formula: %(names)s"
 
 #. module: cmc_kpi
 #. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "%(delta)s pts vs previous"
+msgstr "%(delta)s punti vs precedente"
+
+#. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "%s KPIs in red"
+msgstr "%s KPI in rosso"
+
+#. module: cmc_kpi
+#. odoo-python
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "%s is not computable"
 msgstr "%s non è calcolabile"
+
+#. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_kpi.py:0
+#: code:addons/cmc_kpi/models/cmc_kpi_target.py:0
+msgid ""
+"%s: a target of 0 is allowed only on percentage KPIs and budget variances."
+msgstr ""
+"%s: un obiettivo pari a 0 è ammesso solo sui KPI percentuali e sugli "
+"scostamenti di budget."
 
 #. module: cmc_kpi
 #. odoo-python
@@ -74,6 +96,12 @@ msgstr "%s: la tolleranza rossa non può essere inferiore a quella ambra."
 #: model:ir.actions.report,print_report_name:cmc_kpi.action_report_cmc_kpi_pack
 msgid "'Management Pack - %s' % object.name"
 msgstr "'Management Pack - %s' % object.name"
+
+#. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "1 KPI in red"
+msgstr "1 KPI in rosso"
 
 #. module: cmc_kpi
 #. odoo-python
@@ -97,10 +125,21 @@ msgid "A perspective is weighted once per scorecard."
 msgstr "Una prospettiva è ponderata una sola volta per scheda di valutazione."
 
 #. module: cmc_kpi
+#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__has_target
+msgid ""
+"A static target is set. A budget variance always has one (0 = on budget); a "
+"target of 0 elsewhere is declared by ticking this box."
+msgstr ""
+"È impostato un obiettivo statico. Uno scostamento di budget ne ha sempre uno"
+" (0 = in linea con il budget); altrove un obiettivo pari a 0 si dichiara "
+"spuntando questa casella."
+
+#. module: cmc_kpi
 #. odoo-python
 #: code:addons/cmc_kpi/models/cmc_kpi_target.py:0
 msgid "A target must fall inside the span of its plan version."
-msgstr "Un obiettivo deve rientrare nell'arco temporale della sua versione di piano."
+msgstr ""
+"Un obiettivo deve rientrare nell'arco temporale della sua versione di piano."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__active
@@ -217,6 +256,12 @@ msgid "Balanced Scorecards"
 msgstr "Schede di valutazione bilanciate"
 
 #. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "Balanced scorecard"
+msgstr "Scheda di valutazione bilanciata"
+
+#. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__variance_version_id
 msgid "Budget Version"
 msgstr "Versione del budget"
@@ -257,6 +302,12 @@ msgid "Cascade of child KPIs"
 msgstr "Cascata di KPI figli"
 
 #. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
+msgid "Center rate"
+msgstr "Tariffa del centro"
+
+#. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__child_ids
 msgid "Child KPIs"
 msgstr "KPI figli"
@@ -271,7 +322,7 @@ msgstr "Codice"
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__ratio_code
 msgid "Code of a financial analysis ratio."
-msgstr "Codice di un indice dell'analisi finanziaria."
+msgstr "Codice di un indice dell'analisi di bilancio."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__company_id
@@ -401,7 +452,6 @@ msgid "Direction"
 msgstr "Direzione"
 
 #. module: cmc_kpi
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__display_name
@@ -411,9 +461,6 @@ msgstr "Direzione"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__display_name
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_measure_quantity__display_name
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_plan_version__display_name
-#: model:ir.model.fields,field_description:cmc_kpi.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -424,8 +471,12 @@ msgstr "Diviso per"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_stock_picking__cmc_on_time
-msgid "Done no later than the day of the deadline (else of the scheduled date), in the company timezone."
-msgstr "Completato entro il giorno della scadenza (altrimenti della data pianificata), nel fuso orario dell'azienda."
+msgid ""
+"Done no later than the day of the deadline (else of the scheduled date), in "
+"the company timezone."
+msgstr ""
+"Completato entro il giorno della scadenza (altrimenti della data "
+"pianificata), nel fuso orario dell'azienda."
 
 #. module: cmc_kpi
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_run_search
@@ -453,6 +504,11 @@ msgid "Engine"
 msgstr "Motore"
 
 #. module: cmc_kpi
+#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__hook_key
+msgid "Engine evaluator registered in cmc.kpi.run._cmc_kpi_evaluators."
+msgstr "Valutatore del motore registrato in cmc.kpi.run._cmc_kpi_evaluators."
+
+#. module: cmc_kpi
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__perspective__financial
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_scorecard_perspective__perspective__financial
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_scorecard_result__perspective__financial
@@ -463,7 +519,7 @@ msgstr "Finanziaria"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__fin_analysis_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__fin_analysis_id
 msgid "Financial Analysis"
-msgstr "Analisi finanziaria"
+msgstr "Analisi di bilancio"
 
 #. module: cmc_kpi
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__source_type__ratio
@@ -497,6 +553,11 @@ msgid "Gap beyond which the light turns red."
 msgstr "Scostamento oltre il quale il semaforo diventa rosso."
 
 #. module: cmc_kpi
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__has_target
+msgid "Has Target"
+msgstr "Ha un obiettivo"
+
+#. module: cmc_kpi
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__direction__higher
 msgid "Higher is better"
 msgstr "Più alto è meglio"
@@ -507,7 +568,6 @@ msgid "Hook Key"
 msgstr "Chiave dell'hook"
 
 #. module: cmc_kpi
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__id
@@ -517,9 +577,6 @@ msgstr "Chiave dell'hook"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__id
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_measure_quantity__id
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_plan_version__id
-#: model:ir.model.fields,field_description:cmc_kpi.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
 
@@ -536,7 +593,6 @@ msgid "Internal Process"
 msgstr "Processi interni"
 
 #. module: cmc_kpi
-#: model:ir.model,name:cmc_kpi.model_cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_line__kpi_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__kpi_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__kpi_id
@@ -560,7 +616,7 @@ msgstr "Libreria KPI"
 #. module: cmc_kpi
 #: model:ir.model,name:cmc_kpi.model_cmc_kpi_run
 msgid "KPI Measurement Run"
-msgstr "Esecuzione di misurazione KPI"
+msgstr "Elaborazione di misurazione KPI"
 
 #. module: cmc_kpi
 #: model:ir.actions.act_window,name:cmc_kpi.action_cmc_kpi_value
@@ -570,17 +626,17 @@ msgstr "Misurazioni KPI"
 #. module: cmc_kpi
 #: model:ir.model,name:cmc_kpi.model_cmc_kpi_run_bva
 msgid "KPI Run Budget vs Actual Snapshot"
-msgstr "Istantanea budget vs effettivo dell'esecuzione KPI"
+msgstr "Istantanea budget vs effettivo dell'elaborazione KPI"
 
 #. module: cmc_kpi
 #: model:ir.model,name:cmc_kpi.model_cmc_kpi_run_ratio
 msgid "KPI Run Key Ratio Snapshot"
-msgstr "Istantanea degli indici chiave dell'esecuzione KPI"
+msgstr "Istantanea degli indici chiave dell'elaborazione KPI"
 
 #. module: cmc_kpi
 #: model:ir.actions.act_window,name:cmc_kpi.action_cmc_kpi_run
 msgid "KPI Runs"
-msgstr "Esecuzioni KPI"
+msgstr "Elaborazioni KPI"
 
 #. module: cmc_kpi
 #: model:ir.model,name:cmc_kpi.model_cmc_kpi_target
@@ -617,11 +673,6 @@ msgstr "KPI"
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_scorecard_form
 msgid "KPIs (weights total 100 per perspective)"
 msgstr "KPI (pesi che sommano a 100 per prospettiva)"
-
-#. module: cmc_kpi
-#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__hook_key
-msgid "Key of the engine evaluator registered in cmc.kpi.run._cmc_kpi_evaluators."
-msgstr "Chiave del valutatore del motore registrato in cmc.kpi.run._cmc_kpi_evaluators."
 
 #. module: cmc_kpi
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.report_cmc_kpi_pack_document
@@ -685,14 +736,9 @@ msgid "Measure"
 msgstr "Misura"
 
 #. module: cmc_kpi
-#: model:ir.model,name:cmc_kpi.model_cmc_measure_quantity
-msgid "Measure Quantity"
-msgstr "Quantità misurata"
-
-#. module: cmc_kpi
 #: model:ir.ui.menu,name:cmc_kpi.menu_cmc_kpi_run
 msgid "Measurement Runs"
-msgstr "Esecuzioni di misurazione"
+msgstr "Elaborazioni di misurazione"
 
 #. module: cmc_kpi
 #: model:ir.ui.menu,name:cmc_kpi.menu_cmc_kpi_value
@@ -752,6 +798,12 @@ msgstr "Nessun dato per %s"
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "No data for the month"
 msgstr "Nessun dato nel mese"
+
+#. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
 
 #. module: cmc_kpi
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_value__trend__none
@@ -823,7 +875,8 @@ msgstr "Percentuale; i KPI di una prospettiva sommano a 100."
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_scorecard_perspective__weight
 msgid "Percent; the perspectives of a scorecard total 100."
-msgstr "Percentuale; le prospettive di una scheda di valutazione sommano a 100."
+msgstr ""
+"Percentuale; le prospettive di una scheda di valutazione sommano a 100."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__perspective
@@ -858,7 +911,6 @@ msgid "Plan Month"
 msgstr "Mese di piano"
 
 #. module: cmc_kpi
-#: model:ir.model,name:cmc_kpi.model_cmc_plan_version
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__version_id
 msgid "Plan Version"
 msgstr "Versione di piano"
@@ -875,8 +927,12 @@ msgstr "Versione di piano"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_run__version_id
-msgid "Plan version holding the KPI targets; without a target the static one applies."
-msgstr "Versione di piano che contiene gli obiettivi KPI; senza un obiettivo vale quello statico."
+msgid ""
+"Plan version holding the KPI targets; without a target the static one "
+"applies."
+msgstr ""
+"Versione di piano che contiene gli obiettivi KPI; senza un obiettivo vale "
+"quello statico."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__previous_value
@@ -885,8 +941,12 @@ msgstr "Valore precedente"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__formula
-msgid "Python expression over the codes of the other KPIs, e.g. good_qty / (good_qty + scrap_qty) * 100."
-msgstr "Espressione Python sui codici degli altri KPI, ad es. good_qty / (good_qty + scrap_qty) * 100."
+msgid ""
+"Python expression over the codes of the other KPIs, e.g. good_qty / "
+"(good_qty + scrap_qty) * 100."
+msgstr ""
+"Espressione Python sui codici degli altri KPI, ad es. good_qty / (good_qty +"
+" scrap_qty) * 100."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__ratio_ids
@@ -917,7 +977,8 @@ msgstr "Riporta in bozza"
 #. module: cmc_kpi
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_run_form
 msgid "Resetting deletes the computed results. Continue?"
-msgstr "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
+msgstr ""
+"Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_kpi
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_search
@@ -937,7 +998,7 @@ msgstr "Centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__run_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__run_id
 msgid "Run"
-msgstr "Esecuzione"
+msgstr "Elaborazione"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__scale
@@ -950,8 +1011,6 @@ msgid "Scope"
 msgstr "Ambito"
 
 #. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__score
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__score
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.report_cmc_kpi_pack_document
@@ -972,13 +1031,19 @@ msgstr "Scheda di valutazione"
 #. odoo-python
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "Scorecard %(name)s: %(kpi)s sits in a perspective with no weight."
-msgstr "Scheda di valutazione %(name)s: %(kpi)s si trova in una prospettiva senza peso."
+msgstr ""
+"Scheda di valutazione %(name)s: %(kpi)s si trova in una prospettiva senza "
+"peso."
 
 #. module: cmc_kpi
 #. odoo-python
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
-msgid "Scorecard %(name)s: the KPI weights of the perspective %(perspective)s do not total 100."
-msgstr "Scheda di valutazione %(name)s: i pesi dei KPI della prospettiva %(perspective)s non sommano a 100."
+msgid ""
+"Scorecard %(name)s: the KPI weights of the perspective %(perspective)s do "
+"not total 100."
+msgstr ""
+"Scheda di valutazione %(name)s: i pesi dei KPI della prospettiva "
+"%(perspective)s non sommano a 100."
 
 #. module: cmc_kpi
 #. odoo-python
@@ -1036,8 +1101,12 @@ msgstr "Tipo di fonte"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_run__fin_analysis_id
-msgid "Source of the ratio KPIs and of the key ratios of the pack; empty = the latest computed analysis."
-msgstr "Fonte degli indici KPI e degli indici chiave del pack; vuoto = l'ultima analisi calcolata."
+msgid ""
+"Source of the ratio KPIs and of the key ratios of the pack; empty = the "
+"latest computed analysis."
+msgstr ""
+"Fonte degli indici KPI e degli indici chiave del pack; vuoto = l'ultima "
+"analisi calcolata."
 
 #. module: cmc_kpi
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_value__trend__stable
@@ -1052,12 +1121,18 @@ msgstr "Stato"
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__target_value
 msgid "Static target, used when the run version has none for the month."
-msgstr "Obiettivo statico, usato quando la versione dell'esecuzione non ne ha uno per il mese."
+msgstr ""
+"Obiettivo statico, usato quando la versione dell'elaborazione non ne ha uno "
+"per il mese."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi__target_input
-msgid "Static target, used when the run version has none for the month. As a percentage for percent KPIs (15 = 15 %)."
-msgstr "Obiettivo statico, usato quando la versione dell'elaborazione non ne ha uno per il mese. In percentuale per i KPI percentuali (15 = 15 %)."
+msgid ""
+"Static target, used when the run version has none for the month. As a "
+"percentage for percent KPIs (15 = 15 %)."
+msgstr ""
+"Obiettivo statico, usato quando la versione dell'elaborazione non ne ha uno "
+"per il mese. In percentuale per i KPI percentuali (15 = 15 %)."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__status
@@ -1102,6 +1177,12 @@ msgid "Target and thresholds"
 msgstr "Obiettivo e soglie"
 
 #. module: cmc_kpi
+#: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_value__status__no_target
+#: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_value_search
+msgid "Target missing"
+msgstr "Obiettivo mancante"
+
+#. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__target_ids
 msgid "Targets"
 msgstr "Obiettivi"
@@ -1114,8 +1195,13 @@ msgstr "Obiettivi per versione"
 #. module: cmc_kpi
 #. odoo-python
 #: code:addons/cmc_kpi/models/cmc_kpi.py:0
-msgid "The code %s is not a valid identifier: it is the name of the KPI in the formulas."
-msgstr "Il codice %s non è un identificatore valido: è il nome del KPI nelle formule."
+msgid ""
+"The code %s cannot be used: it is the name of the KPI in the formulas, so it"
+" must be a valid identifier that is not a Python keyword or function."
+msgstr ""
+"Il codice %s non si può usare: è il nome del KPI nelle formule, quindi deve "
+"essere un identificatore valido che non sia una parola chiave o una funzione"
+" di Python."
 
 #. module: cmc_kpi
 #. odoo-python
@@ -1133,11 +1219,6 @@ msgstr "Questi KPI dipendono l'uno dall'altro: %s"
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_scorecard_form
 msgid "Total"
 msgstr "Totale"
-
-#. module: cmc_kpi
-#: model:ir.model,name:cmc_kpi.model_stock_picking
-msgid "Transfer"
-msgstr "Trasferimento"
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__trend
@@ -1237,6 +1318,12 @@ msgid "e.g. On-time delivery"
 msgstr "ad es. Consegna in orario"
 
 #. module: cmc_kpi
+#. odoo-python
+#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
+msgid "from Balanced Scorecard"
+msgstr "da Scheda di valutazione bilanciata"
+
+#. module: cmc_kpi
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.report_cmc_kpi_pack_document
 msgid "n.c."
 msgstr "n.c."
@@ -1263,44 +1350,3 @@ msgstr "on_time_delivery"
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "the formula cannot be evaluated"
 msgstr "la formula non può essere valutata"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "%(delta)s pts vs previous"
-msgstr "%(delta)s punti vs precedente"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "%s KPIs in red"
-msgstr "%s KPI in rosso"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "Balanced scorecard"
-msgstr "Scheda di valutazione bilanciata"
-
-#. module: cmc_kpi
-#: model:ir.model,name:cmc_kpi.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "from Balanced Scorecard"
-msgstr "da Scheda di valutazione bilanciata"
-
-#. module: cmc_kpi
-#. odoo-python
-#: code:addons/cmc_kpi/models/cmc_cockpit.py:0
-msgid "1 KPI in red"
-msgstr "1 KPI in rosso"

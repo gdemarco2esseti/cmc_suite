@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 16:15+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,6 +30,12 @@ msgstr "%(name)s - previsione %(date)s"
 
 #. module: cmc_budget
 #. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "%s budget lines over threshold"
+msgstr "%s voci di budget oltre soglia"
+
+#. module: cmc_budget
+#. odoo-python
 #: code:addons/cmc_budget/models/cmc_budget_seasonality.py:0
 msgid "%s has two weights for the same month."
 msgstr "%s ha due pesi per lo stesso mese."
@@ -37,8 +43,20 @@ msgstr "%s ha due pesi per lo stesso mese."
 #. module: cmc_budget
 #. odoo-python
 #: code:addons/cmc_budget/models/cmc_plan_version.py:0
+msgid "%s is already split into annual versions."
+msgstr "%s è già suddivisa in versioni annuali."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_plan_version.py:0
 msgid "%s spans one year only: there is nothing to split."
 msgstr "%s copre un solo anno: non c'è nulla da suddividere."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "1 budget line over threshold"
+msgstr "1 voce di budget oltre soglia"
 
 #. module: cmc_budget
 #. odoo-python
@@ -54,14 +72,26 @@ msgstr "Una riga di budget di costo richiede un centro di costo."
 
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_cost_element__cmc_cash_excluded
-msgid "A cost that is not a payment (e.g. depreciation): the budget cash forecast skips it."
-msgstr "Un costo che non è un pagamento (es. ammortamento): la previsione di cassa del budget lo ignora."
+msgid ""
+"A cost that is not a payment (e.g. depreciation): the budget cash forecast "
+"skips it."
+msgstr ""
+"Un costo che non è un pagamento (es. ammortamento): la previsione di cassa "
+"del budget lo ignora."
 
 #. module: cmc_budget
 #. odoo-python
 #: code:addons/cmc_budget/models/cmc_closing_run.py:0
 msgid "A dual rate closing needs a budget or forecast version."
-msgstr "Una chiusura a doppia tariffa richiede una versione di budget o di previsione."
+msgstr ""
+"Una chiusura a doppia tariffa richiede una versione di budget o di "
+"previsione."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_plan_version.py:0
+msgid "A rolling forecast starts from an approved budget version."
+msgstr "Un forecast rolling parte da una versione di budget approvata."
 
 #. module: cmc_budget
 #. odoo-python
@@ -78,6 +108,12 @@ msgid "Actual"
 msgstr "Consuntivo"
 
 #. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Actual %(actual)s vs budget %(plan)s"
+msgstr "Consuntivo %(actual)s su budget %(plan)s"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__actual_amount
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__actual_amount
 msgid "Actual Amount"
@@ -92,6 +128,11 @@ msgstr "Quantità a consuntivo"
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_run__allocation_basis__actual
 msgid "Actual cost"
 msgstr "Costo a consuntivo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_rolling_forecast_wizard__cutoff
+msgid "Actuals up to the month of this date, budget after it."
+msgstr "Consuntivo fino al mese di questa data, budget dopo."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_annual_wizard_form
@@ -155,8 +196,12 @@ msgstr "Importo in valuta societaria"
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_bva
-msgid "Approve a budget version: plan and actual figures appear here by month and cost center."
-msgstr "Approvare una versione di budget: i valori di piano e consuntivo compaiono qui per mese e centro di costo."
+msgid ""
+"Approve a budget version: plan and actual figures appear here by month and "
+"cost center."
+msgstr ""
+"Approvare una versione di budget: i valori di piano e consuntivo compaiono "
+"qui per mese e centro di costo."
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__responsibility_id
@@ -243,6 +288,11 @@ msgid "Budget Variance Run"
 msgstr "Elaborazione scostamenti di budget"
 
 #. module: cmc_budget
+#: model:ir.ui.menu,name:cmc_budget.menu_cmc_budget_variance_run
+msgid "Budget Variance Runs"
+msgstr "Elaborazioni scostamenti di budget"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__gpk_version_id
 msgid "Budget Version"
 msgstr "Versione di budget"
@@ -252,6 +302,12 @@ msgstr "Versione di budget"
 #: code:addons/cmc_budget/models/cmc_scenario_evaluator.py:0
 msgid "Budget lines"
 msgstr "Righe di budget"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Budget variance"
+msgstr "Scostamento budget"
 
 #. module: cmc_budget
 #. odoo-python
@@ -271,6 +327,18 @@ msgid "Budget vs Actual"
 msgstr "Budget vs consuntivo"
 
 #. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Budget vs actual"
+msgstr "Budget vs consuntivo"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Budget vs actual by month"
+msgstr "Budget vs consuntivo per mese"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__business_line_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__business_line_id
 msgid "Business Line"
@@ -283,6 +351,7 @@ msgstr "Mese di calendario, da 1 a 12."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_annual_wizard_form
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_rolling_forecast_wizard_form
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -331,6 +400,18 @@ msgid "Center"
 msgstr "Centro"
 
 #. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_pivot_center
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_plan_version_form_budget
+msgid "Center Budget"
+msgstr "Budget del centro"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_plan_version.py:0
+msgid "Center Budget: %s"
+msgstr "Budget del centro: %s"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_line__company_id
@@ -352,7 +433,8 @@ msgstr "Valuta della società"
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_plan_version__target_total_cost
 msgid "Company total of the cost budget. 0 = no check on approval."
-msgstr "Totale societario del budget di costo. 0 = nessun controllo in approvazione."
+msgstr ""
+"Totale societario del budget di costo. 0 = nessun controllo in approvazione."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_cash_run_form
@@ -377,11 +459,6 @@ msgid "Cost Center"
 msgstr "Centro di costo"
 
 #. module: cmc_budget
-#: model:ir.model,name:cmc_budget.model_cmc_closing_run
-msgid "Cost Center Closing Run"
-msgstr "Elaborazione di chiusura dei centri di costo"
-
-#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__element_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__element_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__element_id
@@ -399,6 +476,11 @@ msgstr "Elemento di costo (natura)"
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_search
 msgid "Costs"
 msgstr "Costi"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_rolling_forecast_wizard_form
+msgid "Create Forecast"
+msgstr "Crea forecast"
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_cash_run
@@ -425,6 +507,7 @@ msgstr "Crea un'elaborazione degli scostamenti"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__create_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__create_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -438,6 +521,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__create_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__create_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -458,9 +542,20 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Current month not closed yet"
+msgstr "Mese corrente non ancora chiuso"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__customer_payment_term_id
 msgid "Customer Payment Term"
 msgstr "Termine di pagamento cliente"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__cutoff
+msgid "Cutoff"
+msgstr "Data di taglio"
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_line__date
@@ -503,9 +598,8 @@ msgstr "Termini predefiniti delle righe di ricavo."
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__display_name
-#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__display_name
-#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -524,13 +618,23 @@ msgstr "Doppia tariffa (GPK)"
 
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_closing_run__allocation_basis
-msgid "Dual rate charges the fixed budget on planned usage and the variable budget on actual usage; the difference to the actual cost stays on the support center."
-msgstr "La doppia tariffa addebita il budget fisso sull'utilizzo pianificato e il budget variabile sull'utilizzo effettivo; la differenza rispetto al costo a consuntivo resta sul centro di supporto."
+msgid ""
+"Dual rate charges the fixed budget on planned usage and the variable budget "
+"on actual usage; the difference to the actual cost stays on the support "
+"center."
+msgstr ""
+"La doppia tariffa addebita il budget fisso sull'utilizzo pianificato e il "
+"budget variabile sull'utilizzo effettivo; la differenza rispetto al costo a "
+"consuntivo resta sul centro di supporto."
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_bva
-msgid "Each approved version is compared with the same actual figures: read the totals within one version."
-msgstr "Ogni versione approvata è confrontata con lo stesso consuntivo: leggi i totali all'interno di una sola versione."
+msgid ""
+"Each approved version is compared with the same actual figures: read the "
+"totals within one version."
+msgstr ""
+"Ogni versione approvata è confrontata con lo stesso consuntivo: leggi i "
+"totali all'interno di una sola versione."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_variance_run_form
@@ -551,6 +655,12 @@ msgstr "Elemento"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__cmc_cash_excluded
 msgid "Excluded from Cash Forecast"
 msgstr "Escluso dalla previsione di cassa"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Favourable"
+msgstr "Favorevole"
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__figure
@@ -591,9 +701,8 @@ msgstr "Budget flessibile"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__id
-#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__id
-#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -626,6 +735,7 @@ msgstr "Natura"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__write_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__write_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -639,6 +749,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__write_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__write_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -694,14 +805,32 @@ msgstr "Nessun budget da confrontare"
 
 #. module: cmc_budget
 #. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
+
+#. module: cmc_budget
+#. odoo-python
 #: code:addons/cmc_budget/models/cmc_budget_variance.py:0
-msgid "No planned quantity in %(version)s for the variable budget of %(center)s / %(element)s, driver %(driver)s."
-msgstr "Nessuna quantità pianificata in %(version)s per il budget variabile di %(center)s / %(element)s, driver %(driver)s."
+msgid ""
+"No planned quantity in %(version)s for the variable budget of %(center)s / "
+"%(element)s, driver %(driver)s."
+msgstr ""
+"Nessuna quantità pianificata in %(version)s per il budget variabile di "
+"%(center)s / %(element)s, driver %(driver)s."
 
 #. module: cmc_budget
 #: model:ir.model.constraint,message:cmc_budget.constraint_cmc_budget_variance_input_run_center_driver_uniq
 msgid "One allowed quantity per center and driver."
 msgstr "Una quantità ammessa per centro e driver."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_plan_version.py:0
+msgid "Only a budget or forecast version can be split into annual versions."
+msgstr ""
+"Solo una versione di budget o di forecast può essere suddivisa in versioni "
+"annuali."
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__opening_balance
@@ -730,14 +859,18 @@ msgid "Plan Amount"
 msgstr "Importo di piano"
 
 #. module: cmc_budget
-#: model:ir.model,name:cmc_budget.model_cmc_plan_version
-msgid "Plan Version"
-msgstr "Versione di piano"
+#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_line
+msgid ""
+"Plan costs and revenues by month, cost center and cost element on a budget "
+"version."
+msgstr ""
+"Pianifica costi e ricavi per mese, centro di costo ed elemento di costo su "
+"una versione di budget."
 
 #. module: cmc_budget
-#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_line
-msgid "Plan costs and revenues by month, cost center and cost element on a budget version."
-msgstr "Pianifica costi e ricavi per mese, centro di costo ed elemento di costo su una versione di budget."
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__planned_profit
+msgid "Planned Profit"
+msgstr "Utile pianificato"
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__planned_qty
@@ -745,9 +878,18 @@ msgid "Planned Qty"
 msgstr "Quantità pianificata"
 
 #. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_plan_version__planned_profit
+msgid "Planned revenue minus planned cost, in the version currency."
+msgstr ""
+"Ricavi pianificati meno costi pianificati, nella valuta della versione."
+
+#. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_bva__variance
-msgid "Positive = favourable: plan - actual for costs, actual - plan for revenues."
-msgstr "Positivo = favorevole: piano - consuntivo per i costi, consuntivo - piano per i ricavi."
+msgid ""
+"Positive = favourable: plan - actual for costs, actual - plan for revenues."
+msgstr ""
+"Positivo = favorevole: piano - consuntivo per i costi, consuntivo - piano "
+"per i ricavi."
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__practical_qty
@@ -765,14 +907,30 @@ msgid "Prior Year Actual"
 msgstr "Consuntivo anno precedente"
 
 #. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__profit_gap
+msgid "Profit Gap"
+msgstr "Scostamento dall'utile obiettivo"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_plan_version_form_budget
+msgid "Profit Target"
+msgstr "Utile obiettivo"
+
+#. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_variance_input__allowed_qty
 msgid "Quantity allowed for the actual output; missing = the actual quantity."
-msgstr "Quantità ammessa per la produzione effettiva; assente = quantità a consuntivo."
+msgstr ""
+"Quantità ammessa per la produzione effettiva; assente = quantità a "
+"consuntivo."
 
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_bva__actual_amount
-msgid "Repeated for every approved version that covers the month: sum it within one version only."
-msgstr "Ripetuto per ogni versione approvata che copre il mese: sommalo solo all'interno di una versione."
+msgid ""
+"Repeated for every approved version that covers the month: sum it within one"
+" version only."
+msgstr ""
+"Ripetuto per ogni versione approvata che copre il mese: sommalo solo "
+"all'interno di una versione."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_cash_run_form
@@ -784,7 +942,8 @@ msgstr "Riporta in bozza"
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_cash_run_form
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_variance_run_form
 msgid "Resetting deletes the computed results. Continue?"
-msgstr "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
+msgstr ""
+"Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_variance_run_form
@@ -803,6 +962,15 @@ msgstr "Ricavo"
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_search
 msgid "Revenues"
 msgstr "Ricavi"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_plan_version.py:0
+#: model:ir.model,name:cmc_budget.model_cmc_rolling_forecast_wizard
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_plan_version_form_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_rolling_forecast_wizard_form
+msgid "Rolling Forecast"
+msgstr "Forecast rolling"
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_line__run_id
@@ -836,8 +1004,12 @@ msgstr "Semivariabile"
 
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_annual_wizard__seasonality_id
-msgid "Shapes variable costs and revenues over the months. A fixed cost is always spread evenly."
-msgstr "Distribuisce sui mesi i costi variabili e i ricavi. Un costo fisso è sempre ripartito in parti uguali."
+msgid ""
+"Shapes variable costs and revenues over the months. A fixed cost is always "
+"spread evenly."
+msgstr ""
+"Distribuisce sui mesi i costi variabili e i ricavi. Un costo fisso è sempre "
+"ripartito in parti uguali."
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_variance_run_form
@@ -856,8 +1028,12 @@ msgstr "Suddividi valori annuali"
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_variance_run
-msgid "Split the gap between budget and actual into spending, efficiency and volume variances."
-msgstr "Scompone lo scostamento tra budget e consuntivo in scostamenti di spesa, efficienza e volume."
+msgid ""
+"Split the gap between budget and actual into spending, efficiency and volume"
+" variances."
+msgstr ""
+"Scompone lo scostamento tra budget e consuntivo in scostamenti di spesa, "
+"efficienza e volume."
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__state
@@ -881,6 +1057,13 @@ msgid "Target Total Cost"
 msgstr "Costo totale obiettivo"
 
 #. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_plan_version__profit_gap
+msgid "Target profit minus planned profit: positive = the plan falls short."
+msgstr ""
+"Utile obiettivo meno utile pianificato: positivo = il piano non raggiunge "
+"l'obiettivo."
+
+#. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_line__figure
 msgid "The amount as typed, always positive."
 msgstr "L'importo come inserito, sempre positivo."
@@ -891,6 +1074,12 @@ msgid "The amount converted at the fixed rate of the version."
 msgstr "L'importo convertito al cambio fisso della versione."
 
 #. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/wizard/cmc_budget_annual_wizard.py:0
+msgid "The annual figure cannot be negative."
+msgstr "Il valore annuo non può essere negativo."
+
+#. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_budget_annual_wizard__amount
 msgid "The annual figure, always positive."
 msgstr "L'importo annuale, sempre positivo."
@@ -898,8 +1087,22 @@ msgstr "L'importo annuale, sempre positivo."
 #. module: cmc_budget
 #. odoo-python
 #: code:addons/cmc_budget/models/cmc_plan_version.py:0
-msgid "The cost lines of %(version)s total %(total)s, not the company total %(target)s."
-msgstr "Le righe di costo di %(version)s totalizzano %(total)s, non il totale societario %(target)s."
+msgid ""
+"The cost lines of %(version)s total %(total)s, not the company total "
+"%(target)s."
+msgstr ""
+"Le righe di costo di %(version)s totalizzano %(total)s, non il totale "
+"societario %(target)s."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_closing_run.py:0
+msgid ""
+"The dual rate basis works with the direct method only: choose the direct "
+"method or the actual cost basis."
+msgstr ""
+"La base a doppia tariffa funziona solo con il metodo diretto: scegliere il "
+"metodo diretto o la base a costo effettivo."
 
 #. module: cmc_budget
 #. odoo-python
@@ -920,6 +1123,16 @@ msgid "The seasonality profile has no weight in the months of %s."
 msgstr "Il profilo di stagionalità non ha pesi nei mesi di %s."
 
 #. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_budget_line.py:0
+msgid ""
+"The value of a budget line cannot be negative: costs and revenues are typed "
+"as positive figures."
+msgstr ""
+"Il valore di una riga di budget non può essere negativo: costi e ricavi si "
+"inseriscono come valori positivi."
+
+#. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_plan_version_form_budget
 msgid "Total"
@@ -927,8 +1140,17 @@ msgstr "Totale"
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_cash_run
-msgid "Turn a budget into monthly cash inflows and outflows using payment terms."
-msgstr "Trasforma un budget in entrate e uscite di cassa mensili usando i termini di pagamento."
+msgid ""
+"Turn a budget into monthly cash inflows and outflows using payment terms."
+msgstr ""
+"Trasforma un budget in entrate e uscite di cassa mensili usando i termini di"
+" pagamento."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_cockpit.py:0
+msgid "Unfavourable"
+msgstr "Sfavorevole"
 
 #. module: cmc_budget
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_annual_wizard__behavior__variable
@@ -957,7 +1179,9 @@ msgstr "Elaborazioni scostamenti"
 #. module: cmc_budget
 #: model:ir.model.fields,help:cmc_budget.field_cmc_plan_version__alert_threshold
 msgid "Variance percent beyond which a budget vs actual figure is flagged."
-msgstr "Percentuale di scostamento oltre la quale un valore budget vs consuntivo viene segnalato."
+msgstr ""
+"Percentuale di scostamento oltre la quale un valore budget vs consuntivo "
+"viene segnalato."
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__version_id
@@ -965,6 +1189,7 @@ msgstr "Percentuale di scostamento oltre la quale un valore budget vs consuntivo
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__version_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__version_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__version_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__version_id
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_bva_search
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_search
 msgid "Version"
@@ -991,63 +1216,6 @@ msgid "Weight"
 msgstr "Peso"
 
 #. module: cmc_budget
-#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_seasonality_form
-msgid "e.g. Summer peak"
-msgstr "es. Picco estivo"
-
-#~ msgid "Computed"
-#~ msgstr "Calcolato"
-
-#~ msgid "Draft"
-#~ msgstr "Bozza"
-
-#. module: cmc_budget
-#: model:ir.ui.menu,name:cmc_budget.menu_cmc_budget_variance_run
-msgid "Budget Variance Runs"
-msgstr "Elaborazioni scostamenti di budget"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "%s budget lines over threshold"
-msgstr "%s voci di budget oltre soglia"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Actual %(actual)s vs budget %(plan)s"
-msgstr "Consuntivo %(actual)s su budget %(plan)s"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Budget variance"
-msgstr "Scostamento budget"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Budget vs actual"
-msgstr "Budget vs consuntivo"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Budget vs actual by month"
-msgstr "Budget vs consuntivo per mese"
-
-#. module: cmc_budget
-#: model:ir.model,name:cmc_budget.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "No data in this period"
-msgstr "Nessun dato nel periodo"
-
-#. module: cmc_budget
 #. odoo-python
 #: code:addons/cmc_budget/models/cmc_cockpit.py:0
 msgid "actual vs budget"
@@ -1056,32 +1224,13 @@ msgstr "consuntivo vs budget"
 #. module: cmc_budget
 #. odoo-python
 #: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "1 budget line over threshold"
-msgstr "1 voce di budget oltre soglia"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Current month not closed yet"
-msgstr "Mese corrente non ancora chiuso"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Favourable"
-msgstr "Favorevole"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
-msgid "Unfavourable"
-msgstr "Sfavorevole"
-
-#. module: cmc_budget
-#. odoo-python
-#: code:addons/cmc_budget/models/cmc_cockpit.py:0
 msgid "actual vs budget, through %s"
 msgstr "consuntivo vs budget, fino a %s"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_seasonality_form
+msgid "e.g. Summer peak"
+msgstr "es. Picco estivo"
 
 #. module: cmc_budget
 #. odoo-python

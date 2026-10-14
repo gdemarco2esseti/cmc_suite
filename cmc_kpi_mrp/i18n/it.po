@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:47+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -48,9 +48,6 @@ msgstr "Lead time di consegna (giorni)"
 
 #. module: cmc_kpi_mrp
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_kpi__display_name
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_measure_quantity__display_name
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_production__display_name
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
@@ -69,9 +66,6 @@ msgstr "Resa al primo passaggio (%)"
 
 #. module: cmc_kpi_mrp
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_kpi__id
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_measure_quantity__id
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_production__id
-#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_workorder__id
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
@@ -90,11 +84,6 @@ msgstr "Lead time (min)"
 #: model_terms:ir.ui.view,arch_db:cmc_kpi_mrp.view_cmc_kpi_list_mrp
 msgid "Load manufacturing KPIs"
 msgstr "Carica KPI di produzione"
-
-#. module: cmc_kpi_mrp
-#: model:ir.model,name:cmc_kpi_mrp.model_mrp_production
-msgid "Manufacturing Order"
-msgstr "Ordine di produzione"
 
 #. module: cmc_kpi_mrp
 #. odoo-python
@@ -123,11 +112,6 @@ msgid "Manufacturing orders done"
 msgstr "Ordini di produzione completati"
 
 #. module: cmc_kpi_mrp
-#: model:ir.model,name:cmc_kpi_mrp.model_cmc_measure_quantity
-msgid "Measure Quantity"
-msgstr "Quantità misura"
-
-#. module: cmc_kpi_mrp
 #: model:ir.model.fields,help:cmc_kpi_mrp.field_mrp_production__cmc_lead_time
 msgid "Minutes from release (else creation) to close of a done order."
 msgstr ""
@@ -150,6 +134,7 @@ msgid "Produced quantity"
 msgstr "Quantità prodotta"
 
 #. module: cmc_kpi_mrp
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_production__cmc_productive_minutes
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_workorder__cmc_productive_minutes
 msgid "Productive Minutes"
 msgstr "Minuti produttivi"
@@ -162,6 +147,15 @@ msgid ""
 msgstr ""
 "Registrazioni di tempo produttivo unite: i timer sovrapposti di operatori "
 "concorrenti contano una volta."
+
+#. module: cmc_kpi_mrp
+#: model:ir.model.fields,help:cmc_kpi_mrp.field_mrp_production__cmc_productive_minutes
+msgid ""
+"Productive time entries of ALL the work orders merged: time shared by "
+"parallel operations counts once."
+msgstr ""
+"Registrazioni di tempo produttivo di TUTTI gli ordini di lavoro unite: il "
+"tempo condiviso da operazioni parallele conta una volta sola."
 
 #. module: cmc_kpi_mrp
 #: model:ir.model.fields,help:cmc_kpi_mrp.field_mrp_production__cmc_is_rework
@@ -219,6 +213,19 @@ msgstr "Quantità scartata"
 #. module: cmc_kpi_mrp
 #. odoo-python
 #: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
+msgid ""
+"Share of produced units that passed at the first attempt. Assumes that every"
+" unit produced by a rework order is a unit that failed the first pass: first"
+" pass = produced - reworked, minus the scrapped units."
+msgstr ""
+"Quota delle unità prodotte superate al primo tentativo. Assume che ogni "
+"unità prodotta da un ordine di rilavorazione sia un'unità che non ha "
+"superato il primo passaggio: primo passaggio = prodotte - rilavorate, meno "
+"le unità scartate."
+
+#. module: cmc_kpi_mrp
+#. odoo-python
+#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
 msgid "Shipments"
 msgstr "Spedizioni"
 
@@ -235,115 +242,8 @@ msgid "Value-added minutes"
 msgstr "Minuti a valore aggiunto"
 
 #. module: cmc_kpi_mrp
-#: model:ir.model,name:cmc_kpi_mrp.model_mrp_workorder
-msgid "Work Order"
-msgstr "Ordine di lavoro"
-
-#. module: cmc_kpi_mrp
 #. odoo-python
 #: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
 #: model:cmc.cost.driver,name:cmc_kpi_mrp.cmc_measure_wo_minutes
 msgid "Work order minutes"
 msgstr "Minuti ordini di lavoro"
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "delivery_lead_minutes"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "delivery_lead_time"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "delivery_shipments"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_cycle_time"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_first_pass"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_fpy"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_lead_minutes"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_lead_time"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_mce"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_mo_done"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_ppm"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_reworked"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_routed_lead_minutes"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_routed_produced"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_scrapped"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_value_added"
-msgstr ""
-
-#. module: cmc_kpi_mrp
-#. odoo-python
-#: code:addons/cmc_kpi_mrp/models/cmc_kpi.py:0
-msgid "mrp_wo_minutes"
-msgstr ""

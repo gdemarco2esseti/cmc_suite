@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -15,6 +15,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_abb_engine.py:0
+msgid ""
+"%(version)s already holds budget lines on %(pairs)s: the run budgets the "
+"same cost, remove them or use another version."
+msgstr ""
+"%(version)s contiene già righe di budget su %(pairs)s: l'elaborazione mette "
+"a budget lo stesso costo, rimuoverle o usare un'altra versione."
 
 #. module: cmc_abb
 #. odoo-python
@@ -32,7 +42,7 @@ msgstr "%s (what-if)"
 #. odoo-python
 #: code:addons/cmc_abb/models/cmc_abb_engine.py:0
 msgid "%s already holds a computed ABB run: reset it first."
-msgstr "%s contiene già un'esecuzione ABB calcolata: azzerarla prima."
+msgstr "%s contiene già un'elaborazione ABB calcolata: azzerarla prima."
 
 #. module: cmc_abb
 #. odoo-python
@@ -63,7 +73,7 @@ msgstr ""
 #: model:ir.model.constraint,message:cmc_abb.constraint_cmc_abb_bill_line_bill_uniq
 msgid "A cost object consumes an activity once per run."
 msgstr ""
-"Un oggetto di costo consuma un'attività una sola volta per esecuzione."
+"Un oggetto di costo consuma un'attività una sola volta per elaborazione."
 
 #. module: cmc_abb
 #. odoo-python
@@ -126,7 +136,22 @@ msgstr "Riga di utilizzo risorsa ABB"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_budget_line__abb_run_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_rate__abb_run_id
 msgid "ABB Run"
-msgstr "Esecuzione ABB"
+msgstr "Elaborazione ABB"
+
+#. module: cmc_abb
+#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_variance_line
+msgid "ABB Variance Analysis"
+msgstr "Analisi scostamenti ABB"
+
+#. module: cmc_abb
+#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_variance_run
+msgid "ABB Variance Runs"
+msgstr "Elaborazioni scostamenti ABB"
+
+#. module: cmc_abb
+#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_whatif
+msgid "ABB What-if Scenarios"
+msgstr "Scenari what-if ABB"
 
 #. module: cmc_abb
 #: model:ir.model,name:cmc_abb.model_cmc_abb_result
@@ -136,12 +161,7 @@ msgstr "Riga di risultato ABB"
 #. module: cmc_abb
 #: model:ir.model,name:cmc_abb.model_cmc_abb_input
 msgid "ABB run input line"
-msgstr "Riga di input dell'esecuzione ABB"
-
-#. module: cmc_abb
-#: model:ir.model,name:cmc_abb.model_cmc_abc_resource
-msgid "ABC Resource"
-msgstr "Risorsa ABC"
+msgstr "Riga di input dell'elaborazione ABB"
 
 #. module: cmc_abb
 #: model:ir.actions.act_window,name:cmc_abb.action_cmc_abb_variance_line
@@ -156,7 +176,7 @@ msgstr "Righe di scostamento ABC"
 #. module: cmc_abb
 #: model:ir.model,name:cmc_abb.model_cmc_abb_variance_run
 msgid "ABC Variance Run"
-msgstr "Esecuzione di scostamento ABC"
+msgstr "Elaborazione di scostamento ABC"
 
 #. module: cmc_abb
 #: model:ir.model,name:cmc_abb.model_cmc_abb_variance_line
@@ -205,6 +225,7 @@ msgstr "Le attività %s non hanno un driver di attività."
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_driver_override__activity_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_usage_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__activity_id
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_activity_result_search
 msgid "Activity"
 msgstr "Attività"
 
@@ -231,7 +252,7 @@ msgstr "Budget per attività"
 #. module: cmc_abb
 #: model:ir.model,name:cmc_abb.model_cmc_abb_run
 msgid "Activity-Based Budget Run"
-msgstr "Esecuzione del budget per attività"
+msgstr "Elaborazione del budget per attività"
 
 #. module: cmc_abb
 #: model:ir.ui.menu,name:cmc_abb.menu_cmc_sec_abb
@@ -250,6 +271,12 @@ msgstr "Budget per attività"
 #: code:addons/cmc_abb/models/cmc_abb_run.py:0
 msgid "Activity-based budget"
 msgstr "Budget per attività"
+
+#. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_cockpit.py:0
+msgid "Activity-based budgeting"
+msgstr "Budgeting basato sulle attività (ABB)"
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_list
@@ -278,8 +305,19 @@ msgid "Actual activity x standard rate."
 msgstr "Attività effettiva x tariffa standard."
 
 #. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_abb_variance.py:0
+msgid ""
+"Actuals are measured against the official budget, not against a what-if "
+"scenario."
+msgstr ""
+"Il consuntivo si misura rispetto al budget ufficiale, non rispetto a uno "
+"scenario what-if."
+
+#. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_object_result__amount
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Amount"
 msgstr "Importo"
 
@@ -295,12 +333,12 @@ msgstr ""
 #. module: cmc_abb
 #: model:ir.model.constraint,message:cmc_abb.constraint_cmc_abb_driver_override_override_uniq
 msgid "An activity has one driver override per run."
-msgstr "Un'attività ha una sola sostituzione del driver per esecuzione."
+msgstr "Un'attività ha una sola sostituzione del driver per elaborazione."
 
 #. module: cmc_abb
 #: model:ir.model.constraint,message:cmc_abb.constraint_cmc_abb_usage_line_usage_uniq
 msgid "An activity uses a resource once per run."
-msgstr "Un'attività usa una risorsa una sola volta per esecuzione."
+msgstr "Un'attività usa una risorsa una sola volta per elaborazione."
 
 #. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__source_version_id
@@ -313,6 +351,7 @@ msgstr "Versione approvata che contiene i volumi pianificati."
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Assigned"
 msgstr "Assegnato"
 
@@ -321,6 +360,12 @@ msgstr "Assegnato"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__assigned_cost
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__assigned_cost
 msgid "Assigned Cost"
+msgstr "Costo assegnato"
+
+#. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_cockpit.py:0
+msgid "Assigned cost"
 msgstr "Costo assegnato"
 
 #. module: cmc_abb
@@ -378,7 +423,6 @@ msgid "Budget Element"
 msgstr "Elemento di budget"
 
 #. module: cmc_abb
-#: model:ir.model,name:cmc_abb.model_cmc_budget_line
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__budget_line_ids
 msgid "Budget Line"
 msgstr "Riga di budget"
@@ -398,8 +442,8 @@ msgstr "Versione del budget"
 #: code:addons/cmc_abb/models/cmc_budget_line.py:0
 msgid "Budget lines written by an ABB run change only by resetting that run."
 msgstr ""
-"Le righe di budget scritte da un'esecuzione ABB cambiano solo azzerando "
-"quell'esecuzione."
+"Le righe di budget scritte da un'elaborazione ABB cambiano solo azzerando "
+"quell'elaborazione."
 
 #. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_variance_line__spending_variance
@@ -425,6 +469,12 @@ msgid "Budgeted Unused Cost"
 msgstr "Costo inutilizzato a budget"
 
 #. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_cockpit.py:0
+msgid "Budgeted cost"
+msgstr "Costo a budget"
+
+#. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__delta_cost
 msgid "Budgeted cost minus the baseline's."
 msgstr "Costo a budget meno quello di base."
@@ -444,7 +494,7 @@ msgstr "Quantità di calibrazione"
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__calibration_run_id
 msgid "Calibration Run"
-msgstr "Esecuzione di calibrazione"
+msgstr "Elaborazione di calibrazione"
 
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__calibration_tolerance
@@ -464,6 +514,7 @@ msgstr "Stato della capacità"
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_capacity_state_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Capacity States"
 msgstr "Stati della capacità"
 
@@ -534,17 +585,20 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
+
+#. module: cmc_abb
 #. odoo-python
 #: code:addons/cmc_abb/models/cmc_abb_run.py:0
 msgid "Compute the run first: a scenario is compared with computed figures."
 msgstr ""
-"Calcolare prima l'esecuzione: uno scenario si confronta con valori "
+"Calcolare prima l'elaborazione: uno scenario si confronta con valori "
 "calcolati."
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -554,18 +608,27 @@ msgid ""
 "Computed ABC run the bill of activities and the extrapolation warnings come "
 "from."
 msgstr ""
-"Esecuzione ABC calcolata da cui provengono la distinta delle attività e gli "
-"avvisi di estrapolazione."
+"Elaborazione ABC calcolata da cui provengono la distinta delle attività e "
+"gli avvisi di estrapolazione."
 
 #. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_variance_run__abb_run_id
-msgid "Computed activity-based budget the period is measured against."
-msgstr "Budget per attività calcolato rispetto al quale si misura il periodo."
+msgid ""
+"Computed official activity-based budget the period is measured against "
+"(never a what-if scenario)."
+msgstr ""
+"Budget per attività ufficiale calcolato rispetto al quale si misura il "
+"periodo (mai uno scenario what-if)."
 
 #. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__baseline_run_id
 msgid "Computed run a what-if scenario is compared with."
-msgstr "Esecuzione calcolata con cui si confronta uno scenario what-if."
+msgstr "Elaborazione calcolata con cui si confronta uno scenario what-if."
+
+#. module: cmc_abb
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_activity_result_search
+msgid "Constrained"
+msgstr "Vincolate"
 
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__constraining_resource_id
@@ -578,9 +641,15 @@ msgid "Constraining Resources"
 msgstr "Risorse vincolanti"
 
 #. module: cmc_abb
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_activity_result_search
+msgid "Constraining resource"
+msgstr "Risorsa vincolante"
+
+#. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_capacity_state__cost
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_capacity_state_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Cost"
 msgstr "Costo"
 
@@ -605,6 +674,7 @@ msgstr "Oggetto di costo"
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Cost Objects"
 msgstr "Oggetti di costo"
 
@@ -630,7 +700,7 @@ msgstr "Costo di un'unità di fornitura. Profili impegnati: all'anno."
 #. module: cmc_abb
 #: model_terms:ir.actions.act_window,help:cmc_abb.action_cmc_abb_variance_run
 msgid "Create an ABC variance run"
-msgstr "Crea un'esecuzione di scostamento ABC"
+msgstr "Crea un'elaborazione di scostamento ABC"
 
 #. module: cmc_abb
 #: model_terms:ir.actions.act_window,help:cmc_abb.action_cmc_abb_run
@@ -718,6 +788,7 @@ msgstr "Quantità di domanda"
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Demand by Activity"
 msgstr "Domanda per attività"
 
@@ -742,16 +813,11 @@ msgstr "Percentuale di scostamento"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__display_name
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__display_name
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__display_name
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abc_resource__display_name
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_budget_line__display_name
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_rate__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -775,15 +841,6 @@ msgstr "Driver"
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Driver Overrides"
 msgstr "Sostituzioni dei driver"
-
-#. module: cmc_abb
-#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_activity_result__capacity_qty
-msgid ""
-"Driver units the activity can still supply before its first constraining "
-"resource binds."
-msgstr ""
-"Unità di driver che l'attività può ancora fornire prima che si saturi la "
-"prima risorsa vincolante."
 
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__excess_units
@@ -848,9 +905,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__id
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abc_resource__id
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_budget_line__id
-#: model:ir.model.fields,field_description:cmc_abb.field_cmc_rate__id
 msgid "ID"
 msgstr "ID"
 
@@ -914,6 +968,21 @@ msgid "Maintenance"
 msgstr "Manutenzione"
 
 #. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_abb_engine.py:0
+msgid "Manual rates replaced by the run: %s."
+msgstr "Tariffe manuali sostituite dall'elaborazione: %s."
+
+#. module: cmc_abb
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_activity_result__capacity_qty
+msgid ""
+"Maximum driver units the activity can supply, given the use of the other "
+"activities, before its first constraining resource binds."
+msgstr ""
+"Unità di driver massime che l'attività può fornire, dato l'uso delle altre "
+"attività, prima che si saturi la sua prima risorsa vincolante."
+
+#. module: cmc_abb
 #: model:ir.model.fields.selection,name:cmc_abb.selection__cmc_abb_warning__warning_type__mix
 msgid "Mix"
 msgstr "Mix"
@@ -945,6 +1014,23 @@ msgstr "Nome"
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_variance_run__total_utilisation_variance
 msgid "Negative: capacity planned for use left idle."
 msgstr "Negativo: capacità pianificata per l'uso rimasta inutilizzata."
+
+#. module: cmc_abb
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
+msgid "New"
+msgstr "Nuova"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__is_new
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__is_new
+msgid "New Activity"
+msgstr "Nuova attività"
+
+#. module: cmc_abb
+#: model:ir.model.fields.selection,name:cmc_abb.selection__cmc_abb_warning__warning_type__no_bill
+msgid "No bill of activities"
+msgstr "Nessuna distinta delle attività"
 
 #. module: cmc_abb
 #: model:ir.model.fields.selection,name:cmc_abb.selection__cmc_abb_capacity_state__state__nonproductive
@@ -979,6 +1065,11 @@ msgid "Object Result"
 msgstr "Risultato dell'oggetto"
 
 #. module: cmc_abb
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_search
+msgid "Object without bill"
+msgstr "Oggetto senza distinta"
+
+#. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
 msgid "Output"
 msgstr "Uscita"
@@ -1011,7 +1102,7 @@ msgstr "Scostamento percentuale dalla calibrazione che genera un avviso."
 msgid ""
 "Pick a calibration run on a draft run to prefill the bill of activities."
 msgstr ""
-"Scegliere un'esecuzione di calibrazione su un'esecuzione in bozza per "
+"Scegliere un'elaborazione di calibrazione su un'elaborazione in bozza per "
 "precompilare la distinta delle attività."
 
 #. module: cmc_abb
@@ -1024,6 +1115,12 @@ msgstr "Quantità del driver pianificata"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__planned_qty
 msgid "Planned Qty"
 msgstr "Quantità pianificata"
+
+#. module: cmc_abb
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_activity_result__is_new
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_warning__is_new
+msgid "Planned demand with no quantity in the calibration run."
+msgstr "Domanda pianificata senza quantità nell'elaborazione di calibrazione."
 
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__predicted_cost
@@ -1061,7 +1158,6 @@ msgid "Quantity"
 msgstr "Quantità"
 
 #. module: cmc_abb
-#: model:ir.model,name:cmc_abb.model_cmc_rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__rate
@@ -1104,7 +1200,7 @@ msgid ""
 " this run. Continue?"
 msgstr ""
 "Riportando in bozza vengono cancellati i risultati, le righe di budget e le "
-"tariffe prospettiche di questa esecuzione. Continuare?"
+"tariffe prospettiche di questa elaborazione. Continuare?"
 
 #. module: cmc_abb
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_capacity_state__resource_id
@@ -1188,9 +1284,10 @@ msgstr "Responsabilità"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_usage_line__run_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__run_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__run_id
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_activity_result_search
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_capacity_state_search
 msgid "Run"
-msgstr "Esecuzione"
+msgstr "Elaborazione"
 
 #. module: cmc_abb
 #. odoo-python
@@ -1256,7 +1353,7 @@ msgid ""
 "Start from the approved volume forecast, the bill of activities and the resource usage: the run sizes the\n"
 "               resources, writes the budget lines and publishes the prospective rates."
 msgstr ""
-"Partire dalla previsione dei volumi approvata, dalla distinta delle attività e dall'utilizzo delle risorse: l'esecuzione dimensiona le\n"
+"Partire dalla previsione dei volumi approvata, dalla distinta delle attività e dall'utilizzo delle risorse: l'elaborazione dimensiona le\n"
 "               risorse, scrive le righe di budget e pubblica le tariffe prospettiche."
 
 #. module: cmc_abb
@@ -1350,7 +1447,7 @@ msgstr "La tolleranza di calibrazione non può essere negativa."
 #: code:addons/cmc_abb/models/cmc_abb_engine.py:0
 msgid "The capacity states of the run do not add up to its budgeted cost."
 msgstr ""
-"Gli stati di capacità dell'esecuzione non sommano al suo costo a budget."
+"Gli stati di capacità dell'elaborazione non sommano al suo costo a budget."
 
 #. module: cmc_abb
 #. odoo-python
@@ -1489,11 +1586,17 @@ msgid "Unused capacity"
 msgstr "Capacità inutilizzata"
 
 #. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_cockpit.py:0
+msgid "Unused capacity cost"
+msgstr "Costo della capacità inutilizzata"
+
+#. module: cmc_abb
 #: model:ir.model.fields,help:cmc_abb.field_cmc_abb_activity_result__calibration_qty
 msgid ""
 "Used quantity of the calibration run, scaled to the months of the span."
 msgstr ""
-"Quantità utilizzata dell'esecuzione di calibrazione, riportata ai mesi "
+"Quantità utilizzata dell'elaborazione di calibrazione, riportata ai mesi "
 "dell'arco temporale."
 
 #. module: cmc_abb
@@ -1534,8 +1637,15 @@ msgstr "Tipo di avviso"
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
 msgid "Warnings"
 msgstr "Avvisi"
+
+#. module: cmc_abb
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__compute_warning
+msgid "Warnings of the last Compute: manual rates the run replaced."
+msgstr ""
+"Avvisi dell'ultimo Calcola: tariffe manuali sostituite dall'elaborazione."
 
 #. module: cmc_abb
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
@@ -1552,47 +1662,3 @@ msgstr "Scenario what-if"
 #: model:ir.actions.act_window,name:cmc_abb.action_cmc_abb_whatif
 msgid "What-if Scenarios"
 msgstr "Scenari what-if"
-
-#. module: cmc_abb
-#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_variance_line
-msgid "ABB Variance Analysis"
-msgstr "Analisi scostamenti ABB"
-
-#. module: cmc_abb
-#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_variance_run
-msgid "ABB Variance Runs"
-msgstr "Elaborazioni scostamenti ABB"
-
-#. module: cmc_abb
-#: model:ir.ui.menu,name:cmc_abb.menu_cmc_abb_whatif
-msgid "ABB What-if Scenarios"
-msgstr "Scenari what-if ABB"
-
-#. module: cmc_abb
-#. odoo-python
-#: code:addons/cmc_abb/models/cmc_cockpit.py:0
-msgid "Activity-based budgeting"
-msgstr "Budgeting basato sulle attività (ABB)"
-
-#. module: cmc_abb
-#. odoo-python
-#: code:addons/cmc_abb/models/cmc_cockpit.py:0
-msgid "Assigned cost"
-msgstr "Costo assegnato"
-
-#. module: cmc_abb
-#. odoo-python
-#: code:addons/cmc_abb/models/cmc_cockpit.py:0
-msgid "Budgeted cost"
-msgstr "Costo a budget"
-
-#. module: cmc_abb
-#: model:ir.model,name:cmc_abb.model_cmc_cockpit
-msgid "Cost Management Cockpit"
-msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_abb
-#. odoo-python
-#: code:addons/cmc_abb/models/cmc_cockpit.py:0
-msgid "Unused capacity cost"
-msgstr "Costo della capacità inutilizzata"

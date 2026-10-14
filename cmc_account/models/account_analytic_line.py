@@ -53,6 +53,27 @@ class AccountAnalyticLine(models.Model):
             "&", ("general_account_id", "=", False), ("amount", "<", 0),
         ]
 
+    @api.model
+    def _cmc_unclassified_action(self):
+        # the queue = cost base + no behavior; built here so the base is never copied into XML (AD-124)
+        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
+        action = self.env["ir.actions.act_window"]._for_xml_id("cmc_account.action_cmc_unclassified_lines")
+        action["domain"] = self._cmc_cost_base_domain() + [("cmc_behavior", "=", False)]
+        return action
+
+    def _cmc_is_direct_labour(self):
+        """Direct labour: a resolved cost object on a productive center."""
+        self.ensure_one()
+        return bool(self.cmc_cost_object_id) and self.cmc_center_id.cmc_center_type in ("intermediate", "final")
+
+    def action_cmc_restore_auto_classification(self):
+        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise AccessError(self.env._("Only the Controlling users can restore the automatic classification."))
+        # the write is the "remove manual" reset: it forgets the stored override and re-runs the engine
+        self.write({"cmc_classified_manually": False})
+        return True
+
     # ------------------------------------------------------------------
     # helpers shared with the operational bridges
     # ------------------------------------------------------------------

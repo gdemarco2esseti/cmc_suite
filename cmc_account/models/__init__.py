@@ -6,3 +6,4 @@ from . import account_move_line
 from . import cmc_measure_quantity
 from . import cmc_coge_reconciliation
 from . import cmc_cockpit
+from . import cmc_center_cost_report

@@ -69,9 +69,9 @@ class CmcClassificationRule(models.Model):
             line.general_account_id.code or ""
         ).startswith(self.account_code_prefix):
             return False
-        if (
-            self.product_category_id
-            and self.product_category_id != line.product_id.categ_id
+        if self.product_category_id and not (
+            line.product_id.categ_id
+            and line.product_id.categ_id.parent_path.startswith(self.product_category_id.parent_path)
         ):
             return False
         if self.partner_id and self.partner_id != line.partner_id:

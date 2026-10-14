@@ -11,9 +11,8 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_account_run(self, period):
-        return self._cmc_dashboard_memo(period, CARD, lambda: self._cmc_dashboard_latest_run(
-            self.env[MODEL], ["name", "date_from", "date_to", "coge_amount", "coan_amount", "unexplained_amount"],
-            "date_to desc, id desc"))
+        return self._cmc_dashboard_period_run(
+            period, self.env[MODEL], ["name", "date_from", "date_to", "coge_amount", "coan_amount", "unexplained_amount"])
 
     @api.model
     def _cmc_dashboard_cards(self, period):
@@ -26,14 +25,15 @@ class CmcCockpit(models.TransientModel):
                 self._cmc_dashboard_figure("account.unexplained", self.env._("Unexplained"), run["unexplained_amount"], "monetary"),
             ]
             cards.append(self._cmc_dashboard_card(
-                CARD, "recording", 20, self.env._("GL-CA reconciliation"), run, period, figures or [], ACTION))
+                CARD, "recording", 20, self.env._("GL-CA reconciliation"), run, period, figures or [], ACTION,
+                scope=run and run["scope"]))
         return cards
 
     @api.model
     def _cmc_dashboard_alerts(self, period):
         alerts = super()._cmc_dashboard_alerts(period)
         run = self._cmc_dashboard_readable(MODEL) and self._cmc_dashboard_account_run(period)
-        if run and not float_is_zero(run["unexplained_amount"], precision_rounding=self.env.company.currency_id.rounding):
+        if run and run["scope"] == "period" and not float_is_zero(run["unexplained_amount"], precision_rounding=self.env.company.currency_id.rounding):
             alerts.append(self._cmc_dashboard_alert(
                 "account.unexplained", "danger",
                 self.env._("GL-CA difference not explained: %s", self._cmc_dashboard_money(run["unexplained_amount"])),

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The queue domain comes from the cost base (AD-124), so it is built in Python, not in the act_window. -->
+    <record id="action_cmc_unclassified_queue" model="ir.actions.server">
+        <field name="name">Unclassified Cost Lines</field>
+        <field name="model_id" ref="analytic.model_account_analytic_line"/>
+        <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = env["account.analytic.line"]._cmc_unclassified_action()</field>
+    </record>
+
+    <menuitem id="menu_cmc_unclassified"
+              name="Unclassified Cost Lines"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_unclassified_queue"
+              sequence="10"/>
+</odoo>

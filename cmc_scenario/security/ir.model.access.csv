@@ -17,3 +17,5 @@ access_cmc_scenario_tornado_user,cmc.scenario.tornado.user,model_cmc_scenario_to
 access_cmc_scenario_tornado_manager,cmc.scenario.tornado.manager,model_cmc_scenario_tornado,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_scenario_sensitivity_user,cmc.scenario.sensitivity.user,model_cmc_scenario_sensitivity,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_scenario_sensitivity_manager,cmc.scenario.sensitivity.manager,model_cmc_scenario_sensitivity,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_scenario_input_wizard_user,cmc.scenario.input.wizard.user,model_cmc_scenario_input_wizard,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_scenario_input_wizard_line_user,cmc.scenario.input.wizard.line.user,model_cmc_scenario_input_wizard_line,cmc_base.group_cmc_user,1,1,1,1

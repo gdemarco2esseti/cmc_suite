@@ -19,12 +19,13 @@ class TestConsolidation(ScenarioCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.parent = cls._version("WP11 group plan", {})
-        cls.child_1 = cls._version("WP11 division 1", {cls.center_a: (10.0, 100.0, 6.0, 200.0)})
+        # C9 / M107: the children descend from the parent (copies of the group plan)
+        cls.child_1 = cls._version("WP11 division 1", {cls.center_a: (10.0, 100.0, 6.0, 200.0)}, parent_id=cls.parent.id)
         cls._facts(cls.child_1, {cls.center_a: (10.0, 50.0, 6.0, 200.0)}, month=FEB)
         cls.child_2 = cls._version("WP11 division 2", {
             cls.center_a: (5.0, 100.0, 3.0, 50.0),
             cls.center_b: (1.0, 10.0, 0.5, 1.0),
-        }, currency_rate=2.0)
+        }, currency_rate=2.0, parent_id=cls.parent.id)
         (cls.child_1 | cls.child_2).action_approve()
 
     def test_sum_per_center_element_month_in_company_currency(self):
@@ -51,7 +52,7 @@ class TestConsolidation(ScenarioCase):
 
     def test_draft_child_refused(self):
         # INT-04 / AD-113: a consolidation reads approved versions only
-        draft = self._version("WP11 division draft", {self.center_a: (1.0, 1.0, 0.0, 0.0)})
+        draft = self._version("WP11 division draft", {self.center_a: (1.0, 1.0, 0.0, 0.0)}, parent_id=self.parent.id)
         run = self._consolidation(self.parent, self.child_1 | draft)
         with self.assertRaisesRegex(UserError, "WP11 division draft"):
             run.action_compute()

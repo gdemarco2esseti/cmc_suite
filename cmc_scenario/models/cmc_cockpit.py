@@ -13,8 +13,12 @@ class CmcCockpit(models.TransientModel):
         Comparison, Simulation = self.env["cmc.scenario.comparison"], self.env["cmc.scenario.simulation"]
         if not Comparison.has_access("read"):
             return []
-        comparison = self._cmc_dashboard_latest_run(Comparison, ["name", "delta_profit"], "id desc")
-        simulation = Simulation.has_access("read") and self._cmc_dashboard_latest_run(Simulation, ["name", "p50_output"], "id desc")
+        # M113: a run is dated by the version it reads
+        comparison = self._cmc_dashboard_period_run(
+            period, Comparison, ["name", "delta_profit"], date_fields=("scenario_id.date_from", "scenario_id.date_to"))
+        simulation = Simulation.has_access("read") and self._cmc_dashboard_period_run(
+            period, Simulation, ["name", "p50_output"], date_fields=("version_id.date_from", "version_id.date_to"))
+        primary = next((run for run in (comparison, simulation) if run and run["scope"] == "period"), comparison or simulation or None)
         figures = []
         if comparison:
             figures.append(self._cmc_dashboard_figure(
@@ -22,5 +26,5 @@ class CmcCockpit(models.TransientModel):
         if simulation:
             figures.append(self._cmc_dashboard_figure("scenario.p50", self.env._("Simulated P50"), simulation["p50_output"], "monetary"))
         return [self._cmc_dashboard_card(
-            "scenario.scenarios", "planning", 30, self.env._("Scenarios"), comparison or simulation or None, period, figures,
-            "cmc_scenario.action_cmc_scenario_comparison")]
+            "scenario.scenarios", "planning", 30, self.env._("Scenarios"), primary, period, figures,
+            "cmc_scenario.action_cmc_scenario_comparison", scope=primary and primary["scope"])]

@@ -35,6 +35,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not deploy_warning"><field name="deploy_warning"/></div>
                     <div class="oe_title"><label for="name"/><h1><field name="name" readonly="state == 'done'"/></h1></div>
                     <group>
                         <group string="Inputs">
@@ -251,8 +252,9 @@
                                 <list editable="bottom">
                                     <field name="alternative_id"/>
                                     <field name="name"/>
-                                    <field name="holder_model"/>
-                                    <field name="holder_id"/>
+                                    <field name="holder_ref"/>
+                                    <field name="holder_model" column_invisible="1"/>
+                                    <field name="holder_id" column_invisible="1"/>
                                     <field name="driver_id"/>
                                     <field name="quantity"/>
                                     <field name="guideline_id"/>
@@ -271,6 +273,7 @@
                                     <field name="allowable_cost"/>
                                     <field name="gap"/>
                                     <field name="meets_target"/>
+                                    <field name="is_estimated"/>
                                     <field name="violation_count"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
@@ -419,8 +422,9 @@
                                     <field name="probability_pct"/>
                                     <field name="actual_amount"/>
                                     <field name="actual_zero"/>
-                                    <field name="holder_model"/>
-                                    <field name="holder_id"/>
+                                    <field name="holder_ref"/>
+                                    <field name="holder_model" column_invisible="1"/>
+                                    <field name="holder_id" column_invisible="1"/>
                                     <field name="driver_id"/>
                                     <field name="quantity"/>
                                     <field name="rate_value"/>

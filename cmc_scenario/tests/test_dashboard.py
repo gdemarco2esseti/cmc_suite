@@ -3,8 +3,10 @@
 Contract: scratchpad DASH-devlead.md section 2 (scenario), UX-002 (area "planning": delta profit of the latest
 comparison, P50), DASH-ADR AD-003/005.
 - Card ``scenario.scenarios`` (planning, 30): latest DONE ``cmc.scenario.comparison`` (delta_profit) and latest DONE
-  ``cmc.scenario.simulation`` (p50_output), id desc; action ``cmc_scenario.action_cmc_scenario_comparison``.
-  Undated artefacts: always "up_to_date". Nothing computed -> "empty". No alert, no KPI.
+  ``cmc.scenario.simulation`` (p50_output); action ``cmc_scenario.action_cmc_scenario_comparison``.
+  C9 / M113 (K1, AD-123): the run of the period through ``_cmc_dashboard_period_run``, dated by its version
+  (comparison: ``scenario_id.date_from/date_to``; simulation: ``version_id``); ``card["scope"]``.
+  Nothing computed -> "empty". No alert, no KPI.
 """
 
 from freezegun import freeze_time as _freeze_time
@@ -129,13 +131,15 @@ class TestScenarioDashboard(DashboardCase):
         self.assertNotIn(-7777.0, raws)
         self.assertNotIn(-1.0, raws)
 
-    def test_undated_card_always_up_to_date(self):
-        # DASH 1 run_status: undated artefacts are up to date in any period
+    def test_card_dated_by_its_version(self):
+        # C9 / M113 / K1 (replaces "undated card always up to date"): a comparison is dated by its scenario version,
+        # a simulation by its version: in the 2026 period, out of a 2030 month, always in "all"
         self._comparison(delta_profit=2500.0)
         self._simulation(p50_output=7000.0)
-        for kind, ref in (("year", "2026-06-15"), ("month", "2030-01-15"), ("all", None)):
+        for kind, ref, scope in (("year", "2026-06-15", "period"), ("month", "2030-01-15", "out_of_period"), ("all", None, "period")):
             card = self._item(self._data(kind=kind, ref=ref), "cards", CARD)
-            self.assertEqual(card["status"], "up_to_date", kind)
+            self.assertEqual(card["scope"], scope, kind)
+            self.assertEqual(card["in_period"], scope != "out_of_period", kind)
 
     def test_card_absent_without_read(self):
         # AD-005 / SC-082: card omitted when the scenario runs are not readable

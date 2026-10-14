@@ -6,13 +6,15 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_target_lcc(self, period):
-        """Latest done target cost + latest done LCC model (None when the target costs are unreadable)."""
+        """Done target sheet of the period + the done LCC model of its product (None when the target costs are unreadable)."""
         def compute():
             Target, LCC = self.env["cmc.target.cost"], self.env["cmc.lcc.model"]
             if not Target.has_access("read"):
                 return None
-            target = self._cmc_dashboard_latest_run(Target, ["name", "date", "cost_gap"], "date desc, id desc")
-            lcc = self._cmc_dashboard_latest_run(LCC, ["lc_profit_npv"], "id desc") if target and LCC.has_access("read") else None
+            target = self._cmc_dashboard_period_run(period, Target, ["name", "date", "cost_gap", "product_id"], date_fields=("date",))
+            lcc = self._cmc_dashboard_latest_run(
+                LCC, ["lc_profit_npv"], "id desc", domain=[("product_id", "=", target["product_id"][0])],
+            ) if target and LCC.has_access("read") else None
             return {"target": target, "lcc": lcc, "lcc_readable": LCC.has_access("read")}
         return self._cmc_dashboard_memo(period, "target_lcc.latest", compute)
 
@@ -30,7 +32,7 @@ class CmcCockpit(models.TransientModel):
                     "target_lcc.lcc_npv", self.env._("Life-cycle profit (NPV)"), latest["lcc"] and latest["lcc"]["lc_profit_npv"], "monetary"))
         cards.append(self._cmc_dashboard_card(
             "target_lcc.target", "planning", 40, self.env._("Target & life-cycle costing"), target, period, figures,
-            "cmc_target_lcc.action_cmc_target_cost", date_to=target and target["date"]))
+            "cmc_target_lcc.action_cmc_target_cost", date_to=target and target["date"], scope=target and target["scope"]))
         return cards
 
     @api.model

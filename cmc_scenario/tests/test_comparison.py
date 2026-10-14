@@ -79,13 +79,13 @@ class TestComparison(ScenarioCase):
         self.assertRecordValues(fix_b, [{"baseline_amount": -500.0, "scenario_amount": -1000.0, "delta": -500.0}])
         self.assertEqual(comparison.scenario_profit, 2600.0)
 
-    def test_explicit_baseline_overrides_parent(self):
-        # FCS-02: compare against another baseline than the one copied from
+    def test_baseline_follows_the_scenario_parent(self):
+        # C9 / M108 (replaces "explicit baseline overrides parent"): the base is the version the scenario was copied from
         other = self._version("WP11 other baseline", {self.center_a: (10.0, 1000.0, 6.0, 2000.0)})
-        scenario = self._scenario()
-        comparison = self._comparison(scenario, baseline_id=other.id)
+        comparison = self._comparison(other._cmc_scenario_copy())
         comparison.action_compute()
-        self.assertRecordValues(comparison, [{"baseline_profit": 2000.0, "scenario_profit": 1300.0, "delta_profit": -700.0}])
+        self.assertEqual(comparison.baseline_id, other)
+        self.assertRecordValues(comparison, [{"baseline_profit": 2000.0, "scenario_profit": 2000.0, "delta_profit": 0.0}])
 
     def test_no_baseline_raises(self):
         # FCS-02: a version not copied from anything needs an explicit baseline

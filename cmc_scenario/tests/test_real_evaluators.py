@@ -42,13 +42,14 @@ class RealEvaluatorCase(TransactionCase):
             "name": "WP11 real %s" % year, "version_type": "budget", "date_from": date(year, 1, 1), "date_to": date(year, 12, 31),
         })
 
-    def _simulation(self, version, key, variables, seed=7):
+    def _simulation(self, version, key, variables, seed=7, **kw):
         sim = self.env["cmc.scenario.simulation"].create({
             "name": "WP11 real", "version_id": version.id, "evaluator_key": key, "trials": 2000, "seed": seed, "sampling": "lhs",
             "variable_ids": [
                 (0, 0, {"sequence": i, "name": path, "input_path": path, "distribution": dist, **params})
                 for i, (path, dist, params) in enumerate(variables)
             ],
+            **kw,
         })
         sim.action_compute()
         return sim
@@ -107,11 +108,16 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.version = cls._version(2042)
-        cls.env["cmc.cvr.analysis"].create({
+        cls.cvr = cls.env["cmc.cvr.analysis"].create({
             "name": "WP11 real CVR", "mode": "simulazione", "center_id": cls.center.id,
             "date_from": date(2042, 3, 1), "date_to": date(2042, 3, 31),
             "price_unit": 10.0, "variable_unit": 6.0, "volume": 1000.0, "fixed_cost": 3000.0,
         })
+
+    @staticmethod
+    def _param(cvr):
+        # C9 / M42: the CVR analysis is chosen as the parameter of the run (K9 param_model)
+        return {"evaluator_param_ref": "%s,%s" % (cvr._name, cvr.id)}
 
     def _variables(self):
         return [
@@ -121,7 +127,7 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
 
     def test_monte_carlo_cvr(self):
         # RSK-01 on the real CVR evaluator: base = operating result, mean = (E[p] - v) x E[Q] - CF
-        sim = self._simulation(self.version, "cvr", self._variables())
+        sim = self._simulation(self.version, "cvr", self._variables(), **self._param(self.cvr))
         self.assertEqual(sim.state, "done")
         self.assertAlmostEqual(sim.base_output, 1000.0)
         self.assertAlmostEqual(sim.mean_output, 1000.0, delta=20)
@@ -132,8 +138,8 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
 
     def test_monte_carlo_cvr_deterministic(self):
         # same inputs and seed -> identical outputs
-        first = self._simulation(self.version, "cvr", self._variables())
-        second = self._simulation(self.version, "cvr", self._variables())
+        first = self._simulation(self.version, "cvr", self._variables(), **self._param(self.cvr))
+        second = self._simulation(self.version, "cvr", self._variables(), **self._param(self.cvr))
         self.assertEqual((first.mean_output, first.p50_output), (second.mean_output, second.p50_output))
 
     # ---- Ronin RN-001 / RN-002 / RN-003 ---------------------------------------
@@ -152,7 +158,9 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
         self.version.action_approve()
         scenario = self.version._cmc_scenario_copy()
         with self.assertRaises(UserError) as caught:
-            run = self.env["cmc.scenario.comparison"].create({"name": "WP11 real cmp", "scenario_id": scenario.id, "evaluator_key": "cvr"})
+            run = self.env["cmc.scenario.comparison"].create({
+                "name": "WP11 real cmp", "scenario_id": scenario.id, "evaluator_key": "cvr", **self._param(self.cvr),
+            })
             run.action_compute()
         self.assertIn(name, str(caught.exception))
 
@@ -160,10 +168,13 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
         # RN-001: summing children that all read the same company CVR analysis double counts it: refused
         name = self.version._cmc_scenario_evaluator("cvr")["name"]
         self.version.action_approve()
-        parent = self._version(2043)
+        # C9 / M107: the child descends from the parent
+        child = self.version.copy({"name": "WP11 real CVR child"})
+        child.action_approve()
         with self.assertRaises(UserError) as caught:
             run = self.env["cmc.scenario.consolidation"].create({
-                "name": "WP11 real cons", "version_id": parent.id, "child_version_ids": [(6, 0, self.version.ids)], "evaluator_key": "cvr",
+                "name": "WP11 real cons", "version_id": self.version.id, "child_version_ids": [(6, 0, child.ids)], "evaluator_key": "cvr",
+                **self._param(self.cvr),
             })
             run.action_compute()
         self.assertIn(name, str(caught.exception))
@@ -174,12 +185,12 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
             "name": "WP11 real CVR rate", "version_type": "budget", "date_from": date(2044, 1, 1), "date_to": date(2044, 12, 31),
             "currency_rate": 2.0,
         })
-        self.env["cmc.cvr.analysis"].create({
+        cvr = self.env["cmc.cvr.analysis"].create({
             "name": "WP11 real CVR rate", "mode": "simulazione", "center_id": self.center.id,
             "date_from": date(2044, 3, 1), "date_to": date(2044, 3, 31),
             "price_unit": 10.0, "variable_unit": 6.0, "volume": 1000.0, "fixed_cost": 3000.0,
         })
-        sim = self._simulation(version, "cvr", [("volume", "triangular", {"low": 800.0, "mode": 1000.0, "high": 1200.0})])
+        sim = self._simulation(version, "cvr", [("volume", "triangular", {"low": 800.0, "mode": 1000.0, "high": 1200.0})], **self._param(cvr))
         self.assertAlmostEqual(sim.base_output, 1000.0)
         # E[volume] = 1,000 -> mean 1,000 company, not 2,000
         self.assertAlmostEqual(sim.mean_output, 1000.0, delta=20)
@@ -195,7 +206,7 @@ class TestRealCvrEvaluator(RealEvaluatorCase):
                          (0, 0, {"qty": 200.0, "price_unit": 10.0, "variable_unit": 7.0})],
         })
         path = "line/%s/price" % cvr.line_ids.sorted("id")[0].id
-        sim = self._simulation(version, "cvr", [(path, "uniform", {"low": 18.0, "high": 22.0})])
+        sim = self._simulation(version, "cvr", [(path, "uniform", {"low": 18.0, "high": 22.0})], **self._param(cvr))
         self.assertAlmostEqual(sim.base_output, 400.0)
         self.assertAlmostEqual(sim.mean_output, 400.0, delta=5)
         self.assertRecordValues(sim.tornado_ids, [{"input_path": path, "rank": 1}])
@@ -239,8 +250,11 @@ class TestNonVersionedEvaluator(ScenarioCase):
     def test_rn001_consolidation_refuses_non_versioned(self):
         # RN-001: consolidation on a non-versioned evaluator -> UserError naming it, children not locked by usage
         parent = self._version("WP11 flat parent", {})
+        # C9 / M107: the child descends from the parent
+        child = self._version("WP11 flat child", {self.center_a: (1.0, 1.0, 0.0, 0.0)}, parent_id=parent.id)
+        child.action_approve()
         with self.assertRaises(UserError) as caught:
-            self._consolidation(parent, self.baseline, evaluator_key=self.FLAT_KEY).action_compute()
+            self._consolidation(parent, child, evaluator_key=self.FLAT_KEY).action_compute()
         self.assertIn(self.FLAT_NAME, str(caught.exception))
 
     def test_rn001_simulation_accepts_non_versioned(self):

@@ -1,11 +1,13 @@
 from collections import defaultdict
+from datetime import date
+from itertools import groupby
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_is_zero, float_round
 
-from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
+from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, prorate, qty_rounding, spread
 
 
 class CmcCostingRun(models.Model):
@@ -48,13 +50,11 @@ class CmcCostingRun(models.Model):
         selection=[("standard", "Standard price"), ("actual", "Actual direct cost")],
         required=True,
         default="standard",
-        help="Standard price: the prime cost is a per-unit standard reference (product standard price) and "
-        "the direct lines already stamped on the final centers stay in the overhead pool, so the pool is "
-        "spread whole (sum of overhead = sum of final-center residuals); standard cost x quantity plus "
-        "variances is the standard-cost run, not this one.\n"
-        "Actual direct cost: the prime cost is the direct cost lines of the period stamped with the product "
-        "cost object, taken out of the overhead pool so each cost is counted once. A product without such "
-        "lines falls back to its standard price x produced quantity.",
+        help="How the prime cost is valued. Standard price: the product standard price (x produced quantity). "
+        "Actual direct cost: the direct cost lines of the period stamped with the product cost object; a product "
+        "without such lines falls back to its standard price x produced quantity.\n"
+        "In both modes the stamped direct lines leave the overhead pool, so each cost is counted once; the "
+        "difference between standard and actual prime cost is a variance and enters no cost level.",
     )
     produced_measure_id = fields.Many2one(
         "cmc.cost.driver",
@@ -76,13 +76,21 @@ class CmcCostingRun(models.Model):
     line_ids = fields.One2many("cmc.costing.line", "run_id")
     result_ids = fields.One2many("cmc.costing.result", "run_id")
     capacity_ids = fields.One2many("cmc.costing.capacity", "run_id")
+    pool_ids = fields.One2many(
+        "cmc.costing.pool", "run_id", string="Cost Pools",
+        help="Multiple base: how the cost of a center with more than one driver splits into one pool per driver.",
+    )
+    fv_split_warning = fields.Char(
+        compute="_compute_fv_split_warning", help="Set when the closing was computed before the fixed/variable split existed."
+    )
 
     _cmc_input_fields = (
         "company_id", "date_from", "date_to", "closing_run_id", "base",
         "single_driver_id", "product_ids", "line_ids",
-        "prime_cost_source", "produced_measure_id", "capacity_basis", "markup_percent",
+        "prime_cost_source", "produced_measure_id", "capacity_basis", "markup_percent", "pool_ids",
     )
     _cmc_result_fields = ("result_ids", "capacity_ids")
+    _cmc_output_fields = ("unabsorbed_cost",)
 
     _dates_ok = models.Constraint(
         "CHECK(date_to >= date_from)", "End date must be on/after start date."
@@ -90,10 +98,9 @@ class CmcCostingRun(models.Model):
 
     # ---- constraints ----------------------------------------------------
 
-    @api.constrains("date_from", "date_to", "closing_run_id", "prime_cost_source", "produced_measure_id")
+    @api.constrains("date_from", "date_to", "closing_run_id")
     def _check_period_within_closing(self):
-        """The costing window must sit inside the closing run window: a Q1
-        closing must not be combined with Q3 period costs."""
+        """The costing window must equal the closing run window: a Q1 closing must not be combined with Q3 period costs."""
         for run in self:
             closing = run.closing_run_id
             if run.date_from < closing.date_from:
@@ -114,19 +121,31 @@ class CmcCostingRun(models.Model):
                         end=closing.date_to,
                     )
                 )
-            # why: actual lines / produced quantity of a part-period against a whole-closing residual double count
-            if (run.prime_cost_source == "actual" or run.produced_measure_id) and (
-                run.date_from != closing.date_from or run.date_to != closing.date_to
-            ):
+            # why: E1 takes the stamped directs out of the pool in every mode, and the pool is the closing's whole
+            # period: a part-period run would cost its own days with the residual of all of them (AD-130)
+            if run.date_from != closing.date_from or run.date_to != closing.date_to:
                 raise ValidationError(
                     self.env._(
-                        "Costing run %(name)s uses actual direct cost or a produced quantity: its period must equal "
-                        "the closing run period (%(start)s - %(end)s).",
+                        "Costing run %(name)s: its period must equal the closing run period (%(start)s - %(end)s).",
                         name=run.name,
                         start=closing.date_from,
                         end=closing.date_to,
                     )
                 )
+
+    @api.depends("closing_run_id.fv_split_computed")
+    def _compute_fv_split_warning(self):
+        for run in self:
+            closing = run.closing_run_id
+            run.fv_split_warning = (
+                self.env._(
+                    "The closing %(run)s was computed before the fixed/variable split: its cost received reads as all fixed. "
+                    "Unlink it, reset it and compute it again.",
+                    run=closing.display_name,
+                )
+                if closing and not closing.fv_split_computed
+                else False
+            )
 
     @api.onchange("closing_run_id")
     def _onchange_closing_run_id(self):
@@ -227,12 +246,10 @@ class CmcCostingRun(models.Model):
         rows = self.env["cmc.cost.object"].sudo().browse(set(object_ids)).read(["res_id"])
         return {row["id"]: row["res_id"] for row in rows}
 
-    def _final_center_totals(self):
+    def _final_centers(self):
         self.ensure_one()
-        lines = self.closing_run_id.line_ids.filtered(
-            lambda l: l.center_type == "final"
-        )
-        return {l.center_id.id: l.cost_residual for l in lines}
+        # why sudo: engine, scoped by the closing of the run
+        return self.closing_run_id.sudo().line_ids.filtered(lambda l: l.center_type == "final").center_id
 
     def _direct_cost(self, products):
         """Primo cost per product (direct materials + direct labor). Uses the
@@ -302,25 +319,35 @@ class CmcCostingRun(models.Model):
                     name=self.closing_run_id.display_name,
                 )
             )
+        self._cmc_check_standard_needs_quantity()
         # why sudo: feeders write engine facts of the run company; the user need not own them
-        self.env["cmc.measure.quantity"].sudo()._cmc_refresh_feeders(self.date_from, self.date_to, company=self.company_id)
-        totals = self._final_center_totals()
-        direct = self._direct_costs(list(totals)) if self.prime_cost_source == "actual" else {}
+        self.env["cmc.measure.quantity"].sudo()._cmc_refresh_feeders(
+            self.date_from, self.date_to, company=self.company_id, keys=self._cmc_used_feeder_keys())
+        centers = self._final_centers().sudo()
+        direct = self._direct_costs(centers.ids)
         stamped = self._cmc_object_products(obj for _c, obj, _b in direct)
-        # scope = declared products, any product consuming a driver (so no indirect quota is computed
-        # without a matching result row: conservation) and any product with stamped direct cost
-        products = self.product_ids | self.line_ids.product_id | self.env["product.product"].browse(set(stamped.values())).exists()
+        # scope = declared products and any product consuming a driver (so no indirect quota is computed
+        # without a matching result row: conservation); stamped-only products join it in actual mode only (L2-RN-003)
+        products = self.product_ids | self.line_ids.product_id
+        if self.prime_cost_source == "actual":
+            products |= self.env["product.product"].browse(set(stamped.values())).exists()
         objects = self._product_objects(products)
         produced = self._produced_quantities(objects)
-        center_map = self._center_map(self._center_pools(totals, direct))
+        pools = centers._cmc_fixed_variable_pools(self.date_from, self.date_to, self.company_id, closing_run=self.closing_run_id)
+        # L2-RN-001: the rate and the unused cost read the GROSS pool, the products absorb the NET one (what the
+        # labour transfer left on the center): net = gross + the signed transfer legs
+        legs = centers._cmc_transfer_legs(self.date_from, self.date_to, self.company_id)
+        net_pools = {}
+        for center, (fixed, variable) in pools.items():
+            leg_total, leg_variable, _leg_hours = legs.get(center, (0.0, 0.0, 0.0))
+            net_pools[center] = (fixed + leg_total - leg_variable, variable + leg_variable)
+        center_map = self._center_map(net_pools)
         capacity_vals = []
+        self._check_transfer_limit(pools, legs)
         if self.capacity_basis == "practical":
-            center_map, capacity_vals = self._practical_capacity(center_map)
+            center_map, capacity_vals = self._practical_capacity(self._center_map(pools), center_map, legs)
         indirect, indirect_variable, quotas = self._indirect_quotas(center_map)
-        # units consumed per product (allocation base for period & figurative)
-        prod_units = defaultdict(float)
-        for ln in self.line_ids:
-            prod_units[ln.product_id.id] += ln.driver_qty
+        prod_units = self._plant_units()
         # TS-006: commercial/administrative period costs allocated to products
         period_total, period_variable = self._period_pool()
         comm_admin = self._spread_by_units(period_total, prod_units)
@@ -338,6 +365,29 @@ class CmcCostingRun(models.Model):
         self.write({"unabsorbed_cost": sum(vals["unabsorbed_cost"] for vals in capacity_vals)})
         self._publish_rates(res_vals, objects)
         self._cmc_record_usage(self.closing_run_id)
+
+    def _cmc_check_standard_needs_quantity(self):
+        """M53: a unit standard price must not be added to period totals; a zero price adds nothing incoherent."""
+        if self.prime_cost_source != "standard" or self.produced_measure_id:
+            return
+        # L2-RN-003: a stamped product counts as well, it would be costed at its unit price
+        stamped = self._cmc_object_products(obj for _c, obj, _b in self._direct_costs(self._final_centers().sudo().ids))
+        products = (self.product_ids | self.line_ids.product_id | self.env["product.product"].browse(set(stamped.values())).exists()).with_company(self.company_id)
+        if any(not float_is_zero(price, precision_rounding=self.company_id.currency_id.rounding) for price in products.mapped("standard_price")):
+            raise UserError(self.env._(
+                "The prime cost on the standard price is a unit price: fill in the %(field)s, so that it is multiplied "
+                "by the produced quantity.",
+                field=self._fields["produced_measure_id"]._description_string(self.env),
+            ))
+
+    def _cmc_used_feeder_keys(self):
+        """M58: keys of the feeders of the drivers this run reads (line drivers, produced measure, plant driver)."""
+        used = self.line_ids.driver_id | self.produced_measure_id | self.single_driver_id
+        profiles = self.env["cmc.measure.quantity"]._cmc_feeder_profiles()
+        return [
+            profile["key"] for profile in profiles
+            if (self.env.ref(profile["driver"]) if isinstance(profile["driver"], str) else profile["driver"]) in used
+        ]
 
     def _prime_costs(self, products, direct, stamped, produced):
         """{product id: (prime cost, variable part, origin)}."""
@@ -360,76 +410,155 @@ class CmcCostingRun(models.Model):
                 prime[p] = (fallback, fallback, "standard_fallback")
         return prime
 
-    def _center_pools(self, totals, direct):
-        """{center id: (fixed pool, variable pool)} left to spread after the prime cost taken out in actual
-        mode. Variable = the center's own variable cost; service allocations received count as fixed."""
-        rounding = self.company_id.currency_id.rounding
-        centers = self.env["account.analytic.account"].sudo().browse(list(totals))
-        own_variable = centers._cmc_cost_groups(self.date_from, self.date_to, behavior="variable", company=self.company_id)
-        direct_total, direct_variable = defaultdict(float), defaultdict(float)
-        for (center, _obj, behavior), cost in direct.items():
-            direct_total[center] += cost
-            if behavior == "variable":
-                direct_variable[center] += cost
-        pools = {}
-        for center, residual in totals.items():
-            variable = own_variable.get(center, 0.0) - direct_variable[center]
-            pools[center] = (
-                float_round(residual - direct_total[center] - variable, precision_rounding=rounding),
-                float_round(variable, precision_rounding=rounding),
-            )
-        return pools
+    def _plant_units(self):
+        """M55: {product id: units} of ONE homogeneous driver, the base of period and figurative costs; None when the
+        lines mix several drivers and no plant-wide driver says which one counts."""
+        lines = self.line_ids
+        if self.single_driver_id:
+            lines = lines.filtered(lambda ln: ln.driver_id == self.single_driver_id)
+        elif len(lines.driver_id) > 1:
+            return None
+        units = defaultdict(float)
+        for ln in lines:
+            units[ln.product_id.id] += ln.driver_qty
+        return units
 
-    def _practical_capacity(self, center_map):
-        """Charge the fixed pool of each center at fixed / practical capacity x driver used. Returns the
-        map with the charged fixed pool and the capacity rows (idle cost apart, never negative)."""
+    def _check_transfer_limit(self, pools, legs):
+        # L2 declared limit, both bases (AD-130 vs AD-136 pools differ; redesign later): covered = final centers, all
+        # fixed, on the timesheet-hours driver; refused otherwise. A final center that cedes hours must carry no variable
+        # cost and keep a non-negative net fixed pool; the legs of a non-final center would roll onto the final ones
+        rounding = self.company_id.currency_id.rounding
+        Center = self.env["account.analytic.account"]
+        # why sudo: engine, scoped by the closing of the run
+        others = self.closing_run_id.sudo().line_ids.filtered(lambda l: l.center_type != "final").center_id.sudo()
+        # a center without a leg is not a transfer: the legs of every center come back, zero ones too
+        legs = {c: v for c, v in legs.items() if v[0] or v[1] or v[2]}
+        for center, (leg_total, leg_variable, hours) in others._cmc_transfer_legs(self.date_from, self.date_to, self.company_id).items():
+            if leg_total or leg_variable or hours:
+                raise UserError(self.env._(
+                    "Cost center %(name)s is not a final center and its hours are transferred to the jobs: the hours of "
+                    "the employees of a non-final center cannot be transferred to the jobs yet in full costing. Move the "
+                    "employees to a final center, or do not transfer their hours in this period.",
+                    name=Center.browse(center).display_name,
+                ))
+        for center, (leg_total, leg_variable, _hours) in legs.items():
+            name = Center.browse(center).display_name
+            fixed, variable = pools.get(center, (0.0, 0.0))
+            if float_compare(leg_variable, 0.0, precision_rounding=rounding) or float_compare(variable, 0.0, precision_rounding=rounding):
+                raise UserError(self.env._(
+                    "Cost center %(name)s cedes hours to the jobs and also carries variable costs: the transfer of a "
+                    "center with variable costs cannot be costed yet in full costing. Move its variable costs to "
+                    "another center (or change the service allocation that brings them in), or do not transfer its "
+                    "hours in this period.",
+                    name=name,
+                ))
+            if float_compare(fixed + leg_total, 0.0, precision_rounding=rounding) < 0:
+                raise UserError(self.env._(
+                    "Cost center %(name)s: the cost transferred to the jobs (%(transferred)s) exceeds its fixed pool "
+                    "(%(pool)s): a negative cost would be spread on the products. Check the labour rates of the "
+                    "transfer.",
+                    name=name, transferred=-leg_total, pool=fixed,
+                ))
+
+    def _practical_capacity(self, center_map, net_map, legs):
+        """Charge the fixed pool of each center at fixed / practical capacity x driver used, on the GROSS map; the
+        map returned for the spreading holds the NET pool less the idle cost. Used hours = the driver hours of the
+        products + the hours transferred to the jobs (legs). Returns it with the capacity rows (idle cost apart,
+        never negative)."""
         if self.base == "single":
             raise ValidationError(self.env._("Practical capacity needs the multiple base: a single plant-wide base has no center capacity."))
         rounding = self.company_id.currency_id.rounding
-        costed = [c for c, (fixed, variable, _pq) in center_map.items() if fixed or variable]
+        qty_step = qty_rounding(self.env)
+        Center = self.env["account.analytic.account"]
+        # AD-133: the analysis is one per center, it cannot stand for the several pools of a center (zero ones too)
+        for center, keys in groupby(sorted(k[0] for k in center_map)):
+            if len(list(keys)) > 1:
+                raise UserError(self.env._(
+                    "Cost center %(name)s has more than one cost pool: the practical capacity basis is not available "
+                    "for it. Use the actual driver basis or a single pool.",
+                    name=Center.browse(center).display_name,
+                ))
+        costed = [key for key, (fixed, variable, _pq) in center_map.items() if fixed or variable]
         # why sudo: engine, scoped by company and period
         analyses = self.env["cmc.capacity.analysis"].sudo().search([
             ("company_id", "=", self.company_id.id),
-            ("center_id", "in", costed),
-            ("date_from", "<=", self.date_from),
-            ("date_to", ">=", self.date_to),
+            ("center_id", "in", [k[0] for k in costed]),
+            ("date_from", "=", self.date_from),
+            ("date_to", "=", self.date_to),
         ])
         found = {center.id: records for center, records in analyses.grouped("center_id").items()}
-        charged_map, rows = dict(center_map), []
-        for center in costed:
-            fixed, variable, pq = center_map[center]
+        charged_map, rows = dict(net_map), []
+        for key in costed:
+            center = key[0]
+            fixed, variable, pq = center_map[key]
+            name = Center.browse(center).display_name
             if len(found.get(center, ())) != 1:
                 raise ValidationError(
                     self.env._(
-                        "Cost center %(name)s needs exactly one capacity analysis covering %(start)s - %(end)s "
+                        "Cost center %(name)s needs exactly one capacity analysis for %(start)s - %(end)s "
                         "for the practical capacity basis.",
-                        name=self.env["account.analytic.account"].browse(center).display_name,
+                        name=name,
                         start=self.date_from,
                         end=self.date_to,
                     )
                 )
-            practical = found[center].capacity_practical
-            driver = found[center].driver_id
+            analysis = found[center]
+            if legs.get(center, (0.0, 0.0, 0.0))[2] and analysis.driver_id.feeder_key != "timesheet_hours":
+                raise UserError(self.env._(
+                    "Cost center %(name)s cedes hours to the jobs: its capacity analysis must use the Timesheet hours "
+                    "driver as capacity unit, and the driver lines of this run must use it too.",
+                    name=name,
+                ))
+            if analysis.closing_run_id != self.closing_run_id:
+                raise UserError(self.env._(
+                    "The capacity analysis of cost center %(name)s reads the closing run %(other)s, not %(closing)s of "
+                    "this run: its fixed cost would not be the cost spread here.",
+                    name=name,
+                    other=analysis.closing_run_id.display_name or self.env._("none"),
+                    closing=self.closing_run_id.display_name,
+                ))
+            practical = analysis.capacity_practical
+            driver = analysis.driver_id
             lines = self.line_ids.filtered(lambda ln, c=center, d=driver: ln.center_id.id == c and ln.driver_id == d)
             if not driver or not lines:
                 raise ValidationError(
                     self.env._(
                         "Cost center %(name)s has no driver line on its capacity unit: the practical capacity "
                         "cannot be matched to the driver used.",
-                        name=found[center].center_id.display_name,
+                        name=name,
                     )
                 )
-            used = sum(lines.mapped("driver_qty"))
+            # L2-RN-001: the hours the center gave to the jobs are used capacity as well
+            used = sum(lines.mapped("driver_qty")) + legs.get(center, (0.0, 0.0, 0.0))[2]
+            if float_compare(used, analysis.capacity_actual, precision_rounding=qty_step):
+                raise UserError(self.env._(
+                    "Cost center %(name)s: the run uses %(used)s of the capacity driver, its capacity analysis says "
+                    "%(actual)s actual: the idle cost would differ between the two. The hours transferred to the jobs "
+                    "count as used capacity: recompute a transfer made before this version.",
+                    name=name,
+                    used=used,
+                    actual=analysis.capacity_actual,
+                ))
             if fixed and practical <= 0:
                 raise ValidationError(
                     self.env._(
                         "Cost center %(name)s has no practical capacity to charge its fixed cost on.",
-                        name=found[center].center_id.display_name,
+                        name=name,
                     )
                 )
             # used above practical: the whole pool is charged, there is no idle cost to report
             charged = fixed if used >= practical else float_round(fixed / practical * used, precision_rounding=rounding)
-            charged_map[center] = (charged, variable, pq)
+            unabsorbed = float_round(fixed - charged, precision_rounding=rounding)
+            net_fixed, net_variable, _net_pq = net_map[key]
+            # why: the rate is on the gross, the products keep what neither the jobs nor the idle capacity took
+            if fixed > 0 and float_compare(net_fixed - unabsorbed, 0.0, precision_rounding=rounding) < 0:
+                raise UserError(self.env._(
+                    "Cost center %(name)s: the cost transferred to the jobs (%(transferred)s) and the unused capacity "
+                    "(%(unused)s) exceed its fixed cost (%(fixed)s): nothing is left for the products. Check the "
+                    "labour rates of the transfer.",
+                    name=name, transferred=fixed - net_fixed, unused=unabsorbed, fixed=fixed,
+                ))
+            charged_map[key] = (net_fixed - unabsorbed, net_variable, pq)
             rows.append({
                 "run_id": self.id,
                 "center_id": center,
@@ -439,7 +568,7 @@ class CmcCostingRun(models.Model):
                 "capacity_used": used,
                 "fixed_rate": fixed / max(practical, used) if fixed else 0.0,
                 "fixed_charged": charged,
-                "unabsorbed_cost": float_round(fixed - charged, precision_rounding=rounding),
+                "unabsorbed_cost": unabsorbed,
             })
         return charged_map, rows
 
@@ -462,13 +591,15 @@ class CmcCostingRun(models.Model):
         self.env["cmc.rate"].sudo()._cmc_publish(self, rows)
 
     def _center_map(self, pools):
-        """{center_id (False = plant-wide): (fixed pool, variable pool, {product_id: driver_qty})}.
+        """{(center id, driver id): (fixed pool, variable pool, {product_id: driver_qty})}: one homogeneous pool per
+        center and driver (AD-132); (False, single driver) = the plant-wide pool of the single base.
         Fails loud on a cost without an allocation base."""
         rounding = self.company_id.currency_id.rounding
         qty_step = qty_rounding(self.env)
-        consume = defaultdict(lambda: defaultdict(float))
+        consume = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
         for ln in self.line_ids:
-            consume[ln.center_id.id][ln.product_id.id] += ln.driver_qty
+            if self.base != "single" or ln.driver_id == self.single_driver_id:
+                consume[ln.center_id.id][ln.driver_id.id][ln.product_id.id] += ln.driver_qty
         if self.base == "single":
             if not self.single_driver_id:
                 raise ValidationError(
@@ -477,27 +608,62 @@ class CmcCostingRun(models.Model):
             fixed = float_round(sum(f for f, _v in pools.values()), precision_rounding=rounding)
             variable = float_round(sum(v for _f, v in pools.values()), precision_rounding=rounding)
             prod_qty = defaultdict(float)
-            for pq in consume.values():
-                for p, q in pq.items():
-                    prod_qty[p] += q
-            # one virtual plant-wide center (key False)
-            center_map = {False: (fixed, variable, dict(prod_qty))}
+            for per_driver in consume.values():
+                for pq in per_driver.values():
+                    for p, q in pq.items():
+                        prod_qty[p] += q
+            # one virtual plant-wide center (key False); lines on other drivers stay out of the base (M55)
+            center_map = {(False, self.single_driver_id.id): (fixed, variable, dict(prod_qty))}
         else:
-            center_map = {c: (*pools[c], consume.get(c, {})) for c in pools}
-        for key, (fixed, variable, pq) in center_map.items():
+            center_map = {}
+            for center, (fixed, variable) in pools.items():
+                drivers = consume.get(center, {})
+                for driver, (fixed_k, variable_k) in self._split_center_pool(center, fixed, variable, drivers).items():
+                    center_map[(center, driver)] = (fixed_k, variable_k, drivers.get(driver, {}))
+        for (center, _driver), (fixed, variable, pq) in center_map.items():
             has_cost = not (float_is_zero(fixed, precision_rounding=rounding) and float_is_zero(variable, precision_rounding=rounding))
             has_base = not float_is_zero(sum(pq.values()), precision_rounding=qty_step)
             if has_cost and not has_base:
-                center = self.env["account.analytic.account"].browse(key)
                 raise ValidationError(
                     self.env._(
                         "Cost center %(name)s has cost %(amt)s but no allocation "
                         "base (no product consumes its driver).",
-                        name=center.display_name if key else self.env._("Plant"),
+                        name=self.env["account.analytic.account"].browse(center).display_name if center else self.env._("Plant"),
                         amt=fixed + variable,
                     )
                 )
         return center_map
+
+    def _split_center_pool(self, center, fixed, variable, drivers):
+        """{driver id: (fixed, variable)} of one center (AD-132). A center with one driver, or none, is not split;
+        with more, its pool_ids weights divide the pool of AD-130, fixed and variable alike (largest remainder)."""
+        rounding = self.company_id.currency_id.rounding
+        name = self.env["account.analytic.account"].browse(center).display_name
+        weights = {pool.driver_id.id: pool.share for pool in self.pool_ids if pool.center_id.id == center}
+        for driver, share in weights.items():
+            if share > 0 and driver not in drivers:
+                raise UserError(self.env._(
+                    "Cost center %(name)s: the pool of %(driver)s has a share but no product consumes that driver "
+                    "on the center, so its cost would vanish.",
+                    name=name,
+                    driver=self.env["cmc.cost.driver"].browse(driver).display_name,
+                ))
+        if len(drivers) <= 1:
+            return {next(iter(drivers), False): (fixed, variable)}
+        if not set(drivers) <= set(weights):
+            raise UserError(self.env._(
+                "Cost center %(name)s has driver lines on more than one driver: split its cost into one pool per driver "
+                "(Cost Pools) before computing.",
+                name=name,
+            ))
+        weights = {driver: weights[driver] for driver in drivers}
+        if float_is_zero(sum(weights.values()), precision_rounding=rounding):
+            if float_is_zero(fixed, precision_rounding=rounding) and float_is_zero(variable, precision_rounding=rounding):
+                return dict.fromkeys(weights, (0.0, 0.0))
+            raise UserError(self.env._("Cost center %(name)s: the shares of its cost pools are all zero.", name=name))
+        fixed_parts = spread(fixed, weights, rounding)
+        variable_parts = spread(variable, weights, rounding)
+        return {driver: (fixed_parts[driver], variable_parts[driver]) for driver in weights}
 
     def _indirect_quotas(self, center_map):
         """Spread each center pools (fixed and variable apart) over its products by driver quantity.
@@ -507,7 +673,7 @@ class CmcCostingRun(models.Model):
         indirect = defaultdict(float)
         indirect_variable = defaultdict(float)
         quotas = defaultdict(list)
-        for key, (fixed, variable, pq) in center_map.items():
+        for (center, driver), (fixed, variable, pq) in center_map.items():
             b = sum(pq.values())
             if float_is_zero(b, precision_rounding=qty_step):
                 # no allocation base: a non-zero cost was already rejected
@@ -520,7 +686,8 @@ class CmcCostingRun(models.Model):
                 indirect_variable[p] += variable_part[p]
                 quotas[p].append(
                     {
-                        "center_id": key or False,
+                        "center_id": center or False,
+                        "driver_id": driver or False,
                         "coefficient": (fixed + variable) / b,
                         "driver_qty": pq[p],
                         "amount": amount,
@@ -537,6 +704,15 @@ class CmcCostingRun(models.Model):
         rounding = self.company_id.currency_id.rounding
         if float_is_zero(pool, precision_rounding=rounding):
             return {}
+        if prod_units is None:
+            raise ValidationError(
+                self.env._(
+                    "Costing run %(name)s has %(amt)s of period or figurative cost to spread, but its lines use "
+                    "different drivers that cannot be summed: set the Plant-wide Driver.",
+                    name=self.display_name,
+                    amt=pool,
+                )
+            )
         if float_is_zero(sum(prod_units.values()), precision_rounding=qty_rounding(self.env)):
             raise ValidationError(
                 self.env._(
@@ -574,6 +750,8 @@ class CmcCostingRun(models.Model):
             variable = float_round(cost_variable + indirect_variable.get(p, 0.0) + comm_variable.get(p, 0.0), precision_rounding=rounding)
             ref = refs.get(p, 0.0)
             unit_complessivo = unit(complessivo)
+            # M54: a unit delta needs the produced quantity; without it the comparison is "n.c."
+            delta = float_round(unit(industriale) - ref, precision_rounding=rounding) if qty > 0 else 0.0
             levels = (
                 (10, "primo", primo, primo, source[origin]),
                 (20, "industriale", industriale, ind, "pool"),
@@ -603,7 +781,8 @@ class CmcCostingRun(models.Model):
                     "unit_cost_fixed": unit(complessivo - variable),
                     "price_cost_plus": float_round(unit_complessivo * (1 + self.markup_percent / 100), precision_rounding=rounding),
                     "standard_price_ref": float_round(ref, precision_rounding=rounding),
-                    "std_price_delta": float_round(industriale - ref, precision_rounding=rounding),
+                    "std_price_delta": delta,
+                    "std_price_delta_not_computable": qty <= 0,
                     "quota_ids": [(0, 0, q) for q in quotas.get(p, [])],
                     "config_ids": [
                         (0, 0, {"sequence": seq, "level": level, "amount": amount, "increment": increment,
@@ -642,17 +821,27 @@ class CmcCostingRun(models.Model):
         result = defaultdict(float)
         indirect_pool = 0.0
         prod_ids = set(products.ids)
+        run = (self.date_from, self.date_to)
+        year = (date(self.date_from.year, 1, 1), date(self.date_from.year, 12, 31))
         for fc in figs:
             ref = fc.cost_object_ref
+            # F34 / K5: interest is an annual amount (months of the run / 12), a dated lump sum counts for the days
+            # of the run it covers, an undated one is an amount per computation
+            if fc.method == "interest":
+                amount = prorate(fc.amount, year, run, "months")
+            elif fc.date_from and fc.date_to:
+                amount = prorate(fc.amount, (fc.date_from, fc.date_to), run, "days")
+            else:
+                amount = fc.amount
             if (
                 fc.cmc_directness == "direct"
                 and ref
                 and ref._name == "product.product"
                 and ref.id in prod_ids
             ):
-                result[ref.id] += fc.amount
+                result[ref.id] += amount
             else:
-                indirect_pool += fc.amount
+                indirect_pool += amount
         for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
             result[p] += amount
         return result
@@ -740,10 +929,10 @@ class CmcCostingResult(models.Model):
     standard_price_ref = fields.Monetary(string="Std Price (ref)")
     std_price_delta = fields.Monetary(
         string="Industrial vs Std Delta",
-        help="Indicative: total industrial cost minus the reference unit standard "
-        "price. A true per-unit inventory reconciliation requires the produced "
-        "quantity (not modelled here).",
+        help="Industrial unit cost minus the reference unit standard price. It needs the produced quantity: "
+        "without it the delta is not computable (shown as n.c.).",
     )
+    std_price_delta_not_computable = fields.Boolean(string="Delta not computable")
     cost_variable = fields.Monetary()
     cost_fixed = fields.Monetary()
     produced_qty = fields.Float(digits="Product Unit", help="Actual facts of the produced measure in the period (snapshot).")
@@ -801,6 +990,7 @@ class CmcCostingQuota(models.Model):
     center_id = fields.Many2one(
         "account.analytic.account", string="Final Center", ondelete="restrict"
     )
+    driver_id = fields.Many2one("cmc.cost.driver", string="Driver", ondelete="restrict")
     coefficient = fields.Float(string="Center Coefficient")
     driver_qty = fields.Float(string="Product Driver Qty")
     amount = fields.Monetary()
@@ -870,6 +1060,15 @@ class CmcCostingSimulate(models.TransientModel):
     covers_full_cost = fields.Boolean(compute="_compute_bid_check")
     covers_variable_cost = fields.Boolean(compute="_compute_bid_check")
     curve_line_ids = fields.One2many("cmc.costing.simulate.line", "wizard_id")
+    qty_warning = fields.Char(compute="_compute_qty_warning")
+
+    @api.depends("result_id.produced_qty")
+    def _compute_qty_warning(self):
+        for wizard in self:
+            wizard.qty_warning = False if wizard.result_id.produced_qty > 0 else self.env._(
+                "This result has no produced quantity: its unit costs are 0, so the bid check and the curve are not meaningful. "
+                "Set the Produced Quantity Measure on the run and compute it again."
+            )
 
     @api.depends("result_id", "bid_price")
     def _compute_bid_check(self):
@@ -880,6 +1079,8 @@ class CmcCostingSimulate(models.TransientModel):
 
     def action_cmc_curve(self):
         self.ensure_one()
+        if self.qty_warning:
+            raise UserError(self.qty_warning)
         try:
             volumes = [float(token) for token in (self.volumes or "").split(",") if token.strip()]
         except ValueError as err:
@@ -906,4 +1107,5 @@ class CmcCostingSimulateLine(models.TransientModel):
     unit_variable = fields.Float(digits="Product Price")
     unit_fixed = fields.Float(digits="Product Price")
     unit_cost = fields.Float(digits="Product Price")
+
 

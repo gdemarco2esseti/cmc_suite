@@ -26,7 +26,7 @@ class TestWp10Security(Wp10Case):
                                    company_id=cls.company_b.id, company_ids=[(6, 0, cls.company_b.ids)])
 
     def _quote(self, user=None, **kw):
-        return self._decision("special_order", user=user, quote_price=1000.0,
+        return self._decision("quote", user=user, quote_price=1000.0,
                               activity_ids=[self._act(self.c_machining, self.mh, 2)], **kw)
 
     def test_cmc_user_computes_a_quote(self):
@@ -80,7 +80,7 @@ class TestWp10Security(Wp10Case):
 
     def test_rates_of_another_company_are_not_read(self):
         # AD-108 / AD-115: a company B quote cannot price with company A rates
-        quote = self._decision("special_order", quote_price=1000.0, company_id=self.company_b.id,
+        quote = self._decision("quote", quote_price=1000.0, company_id=self.company_b.id,
                                activity_ids=[self._act(self.c_machining, self.mh, 2)])
         with self.assertRaises(UserError):
             quote.action_compute()

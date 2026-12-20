@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 from odoo.addons.cmc_base.models.cmc_utils import month_end
 
@@ -119,6 +119,7 @@ class CmcProfitCustomer(models.Model):
     discount_amount = fields.Monetary()
     off_invoice_amount = fields.Monetary()
     pocket_amount = fields.Monetary()
+    whatif_profit = fields.Monetary(compute="_compute_whatif_profit", help="Customer profit plus the surcharge of the run on its small orders.")
     rank = fields.Integer(aggregator=False)
     cumulative_profit = fields.Monetary(aggregator="max")
     cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max")
@@ -130,6 +131,15 @@ class CmcProfitCustomer(models.Model):
         ("bargain", "Bargain basement (low margin, low cost-to-serve)"),
         ("aggressive", "Aggressive (low margin, high cost-to-serve)"),
     ])
+
+
+    @api.depends("customer_profit", "partner_id", "run_id.whatif_surcharge", "run_id.whatif_min_order_amount")
+    def _compute_whatif_profit(self):
+        # one grouped read per run, however many rows the list shows
+        for run, rows in self.grouped("run_id").items():
+            profit = run._cmc_whatif_surcharge(run.whatif_surcharge, run.whatif_min_order_amount)
+            for row in rows:
+                row.whatif_profit = profit.get(row.partner_id.id, row.customer_profit)
 
 
 class CmcProfitChannel(models.Model):

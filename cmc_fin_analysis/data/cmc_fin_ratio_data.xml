@@ -297,7 +297,7 @@
             <field name="sequence">330</field>
             <field name="area">value</field>
             <field name="unit">percent</field>
-            <field name="expression">ke*equity/(equity+pfn)+rod*(1-tax_rate)*pfn/(equity+pfn)</field>
+            <field name="expression">(ke*equity+rod*(1-tax_rate)*max(pfn,0))/(equity+max(pfn,0)) if (ke*equity+rod*(1-tax_rate)*max(pfn,0)) &gt; 0 else None</field>
             <field name="company_id" eval="False"/>
         </record>
         <record id="ratio_nopat" model="cmc.fin.ratio">

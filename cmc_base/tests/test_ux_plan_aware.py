@@ -18,7 +18,10 @@ class TestPlanAware(TransactionCase):
         cls.period = {"date_from": date(date.today().year, 1, 1), "date_to": date(date.today().year, 12, 31)}
         # a root plan whose cost column is NOT the default account_id
         roots = cls.env["account.analytic.plan"].search([("parent_id", "=", False)])
-        cls.plan_alt = roots.filtered(lambda p: p._column_name() != "account_id")[:1]
+        # no demo data -> no second plan: create it (its analytic column is created on the fly)
+        cls.plan_alt = roots.filtered(lambda p: p._column_name() != "account_id")[:1] or cls.env["account.analytic.plan"].create(
+            {"name": "CMC alt plan"}
+        )
 
     def _make_cost(self, center, amount, behavior="fixed", element=False):
         col = center.plan_id._column_name()

@@ -30,7 +30,8 @@ class RunLockMixin:
     """Shared probe (also used by the process costing tests): writes a different value in every locked field."""
 
     def _locked_fields(self, run):
-        editable = set(getattr(type(run), "_cmc_editable_when_done", ("name",)))
+        # the effective whitelist is the union over the modules extending the model (several extend cmc.plan.version)
+        editable = set(run._cmc_extended("_cmc_editable_when_done"))
         return [
             fname for fname, field in run._fields.items()
             if field.store and field.column_type and fname not in editable and fname not in _SKIP
@@ -130,7 +131,7 @@ class TestRunLock(RunLockMixin, TransactionCase):
         for name in names:
             Model = self.env[name]
             with self.subTest(model=name):
-                editable = getattr(type(Model), "_cmc_editable_when_done", None)
+                editable = Model._cmc_extended("_cmc_editable_when_done")
                 self.assertIsInstance(editable, tuple)
                 self.assertFalse(set(editable) - set(Model._fields), "unknown fields in the whitelist")
                 self.assertFalse(

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -25,6 +25,11 @@ msgstr "% sulle vendite"
 #: model:ir.actions.report,print_report_name:cmc_direct_costing.action_report_direct_reclass
 msgid "'Reclassified - %s' % object.name"
 msgstr "'Riclassificato - %s' % object.name"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__full_cost_unit
+msgid "0 = not available."
+msgstr "0 = non disponibile."
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -117,6 +122,11 @@ msgid "Avoidable"
 msgstr "Evitabile"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__below_breakeven
+msgid "Below break-even"
+msgstr "Sotto il pareggio"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__bep_qty
 msgid "Bep Qty"
 msgstr "Quantità di break-even"
@@ -127,7 +137,9 @@ msgid "Bep Revenue"
 msgstr "Ricavi di break-even"
 
 #. module: cmc_direct_costing
+#: model:ir.actions.act_window,name:cmc_direct_costing.action_cmc_cvr_curve
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_curve_graph
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Break-even Chart"
 msgstr "Profittogramma (break-even)"
 
@@ -149,6 +161,12 @@ msgstr "Quantità di pareggio (Q*)"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__bep_revenue
 msgid "Break-even Revenue"
+msgstr "Ricavo di pareggio"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Break-even revenue"
 msgstr "Ricavo di pareggio"
 
 #. module: cmc_direct_costing
@@ -251,6 +269,11 @@ msgstr ""
 "fisso."
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__committed_qty
+msgid "Committed Volume"
+msgstr "Volume già impegnato"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__common_fixed_cost
 msgid "Common Fixed Costs"
 msgstr "Costi fissi comuni"
@@ -324,6 +347,11 @@ msgid "Cost Element"
 msgstr "Elemento di costo"
 
 #. module: cmc_direct_costing
+#: model:ir.model,name:cmc_direct_costing.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Cost structure comparison"
 msgstr "Confronto delle strutture di costo"
@@ -335,6 +363,7 @@ msgstr "Analisi costi-volumi-risultati / punto di pareggio"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_direct_costing/models/cmc_scenario_evaluator.py:0
 msgid "Cost-volume-profit"
 msgstr "Costo-volume-profitto (CVP)"
@@ -484,6 +513,8 @@ msgid "Decision mix result"
 msgstr "Risultato del mix decisionale"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.actions.act_window,name:cmc_direct_costing.action_cmc_decision
 #: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_decision
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
@@ -491,11 +522,18 @@ msgid "Decisions"
 msgstr "Decisioni"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__defined
+msgid "Defined"
+msgstr "Definita"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__depreciation
 msgid "Depreciation"
 msgstr "Ammortamento"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__differential
 msgid "Differential"
 msgstr "Differenziale"
@@ -534,14 +572,20 @@ msgid "Direct Costing Line (product/line margin)"
 msgstr "Riga Direct Costing (margine prodotto/linea)"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Direct costing"
+msgstr "Direct costing"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__discount_factor
 msgid "Discount Factor"
-msgstr "Fattore di sconto"
+msgstr "Fattore di attualizzazione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__discount_rate
 msgid "Discount Rate %"
-msgstr "Tasso di sconto %"
+msgstr "Tasso di attualizzazione %"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__discounted_payback_years
@@ -549,6 +593,17 @@ msgid "Discounted Payback Years"
 msgstr "Anni di payback attualizzato"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_cost
+msgid "Displaced Cost"
+msgstr "Costo delle vendite spiazzate"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_qty
+msgid "Displaced Qty"
+msgstr "Quantità spiazzata"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__display_name
@@ -601,6 +656,12 @@ msgstr "La data di fine deve essere pari o successiva alla data di inizio."
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Enter %s greater than zero."
+msgstr "Inserire %s maggiore di zero."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "Enter the available quantity of the scarce resource."
 msgstr "Inserire la quantità disponibile della risorsa scarsa."
 
@@ -635,6 +696,13 @@ msgstr "Costo fisso (CF)"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__fixed_cost
 msgid "Fixed cost"
 msgstr "Costo fisso"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__incremental_cost
+msgid ""
+"Fixed costs dedicated to the order: set-up, moulds, dedicated transport."
+msgstr ""
+"Costi fissi dedicati all'ordine: attrezzaggio, stampi, trasporto dedicato."
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__flows_basis
@@ -680,9 +748,19 @@ msgid "Has Payback"
 msgstr "Ha payback"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__has_target_price
+msgid "Has Target Price"
+msgstr "Prezzo obiettivo disponibile"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_ref
 msgid "Holder"
 msgstr "Titolare"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_id
+msgid "Holder ID"
+msgstr "ID titolare"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__holder_model
@@ -690,6 +768,7 @@ msgid "Holder Model"
 msgstr "Modello titolare"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__id
@@ -730,6 +809,11 @@ msgstr "Includi capacità inutilizzata"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__include_sustaining
 msgid "Include Sustaining Cost"
 msgstr "Includi costi di mantenimento"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__incremental_cost
+msgid "Incremental Cost"
+msgstr "Costo incrementale"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__indifference_qty
@@ -852,10 +936,20 @@ msgid "Lever"
 msgstr "Leva"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__leverage_status
+msgid "Leverage Status"
+msgstr "Stato della leva"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__line_ids
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__line_ids
 msgid "Line"
 msgstr "Riga"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__line_kind
+msgid "Line Kind"
+msgstr "Tipo di riga"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__line_type
@@ -901,6 +995,17 @@ msgid "Margin of Safety %"
 msgstr "Margine di sicurezza %"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Margin of safety"
+msgstr "Margine di sicurezza"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__markup_pct
+msgid "Mark-up %"
+msgstr "Ricarico %"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__material_unit
 msgid "Material Unit"
 msgstr "Materiale unitario"
@@ -920,6 +1025,11 @@ msgstr "Margine di contribuzione per risorsa"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__mc_unit
 msgid "Mc Unit"
 msgstr "MC unitario"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__min_price
+msgid "Minimum Price"
+msgstr "Prezzo minimo"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__mix_line_id
@@ -1011,6 +1121,12 @@ msgstr "Nessuna variazione di %(lever)s ripristina l'utile."
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
+
+#. module: cmc_direct_costing
+#. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "No rate published for: %(lines)s"
 msgstr "Nessuna tariffa pubblicata per: %(lines)s"
@@ -1022,9 +1138,19 @@ msgid "Nominal"
 msgstr "Nominale"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__undefined
+msgid "Not defined"
+msgstr "Non definita"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__npv
 msgid "Npv"
 msgstr "VAN"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__object
+msgid "Object"
+msgstr "Oggetto"
 
 #. module: cmc_direct_costing
 #: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_decision_cash_flow_year_uniq
@@ -1049,6 +1175,7 @@ msgstr "Leva operativa (corrente / alternativa)"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
 msgid "Operating result"
 msgstr "Risultato operativo"
@@ -1072,6 +1199,11 @@ msgstr "Versione di piano"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__planned_qty
 msgid "Planned Qty"
 msgstr "Quantità pianificata"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__capacity_qty
+msgid "Practical Capacity"
+msgstr "Capacità pratica"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__target_profit_pretax
@@ -1101,7 +1233,13 @@ msgid "Price Unit"
 msgstr "Prezzo unitario"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__price_warning
+msgid "Price Warning"
+msgstr "Avviso sul prezzo"
+
+#. module: cmc_direct_costing
 #: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_cvr_analysis_price_non_negative
+#: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_cvr_line_price_non_negative
 msgid "Price and variable cost cannot be negative."
 msgstr "Prezzo e costo variabile non possono essere negativi."
 
@@ -1156,9 +1294,9 @@ msgid "Quantity"
 msgstr "Quantità"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__special_order
-msgid "Quote / Special Order"
-msgstr "Preventivo / Ordine speciale"
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__quote
+msgid "Quote (full cost)"
+msgstr "Preventivo (costo pieno)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__quote_cost
@@ -1198,7 +1336,7 @@ msgstr "Posizione"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__rate_basis
 msgid "Rate Basis"
-msgstr "Base della tariffa"
+msgstr "Base del tasso di attualizzazione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__rate_value
@@ -1296,6 +1434,23 @@ msgid "Revenue"
 msgstr "Ricavo"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__revenue_adjustment
+msgid "Revenue Adjustment"
+msgstr "Rettifica dei ricavi"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__revenue_adjustment
+msgid "Revenue adjustments"
+msgstr "Rettifiche dei ricavi"
+
+#. module: cmc_direct_costing
+#: model:ir.model.constraint,message:cmc_direct_costing.constraint_cmc_direct_costing_line_non_negative
+msgid "Revenue and variable cost cannot be negative."
+msgstr "Ricavi e costi variabili non possono essere negativi."
+
+#. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Revenues & Costs"
 msgstr "Ricavi e costi"
@@ -1309,6 +1464,18 @@ msgstr "ROI"
 #: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_mix_line__resource_per_unit
 msgid "Scarce resource used by one unit."
 msgstr "Risorsa scarsa utilizzata da una unità."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Semi-gross margin"
+msgstr "Margine di contribuzione semilordo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "Semi-gross margin %s"
+msgstr "Margine semilordo %s"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_dc_form
@@ -1349,6 +1516,12 @@ msgid "Side"
 msgstr "Lato"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_direct_costing_line__revenue_adjustment
+msgid "Signed: off-invoice discounts, rebates, freight charged to customers."
+msgstr ""
+"Con segno: sconti fuori fattura, premi, trasporto addebitato ai clienti."
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing__mode__simple
 msgid "Simple (1 margin)"
 msgstr "Semplice (1 margine)"
@@ -1357,6 +1530,16 @@ msgstr "Semplice (1 margine)"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__mode__simulazione
 msgid "Simulation (override)"
 msgstr "Simulazione (override)"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__special_order
+msgid "Special Order"
+msgstr "Ordine speciale"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
+msgid "Special Orders"
+msgstr "Ordini speciali"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__specific_fixed_cost
@@ -1406,6 +1589,11 @@ msgid "Target Margin %"
 msgstr "Margine obiettivo %"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__target_price
+msgid "Target Price"
+msgstr "Prezzo obiettivo"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__target_profit
 msgid "Target Profit (Uo)"
 msgstr "Utile obiettivo (Uo)"
@@ -1435,6 +1623,26 @@ msgstr "Aliquota fiscale %"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__taxable
 msgid "Taxable"
 msgstr "Imponibile"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid ""
+"The offered price (%(price).2f) covers the relevant costs but not the full "
+"cost (%(full).2f): accept it as an incremental order only."
+msgstr ""
+"Il prezzo offerto (%(price).2f) copre i costi rilevanti ma non il costo "
+"pieno (%(full).2f): accettalo solo come ordine incrementale."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid ""
+"The offered price (%(price).2f) does not cover the variable cost "
+"(%(cost).2f): the order loses money on every unit."
+msgstr ""
+"Il prezzo offerto (%(price).2f) non copre il costo variabile (%(cost).2f): "
+"l'ordine perde su ogni unità."
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -1495,14 +1703,29 @@ msgid "Type"
 msgstr "Tipo"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__full_cost_unit
+msgid "Unit Full Cost"
+msgstr "Costo pieno unitario"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__mc_unit
 msgid "Unit MC (p-v)"
 msgstr "MC unitario (p-v)"
 
 #. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_mc_unit
+msgid "Unit MC of Displaced Sales"
+msgstr "MC unitario delle vendite spiazzate"
+
+#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__price_unit
 msgid "Unit Price (p)"
 msgstr "Prezzo unitario (p)"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__variable_unit
+msgid "Unit Variable Cost"
+msgstr "Costo variabile unitario"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__variable_unit
@@ -1547,6 +1770,8 @@ msgid "Variable cost"
 msgstr "Costo variabile"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Verdict"
@@ -1555,7 +1780,7 @@ msgstr "Esito"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict_label
 msgid "Verdict Label"
-msgstr "Etichetta dell'esito"
+msgstr "Esito"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__volume
@@ -1582,11 +1807,17 @@ msgid "Year"
 msgstr "Anno"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__done
-msgid "Computed"
-msgstr "Calcolato"
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+msgid "from Direct Costing"
+msgstr "da Direct costing"
 
 #. module: cmc_direct_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__draft
-msgid "Draft"
-msgstr "Bozza"
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "n.d."
+msgstr "n.d."
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "not defined"
+msgstr "non definita"

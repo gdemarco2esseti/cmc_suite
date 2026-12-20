@@ -22,3 +22,4 @@ access_cmc_plan_version_responsible,cmc.plan.version.responsible,cmc_base.model_
 access_res_currency_cmc_user,res.currency.cmc.user,base.model_res_currency,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_budget_annual_wizard_user,cmc.budget.annual.wizard.user,model_cmc_budget_annual_wizard,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_budget_annual_wizard_manager,cmc.budget.annual.wizard.manager,model_cmc_budget_annual_wizard,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_rolling_forecast_wizard_user,cmc.rolling.forecast.wizard.user,model_cmc_rolling_forecast_wizard,cmc_base.group_cmc_user,1,1,1,1

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,7 +21,7 @@ msgstr ""
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "%(run)s is not computed: a computed run is the only source."
 msgstr ""
-"%(run)s non è calcolata: solo un'esecuzione calcolata è una fonte valida."
+"%(run)s non è calcolata: solo un'elaborazione calcolata è una fonte valida."
 
 #. module: cmc_process_costing
 #: model:ir.actions.report,print_report_name:cmc_process_costing.action_report_cost_of_production
@@ -50,7 +50,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "A process run covers exactly one calendar month."
-msgstr "Un'esecuzione di processo copre esattamente un mese solare."
+msgstr "Un'elaborazione di processo copre esattamente un mese solare."
 
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
@@ -156,7 +156,7 @@ msgstr "Concatenamento"
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__closing_run_id
 msgid "Closing Run"
-msgstr "Esecuzione di chiusura"
+msgstr "Elaborazione di chiusura"
 
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__company_id
@@ -229,7 +229,7 @@ msgstr "Costi da contabilizzare meno costi contabilizzati: sempre zero."
 #. module: cmc_process_costing
 #: model_terms:ir.actions.act_window,help:cmc_process_costing.action_cmc_process_run
 msgid "Create a process run"
-msgstr "Crea un'esecuzione di processo"
+msgstr "Crea un'elaborazione di processo"
 
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__create_uid
@@ -262,7 +262,7 @@ msgstr "Data a"
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__center_id
 msgid "Department"
-msgstr "Ufficio"
+msgstr "Reparto"
 
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
@@ -272,6 +272,7 @@ msgstr "Reparto e periodo"
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__display_name
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run_line__display_name
+#: model:ir.model.fields,field_description:cmc_process_costing.field_ir_actions_report__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -312,6 +313,8 @@ msgid "Ending Units"
 msgstr "Unità finali"
 
 #. module: cmc_process_costing
+#. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_cockpit.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.report_cost_of_production
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
 msgid "Ending WIP"
@@ -355,6 +358,7 @@ msgstr "Unità buone completate e trasferite in uscita."
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__id
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run_line__id
+#: model:ir.model.fields,field_description:cmc_process_costing.field_ir_actions_report__id
 msgid "ID"
 msgstr "ID"
 
@@ -409,6 +413,16 @@ msgstr ""
 " quantità inserite non sono modificate."
 
 #. module: cmc_process_costing
+#. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_process_run.py:0
+msgid ""
+"No MRP quantity was found for %(runs)s: the typed completed and spoiled "
+"units are unchanged."
+msgstr ""
+"Nessuna quantità MRP trovata per %(runs)s: le unità completate e scartate "
+"inserite restano invariate."
+
+#. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__normal_spoilage_pct
 msgid "Normal Spoilage %"
 msgstr "Scarti normali %"
@@ -456,6 +470,12 @@ msgid "Period cost"
 msgstr "Costo del periodo"
 
 #. module: cmc_process_costing
+#. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_process_run.py:0
+msgid "Prefill"
+msgstr "Precompilazione"
+
+#. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
 msgid "Prefill from MRP"
 msgstr "Precompila da MRP"
@@ -464,7 +484,7 @@ msgstr "Precompila da MRP"
 #. odoo-python
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "Prefill works on draft runs only."
-msgstr "La precompilazione funziona solo su esecuzioni in bozza."
+msgstr "La precompilazione funziona solo su elaborazioni in bozza."
 
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
@@ -478,7 +498,7 @@ msgstr ""
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__previous_run_id
 msgid "Previous Month Run"
-msgstr "Esecuzione del mese precedente"
+msgstr "Elaborazione del mese precedente"
 
 #. module: cmc_process_costing
 #: model:ir.ui.menu,name:cmc_process_costing.menu_cmc_sec_process_costing
@@ -488,12 +508,12 @@ msgstr "Costo per processo (process costing)"
 #. module: cmc_process_costing
 #: model:ir.model,name:cmc_process_costing.model_cmc_process_run
 msgid "Process Costing Run"
-msgstr "Esecuzione di costo per processo"
+msgstr "Elaborazione di costo per processo"
 
 #. module: cmc_process_costing
 #: model:ir.model,name:cmc_process_costing.model_cmc_process_run_line
 msgid "Process Costing Run Line"
-msgstr "Riga di esecuzione di costo per processo"
+msgstr "Riga di elaborazione di costo per processo"
 
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__product_id
@@ -503,17 +523,24 @@ msgstr "Output del processo"
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
 msgid "Process Run"
-msgstr "Esecuzione di processo"
+msgstr "Elaborazione di processo"
 
 #. module: cmc_process_costing
 #: model:ir.actions.act_window,name:cmc_process_costing.action_cmc_process_run
 #: model:ir.ui.menu,name:cmc_process_costing.menu_cmc_process_run
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_list
 msgid "Process Runs"
-msgstr "Esecuzioni di processo"
+msgstr "Elaborazioni di processo"
 
 #. module: cmc_process_costing
 #. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_cockpit.py:0
+msgid "Process control total off by %s"
+msgstr "Quadratura costi di processo: differenza %s"
+
+#. module: cmc_process_costing
+#. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "Process costing"
 msgstr "Costo per processo (process costing)"
@@ -525,10 +552,15 @@ msgid "Quantity schedule"
 msgstr "Prospetto delle quantità"
 
 #. module: cmc_process_costing
+#: model:ir.model,name:cmc_process_costing.model_ir_actions_report
+msgid "Report Action"
+msgstr "Azione report"
+
+#. module: cmc_process_costing
 #. odoo-python
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "Reset a computed run to draft before deleting it."
-msgstr "Riportare in bozza un'esecuzione calcolata prima di eliminarla."
+msgstr "Riportare in bozza un'elaborazione calcolata prima di eliminarla."
 
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
@@ -544,7 +576,7 @@ msgstr ""
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run_line__run_id
 msgid "Run"
-msgstr "Esecuzione"
+msgstr "Elaborazione"
 
 #. module: cmc_process_costing
 #: model:ir.model.fields,help:cmc_process_costing.field_cmc_process_run__previous_run_id
@@ -576,8 +608,8 @@ msgid ""
 "The closing run must be of the same company and of the same period as the "
 "run."
 msgstr ""
-"L'esecuzione di chiusura deve essere della stessa azienda e dello stesso "
-"periodo dell'esecuzione."
+"L'elaborazione di chiusura deve essere della stessa azienda e dello stesso "
+"periodo dell'elaborazione."
 
 #. module: cmc_process_costing
 #. odoo-python
@@ -593,20 +625,30 @@ msgstr "Il costo di produzione non può essere calcolato: %s"
 
 #. module: cmc_process_costing
 #. odoo-python
+#: code:addons/cmc_process_costing/models/ir_actions_report.py:0
+msgid ""
+"The cost of production report prints computed runs only: compute the run "
+"first."
+msgstr ""
+"Il rapporto del costo di produzione stampa solo elaborazioni calcolate: "
+"calcolare prima l'elaborazione."
+
+#. module: cmc_process_costing
+#. odoo-python
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid ""
-"The previous month run must be of the same department and product, in an "
-"earlier month."
+"The previous month run must be of the same department and product, in the "
+"month immediately before."
 msgstr ""
-"L'esecuzione del mese precedente deve essere dello stesso reparto e "
-"prodotto, in un mese precedente."
+"L'elaborazione del mese precedente deve essere dello stesso reparto e "
+"prodotto, nel mese immediatamente precedente."
 
 #. module: cmc_process_costing
 #. odoo-python
 #: code:addons/cmc_process_costing/models/cmc_process_run.py:0
 msgid "The upstream run must be of another department, in the same month."
 msgstr ""
-"L'esecuzione a monte deve essere di un altro reparto, nello stesso mese."
+"L'elaborazione a monte deve essere di un altro reparto, nello stesso mese."
 
 #. module: cmc_process_costing
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.report_cost_of_production
@@ -640,6 +682,8 @@ msgid "Transferred Out Cost"
 msgstr "Costo trasferito in uscita"
 
 #. module: cmc_process_costing
+#. odoo-python
+#: code:addons/cmc_process_costing/models/cmc_cockpit.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.report_cost_of_production
 msgid "Transferred out"
 msgstr "Trasferito in uscita"
@@ -703,7 +747,7 @@ msgstr ""
 #. module: cmc_process_costing
 #: model:ir.model.fields,field_description:cmc_process_costing.field_cmc_process_run__previous_dept_run_id
 msgid "Upstream Department Run"
-msgstr "Esecuzione del reparto a monte"
+msgstr "Elaborazione del reparto a monte"
 
 #. module: cmc_process_costing
 #: model:ir.model.fields.selection,name:cmc_process_costing.selection__cmc_process_run__method__weighted_average
@@ -714,13 +758,3 @@ msgstr "Media ponderata"
 #: model_terms:ir.ui.view,arch_db:cmc_process_costing.view_cmc_process_run_form
 msgid "Work in progress"
 msgstr "Lavori in corso"
-
-#. module: cmc_process_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_process_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__draft
-msgid "Draft"
-msgstr "Bozza"

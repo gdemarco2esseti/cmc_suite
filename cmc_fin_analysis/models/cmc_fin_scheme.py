@@ -25,6 +25,19 @@ class CmcFinScheme(models.Model):
 
     _unique_code = models.UniqueIndex("(code, COALESCE(company_id, 0))", "The scheme code must be unique per company.")
 
+    def copy(self, default=None):
+        copies = super().copy(default)
+        if not (default and "rule_ids" in default):
+            # why: a rule targets a line of its own scheme, so the standard o2m copy (old lines) is rejected: re-target by line code
+            Rule = self.env["cmc.fin.mapping.rule"]
+            Rule.create([
+                rule.copy_data({"scheme_id": new.id, "line_id": lines[rule.line_id.code]})[0]
+                for scheme, new in zip(self, copies)
+                for lines in [{line.code: line.id for line in new.line_ids}]
+                for rule in scheme.rule_ids
+            ])
+        return copies
+
 
 class CmcFinSchemeLine(models.Model):
     _name = "cmc.fin.scheme.line"

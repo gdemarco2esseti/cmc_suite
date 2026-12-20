@@ -21,9 +21,13 @@ class CmcEvmCurveSeries(models.Model):
     series = fields.Selection(
         [("pv", "Planned Value (PV)"), ("ev", "Earned Value (EV)"), ("ac", "Actual Cost (AC)")], readonly=True,
     )
-    # why: values are cumulative, so several runs/months must never be summed. In forecast months EV/AC repeat the
-    # status-date figure (DL 2026-10-11): the graph fills a missing point with 0, which would show a fake collapse
-    value = fields.Monetary(currency_field="currency_id", aggregator="max", readonly=True)
+    # why: values are cumulative; under the default "latest report" filter there is one run per job, so the sum is the
+    # portfolio curve. In forecast months EV/AC repeat the status-date figure (DL 2026-10-11): the graph fills a missing
+    # point with 0, which would show a fake collapse
+    value = fields.Monetary(
+        currency_field="currency_id", aggregator="sum", readonly=True,
+        help="Cumulative figure of the report. Keep one report per job (Latest status report filter): summing then gives the portfolio curve.",
+    )
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

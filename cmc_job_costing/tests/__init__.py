@@ -13,3 +13,11 @@ from . import test_evm_security
 from . import test_evm_performance
 from . import test_fx_stress_c
 from . import test_fx012_curve_series
+from . import test_dashboard
+from . import test_fix_course_c6
+from . import test_fix_course_c6_job
+from . import test_fix_course_c6_dashboard
+from . import test_run_output_contract
+from . import test_acc_fs0605
+from . import test_rn_l5
+from . import test_acc_fs0107_job

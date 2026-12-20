@@ -29,6 +29,13 @@
         </field>
     </record>
 
+    <record id="action_cmc_cvr_curve" model="ir.actions.act_window">
+        <field name="name">Break-even Chart</field>
+        <field name="res_model">cmc.cvr.curve</field>
+        <field name="view_mode">graph,list</field>
+        <field name="domain">[('analysis_id', '=', active_id)]</field>
+    </record>
+
     <record id="view_cmc_cvr_form" model="ir.ui.view">
         <field name="name">cmc.cvr.analysis.form</field>
         <field name="model">cmc.cvr.analysis</field>
@@ -40,6 +47,10 @@
                             bg_color="text-bg-danger" invisible="has_breakeven"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box" invisible="is_multiproduct">
+                        <button name="%(action_cmc_cvr_curve)d" type="action" class="oe_stat_button"
+                                icon="fa-line-chart" string="Break-even Chart"/>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not range_warning">
                         <field name="range_warning" readonly="1" nolabel="1"/>
                     </div>
@@ -56,7 +67,7 @@
                             <field name="date_to"/>
                             <field name="price_unit" invisible="is_multiproduct"/>
                             <field name="variable_unit" invisible="is_multiproduct"/>
-                            <field name="fixed_cost"/>
+                            <field name="fixed_cost" readonly="mode == 'consuntivo'"/>
                             <field name="target_basis" invisible="is_multiproduct"/>
                             <field name="target_profit" invisible="is_multiproduct or target_basis == 'margin_pct'"/>
                             <field name="tax_rate" invisible="is_multiproduct or target_basis != 'after_tax'"/>
@@ -69,14 +80,25 @@
                         <group string="Results">
                             <field name="mc_unit" invisible="is_multiproduct"/>
                             <field name="mc_ratio"/>
-                            <field name="bep_qty"/>
-                            <field name="bep_revenue"/>
+                            <field name="bep_qty" invisible="not has_breakeven"/>
+                            <label for="bep_qty" invisible="has_breakeven"/>
+                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
+                            <field name="bep_revenue" invisible="not has_breakeven"/>
+                            <label for="bep_revenue" invisible="has_breakeven"/>
+                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
                             <field name="target_profit_pretax" invisible="is_multiproduct"/>
                             <field name="target_qty" invisible="is_multiproduct"/>
                             <field name="target_revenue" invisible="is_multiproduct"/>
-                            <field name="margin_of_safety"/>
-                            <field name="mos_ratio"/>
-                            <field name="operating_leverage"/>
+                            <field name="margin_of_safety" invisible="not has_breakeven"/>
+                            <label for="margin_of_safety" invisible="has_breakeven"/>
+                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
+                            <field name="mos_ratio" invisible="not has_breakeven"/>
+                            <label for="mos_ratio" invisible="has_breakeven"/>
+                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
+                            <field name="leverage_status"/>
+                            <field name="operating_leverage" invisible="leverage_status == 'undefined'"/>
+                            <label for="operating_leverage" invisible="leverage_status != 'undefined'"/>
+                            <div class="text-muted" invisible="leverage_status != 'undefined'">not defined</div>
                         </group>
                     </group>
                     <notebook>
@@ -136,9 +158,11 @@
 
     <menuitem id="menu_cmc_sec_direct"
               name="Direct Costing &amp; Decisions"
-              parent="cmc_base.menu_cmc_operations"
-              sequence="40"/>
-    <menuitem id="menu_cmc_cvr" name="CVR / Break-even"
+              parent="cmc_base.menu_cmc_tab_decision"
+              sequence="20"/>
+    <menuitem id="menu_cmc_cvr"
+              name="CVR / Break-even"
               parent="menu_cmc_sec_direct"
-              action="action_cmc_cvr_analysis" sequence="20"/>
+              action="action_cmc_cvr_analysis"
+              sequence="20"/>
 </odoo>

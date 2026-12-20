@@ -42,8 +42,14 @@ class CmcBudgetLine(models.Model):
             line.amount = line.figure if line.kind == "revenue" else -line.figure
 
     def _inverse_amount(self):
+        # the sign is kept, so a wrong-sign amount fails the check instead of silently turning into a cost
         for line in self:
-            line.figure = abs(line.amount)
+            line.figure = line.amount if line.kind == "revenue" else -line.amount
+
+    @api.constrains("figure")
+    def _check_figure_positive(self):
+        if self.filtered(lambda line: line.figure < 0):
+            raise ValidationError(self.env._("The value of a budget line cannot be negative: costs and revenues are typed as positive figures."))
 
     @api.depends("amount", "version_id.currency_rate", "version_id.company_id")
     def _compute_amount_company(self):

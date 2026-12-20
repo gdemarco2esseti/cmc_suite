@@ -6,7 +6,7 @@ OUTPUT_FIELDS = (
     "revenue_total", "gl_revenue", "variable_cost_total", "contribution_total", "product_sustaining_total",
     "cost_to_serve_total", "channel_cost_total", "business_sustaining_cost", "operating_profit", "capital_charge_total",
     "economic_profit", "ledger_cost", "assigned_cost", "unassigned_cost", "whale_total", "whale_peak", "whale_unrealized",
-    "quadrant_margin_threshold", "quadrant_cost_threshold",
+    "quadrant_margin_threshold", "quadrant_cost_threshold", "abc_coverage_pct",
 )
 
 
@@ -35,6 +35,12 @@ class CmcProfitRun(models.Model):
         help="Source of COIN and PFN of the SBU margin statement.",
     )
     sbu_line_ids = fields.One2many("cmc.profit.sbu.input", "run_id", string="SBU Capital", copy=True)
+    whatif_surcharge = fields.Float(
+        string="What-if Surcharge", help="Surcharge per small order added to the customer profit in the what-if column; never written to the results.",
+    )
+    whatif_min_order_amount = fields.Float(
+        string="What-if Minimum Order", help="The surcharge applies to the orders whose untaxed amount is below it (0 = every order).",
+    )
 
     # ---- outputs
     revenue_total = fields.Monetary(readonly=True, copy=False)
@@ -56,6 +62,12 @@ class CmcProfitRun(models.Model):
     whale_unrealized = fields.Monetary(readonly=True, copy=False)
     quadrant_margin_threshold = fields.Float(readonly=True, copy=False, digits=(16, 2))
     quadrant_cost_threshold = fields.Float(readonly=True, copy=False, digits=(16, 2))
+    abc_coverage_pct = fields.Float(
+        string="ABC Coverage %", readonly=True, copy=False, digits=(16, 2),
+        help="Months of the ABC run over the months of this run: below 100 the ABC costs cover part of the span only.",
+    )
+    reconciliation_gl_revenue = fields.Monetary(compute="_compute_reconciliation", help="Revenue of the general ledger now.")
+    reconciliation_difference = fields.Monetary(compute="_compute_reconciliation", help="General ledger revenue now less the revenue of this run.")
     missing_cost_product_ids = fields.Many2many(
         "product.product", "cmc_profit_run_missing_product_rel", "run_id", "product_id", readonly=True, copy=False,
         string="Products Without Unit Cost",
@@ -72,12 +84,21 @@ class CmcProfitRun(models.Model):
         "company_id", "date_from", "date_to", "abc_run_id", "cost_version_id", "unit_cost_driver_id", "capital_rate",
         "sbu_line_ids", "fin_analysis_id",
     )
+    _cmc_editable_when_done = ("name", "whatif_surcharge", "whatif_min_order_amount")
+    _cmc_output_fields = (*OUTPUT_FIELDS, "missing_cost_product_ids")
     _cmc_result_fields = ("fact_ids", "product_ids", "customer_ids", "channel_ids", "waterfall_ids", "supplier_ids", "sbu_ids")
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):
         if any(run.date_to < run.date_from for run in self):
             raise ValidationError(self.env._("The end date cannot precede the start date."))
+
+    @api.depends("state", "company_id", "date_from", "date_to", "revenue_total")
+    def _compute_reconciliation(self):
+        for run in self:
+            figures = run._cmc_reconciliation() if run.state == "done" else {}
+            run.reconciliation_gl_revenue = figures.get("gl_revenue", 0.0)
+            run.reconciliation_difference = figures.get("difference", 0.0)
 
     def _cmc_reset_values(self):
         return {

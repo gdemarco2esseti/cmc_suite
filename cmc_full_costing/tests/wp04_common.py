@@ -13,8 +13,9 @@ CONTRACT (whole WP-04; each test file repeats the part it covers)
   ``fixed_rate``, ``fixed_charged``, ``unabsorbed_cost``.
 - ``cmc.costing.result`` new fields: ``produced_qty``; ``prime_cost_origin`` Selection
   ``standard`` / ``actual`` / ``standard_fallback`` (actual mode, no stamped direct lines ->
-  ``standard_price x produced_qty``, primo config ``source = 'standard_fallback'``; standard mode keeps
-  the stamped direct lines in the overhead pool, Σ indirect = Σ final residual - rulings 1 and 5); ``unit_cost_primo`` / ``unit_cost_industriale`` /
+  ``standard_price x produced_qty``, primo config ``source = 'standard_fallback'`` - ruling 5; standard mode
+  takes the stamped direct lines OUT of the overhead pool like actual mode, Σ indirect = Σ final residual - Σ
+  stamped directs - ruling 1 reversed by Fase 1 / E1, FS-0208, see test_acc_fs0208); ``unit_cost_primo`` / ``unit_cost_industriale`` /
   ``unit_cost_complessivo`` / ``unit_cost_economico_tecnico`` (level / produced qty, 0 without qty);
   ``cost_variable`` / ``cost_fixed`` (= ``cost_complessivo - cost_variable``) and their ``unit_*``;
   ``price_cost_plus`` (= ``unit_cost_complessivo * (1 + markup_percent / 100)``);
@@ -30,14 +31,17 @@ CONTRACT (whole WP-04; each test file repeats the part it covers)
   RN-001 ``standard`` mode WITH ``produced_measure_id``: ``cost_primo`` is a TOTAL = ``standard_price x
   produced_qty`` (origin ``standard``, primo config ``source = 'standard_price'``), so unit costs, rates and
   ``price_cost_plus`` are consistent (``unit_cost_primo`` = ``standard_price``); the standard prime is all
-  variable and the indirect pool is unchanged (ruling 1). ``standard`` WITHOUT produced measure keeps v1
+  variable and the stamped direct lines leave the indirect pool (Fase 1 / E1, was ruling 1). ``standard`` WITHOUT produced measure keeps v1
   (per-unit ``cost_primo``, no produced qty, no unit costs, no rates).
   RN-002 ``capacity_basis = 'practical'``: ``capacity_used`` / the fixed charge count ONLY the driver lines
   of the center whose ``driver_id`` = the ``driver_id`` of its ``cmc.capacity.analysis``; a costed center
   with no line on that driver (or an analysis without driver) -> ValidationError naming the center.
   RN-003 when ``prime_cost_source = 'actual'`` or ``produced_measure_id`` is set the run period must EQUAL
-  the closing period (ValidationError on create/write); a standard v1 run without produced measure may
-  still sit inside a longer closing.
+  the closing period (ValidationError on create/write); since AD-130 (L2) this holds for every run.
+  AD-130 practical basis: the analysis of each costed center is linked to the run's closing (the analyses
+  below are created after the closing, which is proposed to them) and its ``capacity_actual`` equals the
+  driver quantity the run uses on that center (Z 100 h, W 60 h). AD-133: practical on a center with more than
+  one pool is refused.
   RN-004 ``action_compute`` first calls ``cmc.measure.quantity._cmc_refresh_feeders(date_from, date_to,
   company=<run company>)`` for the run period, then reads the produced facts.
 

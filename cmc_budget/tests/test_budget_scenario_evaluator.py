@@ -110,6 +110,7 @@ class TestBudgetScenarioEvaluator(CmcBudgetCase):
             {"version_id": large.id, "center_id": center.id, "element_id": element.id, "date": d(month), "figure": 10.0}
             for center in centers for element in (self.rent, self.energy) for month in range(1, 13)
         ])
+        self._prepare(small)  # warm-up: the first call fills registry-level caches (ormcache), not part of the measure
         counts = []
         for version in (small, large):
             self.env.flush_all()

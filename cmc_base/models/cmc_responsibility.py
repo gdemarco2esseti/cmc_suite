@@ -3,7 +3,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.fields import Domain
 
-from .cmc_utils import month_start
+from .cmc_utils import month_range, month_start
 
 
 class CmcResponsibilityCenter(models.Model):
@@ -52,21 +52,25 @@ class CmcResponsibilityCenter(models.Model):
         for company, company_recs in recs.grouped("company_id").items():
             centers = company_recs.center_ids._cmc_center_descendants()
             cost, revenue = self._cmc_center_figures(centers, company, date_from, date_to)
-            capital = dict(
-                self.env["cmc.responsibility.capital"].sudo()._read_group(
+            # the average runs over the months of the period: a month left untyped counts as zero capital
+            months = len(month_range(date_from, date_to))
+            capital = {
+                resp: (total or 0.0, typed)
+                for resp, total, typed in self.env["cmc.responsibility.capital"].sudo()._read_group(
                     Domain("responsibility_id", "in", company_recs.ids)
                     & Domain("date", ">=", month_start(date_from)) & Domain("date", "<=", date_to),
                     ["responsibility_id"],
-                    ["amount:avg"],
+                    ["amount:sum", "__count"],
                 )
-            )
+            }
             for rec in company_recs:
                 nodes = set().union(*(subtrees[center.id] for center in rec.center_ids))
                 controllable = sum(cost.get((node, True), 0.0) for node in nodes)
                 non_controllable = sum(cost.get((node, False), 0.0) for node in nodes)
                 total_revenue = sum(revenue.get(node, 0.0) for node in nodes)
                 outcome = total_revenue - controllable - non_controllable
-                invested = capital.get(rec, 0.0)
+                total_capital, typed = capital.get(rec, (0.0, 0))
+                invested = total_capital / months
                 result[rec.id] = {
                     "controllable_cost": controllable,
                     "non_controllable_cost": non_controllable,
@@ -74,6 +78,10 @@ class CmcResponsibilityCenter(models.Model):
                     "result": outcome,
                     "invested_capital": invested,
                     "roi": outcome / invested if rec.responsibility_type == "investment" and invested else 0.0,
+                    "capital_warning": rec.responsibility_type == "investment" and typed < months and self.env._(
+                        "Invested capital is typed for %(typed)s of %(months)s months: the missing months count as zero.",
+                        typed=typed, months=months,
+                    ),
                 }
         return result
 
@@ -82,11 +90,9 @@ class CmcResponsibilityCenter(models.Model):
         Cost = -amount of the debit lines and of the allocation lines (a relocation nets out);
         revenue = the other credit lines (an allocation counter-line is not revenue)."""
         Line = self.env["account.analytic.line"].sudo()
-        base = (
-            Domain("cmc_excluded", "=", False) & Domain("company_id", "in", [False, company.id])
-            & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
-        )
-        is_cost = Domain("amount", "<", 0) | Line._cmc_relocation_domain()
+        base = Domain("company_id", "in", [False, company.id]) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        # the one cost base (E3); what it leaves out, an income line, is revenue
+        is_cost = Domain(Line._cmc_cost_base_domain()) | (Domain("cmc_excluded", "=", False) & Line._cmc_relocation_domain())
         cost, revenue = defaultdict(float), defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             if not plan:
@@ -96,7 +102,7 @@ class CmcResponsibilityCenter(models.Model):
             for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=[col, "cmc_cost_element_id"]):
                 # no element = unclassified = not controllable
                 cost[center.id, bool(element and element.cmc_controllable)] += amount
-            for center, amount in Line._read_group(scope & ~is_cost, [col], ["amount:sum"]):
+            for center, amount in Line._read_group(scope & Domain("cmc_excluded", "=", False) & ~is_cost & ~Domain(Line._cmc_revenue_excluded_domain()), [col], ["amount:sum"]):
                 revenue[center.id] += amount
         return cost, revenue
 
@@ -159,3 +165,4 @@ class CmcResponsibilitySummaryLine(models.TransientModel):
     result = fields.Monetary()
     invested_capital = fields.Monetary()
     roi = fields.Float(string="ROI")
+    capital_warning = fields.Char()

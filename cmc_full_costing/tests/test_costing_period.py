@@ -2,8 +2,10 @@ from datetime import date
 
 import psycopg2
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
+
+from .produced_common import produced_measure
 from odoo.tools import mute_logger
 
 
@@ -37,6 +39,8 @@ class TestCostingPeriod(TransactionCase):
             {"name": "Q1", "method": "direct", "date_from": date(cls.year, 1, 1), "date_to": date(cls.year, 3, 31)}
         )
         cls.closing_q1.action_compute()
+        # M53: the standard prime cost is a unit price x the produced quantity
+        cls.produced = produced_measure(cls.env, cls.product, date(cls.year, 2, 15))
 
     def _costing_vals(self, closing, date_from, date_to):
         return {
@@ -45,6 +49,7 @@ class TestCostingPeriod(TransactionCase):
             "date_from": date_from,
             "date_to": date_to,
             "base": "multiple",
+            "produced_measure_id": self.produced.id,
             "product_ids": [(6, 0, self.product.ids)],
             "line_ids": [
                 (0, 0, {"center_id": self.center.id, "product_id": self.product.id,
@@ -73,7 +78,19 @@ class TestCostingPeriod(TransactionCase):
         with self.assertRaises(ValidationError):
             costing.write({"date_from": date(self.year, 7, 1), "date_to": date(self.year, 9, 30)})
 
-    # AC1.3: a costing inside (boundaries included) the closing window is accepted and computes
+    # Changed on purpose: AD-130 (L2) - a costing strictly inside the closing window (February of a Q1 closing)
+    # is refused too: its own period would be costed with the residual of the whole quarter
+    # (no produced measure: with one the RN-003 rule already refuses, the test would be green for another reason)
+    def test_ad130_costing_inside_but_shorter_than_closing_raises(self):
+        with self.assertRaises(UserError):
+            self.Costing.create({**self._costing_vals(self.closing_q1, date(self.year, 2, 1), date(self.year, 2, 28)),
+                                 "produced_measure_id": False})
+        costing = self.Costing.create({**self._costing_vals(self.closing_q1, date(self.year, 1, 1), date(self.year, 3, 31)),
+                                       "produced_measure_id": False})
+        with self.assertRaises(UserError):
+            costing.write({"date_to": date(self.year, 2, 28)})
+
+    # AC1.3: a costing on the closing window (boundaries included) is accepted and computes
     def test_ac13_costing_within_closing_ok(self):
         costing = self.Costing.create(self._costing_vals(self.closing_q1, date(self.year, 1, 1), date(self.year, 3, 31)))
         costing.action_compute()

@@ -36,6 +36,35 @@
         <field name="target">new</field>
     </record>
 
+    <record id="view_cmc_rolling_forecast_wizard_form" model="ir.ui.view">
+        <field name="name">cmc.rolling.forecast.wizard.form</field>
+        <field name="model">cmc.rolling.forecast.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Rolling Forecast">
+                <group>
+                    <field name="version_id"/>
+                    <field name="cutoff"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Create Forecast" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_budget_line_pivot_center" model="ir.ui.view">
+        <field name="name">cmc.budget.line.pivot.center</field>
+        <field name="model">cmc.budget.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Center Budget">
+                <field name="center_id" type="row"/>
+                <field name="behavior" type="col"/>
+                <field name="amount_company" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
     <record id="view_cmc_plan_version_form_budget" model="ir.ui.view">
         <field name="name">cmc.plan.version.form.budget</field>
         <field name="model">cmc.plan.version</field>
@@ -46,14 +75,24 @@
                         invisible="state != 'draft' or version_type not in ('budget', 'forecast')"
                         context="{'default_version_id': id}"/>
                 <button name="action_split_annual" type="object" string="Split Annual Figures"
-                        invisible="state != 'draft'" groups="cmc_base.group_cmc_user"/>
+                        invisible="state != 'draft' or version_type not in ('budget', 'forecast')" groups="cmc_base.group_cmc_user"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_approve']" position="after">
+                <button name="action_cmc_rolling_forecast" type="object" string="Rolling Forecast"
+                        invisible="state != 'done' or version_type != 'budget'" groups="cmc_base.group_cmc_user"/>
+                <button name="action_cmc_center_budget" type="object" string="Center Budget"
+                        invisible="version_type not in ('budget', 'forecast')" groups="cmc_base.group_cmc_user"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="budget" string="Budget" groups="cmc_base.group_cmc_user">
                     <group>
                         <group>
                             <field name="target_total_cost" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Profit Target" invisible="version_type not in ('budget', 'forecast')">
                             <field name="target_profit" readonly="state == 'done'"/>
+                            <field name="planned_profit"/>
+                            <field name="profit_gap"/>
                         </group>
                         <group>
                             <field name="alert_threshold" readonly="state == 'done'"/>

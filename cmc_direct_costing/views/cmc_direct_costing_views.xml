@@ -43,9 +43,11 @@
                     <notebook>
                         <page string="Lines" name="lines">
                             <field name="line_ids">
-                                <list editable="bottom">
+                                <list editable="bottom" decoration-muted="line_kind == 'revenue_adjustment'">
                                     <field name="name"/>
+                                    <field name="line_kind" column_invisible="1"/>
                                     <field name="revenue"/>
+                                    <field name="revenue_adjustment" optional="show"/>
                                     <field name="variable_cost"/>
                                     <field name="mc_gross" sum="Gross MC"/>
                                     <field name="mc_ratio"/>
@@ -72,7 +74,9 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_cmc_direct_costing" name="Direct Costing (MC)"
+    <menuitem id="menu_cmc_direct_costing"
+              name="Direct Costing (MC)"
               parent="menu_cmc_sec_direct"
-              action="action_cmc_direct_costing" sequence="10"/>
+              action="action_cmc_direct_costing"
+              sequence="10"/>
 </odoo>

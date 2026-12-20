@@ -19,3 +19,8 @@ from . import test_abm_security
 from . import test_abm_performance
 from . import test_abm_two_plans
 from . import test_fx004_prefill_guard
+from . import test_dashboard
+from . import test_fix_course_b2_holder
+from . import test_fix_course_c1
+from . import test_fix_course_c1_dashboard
+from . import test_run_output_contract

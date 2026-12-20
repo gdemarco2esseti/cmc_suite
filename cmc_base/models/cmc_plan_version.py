@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .cmc_run_mixin import CMC_RUN_STATE
 from .cmc_utils import month_range
 
 
@@ -11,7 +12,8 @@ class CmcPlanVersion(models.Model):
     _order = "date_from desc, id desc"
     _check_company_auto = True
 
-    _cmc_input_fields = ("date_from", "date_to", "version_type", "company_id", "currency_id", "currency_rate")
+    # parent_id is the copy lineage, written once by copy(): an input, not an engine output
+    _cmc_input_fields = ("date_from", "date_to", "version_type", "company_id", "currency_id", "currency_rate", "parent_id")
     _cmc_rates_are_inputs = True
 
     # why: same keys as the run mixin (the lock logic reads them); only the label differs
@@ -32,6 +34,10 @@ class CmcPlanVersion(models.Model):
     )
     parent_id = fields.Many2one("cmc.plan.version", string="Copied From", copy=False, readonly=True, index=True)
     assumption_ids = fields.One2many("cmc.plan.version.assumption", "version_id", copy=True)
+    rate_ids = fields.One2many(
+        "cmc.rate", "origin_id", string="Rate Card", copy=False,
+        context={"default_origin_model": "cmc.plan.version"},
+    )
     currency_id = fields.Many2one(
         "res.currency",
         compute="_compute_currency_id",
@@ -65,10 +71,10 @@ class CmcPlanVersion(models.Model):
         self.ensure_one()
         default = {"name": self.env._("%s (copy)", self.name), **(default or {}), "parent_id": self.id}
         new = super().copy(default)
-        for model, domain, field in (
-            ("cmc.measure.quantity", [("version_id", "=", self.id)], "version_id"),
-            ("cmc.rate", [("origin_model", "=", self._name), ("origin_id", "=", self.id)], "origin_id"),
-        ):
+        copied = [("cmc.measure.quantity", [("version_id", "=", self.id)], "version_id")]
+        if not self._cmc_rates_are_outputs():
+            copied.append(("cmc.rate", [("origin_model", "=", self._name), ("origin_id", "=", self.id)], "origin_id"))
+        for model, domain, field in copied:
             Model = self.env[model]
             Model.create(Model.search(domain).copy_data({field: new.id}))
         return new
@@ -87,7 +93,20 @@ class CmcPlanVersion(models.Model):
 
     def action_reset_to_draft(self):
         self._cmc_check_manager()
-        return super().action_reset_to_draft()
+        res = super().action_reset_to_draft()
+        outputs = self._cmc_rates_are_outputs()
+        if outputs:
+            # why sudo + sentinel: the rates of a standard are engine results (same as a run reset)
+            self.env["cmc.rate"].with_context(cmc_run_state=CMC_RUN_STATE).sudo().search(
+                [("origin_model", "=", self._name), ("origin_id", "in", outputs.ids)]
+            ).unlink()
+        return res
+
+    def _cmc_rates_are_outputs(self):
+        return self.filtered(lambda version: version.version_type == "standard")
+
+    def _cmc_not_computed_message(self):
+        return self.env._("%(versions)s is not approved: approve the plan version first.", versions=", ".join(self.mapped("display_name")))
 
     def _cmc_locked_message(self):
         return self.env._("Version %(versions)s is approved. Reset it to draft before changing it.")
@@ -109,9 +128,17 @@ class CmcPlanVersion(models.Model):
 
     def _cmc_scenario_evaluators(self):
         """Profit evaluators producers register with `super() + [...]` (AD-102); entries:
-        {"key", "name", "versioned": bool (figures depend on the version), "prepare": callable(version) -> {"inputs": {path: float}, "evaluate": callable(values) ->
-        {(center_id, element_id, month): signed amount}}}."""
+        {"key", "name", "versioned": bool (figures depend on the version), "param_model": optional model name of the
+        parameter (e.g. "cmc.cvr"), "prepare": callable(version, param=None) -> {"inputs": {path: float},
+        "evaluate": callable(values) -> {(center_id, element_id, month): signed amount}, "labels": optional {path: str}}}."""
         return []
+
+    def _cmc_scenario_evaluator_selection(self, versioned_only=False):
+        return [
+            (entry["key"], entry["name"])
+            for entry in self._cmc_scenario_evaluators()
+            if entry.get("versioned") or not versioned_only
+        ]
 
     def _cmc_scenario_evaluator(self, key):
         for entry in self._cmc_scenario_evaluators():

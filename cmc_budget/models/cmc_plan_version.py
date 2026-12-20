@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import date
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
@@ -17,14 +17,28 @@ def _pct(variance, plan):
 
 class CmcPlanVersion(models.Model):
     _inherit = "cmc.plan.version"
+    # added to the union of _cmc_extended: the whole tuple is never redefined
     # why: the alert threshold only flags BvA rows, it changes no planned figure (CB-6)
-    _cmc_editable_when_done = ("name", "alert_threshold")
+    _cmc_editable_when_done = ("alert_threshold",)
 
     budget_line_ids = fields.One2many("cmc.budget.line", "version_id", copy=True)
     target_total_cost = fields.Monetary(help="Company total of the cost budget. 0 = no check on approval.")
     target_profit = fields.Monetary()
     alert_threshold = fields.Float(default=10.0, help="Variance percent beyond which a budget vs actual figure is flagged.")
     seasonality_id = fields.Many2one("cmc.budget.seasonality", string="Default Seasonality", check_company=True)
+    planned_profit = fields.Monetary(compute="_compute_profit_gap", help="Planned revenue minus planned cost, in the version currency.")
+    profit_gap = fields.Monetary(compute="_compute_profit_gap", help="Target profit minus planned profit: positive = the plan falls short.")
+
+    @api.depends("budget_line_ids.amount", "target_profit", "currency_rate")
+    def _compute_profit_gap(self):
+        for version in self:
+            if not version.id or version.version_type not in ("budget", "forecast"):
+                version.planned_profit = version.profit_gap = 0.0
+                continue
+            gap = version._cmc_profit_gap()
+            # why: _cmc_profit_gap is in company currency, the fields display in the version currency
+            version.planned_profit = version.currency_id.round(gap["profit"] / version.currency_rate)
+            version.profit_gap = version.currency_id.round(gap["gap"] / version.currency_rate)
 
     # ---- engine ---------------------------------------------------------
 
@@ -44,14 +58,15 @@ class CmcPlanVersion(models.Model):
 
     # ---- budget building ------------------------------------------------
 
-    def _cmc_budget_add(self, vals, total, seasonality=None):
-        """One line per month of the span; the phased figures re-sum to `total`."""
+    def _cmc_budget_add(self, vals, total, seasonality=None, weights=None):
+        """One line per month of the span; the phased figures re-sum to `total`.
+        `weights` = {month: weight} shapes variable cost and revenue when no seasonality is given (e.g. source volumes)."""
         self.ensure_one()
         months = self._cmc_months()
-        parts = cmc_utils.spread(total, self._cmc_phasing_weights(vals, months, seasonality), self.currency_id.rounding)
+        parts = cmc_utils.spread(total, self._cmc_phasing_weights(vals, months, seasonality, weights), self.currency_id.rounding)
         return self.env["cmc.budget.line"].create([{**vals, "version_id": self.id, "date": month, "figure": parts[month]} for month in months])
 
-    def _cmc_phasing_weights(self, vals, months, seasonality):
+    def _cmc_phasing_weights(self, vals, months, seasonality, volumes=None):
         # why: a fixed cost is annual / 12 (BUD-02); seasonality or planned volume shape variable cost and revenue only
         if vals.get("kind", "cost") == "cost" and vals.get("behavior", "fixed") == "fixed":
             return dict.fromkeys(months, 1.0)
@@ -59,6 +74,8 @@ class CmcPlanVersion(models.Model):
         if seasonality:
             profile = seasonality._cmc_weights()
             weights = {month: profile.get(month.month, 0.0) for month in months}
+        elif volumes:
+            weights = {month: volumes.get(month, 0.0) for month in months}
         elif vals.get("driver_id"):
             domain = Domain("version_id", "=", self.id) & Domain("driver_id", "=", vals["driver_id"])
             if vals.get("center_id"):
@@ -108,21 +125,50 @@ class CmcPlanVersion(models.Model):
         target = self._cmc_to_company_currency(self.target_profit)
         return {"revenue": revenue, "cost": cost, "profit": revenue - cost, "target": target, "gap": target - (revenue - cost)}
 
+    def action_cmc_center_budget(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Center Budget: %s", self.display_name), "res_model": "cmc.budget.line",
+            "view_mode": "pivot,list", "views": [(self.env.ref("cmc_budget.view_cmc_budget_line_pivot_center").id, "pivot"), (False, "list")],
+            "domain": [("version_id", "=", self.id), ("kind", "=", "cost")],
+        }
+
+    def action_cmc_rolling_forecast(self):
+        self.ensure_one()
+        if self.state != "done" or self.version_type != "budget":
+            raise UserError(self.env._("A rolling forecast starts from an approved budget version."))
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Rolling Forecast"), "res_model": "cmc.rolling.forecast.wizard",
+            "view_mode": "form", "target": "new", "context": {"default_version_id": self.id},
+        }
+
     def action_split_annual(self):
         self.ensure_one()
+        if self.version_type not in ("budget", "forecast"):
+            raise UserError(self.env._("Only a budget or forecast version can be split into annual versions."))
         years = range(self.date_from.year, self.date_to.year + 1)
         if len(years) < 2:
             raise UserError(self.env._("%s spans one year only: there is nothing to split.", self.display_name))
+        # a rolling forecast is a copy of the whole span (also child of this version): only a one-year child is a split
+        if any(child.date_from.year == child.date_to.year for child in self.search_fetch([("parent_id", "=", self.id)], ["date_from", "date_to"])):
+            raise UserError(self.env._("%s is already split into annual versions.", self.display_name))
+        lines = self.budget_line_ids
+        cost = defaultdict(float)
+        for line in lines.filtered(lambda line: line.kind == "cost"):
+            cost[line.date.year] += line.amount
+        total = sum(cost.values())
         versions = self.create([
             {
-                "name": self.env._("%(name)s %(year)s", name=self.name, year=year), "version_type": "budget", "parent_id": self.id,
+                "name": self.env._("%(name)s %(year)s", name=self.name, year=year), "version_type": self.version_type, "parent_id": self.id,
                 "company_id": self.company_id.id, "currency_id": self.currency_id.id, "currency_rate": self.currency_rate,
                 "date_from": max(self.date_from, date(year, 1, 1)), "date_to": min(self.date_to, date(year, 12, 31)),
+                "alert_threshold": self.alert_threshold, "seasonality_id": self.seasonality_id.id,
+                # the cost objective follows the share of the year, so the approval of each child keeps its check
+                "target_total_cost": self.currency_id.round(self.target_total_cost * cost[year] / total) if self.target_total_cost and total else 0.0,
             }
             for year in years
         ])
         by_year = dict(zip(years, versions))
-        lines = self.budget_line_ids
         self.env["cmc.budget.line"].create([
             {**vals, "version_id": by_year[line.date.year].id} for line, vals in zip(lines, lines.copy_data())
         ])
@@ -157,50 +203,33 @@ class CmcPlanVersion(models.Model):
             return []
         company = self.company_id
         # why sudo: a certified actual must not depend on the analytic line rules of the caller; scope = the company domain
-        costs = self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
-            Domain([("company_id", "=", company.id), ("cmc_excluded", "=", False), ("date", ">=", date_from), ("date", "<=", date_to)])
-            & Domain("account_id.cmc_center_type", "!=", False),
-            ["account_id", "cmc_cost_element_id", "cmc_behavior", "date:month"],
-        )
-        functions, quantities = self._cmc_semi_variable_context([row for row in costs if row[2] == "semi_variable"], date_from, date_to)
+        Line = self.env["account.analytic.line"].sudo()
+        base = Domain(Line._cmc_cost_base_domain()) & Domain([("company_id", "=", company.id), ("date", ">=", date_from), ("date", "<=", date_to)])
+        costs = []
+        for column in Line._get_plan_fnames():
+            costs += Line._cmc_cost_read_group(
+                base & Domain(f"{column}.cmc_center_type", "!=", False), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"]
+            )
+        split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
+            [(center, element, month, cost) for center, element, behavior, month, cost in costs if behavior == "semi_variable"], company
+        )["split"]
         vals = []
         for center, element, behavior, month, cost in costs:
-            variable, driver = 0.0, self.env["cmc.cost.driver"]
-            function = functions.get((center, element)) or functions.get((center, self.env["cmc.cost.element"]))
-            if behavior == "semi_variable" and function and function.behavior in ("semi_variable", "variable"):
-                driver = function.driver_id
-                variable = function.variable_rate * quantities.get((center, driver, month), 0.0)
-            fixed_behavior = "variable" if behavior == "variable" else "fixed"
-            for part, part_behavior in ((cost - variable, fixed_behavior), (variable, "variable")):
+            if behavior == "semi_variable":
+                parts = split[(center.id, element.id, month)]
+                lines = ((parts["fixed"], "fixed"), (parts["variable"], "variable"))
+            else:
+                parts = {"driver_id": False}
+                lines = ((cost, "variable" if behavior == "variable" else "fixed"),)
+            for part, part_behavior in lines:
                 if part:
                     vals.append({
                         "kind": "cost", "center_id": center.id, "element_id": element.id, "behavior": part_behavior,
-                        "driver_id": driver.id, "date": month, "figure": part,
+                        "driver_id": parts["driver_id"], "date": month, "figure": part,
                     })
         revenue = self.env["account.move.line"]._cmc_revenue_read_group(company, date_from, date_to, groupby=("date:month",))
         vals += [{"kind": "revenue", "behavior": "variable", "date": month, "figure": amount} for month, amount in revenue if amount]
         return vals
-
-    def _cmc_semi_variable_context(self, rows, date_from, date_to):
-        """Cost functions {(center, element): function} and actual quantities {(center, driver, month): qty}, one read each."""
-        if not rows:
-            return {}, {}
-        centers = self.env["account.analytic.account"].union(*(row[0] for row in rows))
-        functions = {}
-        for function in self.env["cmc.cost.function"].search([("company_id", "=", self.company_id.id), ("center_id", "in", centers.ids)]):
-            functions.setdefault((function.center_id, function.element_id), function)
-        drivers = self.env["cmc.cost.driver"].union(*(function.driver_id for function in functions.values()))
-        quantities = {
-            (center, driver, month): quantity
-            for center, driver, month, quantity in self.env["cmc.measure.quantity"]._read_group(
-                Domain([
-                    ("version_id", "=", False), ("company_id", "=", self.company_id.id), ("center_id", "in", centers.ids),
-                    ("driver_id", "in", drivers.ids), ("date", ">=", date_from), ("date", "<=", date_to),
-                ]),
-                ["center_id", "driver_id", "date:month"], ["quantity:sum"],
-            )
-        }
-        return functions, quantities
 
     # ---- budget vs actual -----------------------------------------------
 

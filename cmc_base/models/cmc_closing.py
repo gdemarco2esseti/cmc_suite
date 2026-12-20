@@ -2,7 +2,8 @@ import logging
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import float_compare, float_round
 
 from .cmc_utils import largest_remainder, qty_rounding
@@ -62,8 +63,15 @@ class CmcClosingRun(models.Model):
     line_ids = fields.One2many("cmc.closing.line", "run_id")
     cost_analysis_ids = fields.One2many("cmc.cost.analysis.line", "run_id")
 
+    fv_split_computed = fields.Boolean(
+        string="Fixed/Variable Split", readonly=True, copy=False,
+        help="Set by Compute: the cost received is split into fixed and variable. Closings computed before "
+        "the split existed keep their figures and read as all fixed.",
+    )
+
     _cmc_input_fields = ("company_id", "date_from", "date_to", "method", "step_order", "step_ids")
     _cmc_result_fields = ("line_ids", "cost_analysis_ids")
+    _cmc_output_fields = ("fv_split_computed",)
 
     # ---- data gathering -------------------------------------------------
 
@@ -84,11 +92,11 @@ class CmcClosingRun(models.Model):
         """Build, in ONE query, the per-provider allocation proportions.
         Returns (prop_full, prop_final): provider_id -> {receiver_id: fraction}.
         prop_full normalizes over all receivers; prop_final over final ones only."""
-        services = self.env["cmc.center.service"].search(
-            [
-                ("provider_id", "in", to_close.ids),
-                ("company_id", "in", [False] + self.company_id.ids),
-            ]
+        Service = self.env["cmc.center.service"]
+        services = Service.search(
+            Domain("provider_id", "in", to_close.ids)
+            & Domain("company_id", "in", [False] + self.company_id.ids)
+            & Service._cmc_period_domain(self.date_from, self.date_to)
         )
         qty_step = qty_rounding(self.env)
         raw = defaultdict(lambda: defaultdict(float))
@@ -143,12 +151,9 @@ class CmcClosingRun(models.Model):
         final_ids = set(centers.filtered(lambda c: c.cmc_center_type == "final").ids)
         prop_full, prop_final = self._proportion_maps(to_close, final_ids)
 
-        if self.method == "reciprocal":
-            received, distributed = self._run_reciprocal(to_close, initial, prop_full)
-        else:
-            received, distributed = self._run_sequential(
-                to_close, initial, prop_full, prop_final
-            )
+        received, distributed = self._cmc_propagate(to_close, initial, prop_full, prop_final)
+        initial_variable = centers._cmc_cost_groups(self.date_from, self.date_to, behavior="variable", company=self.company_id)
+        received_variable = self._cmc_propagate_variable(to_close, initial_variable, prop_full, prop_final)
 
         vals = []
         for center in centers:
@@ -161,13 +166,26 @@ class CmcClosingRun(models.Model):
                     "center_id": center.id,
                     "center_type": center.cmc_center_type,
                     "cost_initial": ini,
+                    "cost_initial_variable": initial_variable.get(center.id, 0.0),
                     "cost_received": rec,
+                    "cost_received_variable": received_variable.get(center.id, 0.0),
                     "cost_distributed": dist,
                     "cost_residual": ini + rec - dist,
                 }
             )
         self.env["cmc.closing.line"].create(vals)
+        self.fv_split_computed = True
         self._build_cost_analysis(centers, set(to_close.ids), final_ids, received)
+
+    def _cmc_propagate(self, to_close, initial, prop_full, prop_final):
+        if self.method == "reciprocal":
+            return self._run_reciprocal(to_close, initial, prop_full)
+        return self._run_sequential(to_close, initial, prop_full, prop_final)
+
+    def _cmc_propagate_variable(self, to_close, initial_variable, prop_full, prop_final):
+        """{center id: variable cost received}: the same method on the vector of the variable costs only, so
+        every flow keeps the variable / total ratio of its origin (AD-129). Hook of the dual rate basis."""
+        return self._cmc_propagate(to_close, initial_variable, prop_full, prop_final)[0]
 
     def _build_cost_analysis(self, centers, to_close, final_ids, received):
         """Materialize the cost-analysis matrix (center x element) in both
@@ -364,6 +382,19 @@ class CmcClosingRun(models.Model):
             received[rid] = conserved.get(rid, received[rid])
         return received, distributed
 
+    def _cmc_check_no_dependents(self):
+        super()._cmc_check_no_dependents()
+        # why sudo: the dependency must be seen whole whatever the user's rules
+        linked = self.env["cmc.capacity.analysis"].sudo().search([("closing_run_id", "in", self.ids)])
+        if linked:
+            raise UserError(
+                self.env._(
+                    "%(runs)s is read by the capacity analyses %(analyses)s. Unlink it from them first.",
+                    runs=", ".join(linked.closing_run_id.mapped("display_name")),
+                    analyses=", ".join(linked.mapped("display_name")),
+                )
+            )
+
 
 class CmcClosingLine(models.Model):
     _name = "cmc.closing.line"
@@ -388,9 +419,17 @@ class CmcClosingLine(models.Model):
         readonly=True,
     )
     cost_initial = fields.Monetary()
+    cost_initial_variable = fields.Monetary(help="Own cost with variable behavior (semi-variable and unclassified cost are fixed).")
     cost_received = fields.Monetary()
+    cost_received_variable = fields.Monetary()
+    cost_received_fixed = fields.Monetary(compute="_compute_cost_received_fixed")
     cost_distributed = fields.Monetary()
     cost_residual = fields.Monetary()
+
+    @api.depends("cost_received", "cost_received_variable")
+    def _compute_cost_received_fixed(self):
+        for line in self:
+            line.cost_received_fixed = line.cost_received - line.cost_received_variable
 
 
 class CmcClosingStep(models.Model):

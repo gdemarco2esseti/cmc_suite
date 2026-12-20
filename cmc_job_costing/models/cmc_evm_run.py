@@ -1,4 +1,5 @@
 from collections import defaultdict
+from datetime import datetime, timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -20,12 +21,15 @@ class CmcEvmRun(models.Model):
 
     _cmc_input_fields = ("company_id", "project_id", "baseline_id", "job_run_id", "status_date", "control_limit")
     _cmc_result_fields = ("task_line_ids", "curve_ids")
+    _cmc_output_fields = ("bac", "pv", "ev", "ac", *MONEY_FIELDS, *INDEX_FIELDS, "rule_of_seven", "out_of_control_count")
 
     name = fields.Char(required=True, default=lambda self: self.env._("EVM status"))
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     project_id = fields.Many2one("project.project", string="Job", required=True, check_company=True, index=True)
-    baseline_id = fields.Many2one("cmc.plan.version", required=True, check_company=True, domain="[('version_type', '=', 'baseline')]")
+    baseline_id = fields.Many2one(
+        "cmc.plan.version", required=True, check_company=True, domain="[('version_type', '=', 'baseline'), ('cmc_superseded', '=', False)]",
+    )
     job_run_id = fields.Many2one("cmc.job.cost.run", string="Job Cost Run", required=True, check_company=True, ondelete="restrict")
     status_date = fields.Date(required=True)
     control_limit = fields.Monetary(help="Band on the monthly cost variance. 0 = no limit.")
@@ -95,15 +99,18 @@ class CmcEvmRun(models.Model):
         currency = self.company_id.currency_id
         rows = engine.env["cmc.evm.baseline.line"]._read_group([("version_id", "=", baseline.id)], ["task_id", "date:day"], ["planned_value:sum"])
         bac_by_task, pv_by_task, pv_by_month = defaultdict(float), defaultdict(float), defaultdict(float)
+        status_month = cmc_utils.month_start(self.status_date)
         for task, month, value in rows:
             bac_by_task[task.id] += value
             pv_by_month[month] += value
-            if month <= self.status_date:  # the status month counts in full
+            if month < status_month:
                 pv_by_task[task.id] += value
-        tasks = engine.env["project.task"].browse(bac_by_task)
-        progress = dict(zip(tasks.ids, tasks.mapped("cmc_progress"), strict=True))
+            elif month == status_month:  # only the days up to the status date
+                pv_by_task[task.id] += currency.round(cmc_utils.prorate(value, (month, cmc_utils.month_end(month)), (month, self.status_date)))
+        progress = self._cmc_progress_at_status_date(engine, bac_by_task)
         ev_by_task = {task: currency.round(bac * progress[task] / 100.0) for task, bac in bac_by_task.items()}
-        pv, ev, ac = sum(pv_by_task.values()), sum(ev_by_task.values()), sheet.job_cost
+        pv, ev = sum(pv_by_task.values()), sum(ev_by_task.values())
+        ac = sheet.prime_cost if baseline.evm_cost_basis == "direct" else sheet.job_cost
         engine.env["cmc.evm.task.line"].create([
             {"run_id": self.id, "task_id": task, "bac": bac, "percent_complete": progress[task], "pv": pv_by_task[task],
              "ev": ev_by_task[task], "sv": ev_by_task[task] - pv_by_task[task]}
@@ -117,6 +124,28 @@ class CmcEvmRun(models.Model):
             **{key: indices[key] or 0.0 for key in INDEX_FIELDS},
             "rule_of_seven": cmc_utils.rule_of_seven(cvs), "out_of_control_count": len(breaches),
         })
+
+    def _cmc_progress_at_status_date(self, engine, task_ids):
+        """{task id: progress %} on the status date, from the tracked history (two queries, whatever its size):
+        the last value tracked before the end of that day, else the value before the first later change, else the current one."""
+        tasks = engine.env["project.task"].browse(task_ids)
+        progress = dict(zip(tasks.ids, tasks.mapped("cmc_progress"), strict=True))
+        if not progress:
+            return progress
+        engine.env.flush_all()
+        field = engine.env["ir.model.fields"]._get("project.task", "cmc_progress")
+        cutoff = datetime.combine(self.status_date + timedelta(days=1), datetime.min.time())
+        # why DISTINCT ON: one row per task is read, never the history; the earlier-value pass comes first, the later one overrides it
+        queries = (
+            """SELECT DISTINCT ON (m.res_id) m.res_id, t.old_value_float FROM mail_tracking_value t JOIN mail_message m ON m.id = t.mail_message_id
+                WHERE t.field_id = %s AND m.model = 'project.task' AND m.res_id IN %s AND m.date >= %s ORDER BY m.res_id, m.date, t.id""",
+            """SELECT DISTINCT ON (m.res_id) m.res_id, t.new_value_float FROM mail_tracking_value t JOIN mail_message m ON m.id = t.mail_message_id
+                WHERE t.field_id = %s AND m.model = 'project.task' AND m.res_id IN %s AND m.date < %s ORDER BY m.res_id, m.date DESC, t.id DESC""",
+        )
+        for query in queries:
+            engine.env.cr.execute(SQL(query, field.id, tuple(progress), cutoff))
+            progress.update(engine.env.cr.fetchall())
+        return progress
 
     def _cmc_check_sources(self):
         """The job sheet of the project when the sources can be measured, else UserError."""
@@ -136,10 +165,7 @@ class CmcEvmRun(models.Model):
         currency = self.company_id.currency_id
         status_month = cmc_utils.month_start(self.status_date)
         # earlier computed reports of the same baseline: the latest of each month is its closing figure
-        lineage, version = [], self.baseline_id
-        while version:
-            lineage.append(version.id)
-            version = version.parent_id
+        lineage = self.baseline_id._cmc_lineage().ids
         history = {
             cmc_utils.month_start(past.status_date): (past.ev, past.ac)
             for past in engine.search_fetch([

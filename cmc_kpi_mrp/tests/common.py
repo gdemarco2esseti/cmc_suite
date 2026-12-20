@@ -121,7 +121,7 @@ Delivery fixture (consumable product): outgoing D1 created Jan 10 08:00 done Jan
   (ignored) -> Jan 3,600 / 2 shipments / 1,440 = 1.25 days, Feb 4,320 / 1 = 3.0 days.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from freezegun import freeze_time
 
@@ -263,7 +263,9 @@ class KpiMrpCase(KpiMrpBase):
     @classmethod
     def _done_mo(cls, qty, start, done, durations=None, center=None, rework=False, bom=None, company=None, uom=None):
         """A done MO as the shop floor closes it: created with its start, confirmed, the operator logs the minutes of
-        each work order (``duration``, in operation order) and marks the MO done at ``done`` (frozen clock)."""
+        each work order (``duration``, in operation order) and marks the MO done at ``done`` (frozen clock).
+        M85 (C7, changed on purpose): the operations run one after the other, the last one ending at ``done``; logged
+        all at ``done`` they would overlap, and the MO-wide union of the productive time would count them once."""
         vals = {"product_id": cls.gear.id, "product_qty": qty, "bom_id": (bom or cls.bom).id, "date_start": start,
                 "cmc_center_id": False if center is False else (center or cls.press).id}
         if rework:
@@ -276,10 +278,14 @@ class KpiMrpCase(KpiMrpBase):
         mo = Production.create(vals)
         with freeze_time(start):
             mo.action_confirm()
-        with freeze_time(done):
-            if durations:
-                for workorder, minutes in zip(mo.workorder_ids.sorted(lambda wo: wo.operation_id.id), durations):
+        if durations:
+            pairs = list(zip(mo.workorder_ids.sorted(lambda wo: wo.operation_id.id), durations))
+            end = done
+            for workorder, minutes in reversed(pairs):
+                with freeze_time(end):
                     workorder.duration = minutes
+                end -= timedelta(minutes=minutes)
+        with freeze_time(done):
             cls._close(mo, qty)
         return mo
 

@@ -307,4 +307,7 @@ class TlcCase(TransactionCase):
             # contingent take-back/disposal liability: 20% x 10,000 = EMV 2,000
             self._cost("Disposal liability", "take_back", "liability", 3, 10000.0, probability_pct=20.0),
         ]
+        # C9 / M124: commit_year now defaults to the year; the Turney hand case commits the design costs in year 0
+        for cost in costs:
+            cost.setdefault("commit_year", 0)
         return self._lcc(years, costs, **kw)

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 16:26+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -20,7 +20,9 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
 msgid "%(label)s needs lines of schemes not selected in the run: %(names)s"
-msgstr "%(label)s richiede righe di schemi non selezionati nell'elaborazione: %(names)s"
+msgstr ""
+"%(label)s richiede righe di schemi non selezionati nell'elaborazione: "
+"%(names)s"
 
 #. module: cmc_fin_analysis
 #. odoo-python
@@ -29,14 +31,94 @@ msgid "%(label)s: unknown names in the formula: %(names)s"
 msgstr "%(label)s: nomi sconosciuti nella formula: %(names)s"
 
 #. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the choice on account %(code)s is ignored, it is outside the type "
+"of the scheme."
+msgstr ""
+"%(year)s: la scelta sul conto %(code)s è ignorata, è fuori dal tipo dello "
+"schema."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the choice on account %(code)s is ignored, the account has no "
+"balance that year."
+msgstr ""
+"%(year)s: la scelta sul conto %(code)s è ignorata, il conto non ha saldo in "
+"quell'anno."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the imported history does not cover the accounts with a general "
+"ledger balance: %(codes)s."
+msgstr ""
+"%(year)s: lo storico importato non copre i conti con saldo in contabilità "
+"generale: %(codes)s."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the investments less disposal_nbv differ from the change of the "
+"operating non-current assets plus the depreciation by %(gap)s: a disposal "
+"may be missing."
+msgstr ""
+"%(year)s: gli investimenti meno disposal_nbv differiscono di %(gap)s dalla "
+"variazione delle immobilizzazioni operative più gli ammortamenti: potrebbe "
+"mancare una cessione."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the operating non-current assets fall by %(fall)s more than the "
+"depreciation, but no disposal is entered (disposal_nbv, disposal_proceeds): "
+"the OIC 10 cash flow may be wrong."
+msgstr ""
+"%(year)s: le immobilizzazioni operative scendono di %(fall)s più degli "
+"ammortamenti, ma non è inserita alcuna cessione (disposal_nbv, "
+"disposal_proceeds): il rendiconto finanziario OIC 10 potrebbe essere errato."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
+msgid "%s financial ratios on alert"
+msgstr "%s indici di bilancio in allerta"
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%s: the income statement is at zero but the balance sheet is not (year-end "
+"closing entry not excluded?)."
+msgstr ""
+"%s: il conto economico è a zero ma lo stato patrimoniale no (scrittura di "
+"chiusura d'esercizio non esclusa?)."
+
+#. module: cmc_fin_analysis
 #: model:ir.actions.report,print_report_name:cmc_fin_analysis.action_report_cmc_fin_analysis
 msgid "'Financial Analysis - %s' % object.name"
 msgstr "'Analisi di bilancio - %s' % object.name"
 
 #. module: cmc_fin_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.report_cmc_fin_analysis_document
-msgid "(*) Valuation criteria changed: the value and its change versus the previous year are not comparable."
-msgstr "(*) Criteri di valutazione modificati: il valore e la sua variazione rispetto all'anno precedente non sono confrontabili."
+msgid ""
+"(*) Valuation criteria changed: the value and its change versus the previous"
+" year are not comparable."
+msgstr ""
+"(*) Criteri di valutazione modificati: il valore e la sua variazione "
+"rispetto all'anno precedente non sono confrontabili."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
+msgid "1 financial ratio on alert"
+msgstr "1 indice di bilancio in allerta"
 
 #. module: cmc_fin_analysis
 #. odoo-python
@@ -52,8 +134,11 @@ msgstr "Una regola di mappatura richiede almeno un criterio."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis_value__comparability_break
-msgid "A valuation-criteria change makes this year, and its YoY, not comparable."
-msgstr "Un cambio dei criteri di valutazione rende non confrontabili questo anno e la sua variazione annua."
+msgid ""
+"A valuation-criteria change makes this year, and its YoY, not comparable."
+msgstr ""
+"Un cambio dei criteri di valutazione rende non confrontabili questo anno e "
+"la sua variazione annua."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_oic_a
@@ -77,8 +162,11 @@ msgstr "A.3 Dopo le variazioni del capitale circolante netto"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis__reduced_mode
-msgid "Abbreviated statements: ratios needing detail are flagged not computable."
-msgstr "Bilancio abbreviato: gli indici che richiedono dettagli sono segnalati come non calcolabili."
+msgid ""
+"Abbreviated statements: ratios needing detail are flagged not computable."
+msgstr ""
+"Bilancio abbreviato: gli indici che richiedono dettagli sono segnalati come "
+"non calcolabili."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_override__amount
@@ -170,8 +258,12 @@ msgstr "Area"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_benchmark__value_input
-msgid "As a percentage for percent ratios (7.5 = 7.5 %), as a plain number otherwise."
-msgstr "In percentuale per gli indici percentuali (7,5 = 7,5 %), come numero semplice per gli altri."
+msgid ""
+"As a percentage for percent ratios (7.5 = 7.5 %), as a plain number "
+"otherwise."
+msgstr ""
+"In percentuale per gli indici percentuali (7,5 = 7,5 %), come numero "
+"semplice per gli altri."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__ateco_code
@@ -203,7 +295,9 @@ msgstr "Stato patrimoniale (finanziario e funzionale)"
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_scheme_line__result_line
 msgid "Balance sheet line receiving the result not yet closed to equity."
-msgstr "Voce di stato patrimoniale che riceve il risultato non ancora chiuso a patrimonio netto."
+msgstr ""
+"Voce di stato patrimoniale che riceve il risultato non ancora chiuso a "
+"patrimonio netto."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_scheme__base_code
@@ -290,8 +384,12 @@ msgstr "Modello di piano dei conti"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_mapping_rule__chart_template
-msgid "Chart of accounts the rule applies to (company chart_template); empty = every chart."
-msgstr "Piano dei conti a cui si applica la regola (chart_template della società); vuoto = tutti i piani."
+msgid ""
+"Chart of accounts the rule applies to (company chart_template); empty = "
+"every chart."
+msgstr ""
+"Piano dei conti a cui si applica la regola (chart_template della società); "
+"vuoto = tutti i piani."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cf_check
@@ -322,13 +420,21 @@ msgstr "Codice"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_criteria_change__line_codes
-msgid "Comma-separated codes of the scheme lines whose value is not comparable."
-msgstr "Codici, separati da virgola, delle righe di schema il cui valore non è confrontabile."
+msgid ""
+"Comma-separated codes of the scheme lines whose value is not comparable."
+msgstr ""
+"Codici, separati da virgola, delle righe di schema il cui valore non è "
+"confrontabile."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.ratio,name:cmc_fin_analysis.ratio_commercial_cycle
 msgid "Commercial cycle"
 msgstr "Ciclo commerciale"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__common_size_computable
+msgid "Common Size Computable"
+msgstr "Composizione percentuale calcolabile"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__common_size_pct
@@ -362,14 +468,29 @@ msgid "Comparability breaks"
 msgstr "Discontinuità di comparabilità"
 
 #. module: cmc_fin_analysis
+#: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_ratio_value_search
+msgid "Computable only"
+msgstr "Solo calcolabili"
+
+#. module: cmc_fin_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_analysis_form
 msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
+
+#. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_margin
 msgid "Contribution margin"
 msgstr "Margine di contribuzione"
+
+#. module: cmc_fin_analysis
+#: model:ir.model,name:cmc_fin_analysis.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.ratio,name:cmc_fin_analysis.ratio_ke
@@ -497,6 +618,8 @@ msgid "Depreciation"
 msgstr "Ammortamenti"
 
 #. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_account_journal__display_name
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__display_name
@@ -515,7 +638,7 @@ msgstr "Nome visualizzato"
 #. module: cmc_fin_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_analysis_search
 msgid "Done"
-msgstr "Completato"
+msgstr "Calcolato"
 
 #. module: cmc_fin_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_analysis_search
@@ -574,8 +697,11 @@ msgstr "Espressione"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_scheme_line__formula
-msgid "Expression over the line codes, prev_<code>, typed inputs and ratio codes."
-msgstr "Espressione sui codici di riga, prev_<codice>, input inseriti e codici degli indici."
+msgid ""
+"Expression over the line codes, prev_<code>, typed inputs and ratio codes."
+msgstr ""
+"Espressione sui codici di riga, prev_<codice>, input inseriti e codici degli"
+" indici."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_external_costs
@@ -591,6 +717,15 @@ msgstr "Proventi straordinari"
 #: model:cmc.fin.ratio,name:cmc_fin_analysis.ratio_crisis_fco_debt
 msgid "FCO - (current debt + financial charges)"
 msgstr "FCO - (debito corrente + oneri finanziari)"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis_value__common_size_computable
+msgid ""
+"False when the scheme has no base line or the base is zero that year (the "
+"percentage is then 0, not real)."
+msgstr ""
+"Falso quando lo schema non ha una riga base o la base è zero in quell'anno "
+"(la percentuale è allora 0, non reale)."
 
 #. module: cmc_fin_analysis
 #: model:ir.actions.act_window,name:cmc_fin_analysis.action_cmc_fin_analysis
@@ -656,7 +791,6 @@ msgstr "Valore dell'analisi di bilancio"
 #: model:ir.actions.report,name:cmc_fin_analysis.action_report_cmc_fin_analysis
 #: model:ir.model,name:cmc_fin_analysis.model_cmc_fin_analysis
 #: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_cfg_fin_analysis
-#: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_sec_fin_analysis
 msgid "Financial Statement Analysis"
 msgstr "Analisi di bilancio"
 
@@ -667,6 +801,7 @@ msgstr "Analisi di bilancio:"
 
 #. module: cmc_fin_analysis
 #. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
 #: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
 msgid "Financial analysis"
 msgstr "Analisi di bilancio"
@@ -710,6 +845,11 @@ msgstr "Proventi finanziari"
 #: model:cmc.fin.ratio,name:cmc_fin_analysis.ratio_financing_intensity
 msgid "Financing intensity"
 msgstr "Intensità di finanziamento"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis__compute_warning
+msgid "Findings of the last computation that do not stop it."
+msgstr "Rilievi dell'ultimo calcolo che non lo bloccano."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_inv_finished
@@ -779,6 +919,8 @@ msgid "Historical Balances"
 msgstr "Saldi storici"
 
 #. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_account_journal__id
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__id
@@ -826,6 +968,11 @@ msgid "Industrial margin"
 msgstr "Margine industriale"
 
 #. module: cmc_fin_analysis
+#: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_sec_fin_inputs
+msgid "Inputs & Registers"
+msgstr "Input e registri"
+
+#. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_intangible
 msgid "Intangible assets"
 msgstr "Immobilizzazioni immateriali"
@@ -857,9 +1004,19 @@ msgid "Inventory growth vs revenue growth"
 msgstr "Crescita delle rimanenze vs crescita dei ricavi"
 
 #. module: cmc_fin_analysis
+#: model:ir.model,name:cmc_fin_analysis.model_account_journal
+msgid "Journal"
+msgstr "Registro"
+
+#. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis__excluded_journal_ids
-msgid "Journals ignored by the general ledger read (e.g. year-end closing)."
-msgstr "Registri ignorati dalla lettura della contabilità generale (es. chiusura d'esercizio)."
+msgid ""
+"Journals ignored by the general ledger read (e.g. year-end closing). Preset "
+"to the journals flagged as year-end closing."
+msgstr ""
+"Registri ignorati dalla lettura della contabilità generale (es. chiusura "
+"d'esercizio). Preimpostato con i registri contrassegnati come chiusura "
+"d'esercizio."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__write_uid
@@ -979,7 +1136,9 @@ msgstr "Nome"
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_history__balance
 msgid "Natural sign (debit positive), pre-closing trial balance of the year."
-msgstr "Segno naturale (dare positivo), bilancio di verifica ante chiusura dell'esercizio."
+msgstr ""
+"Segno naturale (dare positivo), bilancio di verifica ante chiusura "
+"dell'esercizio."
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_ratio__full_only
@@ -1052,7 +1211,9 @@ msgstr "Capitale circolante netto (CCN)"
 #. odoo-python
 #: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
 msgid "No mapping rule of scheme %(scheme)s places the accounts: %(accounts)s"
-msgstr "Nessuna regola di mappatura dello schema %(scheme)s colloca i conti: %(accounts)s"
+msgstr ""
+"Nessuna regola di mappatura dello schema %(scheme)s colloca i conti: "
+"%(accounts)s"
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_non_cash
@@ -1225,7 +1386,8 @@ msgstr "Risultato ante imposte"
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_scheme_line__sign
 msgid "Presentation sign: value = sign x natural balance (debit positive)."
-msgstr "Segno di presentazione: valore = segno x saldo naturale (dare positivo)."
+msgstr ""
+"Segno di presentazione: valore = segno x saldo naturale (dare positivo)."
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_production_value
@@ -1306,6 +1468,11 @@ msgid "Ratio Benchmark"
 msgstr "Benchmark indice"
 
 #. module: cmc_fin_analysis
+#: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_fin_ratio
+msgid "Ratio Definitions"
+msgstr "Definizioni degli indici"
+
+#. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_ratio_value__threshold_display
 msgid "Ratio Threshold"
 msgstr "Soglia indice"
@@ -1323,11 +1490,22 @@ msgstr "Valori degli indici"
 
 #. module: cmc_fin_analysis
 #: model:ir.actions.act_window,name:cmc_fin_analysis.action_cmc_fin_ratio
-#: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_fin_ratio
 #: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_fin_ratio_value
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_analysis_form
 msgid "Ratios"
 msgstr "Indici"
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
+msgid "Ratios OK"
+msgstr "Indici regolari"
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
+msgid "Ratios on alert"
+msgstr "Indici in allerta"
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_raw_consumption
@@ -1369,7 +1547,8 @@ msgstr "Riporta in bozza"
 #. module: cmc_fin_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_analysis_form
 msgid "Resetting deletes the computed results. Continue?"
-msgstr "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
+msgstr ""
+"Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_liq_residual
@@ -1385,6 +1564,11 @@ msgstr "Liquidità residua sul generato (%)"
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_scheme_line__result_line
 msgid "Result Line"
 msgstr "Riga di risultato"
+
+#. module: cmc_fin_analysis
+#: model:ir.ui.menu,name:cmc_fin_analysis.menu_cmc_sec_fin_analysis
+msgid "Results"
+msgstr "Risultati"
 
 #. module: cmc_fin_analysis
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_revenue
@@ -1520,6 +1704,15 @@ msgid "The balances imported for %s do not sum to zero."
 msgstr "I saldi importati per %s non sommano a zero."
 
 #. module: cmc_fin_analysis
+#: model:ir.model.fields,help:cmc_fin_analysis.field_account_journal__cmc_year_end_closing
+msgid ""
+"The financial analysis ignores this journal by default (it holds the closing"
+" entries that zero the income statement)."
+msgstr ""
+"L'analisi di bilancio ignora questo registro per impostazione predefinita "
+"(contiene le scritture di chiusura che azzerano il conto economico)."
+
+#. module: cmc_fin_analysis
 #. odoo-python
 #: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
 msgid "The last year cannot precede the first year."
@@ -1566,8 +1759,11 @@ msgstr "La destinazione deve essere una riga di conto dello schema."
 #. module: cmc_fin_analysis
 #. odoo-python
 #: code:addons/cmc_fin_analysis/models/cmc_fin_scheme.py:0
-msgid "The target of a mapping rule must be an account line of its own scheme."
-msgstr "La destinazione di una regola di mappatura deve essere una riga di conto del proprio schema."
+msgid ""
+"The target of a mapping rule must be an account line of its own scheme."
+msgstr ""
+"La destinazione di una regola di mappatura deve essere una riga di conto del"
+" proprio schema."
 
 #. module: cmc_fin_analysis
 #. odoo-python
@@ -1714,6 +1910,11 @@ msgid "Year To"
 msgstr "Anno a"
 
 #. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_account_journal__cmc_year_end_closing
+msgid "Year-end closing"
+msgstr "Chiusura d'esercizio"
+
+#. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__yoy_computable
 msgid "Yoy Computable"
 msgstr "Variazione annua calcolabile"
@@ -1733,6 +1934,3 @@ msgstr "vuoto"
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.report_cmc_fin_analysis_document
 msgid "n.c."
 msgstr "n.c."
-
-#~ msgid "Computed"
-#~ msgstr "Calcolato"

@@ -143,7 +143,7 @@ when favourable (AD-112 spirit). Budget lines written into cmc_budget keep cmc_b
    ``total_spending_variance``. ``run._cmc_three_way(groupby=("center_id",))`` -> list of dicts with the
    groupby keys + ``actual_cost``, ``abc_cost`` (assigned), ``abb_cost`` (static budget), ``abc_variance``.
    ``env["cmc.abb.variance.run"]._cmc_idle_trend(resources, date_from, date_to)`` -> list of dicts
-   {``month`` (date_from of the run), ``resource``, ``unused_cost`` (= budget_cost - assigned_cost),
+   {``month`` (date_from of the run), ``resource``, ``unused_cost`` (= Σ budgeted_unused_cost, M12),
    ``unused_percent`` (/ budget_cost x 100)} over COMPUTED variance runs of the company, by month.
 5. Security (AD-115): ACL user = read/write/create/unlink on the two runs and their input lines, READ only
    on every result model; manager full; non-CMC users nothing. Global ``company_id parent_of company_ids``

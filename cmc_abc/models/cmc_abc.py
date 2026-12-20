@@ -6,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import float_compare, float_round
 
-from odoo.addons.cmc_base.models.cmc_utils import month_start, qty_rounding
+from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, month_start, qty_rounding
 
 from .cmc_abc_extend import LEVELS
 
@@ -52,7 +52,8 @@ class CmcAbcActivity(models.Model):
     owner_id = fields.Many2one("res.users", string="Owner")
     is_sustaining = fields.Boolean(
         compute="_compute_is_sustaining", store=True, readonly=False, string="Business-sustaining",
-        help="Its cost goes to the business-sustaining object, never to products or customers.",
+        help="Its cost goes to the business-sustaining object, never to products or customers. "
+             "Follows the cost level (Facility) by default; you can change it by hand.",
     )
 
     _code_uniq = models.Constraint(
@@ -171,6 +172,9 @@ class CmcAbcRun(models.Model):
     idle_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4))
     sustaining_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4))
     sustaining_object_id = fields.Many2one("cmc.cost.object", readonly=True, copy=False)
+    compute_warning = fields.Text(
+        readonly=True, copy=False, help="Warnings of the last Compute: costs or edges the model could not treat as the data suggests."
+    )
     unallocated_amount = fields.Monetary(
         compute="_compute_unallocated_amount",
         string="Unallocated Activity Cost",
@@ -183,6 +187,17 @@ class CmcAbcRun(models.Model):
         "output_measure_id", "defect_measure_id", "traditional_basis", "traditional_driver_id", "traditional_version_id", "compute_burdens",
     )
     _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids")
+    _cmc_output_fields = (
+        "total_resource_cost", "total_activity_cost", "total_traced_cost", "total_object_cost", "unused_capacity_cost", "sustaining_cost",
+        "copq_total", "in_scope_cost", "unassigned_cost", "idle_burden_rate", "sustaining_burden_rate", "sustaining_object_id", "compute_warning",
+    )
+
+    @api.constrains("date_from", "date_to")
+    def _check_whole_months(self):
+        # costs are read at the exact date, facts and rates by month: a mid-month run would cover different spans (AD-127)
+        for run in self.filtered(lambda r: r.date_from and r.date_to):
+            if not is_whole_months(run.date_from, run.date_to):
+                raise ValidationError(self.env._("%s: an ABC run covers whole months (from the 1st to the last day of a month).", run.display_name))
 
     @api.depends("activity_result_ids.amount", "activity_result_ids.unallocated")
     def _compute_unallocated_amount(self):
@@ -190,20 +205,6 @@ class CmcAbcRun(models.Model):
             run.unallocated_amount = sum(
                 run.activity_result_ids.filtered("unallocated").mapped("amount")
             )
-
-    def _cmc_reset_values(self):
-        return {
-            **super()._cmc_reset_values(),
-            **dict.fromkeys(
-                (
-                    "total_resource_cost", "total_activity_cost", "total_traced_cost", "total_object_cost",
-                    "unused_capacity_cost", "sustaining_cost", "in_scope_cost", "unassigned_cost", "copq_total",
-                    "idle_burden_rate", "sustaining_burden_rate",
-                ),
-                0.0,
-            ),
-            "sustaining_object_id": False,
-        }
 
     # ---- prefill ----------------------------------------------------------
 
@@ -359,9 +360,15 @@ class CmcAbcRun(models.Model):
                     "label": label, "kind": "plain", "total": sum(res.mapped(field)),
                     "values": {key(r.product_id, r.cost_object_id): r[field] for r in res},
                 })
+        if any(res.mapped("forwarded_amount")):
+            # the cost an object passes on is counted again by the receiver: the subtotal is what each object keeps (F10)
+            rows.append({
+                "label": self.env._("Passed on to other objects"), "kind": "subtract", "total": sum(res.mapped("forwarded_amount")),
+                "values": {key(r.product_id, r.cost_object_id): r.forwarded_amount for r in res},
+            })
         rows.append({"label": self.env._("Total ABC cost"), "kind": "subtotal",
-                     "values": {key(r.product_id, r.cost_object_id): r.amount for r in res},
-                     "total": sum(res.mapped("amount"))})
+                     "values": {key(r.product_id, r.cost_object_id): r.amount - r.forwarded_amount for r in res},
+                     "total": sum(res.mapped("amount")) - sum(res.mapped("forwarded_amount"))})
         for ares in unallocated:
             rows.append({
                 "label": self.env._(

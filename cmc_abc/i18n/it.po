@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -64,6 +64,16 @@ msgstr ""
 
 #. module: cmc_abc
 #. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc.py:0
+msgid ""
+"%s: an ABC run covers whole months (from the 1st to the last day of a "
+"month)."
+msgstr ""
+"%s: un'elaborazione ABC copre mesi interi (dal primo all'ultimo giorno del "
+"mese)."
+
+#. module: cmc_abc
+#. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "%s: an allocation driver is not a performance measure."
 msgstr "%s: un driver di allocazione non è una misura di performance."
@@ -78,14 +88,14 @@ msgstr "%s: le misure sono tenute sulle attività, non su processi o compiti."
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "%s: some runs belong to companies that are not active."
-msgstr "%s: alcune esecuzioni appartengono ad aziende non attive."
+msgstr "%s: alcune elaborazioni appartengono ad aziende non attive."
 
 #. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "%s: the runs have different currencies, unit costs are not comparable."
 msgstr ""
-"%s: le esecuzioni hanno valute diverse, i costi unitari non sono "
+"%s: le elaborazioni hanno valute diverse, i costi unitari non sono "
 "confrontabili."
 
 #. module: cmc_abc
@@ -106,7 +116,12 @@ msgstr "(costo unitario - migliore) / migliore x 100."
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__pareto_rank
 msgid "1 = costliest activity of the run (stage-1 cost)."
-msgstr "1 = attività più costosa dell'esecuzione (costo di fase 1)."
+msgstr "1 = attività più costosa dell'elaborazione (costo di fase 1)."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form
+msgid "<span invisible=\"expected_annual_saving &gt; 0\">n.a.</span>"
+msgstr "<span invisible=\"expected_annual_saving &gt; 0\">n.d.</span>"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__pareto_class__a
@@ -123,6 +138,11 @@ msgstr "Un componente è elencato una sola volta per ogni driver indice."
 #: code:addons/cmc_abc/models/cmc_abc_extend.py:0
 msgid "A driver cannot be a component of itself."
 msgstr "Un driver non può essere componente di se stesso."
+
+#. module: cmc_abc
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc
+msgid "ABC & ABM"
+msgstr "ABC e ABM"
 
 #. module: cmc_abc
 #: model:ir.actions.report,name:cmc_abc.action_report_abc_reclass
@@ -240,6 +260,12 @@ msgid "ABC cost + idle capacity and business-sustaining burdens."
 msgstr "Costo ABC + capacità inutilizzata e oneri di sostegno dell'azienda."
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "ABC cost not assigned: %s"
+msgstr "Costi non assegnati (ABC): %s"
+
+#. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_result__unit_cost
 msgid "ABC cost per output unit."
 msgstr "Costo ABC per unità di output."
@@ -284,6 +310,8 @@ msgid "Activities consumed: driver quantity x rate."
 msgstr "Attività consumate: quantità del driver x tariffa."
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_rate_holder.py:0
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__activity_id
@@ -360,6 +388,12 @@ msgid "Activity Pools"
 msgstr "Pool delle attività"
 
 #. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_quadrant
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_quadrant
+msgid "Activity Quadrant"
+msgstr "Quadrante delle attività"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__activity_result_ids
 msgid "Activity Result"
 msgstr "Risultato per attività"
@@ -407,6 +441,12 @@ msgid "Activity-Based Management"
 msgstr "Gestione basata sulle attività (ABM)"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "Activity-based costing"
+msgstr "Activity-Based Costing"
+
+#. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_result__costing_flag__aligned
 msgid "Aligned"
 msgstr "Allineato"
@@ -429,7 +469,7 @@ msgstr "Quantità del driver di attività consumata dal ricevente."
 #. module: cmc_abc
 #: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_capacity_activity_uniq
 msgid "An activity has one practical capacity per run."
-msgstr "Un'attività ha una sola capacità pratica per esecuzione."
+msgstr "Un'attività ha una sola capacità pratica per elaborazione."
 
 #. module: cmc_abc
 #. odoo-python
@@ -444,7 +484,7 @@ msgstr ""
 #. module: cmc_abc
 #: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_line_edge_uniq
 msgid "An edge of the network is entered once per run."
-msgstr "Un arco della rete è inserito una sola volta per esecuzione."
+msgstr "Un arco della rete è inserito una sola volta per elaborazione."
 
 #. module: cmc_abc
 #. odoo-python
@@ -452,11 +492,6 @@ msgstr "Un arco della rete è inserito una sola volta per esecuzione."
 msgid "An initiative targets an activity, not a process or a task."
 msgstr ""
 "Un'iniziativa ha come obiettivo un'attività, non un processo o un compito."
-
-#. module: cmc_abc
-#: model:ir.model,name:cmc_abc.model_account_analytic_line
-msgid "Analytic Line"
-msgstr "Riga analitica"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_run__traditional_basis__rate
@@ -482,13 +517,22 @@ msgstr "Costo annuo di base"
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__baseline_run_id
 msgid "Baseline Run"
-msgstr "Esecuzione di base"
+msgstr "Elaborazione di base"
 
 #. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "Baseline and review must be computed runs."
-msgstr "Esecuzione di base e di verifica devono essere esecuzioni calcolate."
+msgstr ""
+"Elaborazione di base e di verifica devono essere elaborazioni calcolate."
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abm_initiative__expected_annual_saving
+msgid ""
+"Baseline annual cost x expected reduction, unless the manual amount is set."
+msgstr ""
+"Costo annuo di partenza x riduzione attesa, salvo che sia impostato "
+"l'importo manuale."
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__batch
@@ -510,6 +554,7 @@ msgstr "Benchmark"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_benchmark_line
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_benchmark_line
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_benchmark_line_list
 msgid "Benchmark Lines"
 msgstr "Righe di benchmark"
@@ -622,8 +667,8 @@ msgid ""
 "Companies of the runs: the record rule shows the benchmark only to users who"
 " see all of them."
 msgstr ""
-"Aziende delle esecuzioni: la regola di record mostra il benchmark solo agli "
-"utenti che le vedono tutte."
+"Aziende delle elaborazioni: la regola di record mostra il benchmark solo "
+"agli utenti che le vedono tutte."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__company_id
@@ -667,14 +712,14 @@ msgid "Compute Burdens"
 msgstr "Calcola gli oneri"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
-
-#. module: cmc_abc
-#: model:ir.model,name:cmc_abc.model_cmc_cost_driver
-msgid "Cost Driver (allocation base)"
-msgstr "Driver di costo (base di allocazione)"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__cost_element_id
@@ -698,7 +743,6 @@ msgid "Cost Level"
 msgstr "Livello di costo"
 
 #. module: cmc_abc
-#: model:ir.model,name:cmc_abc.model_cmc_cost_object
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__cost_object_id
 msgid "Cost Object"
@@ -781,6 +825,12 @@ msgid ""
 msgstr ""
 "Costo dei centri risorsa che nessuna risorsa o tracciamento diretto ha "
 "raccolto (rendicontato, mai addebitato):"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "Cost on objects"
+msgstr "Costo sugli oggetti"
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_performance_graph
@@ -968,7 +1018,6 @@ msgid "Direct trace to object"
 msgstr "Tracciamento diretto sull'oggetto"
 
 #. module: cmc_abc
-#: model:ir.model.fields,field_description:cmc_abc.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__display_name
@@ -985,9 +1034,6 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__display_name
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__display_name
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__display_name
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_measure_quantity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1040,10 +1086,20 @@ msgid "Duration"
 msgstr "Durata"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_benchmark_form
+msgid ""
+"Each run's unit cost is based on the practical capacity entered in that run:\n"
+"                        compare runs only when their capacities are on the same basis."
+msgstr ""
+"Il costo unitario di ogni elaborazione si basa sulla capacità pratica inserita in quell'elaborazione:\n"
+"                        confrontare le elaborazioni solo quando le capacità sono sulla stessa base."
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc.py:0
 msgid "Edges can only be prefilled on a draft run."
-msgstr "Gli archi possono essere precompilati solo su un'esecuzione in bozza."
+msgstr ""
+"Gli archi possono essere precompilati solo su un'elaborazione in bozza."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__efficiency_value_id
@@ -1080,7 +1136,7 @@ msgstr "Struttura"
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_performance__month
 msgid "First day of the month of the run."
-msgstr "Primo giorno del mese dell'esecuzione."
+msgstr "Primo giorno del mese dell'elaborazione."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__fixed_amount
@@ -1175,7 +1231,6 @@ msgid "Hierarchy level this driver measures."
 msgstr "Livello gerarchico misurato da questo driver."
 
 #. module: cmc_abc
-#: model:ir.model.fields,field_description:cmc_abc.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__id
@@ -1192,9 +1247,6 @@ msgstr "Livello gerarchico misurato da questo driver."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__id
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__id
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__id
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_measure_quantity__id
 msgid "ID"
 msgstr "ID"
 
@@ -1206,7 +1258,7 @@ msgstr "Onere della capacità inutilizzata"
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__idle_burden_rate
 msgid "Idle Burden Rate"
-msgstr "Tariffa dell'onere della capacità inutilizzata"
+msgstr "Percentuale dell'onere della capacità inutilizzata"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_initiative
@@ -1257,10 +1309,12 @@ msgstr "È il migliore"
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity__is_sustaining
 msgid ""
 "Its cost goes to the business-sustaining object, never to products or "
-"customers."
+"customers. Follows the cost level (Facility) by default; you can change it "
+"by hand."
 msgstr ""
 "Il suo costo va all'oggetto di sostegno all'azienda, mai a prodotti o "
-"clienti."
+"clienti. Di norma segue il livello di costo (Struttura); si può cambiare a "
+"mano."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__write_uid
@@ -1317,14 +1371,14 @@ msgstr ""
 "sostegno all'azienda (una vista: il costo ABC non cambia)."
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__manual_saving
+msgid "Manual amount"
+msgstr "Importo manuale"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__measure_id
 msgid "Measure"
 msgstr "Misura"
-
-#. module: cmc_abc
-#: model:ir.model,name:cmc_abc.model_cmc_measure_quantity
-msgid "Measure Quantity"
-msgstr "Quantità misurata"
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_resource_line__quantity
@@ -1362,9 +1416,21 @@ msgid "Network Edges"
 msgstr "Archi della rete"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "No data in this period"
+msgstr "Nessun dato nel periodo"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__node_type
 msgid "Node Type"
 msgstr "Tipo di nodo"
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__benefit_status__not_assessable
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search
+msgid "Not assessable"
+msgstr "Non valutabile"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__benefit_status__not_realized
@@ -1377,9 +1443,13 @@ msgid "Object Cost"
 msgstr "Costo dell'oggetto"
 
 #. module: cmc_abc
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__object_type
-msgid "Object Type"
-msgstr "Tipo di oggetto"
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abm_initiative__manual_saving
+msgid ""
+"Off: the expected saving follows the baseline cost x the expected reduction."
+" On: the amount you type is kept."
+msgstr ""
+"Disattivo: il risparmio atteso segue il costo di partenza x la riduzione "
+"attesa. Attivo: si mantiene l'importo digitato."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__one_time_cost
@@ -1390,12 +1460,12 @@ msgstr "Costo una tantum"
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "Only computed runs can be benchmarked."
-msgstr "Si possono confrontare solo le esecuzioni calcolate."
+msgstr "Si possono confrontare solo le elaborazioni calcolate."
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_object__object_type__order
 msgid "Order"
-msgstr "Ordina"
+msgstr "Ordine"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__output_measure_id
@@ -1483,6 +1553,17 @@ msgid "Partially realized"
 msgstr "Parzialmente realizzato"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc.py:0
+msgid "Passed on to other objects"
+msgstr "Trasferito ad altri oggetti"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form
+msgid "Payback"
+msgstr "Payback"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__payback_months
 msgid "Payback Months"
 msgstr "Mesi di recupero"
@@ -1511,7 +1592,7 @@ msgstr "Percentuale (indagine)"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__performance_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 msgid "Performance"
-msgstr "Rendimento"
+msgstr "Performance"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__measure_line_ids
@@ -1607,7 +1688,6 @@ msgid "Project type"
 msgstr "Tipo di progetto"
 
 #. module: cmc_abc
-#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_quadrant
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_quadrant_list
 msgid "Quadrant"
 msgstr "Quadrante"
@@ -1704,7 +1784,16 @@ msgstr "Ridurre"
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__resource_action__remove
 msgid "Remove"
-msgstr "Rimuovi"
+msgstr "Rimuovere"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
+msgid ""
+"Required with the Approved rates basis: it is the output the approved rates "
+"are applied to."
+msgstr ""
+"Obbligatoria con la base Tariffe approvate: è l'output a cui si applicano le"
+" tariffe approvate."
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
@@ -1718,6 +1807,8 @@ msgstr ""
 "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_rate_holder.py:0
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__resource_id
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_form
 msgid "Resource"
@@ -1803,7 +1894,7 @@ msgstr "Risultati"
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__review_run_id
 msgid "Review Run"
-msgstr "Esecuzione di verifica"
+msgstr "Elaborazione di verifica"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__role
@@ -1830,21 +1921,21 @@ msgstr "Elaborazione"
 msgid ""
 "Run that repeats the model after the improvement, to verify the benefit."
 msgstr ""
-"Esecuzione che ripete il modello dopo il miglioramento, per verificare il "
+"Elaborazione che ripete il modello dopo il miglioramento, per verificare il "
 "beneficio."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__run_ids
 msgid "Runs"
-msgstr "Esecuzioni"
+msgstr "Elaborazioni"
 
 #. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc.py:0
 msgid "Set the period of the run to prefill its edges from the measure facts."
 msgstr ""
-"Impostare il periodo dell'esecuzione per precompilare i suoi archi dai fatti"
-" di misura."
+"Impostare il periodo dell'elaborazione per precompilare i suoi archi dai "
+"fatti di misura."
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_result__unallocated
@@ -1868,7 +1959,7 @@ msgstr ""
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__project_type__share
 msgid "Share"
-msgstr "Condividi"
+msgstr "Condividere"
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_resource_line__percent
@@ -1977,9 +2068,15 @@ msgid "Sustaining Object"
 msgstr "Oggetto di sostegno all'azienda"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "Sustaining cost"
+msgstr "Costo di sostegno all'azienda"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__target
 msgid "Target"
-msgstr "Obiettivi"
+msgstr "Obiettivo"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__target_activity_id
@@ -1999,7 +2096,7 @@ msgstr "Obiettivo della misura per periodo."
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__node_type__task
 msgid "Task"
-msgstr "Lavoro"
+msgstr "Compito"
 
 #. module: cmc_abc
 #. odoo-python
@@ -2037,9 +2134,29 @@ msgstr "La misura dei difetti deve essere una misura statistica."
 
 #. module: cmc_abc
 #. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_engine.py:0
+msgid ""
+"The edges of these activities use a driver other than the driver of the "
+"activity: %s"
+msgstr ""
+"Gli archi di queste attività usano un driver diverso dal driver "
+"dell'attività: %s"
+
+#. module: cmc_abc
+#. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "The review run must differ from the baseline run."
-msgstr "L'esecuzione di verifica deve essere diversa da quella di base."
+msgstr "L'elaborazione di verifica deve essere diversa da quella di base."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_engine.py:0
+msgid ""
+"The traditional comparison was skipped: the volume driver %s has no facts in"
+" the period."
+msgstr ""
+"Il confronto tradizionale è stato saltato: il driver di volume %s non ha "
+"fatti nel periodo."
 
 #. module: cmc_abc
 #. odoo-python
@@ -2049,9 +2166,9 @@ msgid ""
 " enter them in Cost Base > Driver Quantities, then prefill again. The "
 "current edges are unchanged."
 msgstr ""
-"Non ci sono quantità driver delle attività per il periodo di questa "
-"elaborazione: inseriscile in Base di costo > Quantità driver, poi precompila"
-" di nuovo. Gli archi attuali non sono modificati."
+"Non ci sono quantità dei driver delle attività per il periodo di questa "
+"elaborazione: inseriscile in Base di costo > Quantità dei driver, poi "
+"precompila di nuovo. Gli archi attuali non sono modificati."
 
 #. module: cmc_abc
 #. odoo-python
@@ -2060,8 +2177,18 @@ msgid ""
 "These runs are read by other documents: %(names)s. Delete or change them "
 "first."
 msgstr ""
-"Queste esecuzioni sono lette da altri documenti: %(names)s. Eliminarle o "
+"Queste elaborazioni sono lette da altri documenti: %(names)s. Eliminarle o "
 "modificarle prima."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abm.py:0
+msgid ""
+"These runs rate their activities on used quantity, the others on practical "
+"capacity: unit costs are not comparable: %s"
+msgstr ""
+"Queste elaborazioni valorizzano le attività sulla quantità utilizzata, le "
+"altre sulla capacità pratica: i costi unitari non sono confrontabili: %s"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__target_activity_id
@@ -2229,6 +2356,8 @@ msgid "Unused Cost"
 msgstr "Costo inutilizzato"
 
 #. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_flow__stage__unused
 msgid "Unused capacity"
 msgstr "Capacità inutilizzata"
@@ -2254,11 +2383,6 @@ msgstr "Classe di valore aggiunto"
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_value_added
 msgid "Value-Added Roll-up"
 msgstr "Aggregazione del valore aggiunto"
-
-#. module: cmc_abc
-#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_quadrant
-msgid "Value-Added x Efficiency Quadrant"
-msgstr "Quadrante valore aggiunto x efficienza"
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search
@@ -2290,6 +2414,20 @@ msgstr "Driver di volume"
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_run__traditional_basis__volume
 msgid "Volume driver"
 msgstr "Driver di volume"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__warning
+msgid "Warning"
+msgstr "Avviso"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__compute_warning
+msgid ""
+"Warnings of the last Compute: costs or edges the model could not treat as "
+"the data suggests."
+msgstr ""
+"Avvisi dell'ultimo Calcola: costi o archi che il modello non ha potuto "
+"trattare come indicano i dati."
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_pivot
@@ -2328,6 +2466,25 @@ msgid "Whole cost pool of the activity, as frozen when the run was computed."
 msgstr "Intero pool di costo dell'attività, congelato al momento del calcolo."
 
 #. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abm_benchmark__warning
+msgid "Why the unit costs of the compared runs may not be comparable."
+msgstr ""
+"Perché i costi unitari delle elaborazioni confrontate potrebbero non essere "
+"confrontabili."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_rate_holder.py:0
+msgid "cmc.abc.resource"
+msgstr ""
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_cockpit.py:0
+msgid "from ABC"
+msgstr "da ABC"
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total 100%"
@@ -2338,13 +2495,3 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
-
-#. module: cmc_abc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_abc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__draft
-msgid "Draft"
-msgstr "Bozza"

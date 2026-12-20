@@ -7,7 +7,8 @@ CONTRACT (binding for the developer; tests are read-only)
 - ``cmc.evm.curve.series``: ``_auto = False`` SQL view over ``cmc.evm.curve`` (read-only: no create/write).
   Fields: ``run_id`` M2o ``cmc.evm.run``, ``project_id`` M2o ``project.project``, ``month`` Date (= curve
   ``date``), ``series`` Selection ``pv`` "Planned Value (PV)" / ``ev`` "Earned Value (EV)" / ``ac`` "Actual
-  Cost (AC)", ``value`` Monetary (or Float) = the CUMULATIVE figure, ``aggregator = "max"``, ``currency_id``,
+  Cost (AC)", ``value`` Monetary (or Float) = the CUMULATIVE figure, ``aggregator = "sum"`` (C6 / M67: the
+  portfolio curve under the "latest report" filter, one run per job), ``currency_id``,
   ``company_id``. One row per curve month x series; FORECAST months (``is_forecast``) repeat the status-month EV/AC next to the ``pv``
   row (flat after the status month, it never drops to 0). Values = ``pv_cumulative`` /
   ``ev_cumulative`` / ``ac_cumulative`` of the curve row.
@@ -21,7 +22,7 @@ CONTRACT (binding for the developer; tests are read-only)
   ``[('company_id', 'parent_of', company_ids)]``: a company-B user sees no row of company A.
 
 Fixture: ``evm_common`` (three monthly status reports Jan/Feb/Mar 2026 on the Jan..Jun baseline).
-March run cumulative: PV 2625 / 12950 / 20650 / 30275 / 32200 / 32200, EV 2625 / 9870 / 16800,
+March run cumulative (C6 / M64: PV by days): PV 2758.47 / 12517.41 / 20563.48 / 30243.44 / 32200 / 32200, EV 2625 / 9870 / 16800,
 AC 3000 / 11000 / 17000; Apr..Jun forecast.
 """
 
@@ -92,8 +93,8 @@ class TestFx012CurveSeries(EvmCase):
         self.assertEqual(fields_["currency_id"].comodel_name, "res.currency")
         self.assertEqual(fields_["month"].type, "date")
         self.assertIn(fields_["value"].type, ("monetary", "float"))
-        # a cumulative figure is never summed across rows (months of several runs)
-        self.assertEqual(fields_["value"].aggregator, "max")
+        # C6 / M67 (changed on purpose): summed across jobs (portfolio), one run per job under the default filter
+        self.assertEqual(fields_["value"].aggregator, "sum")
         selection = dict(fields_["series"]._description_selection(self.env))
         self.assertEqual(selection, {"pv": "Planned Value (PV)", "ev": "Earned Value (EV)", "ac": "Actual Cost (AC)"})
 
@@ -101,16 +102,16 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_three_series_up_to_status_month(self):
         # FX-012 AC: the March report shows PV, EV and AC cumulative, each non-decreasing, Jan..Mar
-        _jan, _feb, mar = self._history(self._baseline())
+        _jan, _feb, mar = self._history(self._baseline(risks=False))
         rows = self._series_of(mar).filtered(lambda r: r.month <= MAR)
         self.assertRecordValues(rows, [
-            {"month": JAN, "series": "pv", "value": 2625.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
+            {"month": JAN, "series": "pv", "value": 2758.47, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": JAN, "series": "ev", "value": 2625.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": JAN, "series": "ac", "value": 3000.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
-            {"month": FEB, "series": "pv", "value": 12950.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
+            {"month": FEB, "series": "pv", "value": 12517.41, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": FEB, "series": "ev", "value": 9870.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": FEB, "series": "ac", "value": 11000.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
-            {"month": MAR, "series": "pv", "value": 20650.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
+            {"month": MAR, "series": "pv", "value": 20563.48, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": MAR, "series": "ev", "value": 16800.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
             {"month": MAR, "series": "ac", "value": 17000.0, "run_id": mar.id, "project_id": self.prj.id, "company_id": self.company_a.id},
         ])
@@ -118,10 +119,10 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_forecast_months_hold_status_figures(self):
         # FX-012 (DL 2026-10-11): after the status month EV/AC stay flat at the March figure - never a fall to 0
-        _jan, _feb, mar = self._history(self._baseline())
+        _jan, _feb, mar = self._history(self._baseline(risks=False))
         rows = self._series_of(mar).filtered(lambda r: r.month > MAR)
         self.assertRecordValues(rows, [
-            {"month": APR, "series": "pv", "value": 30275.0},
+            {"month": APR, "series": "pv", "value": 30243.44},
             {"month": APR, "series": "ev", "value": 16800.0},
             {"month": APR, "series": "ac", "value": 17000.0},
             {"month": MAY, "series": "pv", "value": 32200.0},
@@ -134,7 +135,7 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_each_series_is_non_decreasing(self):
         # FX-012 AC: every series of one report is a cumulative line, never a bell
-        _jan, _feb, mar = self._history(self._baseline())
+        _jan, _feb, mar = self._history(self._baseline(risks=False))
         rows = self._series_of(mar)
         for code in ("pv", "ev", "ac"):
             with self.subTest(series=code):
@@ -145,7 +146,7 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_values_mirror_curve_cumulative_columns(self):
         # FX-012: the read model is a pure reshaping of cmc.evm.curve (same figures, one row per month x series)
-        _jan, feb, mar = self._history(self._baseline())
+        _jan, feb, mar = self._history(self._baseline(risks=False))
         for evm_run in (feb, mar):
             expected, last = [], None
             for curve in evm_run.curve_ids.sorted("date"):
@@ -160,7 +161,7 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_series_follow_the_run_lifecycle(self):
         # FX-012: a SQL view, not a copy: resetting a run removes its series rows
-        mar = self._evm(self._baseline(), self.job_mar, MAR_END, {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
+        mar = self._evm(self._baseline(risks=False), self.job_mar, MAR_END, {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
         self.assertTrue(self._series_of(mar))
         mar.action_reset_to_draft()
         self.assertFalse(self._series_of(mar))
@@ -169,7 +170,7 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_is_latest_marks_one_run_per_project(self):
         # FX-012: the default S-curve is the latest computed status report of each job
-        jan, feb, mar = self._history(self._baseline())
+        jan, feb, mar = self._history(self._baseline(risks=False))
         self.assertRecordValues(jan | feb | mar, [{"is_latest": False}, {"is_latest": False}, {"is_latest": True}])
         latest = self.env["cmc.evm.run"].search([("is_latest", "=", True), ("project_id", "=", self.prj.id)])
         self.assertEqual(latest, mar)
@@ -194,7 +195,7 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_action_default_filter_is_latest_run(self):
         # FX-012: several reports of the same job are never summed: the default filter keeps the latest one
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         _jan, _feb, mar = self._history(baseline)
         node = self._default_latest_filter(self._action())
         self.assertIn("is_latest", node.get("domain") or "")
@@ -205,15 +206,17 @@ class TestFx012CurveSeries(EvmCase):
         self.assertEqual(len(rows), 18)  # 6 PV + 6 EV + 6 AC (EV/AC flat after the status month)
 
     def test_fx012_grouped_like_the_graph_never_sums_runs(self):
-        # FX-012: even WITHOUT the default filter, the graph aggregation (max) of three reports keeps the cumulative
-        self._history(self._baseline())
+        # FX-012: under the default "latest report" filter the graph aggregation of three reports keeps the cumulative
+        # C6 / M67 (changed on purpose): the aggregator is "sum", the filter (not max) keeps one run per job
+        self._history(self._baseline(risks=False))
         self.env.flush_all()
         aggregator = self.env[SERIES]._fields["value"].aggregator
         groups = self.env[SERIES]._read_group(
-            [("project_id", "=", self.prj.id), ("month", "=", JAN)], ["series"], ["value:%s" % aggregator],
+            [("run_id.is_latest", "=", True), ("project_id", "=", self.prj.id), ("month", "=", JAN)], ["series"],
+            ["value:%s" % aggregator],
         )
         by_series = dict(groups)
-        self.assertEqual(by_series, {"pv": 2625.0, "ev": 2625.0, "ac": 3000.0})
+        self.assertEqual(by_series, {"pv": 2758.47, "ev": 2625.0, "ac": 3000.0})
 
     def test_fx012_menu_opens_series_action(self):
         # FX-012: the S-curve menu entry opens the three-series chart
@@ -224,10 +227,10 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_cmc_user_reads_the_series(self):
         # FX-012 / AD-115: the controller opens the S-curve with their own user
-        _jan, _feb, mar = self._history(self._baseline())
+        _jan, _feb, mar = self._history(self._baseline(risks=False))
         rows = self._series_of(mar, env=self._env_a(self.user_a))
         self.assertEqual(len(rows), 18)
-        self.assertEqual(rows.mapped("value")[:3], [2625.0, 2625.0, 3000.0])
+        self.assertEqual(rows.mapped("value")[:3], [2758.47, 2625.0, 3000.0])
 
     def test_fx012_series_is_read_only_for_cmc_user(self):
         # FX-012: a report, never an input: a CMC user cannot create rows
@@ -236,14 +239,14 @@ class TestFx012CurveSeries(EvmCase):
 
     def test_fx012_no_cmc_group_no_access(self):
         # FX-012 / AD-115: without a CMC group the S-curve is not readable
-        self._history(self._baseline())
+        self._history(self._baseline(risks=False))
         self.env.flush_all()
         with self.assertRaises(AccessError):
             self._env_a(self.outsider)[SERIES].search([])
 
     def test_fx012_other_company_user_sees_nothing(self):
         # FX-012 / AD-115: a CMC user of company B sees none of company A's S-curve rows
-        _jan, _feb, mar = self._history(self._baseline())
+        _jan, _feb, mar = self._history(self._baseline(risks=False))
         self.env.flush_all()
         env_b = self.env(user=self.user_b, context=dict(self.env.context, allowed_company_ids=self.company_b.ids))
         self.assertFalse(env_b[SERIES].search([("run_id", "=", mar.id)]))

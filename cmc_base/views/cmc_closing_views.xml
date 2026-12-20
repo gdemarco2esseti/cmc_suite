@@ -44,6 +44,7 @@
                         <group>
                             <field name="date_from" readonly="state == 'done'"/>
                             <field name="date_to" readonly="state == 'done'"/>
+                            <field name="fv_split_computed" readonly="1"/>
                         </group>
                     </group>
                     <field name="step_ids" readonly="state == 'done'"
@@ -58,7 +59,10 @@
                             <field name="center_id"/>
                             <field name="center_type"/>
                             <field name="cost_initial" sum="Initial"/>
+                            <field name="cost_initial_variable" sum="Initial Variable" optional="show"/>
                             <field name="cost_received" sum="Received"/>
+                            <field name="cost_received_variable" sum="Received Variable" optional="show"/>
+                            <field name="cost_received_fixed" sum="Received Fixed" optional="show"/>
                             <field name="cost_distributed" sum="Distributed"/>
                             <field name="cost_residual" sum="Residual"
                                    decoration-danger="cost_residual != 0 and center_type != 'final'"/>
@@ -85,5 +89,5 @@
               name="Closing Runs"
               parent="menu_cmc_sec_base"
               action="action_cmc_closing_run"
-              sequence="40"/>
+              sequence="60"/>
 </odoo>

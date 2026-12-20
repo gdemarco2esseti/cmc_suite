@@ -40,6 +40,10 @@ class CmcJointRun(models.Model):
     )
     _cmc_result_fields = ("result_ids",)
 
+    _dates_ok = models.Constraint(
+        "CHECK(date_from IS NULL OR date_to IS NULL OR date_to >= date_from)",
+        "End date must be on/after start date.",
+    )
     _joint_cost_non_negative = models.Constraint(
         "CHECK(joint_cost >= 0)",
         "The joint cost pool cannot be negative.",
@@ -47,14 +51,17 @@ class CmcJointRun(models.Model):
 
     def _cmc_compute(self):
         """By-products are recognised at their NRV, which reduces the joint cost
-        pool; the net pool is then allocated to the main joint products by the
-        chosen method, conserved to the cent."""
+        pool (a negative NRV is a disposal cost that increases it, M77); the net
+        pool is then allocated to the main joint products by the chosen method,
+        conserved to the cent."""
         self.ensure_one()
         rounding = self.company_id.currency_id.rounding
         mains = self.line_ids.filtered(lambda l: not l.is_byproduct)
         byproducts = self.line_ids.filtered(lambda l: l.is_byproduct)
+        # M77: unclamped, so that a negative NRV loads the pool of the main products and
+        # the by-product row carries it: the sum of the allocated costs stays the joint cost
         byproduct_nrv = {
-            line: max(line.quantity * line.unit_sales_value - line.separable_cost, 0.0)
+            line: line.quantity * line.unit_sales_value - line.separable_cost
             for line in byproducts
         }
         net_joint = self.joint_cost - sum(byproduct_nrv.values())
@@ -78,7 +85,8 @@ class CmcJointRun(models.Model):
         for line in byproducts:
             vals.append(self._result_vals(
                 line, byproduct_nrv[line], rounding, True))
-        self.env["cmc.joint.result"].create(vals)
+        # why sudo: the results are the engine's; the CMC user has read access only (M74)
+        self.env["cmc.joint.result"].sudo().create(vals)
 
     def _allocate(self, net_joint, mains, rounding):
         """Return {line: allocated_joint_cost}, summing exactly to net_joint."""
@@ -148,10 +156,10 @@ class CmcJointRun(models.Model):
         if offenders:
             raise UserError(self.env._(
                 "Constant-margin allocation would assign a negative joint cost to "
-                "%(products)s: the total cost (joint pool %(pool)s plus separable "
-                "costs %(separable)s) exceeds the total sales value "
-                "%(sales)s. Use the Net Realizable Value or Sales Value at "
-                "Split-off method instead.",
+                "%(products)s: its separable cost is too high against its sales value "
+                "net of the average margin (joint pool %(pool)s, total separable cost "
+                "%(separable)s, total sales value %(sales)s). Use the Net Realizable "
+                "Value or Sales Value at Split-off method instead.",
                 products=", ".join(offenders),
                 pool=net_joint, separable=total_sep, sales=total_sales,
             ))

@@ -32,9 +32,13 @@
                             invisible="state != 'done'"/>
                     <button name="action_cmc_direct_costing_segment" string="Direct costing by segment" type="object"
                             invisible="state != 'done'"/>
+                    <button name="action_cmc_open_whale" string="Whale curve" type="object" invisible="state != 'done'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'done' or abc_coverage_pct &gt;= 100">
+                        ABC covers only <field name="abc_coverage_pct" class="oe_inline"/>% of the period.
+                    </div>
                     <h1><field name="name" readonly="state == 'done'"/></h1>
                     <group>
                         <group string="Span and sources">
@@ -74,6 +78,17 @@
                             <field name="whale_unrealized"/>
                             <field name="quadrant_margin_threshold"/>
                             <field name="quadrant_cost_threshold"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'done'">
+                        <group string="Revenue reconciliation">
+                            <field name="reconciliation_gl_revenue"/>
+                            <field name="reconciliation_difference"/>
+                            <field name="abc_coverage_pct"/>
+                        </group>
+                        <group string="What-if">
+                            <field name="whatif_surcharge"/>
+                            <field name="whatif_min_order_amount"/>
                         </group>
                     </group>
                     <notebook>

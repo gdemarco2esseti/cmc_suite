@@ -9,6 +9,8 @@
                 <field name="receiver_id"/>
                 <field name="driver_id"/>
                 <field name="quantity"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -28,6 +30,8 @@
                         <group>
                             <field name="driver_id"/>
                             <field name="quantity"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>

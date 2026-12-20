@@ -59,7 +59,7 @@
                     <group string="Quantity schedule">
                         <group string="Units to account for">
                             <field name="beginning_units" readonly="state == 'done'"/>
-                            <field name="units_started" readonly="state == 'done'"/>
+                            <field name="units_started" readonly="state == 'done' or previous_dept_run_id"/>
                         </group>
                         <group string="Units accounted for">
                             <field name="units_completed" readonly="state == 'done'"/>

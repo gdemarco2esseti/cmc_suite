@@ -31,6 +31,9 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not fv_split_warning">
+                        <field name="fv_split_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -67,6 +70,15 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Cost Pools" name="pools" invisible="base == 'single'">
+                            <field name="pool_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="center_id"/>
+                                    <field name="driver_id"/>
+                                    <field name="share"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Results" name="results">
                             <field name="result_ids" readonly="1">
                                 <list create="false" edit="false">
@@ -82,7 +94,8 @@
                                     <field name="cost_complessivo" sum="Total" optional="show"/>
                                     <field name="cost_figurativo" sum="Figurative" optional="hide"/>
                                     <field name="cost_economico_tecnico" sum="Economic-Technical"/>
-                                    <field name="std_price_delta" optional="hide"/>
+                                    <field name="std_price_delta_not_computable" column_invisible="1"/>
+                                    <field name="std_price_delta" optional="hide" invisible="std_price_delta_not_computable"/>
                                     <field name="unit_cost_primo" column_invisible="not parent.produced_measure_id" optional="hide"/>
                                     <field name="unit_cost_industriale" column_invisible="not parent.produced_measure_id" optional="hide"/>
                                     <field name="unit_cost_variable" column_invisible="not parent.produced_measure_id"/>
@@ -129,7 +142,10 @@
                             <field name="cost_comm_admin"/>
                             <field name="cost_figurativo"/>
                             <field name="standard_price_ref"/>
-                            <field name="std_price_delta"/>
+                            <field name="std_price_delta_not_computable" invisible="1"/>
+                            <field name="std_price_delta" invisible="std_price_delta_not_computable"/>
+                            <label for="std_price_delta" invisible="not std_price_delta_not_computable"/>
+                            <div class="text-muted" invisible="not std_price_delta_not_computable">n.c.</div>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
@@ -168,6 +184,7 @@
                     <field name="quota_ids">
                         <list string="Indirect quotas by center" create="false" edit="false">
                             <field name="center_id"/>
+                            <field name="driver_id" optional="show"/>
                             <field name="coefficient"/>
                             <field name="driver_qty"/>
                             <field name="amount" sum="Total"/>
@@ -209,7 +226,7 @@
     <menuitem id="menu_cmc_sec_full"
               name="Full Costing"
               parent="cmc_base.menu_cmc_operations"
-              sequence="30"/>
+              sequence="10"/>
     <menuitem id="menu_cmc_costing_run"
               name="Costing Runs"
               parent="menu_cmc_sec_full"

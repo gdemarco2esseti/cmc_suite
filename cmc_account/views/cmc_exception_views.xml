@@ -32,11 +32,6 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('view_cmc_unclassified_list')}),
             (0, 0, {'sequence': 2, 'view_mode': 'form', 'view_id': ref('cmc_base.view_cmc_cost_entry_form')})]"/>
-        <!-- Every COST line without a behavior, whatever produced it: journal
-             items, timesheets and manufacturing consumption all land here.
-             Revenue (amount > 0) never has a cost behavior and must not clog
-             the queue. -->
-        <field name="domain">[('cmc_behavior', '=', False), ('amount', '&lt;', 0), ('cmc_excluded', '=', False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No unclassified cost lines</p>
             <p>Lines posted from documents without a behavior classification.
@@ -45,16 +40,13 @@
     </record>
 
     <record id="action_cmc_reapply_rules" model="ir.actions.server">
-        <field name="name">Re-apply Classification Rules</field>
+        <field name="name">Fill Unclassified Values from Rules</field>
         <field name="model_id" ref="analytic.model_account_analytic_line"/>
         <field name="binding_model_id" ref="analytic.model_account_analytic_line"/>
         <field name="binding_view_types">list,form</field>
         <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
         <field name="state">code</field>
         <field name="code">records._cmc_auto_classify()</field>
+        <field name="help">Fills only the classification values that are still EMPTY on the selected lines, using the rules. It does NOT correct existing classifications: values already set and manual classifications are never overwritten. To redo a line from scratch, use "Restore automatic classification" on the line.</field>
     </record>
-
-    <menuitem id="menu_cmc_unclassified" name="Unclassified Cost Lines"
-              parent="cmc_base.menu_cmc_sec_analysis"
-              action="action_cmc_unclassified_lines" sequence="7"/>
 </odoo>

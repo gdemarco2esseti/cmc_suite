@@ -13,7 +13,8 @@ CONTRACT (``cmc.capacity.analysis``)
 - Existing fixed-cost figures (fixed_cost, coefficient, imputed, unused, utilisation) are unchanged.
 
 Hand-computed (register example): CF 18000 + CV 12000 = 30000; capacities 12000 / 11400 / 10600 / 10300 /
-10000 -> coefficients 2.50 / 2.63 / 2.83 / 2.91 / 3.00. Practical from 12000 with 5% downtime = 11400.
+10000; v = 12000 / 10000 = 1.20 -> coefficients 2.7000 / 2.7789 / 2.8981 / 2.9476 / 3.0000
+(was 2.50 / 2.63 / 2.83 / 2.91 / 3.00 = 30000 / level, wrong per FS-0207). Practical from 12000 with 5% downtime = 11400.
 """
 
 from datetime import date
@@ -53,14 +54,17 @@ class TestCapacityLevels(TransactionCase):
         return self.CA.create(vals)
 
     def test_five_level_coefficients(self):
-        # CAP-01: coeff per level = (CF + CV) / capacity
+        """CAP-01 / FS-0207 AC-06 [cinquini r.6882-6891]: coeff per level = CF / capacity + v (v on actual).
+
+        Rewritten (Fase 1 E6): it pinned (CF + CV) / capacity, i.e. 2.50 at theoretical instead of
+        18.000 / 12.000 + 12.000 / 10.000 = 2.70."""
         ca = self._analysis()
         self.assertAlmostEqual(ca.total_cost, 30000.0)
-        self.assertAlmostEqual(ca.coefficient_theoretical, 2.50, places=2)
-        self.assertAlmostEqual(ca.coefficient_practical, 2.63, places=2)
-        self.assertAlmostEqual(ca.coefficient_normal, 2.83, places=2)
-        self.assertAlmostEqual(ca.coefficient_budget, 2.91, places=2)
-        self.assertAlmostEqual(ca.coefficient_actual, 3.00, places=2)
+        self.assertAlmostEqual(ca.coefficient_theoretical, 2.7000, places=4)
+        self.assertAlmostEqual(ca.coefficient_practical, 2.7789, places=4)
+        self.assertAlmostEqual(ca.coefficient_normal, 2.8981, places=4)
+        self.assertAlmostEqual(ca.coefficient_budget, 2.9476, places=4)
+        self.assertAlmostEqual(ca.coefficient_actual, 3.0000, places=4)
 
     def test_fixed_cost_figures_unchanged(self):
         # CAP-01 must not alter the existing fixed-cost / unused-capacity figures
@@ -79,7 +83,9 @@ class TestCapacityLevels(TransactionCase):
         ca = self._analysis(capacity_practical=0.0, downtime_rate=5.0)
         ca.action_estimate_practical()
         self.assertAlmostEqual(ca.capacity_practical, 11400.0)
-        self.assertAlmostEqual(ca.coefficient_practical, 2.63, places=2)
+        # E6 / FS-0207 AC-06: CF / practical + v = 18000 / 11400 + 12000 / 10000
+        # (was (CF+CV)/practical = 2.63, the formula the gap analysis flagged).
+        self.assertAlmostEqual(ca.coefficient_practical, 2.7789, places=4)
 
     def test_total_cost_follows_variable_lines(self):
         # CAP-01: CF + CV stays in sync when a variable line is booked later

@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.cmc_utils import month_end
 
@@ -55,7 +56,10 @@ class CmcJobRate(models.Model):
 
     def action_cmc_load_center_cost(self):
         for (company, month), rates in self.grouped(lambda rate: (rate.company_id, rate.date)).items():
-            costs = rates.center_id._cmc_cost_groups(month, month_end(month), company=company)
+            # why gross: the transfer legs would make the rate depend on the transfer that reads it (AD-137, V12)
+            costs = rates.center_id._cmc_cost_groups(
+                month, month_end(month), company=company, extra_domain=~Domain(self.env["account.analytic.line"]._cmc_labour_transfer_domain()),
+            )
             for rate in rates:
                 rate.special_cost = costs.get(rate.center_id.id, 0.0)
         return True

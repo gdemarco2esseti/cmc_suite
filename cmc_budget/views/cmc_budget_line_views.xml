@@ -64,4 +64,15 @@
             <p>Plan costs and revenues by month, cost center and cost element on a budget version.</p>
         </field>
     </record>
+
+    <record id="view_cmc_cost_element_list_budget" model="ir.ui.view">
+        <field name="name">cmc.cost.element.list.budget</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_element_list"/>
+        <field name="arch" type="xml">
+            <field name="cmc_commitment" position="after">
+                <field name="cmc_cash_excluded" optional="show"/>
+            </field>
+        </field>
+    </record>
 </odoo>

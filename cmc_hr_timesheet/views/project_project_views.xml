@@ -1,0 +1,12 @@
+<odoo>
+    <record id="project_project_view_form_cmc_hr_timesheet" model="ir.ui.view">
+        <field name="name">project.project.form.cmc.hr.timesheet</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <field name="account_id" position="after">
+                <field name="cmc_timesheet_usage" groups="cmc_base.group_cmc_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>

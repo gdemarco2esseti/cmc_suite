@@ -1,0 +1,17 @@
+<odoo>
+    <record id="res_config_settings_view_form_cmc_hr_timesheet" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cmc.hr.timesheet</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_timesheet.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_timesheet']" position="inside">
+                <block title="Management Control" name="cmc_labour_setting_container">
+                    <setting id="cmc_labour_rate_mode_setting" company_dependent="1"
+                             help="How the labour transfer values the hours: at the cost of the employee or at the approved rate of the center.">
+                        <field name="cmc_labour_rate_mode"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

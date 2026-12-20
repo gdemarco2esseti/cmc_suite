@@ -201,7 +201,8 @@ class ScenarioCase(TransactionCase):
 
     # ---- the test-only evaluator (a producer would register it in its own module) -----
 
-    def _prepare(self, version):
+    def _prepare(self, version, param=None):
+        # C9 / K9: the registry signature is prepare(version, param=None); the test evaluator has no parameter
         self.prepare_calls.append(version.id)
         code_by_driver = {driver.id: code for code, driver in self.drivers.items()}
         facts = version.env["cmc.measure.quantity"].search(

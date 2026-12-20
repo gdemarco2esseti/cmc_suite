@@ -31,17 +31,18 @@ from .common import ProfitCase
 class TestCustomerAnalytics(ProfitCase):
     def test_whale_curve_customers(self):
         # PRF-03: ranked cumulative profit peaks above 100% and ends at the reported profit
+        # M103: profits are pocket based - C1 440, C2 200, C3 -340 -> 440 / 640 / 300
         run = self._run()
-        self.assertRecordValues(
-            self._customer(run, self.c1) | self._customer(run, self.c2) | self._customer(run, self.c3),
-            [
-                {"rank": 1, "cumulative_profit": 500.0, "cumulative_profit_pct": 125.0},
-                {"rank": 2, "cumulative_profit": 700.0, "cumulative_profit_pct": 175.0},
-                {"rank": 3, "cumulative_profit": 400.0, "cumulative_profit_pct": 100.0},
-            ],
-        )
+        rows = self._customer(run, self.c1) | self._customer(run, self.c2) | self._customer(run, self.c3)
+        self.assertRecordValues(rows, [
+            {"rank": 1, "cumulative_profit": 440.0},
+            {"rank": 2, "cumulative_profit": 640.0},
+            {"rank": 3, "cumulative_profit": 300.0},
+        ])
+        for row, pct in zip(rows, (440.0 / 3, 640.0 / 3, 100.0)):
+            self.assertAlmostEqual(row.cumulative_profit_pct, pct, places=2)
         self.assertEqual(self._customer(run, self.env["res.partner"]).rank, 0)
-        self.assertRecordValues(run, [{"whale_total": 400.0, "whale_peak": 700.0, "whale_unrealized": 300.0}])
+        self.assertRecordValues(run, [{"whale_total": 300.0, "whale_peak": 640.0, "whale_unrealized": 340.0}])
 
     def test_whale_curve_products(self):
         # PRF-03: the same curve on products (product margin)
@@ -52,14 +53,15 @@ class TestCustomerAnalytics(ProfitCase):
         ])
 
     def test_quadrant_net_margin_vs_cost_to_serve(self):
-        # PRF-03 (Kaplan Ch10 2x2): thresholds 1600/3300 margin and 1000/3300 cost-to-serve
+        # PRF-03 (Kaplan Ch10 2x2) + M103: pocket-based M2 (790 / 500 / 210) over the invoice revenue:
+        # thresholds 1500/3300 margin and 1000/3300 cost-to-serve; C3 drops to "aggressive"
         run = self._run()
-        self.assertAlmostEqual(run.quadrant_margin_threshold, 1600.0 / 3300.0 * 100, places=2)
+        self.assertAlmostEqual(run.quadrant_margin_threshold, 1500.0 / 3300.0 * 100, places=2)
         self.assertAlmostEqual(run.quadrant_cost_threshold, 1000.0 / 3300.0 * 100, places=2)
         c1, c2, c3 = self._customer(run, self.c1), self._customer(run, self.c2), self._customer(run, self.c3)
-        self.assertAlmostEqual(c1.net_margin_pct, 850.0 / 1800.0 * 100, places=2)
+        self.assertAlmostEqual(c1.net_margin_pct, 790.0 / 1800.0 * 100, places=2)
         self.assertAlmostEqual(c3.cost_to_serve_pct, 100.0, places=2)
-        self.assertEqual((c1.quadrant, c2.quadrant, c3.quadrant), ("bargain", "passive", "carriage"))
+        self.assertEqual((c1.quadrant, c2.quadrant, c3.quadrant), ("bargain", "passive", "aggressive"))
 
     def test_price_waterfall(self):
         # PRF-04: list -> invoice (on-invoice discount) -> pocket (off-invoice elements)
@@ -86,9 +88,10 @@ class TestCustomerAnalytics(ProfitCase):
         self.assertEqual(
             [self._customer(run, p).order_count for p in (self.c1, self.c2, self.c3)], [1, 1, 1]
         )
-        self.assertEqual(run._cmc_whatif_surcharge(50.0), {self.c1.id: 550.0, self.c2.id: 250.0, self.c3.id: -250.0})
-        self.assertEqual(run._cmc_whatif_surcharge(50.0, min_order_amount=600.0), {self.c1.id: 500.0, self.c2.id: 200.0, self.c3.id: -250.0})
-        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -300.0, msg="a what-if never writes the run")
+        # M103: customer_profit is pocket based (C1 440, C2 200, C3 -340)
+        self.assertEqual(run._cmc_whatif_surcharge(50.0), {self.c1.id: 490.0, self.c2.id: 250.0, self.c3.id: -290.0})
+        self.assertEqual(run._cmc_whatif_surcharge(50.0, min_order_amount=600.0), {self.c1.id: 440.0, self.c2.id: 200.0, self.c3.id: -290.0})
+        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -340.0, msg="a what-if never writes the run")
 
     def test_supplier_tco_ranks_by_cost_not_price(self):
         # PRF-05 (Kaplan Ch11 IC 4.76 vs 3.17): the cheaper price is the dearer supplier

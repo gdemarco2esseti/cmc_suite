@@ -54,6 +54,8 @@ class CmcPlanVersion(models.Model):
     def action_cmc_std_prefill_rates(self, budget_version, basis="practical"):
         self.ensure_one()
         self._cmc_check_editable()
+        if budget_version.version_type not in ("budget", "forecast") or budget_version.state != "done":
+            raise UserError(self.env._("%s is not an approved budget or forecast version.", budget_version.display_name))
         if basis not in ("practical", "normal"):
             raise UserError(self.env._("The capacity basis is Practical or Normal."))
         figures = self._cmc_std_budget_figures(budget_version)
@@ -130,11 +132,8 @@ class CmcPlanVersion(models.Model):
         ]
         # why sudo: published rates are engine rows (the approval carries the run sentinel), whoever approves
         Rate = self.env["cmc.rate"].sudo()
-        holders = Domain.OR(
-            Domain("holder_model", "=", holder_model) & Domain("holder_id", "in", [row["holder"].id for row in rows if row["holder"]._name == holder_model])
-            for holder_model in {row["holder"]._name for row in rows}
-        )
-        Rate.search(Domain("origin_model", "=", self._name) & Domain("origin_id", "=", self.id) & holders).unlink()
+        # every rate of the origin goes first: one left on a holder the version no longer produces would survive
+        Rate.search([("origin_model", "=", self._name), ("origin_id", "=", self.id)]).unlink()
         Rate._cmc_publish(self, rows)
 
     # ---- valuation (FC-09) ----------------------------------------------
@@ -148,6 +147,11 @@ class CmcPlanVersion(models.Model):
         if not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager"):
             raise AccessError(self.env._("Only a Controlling Manager pushes standard costs to the valuation."))
         self._cmc_std_check_approved()
+        if self.std_push_date:
+            raise UserError(self.env._(
+                "%(version)s: prices already pushed on %(date)s. Create a new version to push them again.",
+                version=self.display_name, date=format_date(self.env, self.std_push_date),
+            ))
         if not self.env.context.get("cmc_std_push_confirmed"):
             wizard = self.env["cmc.std.push.wizard"].create({
                 "version_id": self.id,

@@ -43,9 +43,10 @@ class TestCvr(TransactionCase):
         self.assertEqual(a.operating_leverage, 6.0)
 
     def test_leverage_zero_uo(self):
+        # FS-0303 AC-06 / §11 (E10): UO = 2400-2400 = 0 -> LO not defined (empty + indicator), not a fake 0,00
         a = self._cvr(price_unit=10, variable_unit=4, fixed_cost=2400, volume=400)
-        # UO = 2400-2400 = 0 -> leverage 0, no crash
         self.assertEqual(a.operating_leverage, 0.0)
+        self.assertEqual(a.leverage_status, "undefined")
 
     # TS-CVR-002 — multiprodotto: MC medio ponderato + BEP complessivo
     def test_multiproduct(self):

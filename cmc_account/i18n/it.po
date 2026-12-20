@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -159,7 +159,6 @@ msgstr "Calcola"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_coge_reconciliation__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -182,6 +181,25 @@ msgstr "Elemento di costo"
 #: model:ir.model.fields,field_description:cmc_account.field_account_account__cmc_cost_element_id
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_center_cost_report
+msgid "Cost by Center and Roll-up"
+msgstr "Costo per centro e consolidamento"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_coge_reconciliation__excluded_amount
+msgid ""
+"Cost of the excluded analytic lines: their ledger entry is in the general "
+"ledger cost, while the cost is counted elsewhere."
+msgstr ""
+"Costo delle righe analitiche escluse: la loro registrazione è nel costo di "
+"contabilità generale, mentre il costo è conteggiato altrove."
 
 #. module: cmc_account
 #: model_terms:ir.actions.act_window,help:cmc_account.action_cmc_coge_reconciliation
@@ -231,7 +249,9 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_account_account__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_center_cost_report__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__display_name
@@ -240,7 +260,6 @@ msgstr "Nome visualizzato"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_coge_reconciliation__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -250,9 +269,33 @@ msgid "End Date"
 msgstr "Data di fine"
 
 #. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__excluded_amount
+msgid "Excluded (twin lines)"
+msgstr "Escluso (righe gemelle)"
+
+#. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__figurative_amount
 msgid "Figurative Amount"
 msgstr "Importo figurativo"
+
+#. module: cmc_account
+#: model:ir.actions.server,name:cmc_account.action_cmc_reapply_rules
+msgid "Fill Unclassified Values from Rules"
+msgstr "Compila i valori non classificati dalle regole"
+
+#. module: cmc_account
+#: model_terms:ir.actions.server,help:cmc_account.action_cmc_reapply_rules
+msgid ""
+"Fills only the classification values that are still EMPTY on the selected "
+"lines, using the rules. It does NOT correct existing classifications: values"
+" already set and manual classifications are never overwritten. To redo a "
+"line from scratch, use \"Restore automatic classification\" on the line."
+msgstr ""
+"Compila con le regole solo i valori di classificazione ancora VUOTI sulle "
+"righe selezionate. NON corregge le classificazioni esistenti: i valori già "
+"impostati e le classificazioni manuali non vengono mai sovrascritti. Per "
+"rifare una riga da zero, usare \"Ripristina classificazione automatica\" "
+"sulla riga."
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__general_account_id
@@ -265,6 +308,18 @@ msgid "Fixed"
 msgstr "Fisso"
 
 #. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cockpit.py:0
+msgid "GL-CA difference not explained: %s"
+msgstr "Scostamento COGE-COAN non spiegato: %s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cockpit.py:0
+msgid "GL-CA reconciliation"
+msgstr "Riconciliazione COGE/COAN"
+
+#. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__coge_amount
 msgid "General Ledger Cost"
 msgstr "Costo di contabilità generale"
@@ -272,11 +327,18 @@ msgstr "Costo di contabilità generale"
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
 msgid ""
-"General Ledger Cost - (Management Accounting Cost - Figurative + Neutral). "
-"Zero when the two ledgers are fully reconciled."
+"General Ledger Cost - (Management Accounting Cost + Excluded - Figurative + "
+"Neutral). Zero when the two ledgers are fully reconciled."
 msgstr ""
-"Costo di contabilità generale - (Costo di controllo di gestione - Figurativo"
-" + Neutro). Zero quando le due contabilità sono pienamente riconciliate."
+"Costo di contabilità generale - (Costo di controllo di gestione + Escluso - "
+"Figurativo + Neutro). Zero quando le due contabilità sono pienamente "
+"riconciliate."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cockpit.py:0
+msgid "General ledger cost"
+msgstr "Costo COGE"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
@@ -293,7 +355,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_account_account__id
 #: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_account.field_account_move_line__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_center_cost_report__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__id
@@ -347,6 +411,12 @@ msgstr "Costo di controllo di gestione"
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_account_form_cmc
 msgid "Management Control"
 msgstr "Controllo di gestione"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cockpit.py:0
+msgid "Management accounting cost"
+msgstr "Costo COAN"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
@@ -409,6 +479,14 @@ msgid "No unclassified cost lines"
 msgstr "Nessuna riga di costo non classificata"
 
 #. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_line.py:0
+msgid "Only the Controlling users can restore the automatic classification."
+msgstr ""
+"Solo gli utenti del controllo di gestione possono ripristinare la "
+"classificazione automatica."
+
+#. module: cmc_account
 #: model:ir.model.fields,help:cmc_account.field_account_analytic_line__cmc_bridge_source
 msgid ""
 "Operational-bridge profile that classified the line and the fields it filled"
@@ -439,11 +517,6 @@ msgid "Product Category"
 msgstr "Categoria prodotto"
 
 #. module: cmc_account
-#: model:ir.actions.server,name:cmc_account.action_cmc_reapply_rules
-msgid "Re-apply Classification Rules"
-msgstr "Riapplica le regole di classificazione"
-
-#. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
 msgid "Reset to Draft"
 msgstr "Riporta in bozza"
@@ -453,6 +526,11 @@ msgstr "Riporta in bozza"
 msgid "Resetting deletes the computed results. Continue?"
 msgstr ""
 "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_cost_entry_form_account
+msgid "Restore automatic classification"
+msgstr "Ripristina classificazione automatica"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
@@ -493,10 +571,27 @@ msgid "The bridge that classified a line is recorded by the system only."
 msgstr "Il ponte che ha classificato una riga lo registra solo il sistema."
 
 #. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_cost_entry_form_account
+msgid ""
+"The manual classification will be discarded and the rules applied again. "
+"Continue?"
+msgstr ""
+"La classificazione manuale sarà scartata e le regole applicate di nuovo. "
+"Continuare?"
+
+#. module: cmc_account
 #. odoo-python
 #: code:addons/cmc_account/models/cmc_coge_reconciliation.py:0
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_line.py:0
+msgid "The unclassified cost queue is reserved to the Controlling users."
+msgstr ""
+"La coda dei costi non classificati è riservata agli utenti del controllo di "
+"gestione."
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_unclassified_list
@@ -505,19 +600,26 @@ msgstr "Totale"
 
 #. module: cmc_account
 #: model:ir.actions.act_window,name:cmc_account.action_cmc_unclassified_lines
+#: model:ir.actions.server,name:cmc_account.action_cmc_unclassified_queue
 #: model:ir.ui.menu,name:cmc_account.menu_cmc_unclassified
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_unclassified_list
 msgid "Unclassified Cost Lines"
 msgstr "Righe di costo non classificate"
 
 #. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cockpit.py:0
+msgid "Unexplained"
+msgstr "Non spiegato"
+
+#. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
 msgid ""
-"Unexplained = General Ledger Cost - (Management Accounting Cost - Figurative"
-" + Neutral)"
+"Unexplained = General Ledger Cost - (Management Accounting Cost + Excluded -"
+" Figurative + Neutral)"
 msgstr ""
 "Non spiegato = Costo di contabilità generale - (Costo di controllo di "
-"gestione - Figurativo + Neutro)"
+"gestione + Escluso - Figurativo + Neutro)"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__unexplained_amount

@@ -3,6 +3,8 @@ access_cmc_costing_run_user,cmc.costing.run.user,model_cmc_costing_run,cmc_base.
 access_cmc_costing_run_manager,cmc.costing.run.manager,model_cmc_costing_run,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_costing_line_user,cmc.costing.line.user,model_cmc_costing_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_costing_line_manager,cmc.costing.line.manager,model_cmc_costing_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_costing_pool_user,cmc.costing.pool.user,model_cmc_costing_pool,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_costing_pool_manager,cmc.costing.pool.manager,model_cmc_costing_pool,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_costing_result_user,cmc.costing.result.user,model_cmc_costing_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_costing_result_manager,cmc.costing.result.manager,model_cmc_costing_result,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_costing_quota_user,cmc.costing.quota.user,model_cmc_costing_quota,cmc_base.group_cmc_user,1,0,0,0

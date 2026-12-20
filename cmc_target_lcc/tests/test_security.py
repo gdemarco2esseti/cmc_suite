@@ -1,6 +1,8 @@
 """WP-16 / AD-115 - target, kaizen, feature and LCC runs as real CMC users, inside their company; results are
 engine rows. CONTRACT: see common.py (ACL and record rules)."""
 
+from dateutil.relativedelta import relativedelta
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import new_test_user, tagged
 
@@ -41,7 +43,9 @@ class TestSecurity(TlcCase):
         # TGT-01 kaizen: a CMC user tracks the reduction target
         kaizen = self.env["cmc.kaizen.target"].with_user(self.user).create({
             "name": "WP16 kz", "basis": "unit", "product_id": self.k.id, "unit_driver_id": self.units.id,
-            "base_date": self.producer.date_from, "date_from": self.producer.date_from, "date_to": self.producer.date_to,
+            # M127: the base month precedes the tracked months (tracking starts the month after the producer run)
+            "base_date": self.producer.date_from, "date_from": self.producer.date_to + relativedelta(days=1),
+            "date_to": self.producer.date_to + relativedelta(months=1),
             "reduction_pct": 6.0,
         })
         kaizen.action_compute()

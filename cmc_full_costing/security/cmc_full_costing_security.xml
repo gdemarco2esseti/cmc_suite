@@ -22,6 +22,13 @@
             <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]</field>
         </record>
 
+        <record id="cmc_costing_pool_company_rule" model="ir.rule">
+            <field name="name">CMC costing pool: multi-company</field>
+            <field name="model_id" ref="model_cmc_costing_pool"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]</field>
+        </record>
+
         <record id="cmc_costing_result_company_rule" model="ir.rule">
             <field name="name">CMC costing result: multi-company</field>
             <field name="model_id" ref="model_cmc_costing_result"/>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_cost_entry_form_account" model="ir.ui.view">
+        <field name="name">cmc.cost.entry.form.account</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_cmc_restore_auto_classification" type="object"
+                            string="Restore automatic classification"
+                            groups="cmc_base.group_cmc_user"
+                            invisible="not cmc_classified_manually"
+                            confirm="The manual classification will be discarded and the rules applied again. Continue?"/>
+                </header>
+            </xpath>
+            <field name="cmc_directness" position="after">
+                <field name="cmc_classified_manually" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

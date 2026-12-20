@@ -40,7 +40,8 @@ class CmcEvmChangeRequest(models.Model):
                 raise UserError(self.env._("%s is not a draft change request.", cr.name))
             if cr.baseline_id.state != "done":
                 raise UserError(self.env._("%s: approve the baseline before amending it.", cr.name))
-            new = cr._newest_in_lineage().copy()
+            newest = cr._newest_in_lineage()
+            new = newest.copy({"name": self.env._("Rebaseline %(n)s (%(request)s)", n=len(newest._cmc_lineage()), request=cr.name)})
             first = month_start(cr.date)
             self.env["cmc.evm.estimate.line"].create({
                 "version_id": new.id, "name": cr.name, "task_id": cr.task_id.id, "material_cost": cr.cost_impact,
@@ -58,6 +59,7 @@ class CmcEvmChangeRequest(models.Model):
         return version
 
     def action_reject(self):
+        self.env["cmc.plan.version"]._cmc_check_manager()
         if any(cr.state != "draft" for cr in self):
             raise UserError(self.env._("Only a draft change request can be rejected."))
         self.write({"state": "rejected"})

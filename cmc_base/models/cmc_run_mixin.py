@@ -59,7 +59,7 @@ class CmcRunMixin(models.AbstractModel):
             raise UserError(
                 self.env._("Use Compute or Reset to Draft to change the state of a run.")
             )
-        if not set(self._cmc_result_fields + self._cmc_output_fields).isdisjoint(vals) and not self._cmc_state_unlocked():
+        if not set(self._cmc_result_fields + self._cmc_extended("_cmc_output_fields")).isdisjoint(vals) and not self._cmc_state_unlocked():
             raise UserError(self.env._("The results of a run are written by Compute only."))
         if not self._cmc_state_unlocked() and self._cmc_locked_fields(vals):
             # no env.su bypass: the classification gate writes as superuser
@@ -67,6 +67,14 @@ class CmcRunMixin(models.AbstractModel):
         return super().write(vals)
 
     def unlink(self):
+        computed = self.filtered(lambda run: run.state == "done")
+        if computed:
+            raise UserError(
+                self.env._(
+                    "Run %(runs)s is computed. Reset it to draft before deleting it.",
+                    runs=", ".join(computed.mapped("display_name")),
+                )
+            )
         self._cmc_check_no_dependents()
         self._cmc_release_published(rates=True)
         return super().unlink()
@@ -121,7 +129,7 @@ class CmcRunMixin(models.AbstractModel):
 
     def _cmc_reset_values(self):
         """Header outputs of the engine to clear on reset, as write() vals."""
-        return dict.fromkeys(self._cmc_output_fields, False)
+        return dict.fromkeys(self._cmc_extended("_cmc_output_fields"), False)
 
     def _cmc_check_no_dependents(self):
         """Raise UserError when another computed document reads these runs and
@@ -160,12 +168,7 @@ class CmcRunMixin(models.AbstractModel):
         origins._cmc_lock_rows()
         draft = origins.filtered(lambda origin: origin.state != "done")
         if draft:
-            raise UserError(
-                self.env._(
-                    "%(origins)s is not computed: a computed run can only read computed sources.",
-                    origins=", ".join(draft.mapped("display_name")),
-                )
-            )
+            raise UserError(draft._cmc_not_computed_message())
         Usage = self.env["cmc.run.usage"].sudo()
         known = {
             (u.consumer_id, u.origin_model, u.origin_id)
@@ -183,6 +186,13 @@ class CmcRunMixin(models.AbstractModel):
             for origin in origins
             if (run.id, origin._name, origin.id) not in known
         ])
+
+    def _cmc_not_computed_message(self):
+        """Message for draft sources read by a computed run (a version overrides the wording)."""
+        return self.env._(
+            "%(origins)s is not computed: a computed run can only read computed sources.",
+            origins=", ".join(self.mapped("display_name")),
+        )
 
     def _cmc_release_published(self, rates):
         """Drop what these runs registered as consumers (usages) and, when
@@ -202,12 +212,17 @@ class CmcRunMixin(models.AbstractModel):
     def _cmc_state_unlocked(self):
         return self.env.context.get("cmc_run_state") is CMC_RUN_STATE
 
+    def _cmc_extended(self, attr):
+        # why: several modules extend the same tuple on one model (e.g. cmc.plan.version): the union over the
+        # classes of the MRO does not depend on the module load order, a plain override would
+        return tuple(dict.fromkeys(name for cls in type(self).__mro__ for name in vars(cls).get(attr, ())))
+
     def _cmc_set_state(self, state):
         self.with_context(cmc_run_state=CMC_RUN_STATE).write({"state": state})
 
     def _cmc_locked_fields(self, vals):
         """Written stored fields (and input relations) a computed run refuses."""
-        free = {"state", *self._cmc_editable_when_done}
+        free = {"state", *self._cmc_extended("_cmc_editable_when_done")}
         return {
             fname for fname in vals
             if fname not in free

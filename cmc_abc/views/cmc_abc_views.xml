@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Activity tag on cost lines -->
+    <record id="view_account_analytic_line_form_cmc_abc" model="ir.ui.view">
+        <field name="name">account.analytic.line.form.cmc.abc</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_form"/>
+        <field name="arch" type="xml">
+            <field name="date" position="after">
+                <field name="cmc_activity_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_line_list_cmc_abc" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.cmc.abc</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="account_id" position="after">
+                <field name="cmc_activity_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_cost_entry_form_abc" model="ir.ui.view">
+        <field name="name">cmc.cost.entry.form.abc</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_form"/>
+        <field name="arch" type="xml">
+            <field name="cmc_cost_object_ref" position="after">
+                <field name="cmc_activity_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_cost_entry_list_abc" model="ir.ui.view">
+        <field name="name">cmc.cost.entry.list.abc</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_list"/>
+        <field name="arch" type="xml">
+            <field name="cmc_behavior" position="after">
+                <field name="cmc_activity_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
     <!-- Activity dictionary: process > activity > task -->
     <record id="view_cmc_abc_activity_list" model="ir.ui.view">
         <field name="name">cmc.abc.activity.list</field>
@@ -198,6 +243,10 @@
                         Unallocated:
                         <field name="unallocated_amount" class="oe_inline"/>
                     </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not compute_warning">
+                        <field name="compute_warning" nolabel="1" readonly="1"/>
+                    </div>
                     <div class="alert alert-info" role="alert"
                          invisible="state != 'done' or not unassigned_cost">
                         Cost of the resource centers that no resource or direct trace picked up (reported, never charged):
@@ -215,7 +264,9 @@
                             <field name="compute_burdens" readonly="state == 'done'"/>
                         </group>
                         <group>
-                            <field name="output_measure_id" readonly="state == 'done'"/>
+                            <field name="output_measure_id" readonly="state == 'done'"
+                                   required="traditional_basis == 'rate'"
+                                   help="Required with the Approved rates basis: it is the output the approved rates are applied to."/>
                             <field name="defect_measure_id" readonly="state == 'done'"/>
                             <field name="traditional_basis" readonly="state == 'done'"/>
                             <field name="traditional_driver_id" readonly="state == 'done'"
@@ -594,7 +645,7 @@
         <field name="context">{'search_default_group_run': 1}</field>
     </record>
 
-    <!-- VA / NVA roll-up per product and activity -->
+    <!-- Value-added roll-up per value-added class and activity -->
     <record id="action_cmc_abm_value_added" model="ir.actions.act_window">
         <field name="name">Value-Added Roll-up</field>
         <field name="res_model">cmc.abc.activity.cost</field>
@@ -695,7 +746,7 @@
     </record>
 
     <record id="action_cmc_abm_quadrant" model="ir.actions.act_window">
-        <field name="name">Value-Added x Efficiency Quadrant</field>
+        <field name="name">Activity Quadrant</field>
         <field name="res_model">cmc.abc.activity.cost</field>
         <field name="view_mode">pivot,list</field>
         <field name="view_ids" eval="[(5, 0, 0),
@@ -801,12 +852,14 @@
                 <field name="activity_id"/>
                 <field name="project_type" optional="show"/>
                 <field name="owner_id" optional="show"/>
+                <field name="manual_saving" optional="hide"/>
                 <field name="expected_annual_saving" sum="Total"/>
                 <field name="one_time_cost" sum="Total"/>
-                <field name="payback_months"/>
+                <field name="payback_months" invisible="expected_annual_saving &lt;= 0"/>
                 <field name="realized_annual_saving" sum="Total"/>
                 <field name="realization_percent"/>
-                <field name="benefit_status" widget="badge"/>
+                <field name="benefit_status" widget="badge" decoration-warning="benefit_status == 'not_assessable'"
+                       decoration-success="benefit_status == 'realized'"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
@@ -838,10 +891,13 @@
                         </group>
                         <group string="Business case">
                             <field name="baseline_annual_cost"/>
-                            <field name="expected_annual_saving"/>
+                            <field name="manual_saving"/>
+                            <field name="expected_annual_saving" readonly="not manual_saving"/>
                             <field name="one_time_cost"/>
-                            <field name="payback_years"/>
-                            <field name="payback_months"/>
+                            <field name="payback_years" invisible="expected_annual_saving &lt;= 0"/>
+                            <field name="payback_months" invisible="expected_annual_saving &lt;= 0"/>
+                            <label for="payback_years" string="Payback" invisible="expected_annual_saving &gt; 0"/>
+                            <span invisible="expected_annual_saving &gt; 0">n.a.</span>
                         </group>
                     </group>
                     <group string="Realisation">
@@ -870,6 +926,7 @@
                 <field name="activity_id"/>
                 <field name="owner_id"/>
                 <group>
+                    <filter name="filter_not_assessable" string="Not assessable" domain="[('benefit_status', '=', 'not_assessable')]"/>
                     <filter name="group_status" string="Status" context="{'group_by': 'benefit_status'}"/>
                     <filter name="group_type" string="Project type" context="{'group_by': 'project_type'}"/>
                 </group>
@@ -905,6 +962,13 @@
                     <button name="action_compute" string="Compute" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not warning">
+                        <field name="warning" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        Each run's unit cost is based on the practical capacity entered in that run:
+                        compare runs only when their capacities are on the same basis.
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -998,8 +1062,8 @@
     <!-- Menus -->
     <menuitem id="menu_cmc_sec_abm"
               name="Activity-Based Management"
-              parent="cmc_base.menu_cmc_operations"
-              sequence="55"/>
+              parent="cmc_base.menu_cmc_tab_decision"
+              sequence="40"/>
     <menuitem id="menu_cmc_abm_process" name="Process View"
               parent="menu_cmc_sec_abm" action="action_cmc_abm_process" sequence="10"/>
     <menuitem id="menu_cmc_abm_matrix" name="Activity x Center Matrix"
@@ -1010,8 +1074,11 @@
               parent="menu_cmc_sec_abm" action="action_cmc_abm_waste" sequence="40"/>
     <menuitem id="menu_cmc_abm_pareto" name="Pareto of Activities"
               parent="menu_cmc_sec_abm" action="action_cmc_abm_pareto" sequence="50"/>
-    <menuitem id="menu_cmc_abm_quadrant" name="Quadrant"
-              parent="menu_cmc_sec_abm" action="action_cmc_abm_quadrant" sequence="60"/>
+    <menuitem id="menu_cmc_abm_quadrant"
+              name="Activity Quadrant"
+              parent="menu_cmc_sec_abm"
+              action="action_cmc_abm_quadrant"
+              sequence="60"/>
     <menuitem id="menu_cmc_abm_performance" name="Activity Performance"
               parent="menu_cmc_sec_abm" action="action_cmc_abm_performance" sequence="70"/>
     <menuitem id="menu_cmc_abm_coq" name="Cost of Quality"
@@ -1020,8 +1087,8 @@
               parent="menu_cmc_sec_abm" action="action_cmc_abm_initiative" sequence="90"/>
     <menuitem id="menu_cmc_abm_benchmark" name="Activity Benchmark"
               parent="menu_cmc_sec_abm" action="action_cmc_abm_benchmark" sequence="100"/>
-    <menuitem id="menu_cmc_abm_measure" name="Activity Measures"
-              parent="cmc_base.menu_cmc_cfg_master" action="action_cmc_abm_measure" sequence="42"/>
+    <menuitem id="menu_cmc_abm_benchmark_line" name="Benchmark Lines"
+              parent="menu_cmc_sec_abm" action="action_cmc_abm_benchmark_line" sequence="110"/>
 
     <!-- Menus ABC -->
     <menuitem id="menu_cmc_sec_abc"
@@ -1046,10 +1113,23 @@
     <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity"
               parent="menu_cmc_sec_abc"
               action="action_cmc_abc_unused_capacity" sequence="60"/>
-    <menuitem id="menu_cmc_abc_activity" name="ABC Activities"
-              parent="cmc_base.menu_cmc_cfg_master"
-              action="action_cmc_abc_activity" sequence="40"/>
-    <menuitem id="menu_cmc_abc_resource" name="ABC Resources"
-              parent="cmc_base.menu_cmc_cfg_master"
-              action="action_cmc_abc_resource" sequence="41"/>
+    <menuitem id="menu_cmc_cfg_abc"
+              name="ABC &amp; ABM"
+              parent="cmc_base.menu_cmc_config"
+              sequence="30"/>
+    <menuitem id="menu_cmc_abc_activity"
+              name="ABC Activities"
+              parent="menu_cmc_cfg_abc"
+              action="action_cmc_abc_activity"
+              sequence="10"/>
+    <menuitem id="menu_cmc_abc_resource"
+              name="ABC Resources"
+              parent="menu_cmc_cfg_abc"
+              action="action_cmc_abc_resource"
+              sequence="20"/>
+    <menuitem id="menu_cmc_abm_measure"
+              name="Activity Measures"
+              parent="menu_cmc_cfg_abc"
+              action="action_cmc_abm_measure"
+              sequence="30"/>
 </odoo>

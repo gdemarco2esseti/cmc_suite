@@ -3,7 +3,7 @@ from odoo.tests.common import TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestCmcSuiteInstall(TransactionCase):
-    """The umbrella's whole job is installing the nine modules together.
+    """The umbrella's whole job is installing the 19 suite modules together.
     This pins that the cascade actually resolves: xmlid collisions and menu
     parent-resolution problems between siblings only show up at install time."""
 
@@ -18,6 +18,18 @@ class TestCmcSuiteInstall(TransactionCase):
             "cmc_account",
             "cmc_hr_timesheet",
             "cmc_mrp",
+            "cmc_fin_analysis",
+            "cmc_budget",
+            "cmc_job_costing",
+            "cmc_standard_cost",
+            "cmc_profitability",
+            "cmc_target_lcc",
+            "cmc_process_costing",
+            "cmc_abb",
+            "cmc_scenario",
+            "cmc_kpi",
+            # auto_install: not in the manifest, installed with kpi + mrp
+            "cmc_kpi_mrp",
         ]
         modules = self.env["ir.module.module"].search([("name", "in", expected)])
         self.assertEqual(

@@ -198,21 +198,17 @@ class TestMrpBridgeIntegration(TransactionCase):
     # pur col difetto presente.
 
     # ------------------------------------------------------------------
-    # item 6 — limite noto: nessuno storno (documentato nel README)
+    # item 6 / M89 — lo smontaggio storna anche il costo MP
     # ------------------------------------------------------------------
 
-    def test_unbuild_does_not_reverse_material_cost_yet(self):
-        """KNOWN LIMITATION (deferred, see README).
+    def test_unbuild_reverses_material_cost(self):
+        """M89 (ADR_fix, approved): disassembly is symmetric.
 
-        A disassembly puts the components back in stock but the material cost
-        stays on the cost center: the counter-entry is not implemented. This
-        test PINS the current behaviour so nobody mistakes it for a bug report;
-        when the reversal is built, the assertion below flips to 0.0 and this
-        docstring goes away.
-
-        (``unittest.expectedFailure`` is not an option: Odoo's own TestCase.run
-        -- odoo/tests/case.py:192 -- never looks at ``expecting_failure``, so a
-        test marked that way is simply reported as failed.)
+        The unbuild puts the components back in stock AND books their value
+        back on the cost center, element MP: after a full unbuild the material
+        balance of the order on the center is zero, so the unit cost of the
+        period is not inflated (same cost on fewer units). This test replaces
+        the former pin of the known limitation (no reversal).
         """
         categ = self._category("UNB")
         mo = self._mo("unbuild", categ)
@@ -228,9 +224,9 @@ class TestMrpBridgeIntegration(TransactionCase):
         unbuild.action_validate()
 
         total = sum(self.AL.search(
-            [("account_id", "=", self.center.id), ("ref", "=", mo.name)]
+            [("account_id", "=", self.center.id), ("cmc_cost_element_id", "=", self.mp.id)]
         ).mapped("amount"))
         self.assertAlmostEqual(
-            total, -21.0, places=2,
-            msg="TARGET once the counter-entry is implemented: 0.0",
+            total, 0.0, places=2,
+            msg="M89: the unbuild must reverse the material cost of the order",
         )

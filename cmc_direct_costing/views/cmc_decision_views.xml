@@ -23,7 +23,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <filter name="quote" string="Quotes" domain="[('decision_type', '=', 'special_order')]"/>
+                <filter name="quote" string="Quotes" domain="[('decision_type', '=', 'quote')]"/>
+                <filter name="special_order" string="Special Orders" domain="[('decision_type', '=', 'special_order')]"/>
                 <filter name="make_or_buy" string="Make or Buy" domain="[('decision_type', '=', 'make_or_buy')]"/>
                 <filter name="mix" string="Product Mix" domain="[('decision_type', '=', 'mix')]"/>
                 <filter name="investment" string="Investments" domain="[('decision_type', '=', 'investment')]"/>
@@ -58,16 +59,23 @@
                             <field name="date" readonly="state == 'done'"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
-                            <field name="volume" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
+                            <field name="volume" readonly="state == 'done'" invisible="decision_type not in ('make_or_buy', 'special_order')"/>
                             <field name="buy_price_unit" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
                             <field name="opportunity_cost" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
-                            <field name="quote_price" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="target_margin_pct" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="capital_charge" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="include_idle" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="idle_burden_pct" readonly="state == 'done'" invisible="decision_type != 'special_order' or not include_idle"/>
-                            <field name="include_sustaining" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="sustaining_burden_pct" readonly="state == 'done'" invisible="decision_type != 'special_order' or not include_sustaining"/>
+                            <field name="quote_price" readonly="state == 'done'" invisible="decision_type not in ('quote', 'special_order')"/>
+                            <field name="variable_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="incremental_cost" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="capacity_qty" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="committed_qty" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="displaced_mc_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="full_cost_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="markup_pct" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                            <field name="target_margin_pct" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
+                            <field name="capital_charge" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
+                            <field name="include_idle" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
+                            <field name="idle_burden_pct" readonly="state == 'done'" invisible="decision_type != 'quote' or not include_idle"/>
+                            <field name="include_sustaining" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
+                            <field name="sustaining_burden_pct" readonly="state == 'done'" invisible="decision_type != 'quote' or not include_sustaining"/>
                             <field name="resource_available" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
                             <field name="fixed_cost" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
                             <field name="mix_ranking" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
@@ -79,17 +87,23 @@
                         </group>
                         <group string="Verdict" invisible="state == 'draft'">
                             <field name="verdict_label" invisible="decision_type == 'mix'" class="fw-bold"/>
-                            <field name="current_total" invisible="decision_type in ('mix', 'investment', 'special_order')"/>
-                            <field name="alternative_total" invisible="decision_type in ('mix', 'investment', 'special_order')"/>
+                            <field name="current_total" invisible="decision_type in ('mix', 'investment', 'quote', 'special_order')"/>
+                            <field name="alternative_total" invisible="decision_type in ('mix', 'investment', 'quote', 'special_order')"/>
                             <field name="differential" invisible="decision_type == 'mix'"/>
                             <field name="has_indifference" invisible="1"/>
                             <field name="indifference_qty" invisible="decision_type != 'make_or_buy' or not has_indifference"/>
-                            <field name="activity_cost" invisible="decision_type != 'special_order'"/>
-                            <field name="idle_burden" invisible="decision_type != 'special_order'"/>
-                            <field name="sustaining_burden" invisible="decision_type != 'special_order'"/>
-                            <field name="quote_cost" invisible="decision_type != 'special_order'"/>
-                            <field name="quote_margin" invisible="decision_type != 'special_order'"/>
-                            <field name="quote_margin_pct" invisible="decision_type != 'special_order'"/>
+                            <field name="displaced_qty" invisible="decision_type != 'special_order'"/>
+                            <field name="displaced_cost" invisible="decision_type != 'special_order'"/>
+                            <field name="min_price" invisible="decision_type != 'special_order'"/>
+                            <field name="has_target_price" invisible="1"/>
+                            <field name="target_price" invisible="decision_type != 'special_order' or not has_target_price"/>
+                            <field name="price_warning" invisible="decision_type != 'special_order' or not price_warning" class="text-danger"/>
+                            <field name="activity_cost" invisible="decision_type != 'quote'"/>
+                            <field name="idle_burden" invisible="decision_type != 'quote'"/>
+                            <field name="sustaining_burden" invisible="decision_type != 'quote'"/>
+                            <field name="quote_cost" invisible="decision_type != 'quote'"/>
+                            <field name="quote_margin" invisible="decision_type != 'quote'"/>
+                            <field name="quote_margin_pct" invisible="decision_type != 'quote'"/>
                             <field name="mix_total_mc" invisible="decision_type != 'mix'"/>
                             <field name="mix_total_throughput" invisible="decision_type != 'mix'"/>
                             <field name="mix_result" invisible="decision_type != 'mix'"/>
@@ -117,7 +131,7 @@
                                     <field name="line_type"/>
                                     <field name="element_id"/>
                                     <field name="cost_behavior"/>
-                                    <field name="amount_current"/>
+                                    <field name="amount_current" column_invisible="parent.decision_type == 'quote'"/>
                                     <field name="amount_alternative" column_invisible="parent.decision_type in ('drop_line', 'make_or_buy')"/>
                                     <field name="avoidable"/>
                                     <field name="sunk"/>
@@ -131,11 +145,12 @@
                             <field name="activity_ids" readonly="state == 'done'">
                                 <list editable="bottom">
                                     <field name="name"/>
-                                    <field name="holder_model"/>
-                                    <field name="holder_id"/>
+                                    <field name="holder_ref"/>
+                                    <field name="holder_model" column_invisible="1"/>
+                                    <field name="holder_id" column_invisible="1"/>
                                     <field name="driver_id"/>
                                     <field name="quantity"/>
-                                    <field name="side" column_invisible="parent.decision_type == 'special_order'"/>
+                                    <field name="side" column_invisible="parent.decision_type == 'quote'"/>
                                     <field name="rate_value"/>
                                     <field name="amount"/>
                                     <field name="currency_id" column_invisible="1"/>
@@ -211,7 +226,9 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_cmc_decision" name="Decisions"
+    <menuitem id="menu_cmc_decision"
+              name="Decisions"
               parent="menu_cmc_sec_direct"
-              action="action_cmc_decision" sequence="25"/>
+              action="action_cmc_decision"
+              sequence="30"/>
 </odoo>

@@ -8,3 +8,9 @@ from . import test_security_company
 from . import test_performance
 from . import test_cb4_chargeback_relocation
 from . import test_fx_stress_c
+from . import test_dashboard
+from . import test_fix_course_c8
+from . import test_fix_course_c8_dashboard
+from . import test_run_output_contract
+from . import test_acc_fs0312
+from . import test_rn_l4

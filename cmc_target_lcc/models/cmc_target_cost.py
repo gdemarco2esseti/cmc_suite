@@ -37,6 +37,7 @@ class CmcTargetCost(models.Model):
     cost_gap = fields.Monetary(readonly=True, copy=False, help="Current - allowable.")
     reduction_pct = fields.Float(string="Reduction %", readonly=True, copy=False, digits=(16, 2))
     target_met = fields.Boolean(readonly=True, copy=False)
+    deploy_warning = fields.Text(readonly=True, copy=False)
 
     _cmc_input_fields = ( "company_id", "product_id", "unit_driver_id", "date", "target_price", "target_margin_pct",
         "non_mfg_cost", "assembly_cost", "function_ids", "component_ids", "matrix_ids",
@@ -44,6 +45,7 @@ class CmcTargetCost(models.Model):
     _cmc_result_fields = ("result_ids",)
     _cmc_output_fields = (
         "cost_object_id", "allowable_cost", "deployable_cost", "current_cost", "cost_gap", "reduction_pct", "target_met",
+        "deploy_warning",
     )
 
     @api.constrains("target_margin_pct")
@@ -84,10 +86,24 @@ class CmcTargetCost(models.Model):
         if self.function_ids:
             self._tlc_deploy(allowable - self.assembly_cost, cost)
         self.write({
+            "deploy_warning": self._tlc_deploy_warning(sum(cost.values()), current),
             "cost_object_id": objects[self.product_id.id].id, "allowable_cost": allowable,
             "deployable_cost": currency.round(allowable - self.assembly_cost), "current_cost": current, "cost_gap": gap,
             "reduction_pct": round(gap / current * 100, 2) if current else 0.0, "target_met": gap <= 0,
         })
+
+    def _tlc_deploy_warning(self, components_cost, current):
+        """M125 / M126: said out loud when the deployment does not work on the product cost, or does not run at all."""
+        if not self.component_ids:
+            return False
+        if not self.function_ids:
+            return self.env._("The components are not deployed: add the functions the customer values.")
+        if self.currency_id.compare_amounts(components_cost, current):
+            return self.env._(
+                "The components add up to %(components)s but the product costs %(current)s: the deployment works on the components.",
+                components=self.currency_id.format(components_cost), current=self.currency_id.format(current),
+            )
+        return False
 
     def _tlc_deploy(self, deployable, cost):
         """Function / component targets of the deployable cost (Kaplan Ch11 App); {component id: current cost}."""

@@ -2,9 +2,9 @@
 
 CONTRACT (new or changed, binding for the developer)
 ====================================================
-DL-010: ``cmc.kpi.value.status`` gains ``no_data`` ("No data"). A computable row whose value is 0 with a 0 target,
-  or a ``measure`` KPI with NO fact at all in the month (no source), gets ``status = "no_data"``, ``score`` 0,
-  never "On target"; a real value against a 0 target (variance KPIs) keeps the normal traffic light.
+DL-010: ``cmc.kpi.value.status`` gains ``no_data`` ("No data"). A ``measure`` KPI with NO fact at all in the month
+  (no source) gets ``status = "no_data"``, ``score`` 0, never "On target"; a real value against a 0 target keeps the
+  normal traffic light. M78 (C7, changes DL-010): 0 against a 0 target WITH data is on target, not "No data".
 FX-018: a ``ratio`` KPI takes the unit of its ``cmc.fin.ratio`` (``unit`` computed from ``ratio_code``, stored,
   readonly=False): ROS (``cmc_fin_analysis.ratio_ros``, percent) -> ``percent``; the KPI value is the same fraction
   as the ratio value (one convention for ROS in KPI and Indici).
@@ -46,7 +46,8 @@ class TestKpiStressFixes(KpiCase):
 
     def test_dl010_real_value_against_zero_target_keeps_light(self):
         # KPI-01 regression: a real value against a 0 target still gets the traffic light (variance KPIs)
-        kpi = self._kpi("dl010_real", "measure", driver_id=self.good.id, target_value=0.0)
+        # M79 (C7, changed on purpose): a 0 target is declared (has_target) and only on a percent / variance KPI
+        kpi = self._kpi("dl010_real", "measure", driver_id=self.good.id, unit="percent", has_target=True, target_value=0.0)
         row = self._single(kpi)
         self.assertEqual(row.status, "green")
 

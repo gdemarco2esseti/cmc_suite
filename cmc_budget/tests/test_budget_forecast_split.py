@@ -4,7 +4,7 @@ Rule: for a semi_variable actual of center x element in month m <= cutoff, the c
 (fallback: the function of the center with element_id False) gives v and the driver; Q = ACTUAL facts
 (version_id False) of that driver on the center in month m. variable = v x Q, fixed = actual - v x Q
 (K of the function is NOT used: the actual absorbs the deviation from K). No function -> all fixed; a step
-function -> all fixed; actual fixed / variable lines keep their behavior.
+function -> fixed = step covering Q, variable = the rest (AD-126 / K4, C4); actual fixed / variable lines keep their behavior.
 
 Hand-computed (cutoff 28 Feb 2033, positive figures):
   center S, energy, F1 semi_variable K 300 v 5 driver mh:
@@ -15,7 +15,7 @@ Hand-computed (cutoff 28 Feb 2033, positive figures):
     labour Jan 800, Q lh 100 -> generic: variable 200, fixed 600
     energy Jan 400, Q mh 100 -> specific wins: variable 100, fixed 300 (generic would give 200 / 200)
   center N (no function): energy Jan 700 -> fixed 700, no variable line.
-  center T (step function, steps 0-1,000 -> 500): energy Jan 900, Q mh 100 -> fixed 900.
+  center T (step function, steps 0-1,000 -> 500): energy Jan 900, Q mh 100 -> fixed 500, variable 400 (AD-126).
   center Z (function v 5, no actual quantity in Jan): energy Jan 600 -> variable 0, fixed 600.
 """
 
@@ -114,9 +114,12 @@ class TestBudgetForecastSplit(CmcBudgetCase):
         # T-B / FCS-01 (C3): without a cost function the semi-variable actual is planned as fixed
         self.assertEqual(self._actual_months(self._forecast(), self.c_n), {(1, self.energy, "fixed"): 700.0})
 
-    def test_step_function_means_all_fixed(self):
-        # T-B / FCS-01 (C3): a step cost has no rate per unit, the whole actual is fixed
-        self.assertEqual(self._actual_months(self._forecast(), self.c_t), {(1, self.energy, "fixed"): 900.0})
+    def test_step_function_fixed_is_the_step(self):
+        # AD-126 / K4 (C4, changed on purpose): the forecast splits through cmc.cost.function._cmc_split_semi_variable:
+        # a step function gives fixed = the step covering Q (500), variable = the rest (900 - 500), total kept
+        self.assertEqual(self._actual_months(self._forecast(), self.c_t), {
+            (1, self.energy, "fixed"): 500.0, (1, self.energy, "variable"): 400.0,
+        })
 
     def test_no_actual_quantity_means_all_fixed(self):
         # T-B / FCS-01 (C3): v x 0 = 0, so the whole actual stays fixed (no zero-variable line required)

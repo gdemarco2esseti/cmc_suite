@@ -52,6 +52,10 @@ class CmcTransferCharge(models.Model):
         "company_id", "date_from", "date_to", "provider_id", "driver_id", "criterion", "markup_percent", "market_price",
         "negotiated_price", "abc_activity_id", "element_id", "line_ids",
     )
+    _cmc_output_fields = (
+        "provider_cost", "provider_variable_cost", "service_units", "unit_cost", "unit_variable_cost", "transfer_price",
+        "internal_margin_total",
+    )
     _cmc_result_fields = ("result_ids", "posted_line_ids")
 
     @api.constrains("date_from", "date_to")
@@ -62,11 +66,7 @@ class CmcTransferCharge(models.Model):
     def _cmc_reset_values(self):
         return {
             **super()._cmc_reset_values(),
-            **dict.fromkeys(
-                ("provider_cost", "provider_variable_cost", "service_units", "unit_cost", "unit_variable_cost", "transfer_price",
-                 "internal_margin_total"),
-                0.0,
-            ),
+            **dict.fromkeys(self._cmc_output_fields, 0.0),
         }
 
     def unlink(self):
@@ -93,7 +93,8 @@ class CmcTransferCharge(models.Model):
             return rate.value
         price = self.market_price if criterion == "market" else self.negotiated_price
         if price <= 0:
-            raise UserError(self.env._("The %s price must be positive.", dict(CRITERIA)[criterion].lower()))
+            label = dict(self._fields["criterion"]._description_selection(self.env))[criterion]
+            raise UserError(self.env._("The %s price must be positive.", label))
         return price
 
     def _cmc_primary_cost(self, variable_only=False):

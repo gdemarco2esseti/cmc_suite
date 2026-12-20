@@ -1,0 +1,86 @@
+<odoo>
+    <record id="view_cmc_labour_transfer_list" model="ir.ui.view">
+        <field name="name">cmc.labour.transfer.list</field>
+        <field name="model">cmc.labour.transfer</field>
+        <field name="arch" type="xml">
+            <list string="Labour Transfers">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_labour_transfer_form" model="ir.ui.view">
+        <field name="name">cmc.labour.transfer.form</field>
+        <field name="model">cmc.labour.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Labour Transfer">
+                <header>
+                    <button name="action_compute" type="object" string="Compute"
+                            class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft" invisible="state != 'done'"
+                            confirm="Resetting deletes the computed results. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not compute_warning">
+                        <field name="compute_warning" class="mb-0"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state == 'done'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from" readonly="state == 'done'"/>
+                            <field name="date_to" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" readonly="state == 'done'" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="posted_lines" string="Posted Lines">
+                            <field name="posted_line_ids" readonly="1">
+                                <list string="Posted Lines" create="false" edit="false">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="cmc_cost_element_id"/>
+                                    <field name="cmc_behavior"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_labour_transfer_search" model="ir.ui.view">
+        <field name="name">cmc.labour.transfer.search</field>
+        <field name="model">cmc.labour.transfer</field>
+        <field name="arch" type="xml">
+            <search string="Labour Transfers">
+                <field name="name"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Computed" domain="[('state', '=', 'done')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_labour_transfer" model="ir.actions.act_window">
+        <field name="name">Labour Transfers</field>
+        <field name="res_model">cmc.labour.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a labour transfer</p>
+            <p>Moves the cost of the timesheet hours from the cost centers of the employees to the jobs.</p>
+        </field>
+    </record>
+</odoo>

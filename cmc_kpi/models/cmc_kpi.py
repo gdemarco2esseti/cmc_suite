@@ -1,8 +1,9 @@
+import keyword
 from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools.safe_eval import test_python_expr
+from odoo.tools.safe_eval import _BUILTINS, test_python_expr
 
 from odoo.addons.cmc_base.models.cmc_utils import percent_factor
 
@@ -35,7 +36,7 @@ class CmcKpi(models.Model):
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
-    description = fields.Text()
+    description = fields.Text(translate=True)
     unit = fields.Selection(
         [("number", "Number"), ("percent", "Percent"), ("amount", "Amount"), ("days", "Days")],
         compute="_compute_unit", store=True, readonly=False,
@@ -45,6 +46,10 @@ class CmcKpi(models.Model):
         [("higher", "Higher is better"), ("lower", "Lower is better")], required=True, default="higher"
     )
     target_value = fields.Float(help="Static target, used when the run version has none for the month.")
+    has_target = fields.Boolean(
+        compute="_compute_has_target", store=True, readonly=False,
+        help="A static target is set. A budget variance always has one (0 = on budget); a target of 0 elsewhere is declared by ticking this box.",
+    )
     # why: a percent financial ratio is stored as a fraction; the target is typed as read (15 = 15 %), RN-007
     target_input = fields.Float(
         string="Target", compute="_compute_target_input", inverse="_inverse_target_input", digits=(16, 4),
@@ -79,9 +84,14 @@ class CmcKpi(models.Model):
     element_id = fields.Many2one("cmc.cost.element", string="Cost Element", check_company=True)
     variance_basis = fields.Selection([("month", "Month"), ("ytd", "Year to date")], default="month")
     formula = fields.Char(help="Python expression over the codes of the other KPIs, e.g. good_qty / (good_qty + scrap_qty) * 100.")
-    hook_key = fields.Char(help="Key of the engine evaluator registered in cmc.kpi.run._cmc_kpi_evaluators.")
+    hook_key = fields.Selection(selection="_selection_hook_key", help="Engine evaluator registered in cmc.kpi.run._cmc_kpi_evaluators.")
 
     _code_company_uniq = models.UniqueIndex("(company_id, code)", "A KPI code is unique in a company.")
+
+    @api.depends("target_value", "source_type")
+    def _compute_has_target(self):
+        for kpi in self:
+            kpi.has_target = kpi.source_type == "variance" or bool(kpi.target_value)
 
     @api.depends("target_value", "unit", "source_type")
     def _compute_target_input(self):
@@ -115,11 +125,26 @@ class CmcKpi(models.Model):
         # why: the link exists only when cmc_abc is installed; cmc_kpi does not depend on it
         return [("cmc.abc.activity", self.env._("Activity"))] if "cmc.abc.activity" in self.env else []
 
+    @api.model
+    def _selection_hook_key(self):
+        return [(key, entry["name"]) for key, entry in self.env["cmc.kpi.run"]._cmc_kpi_evaluators().items()]
+
     @api.constrains("code")
     def _check_code(self):
         for kpi in self:
-            if not kpi.code.isidentifier():
-                raise ValidationError(self.env._("The code %s is not a valid identifier: it is the name of the KPI in the formulas.", kpi.code))
+            if not kpi.code.isidentifier() or keyword.iskeyword(kpi.code) or kpi.code in _BUILTINS:
+                raise ValidationError(self.env._("The code %s cannot be used: it is the name of the KPI in the formulas, so it must be a valid identifier that is not a Python keyword or function.", kpi.code))
+
+    def _cmc_allows_zero_target(self):
+        """A target of 0 only makes sense as a percentage or as a variance (0 = on budget): in other units the gap would be a plain difference."""
+        self.ensure_one()
+        return self.unit == "percent" or self.source_type == "variance"
+
+    @api.constrains("has_target", "target_value", "unit", "source_type")
+    def _check_zero_target(self):
+        for kpi in self:
+            if kpi.has_target and not kpi.target_value and not kpi._cmc_allows_zero_target():
+                raise ValidationError(self.env._("%s: a target of 0 is allowed only on percentage KPIs and budget variances.", kpi.code))
 
     @api.constrains("amber_tolerance_pct", "red_tolerance_pct")
     def _check_tolerances(self):
@@ -134,8 +159,10 @@ class CmcKpi(models.Model):
 
     @api.constrains("source_type", *{name for names in SOURCE_FIELDS.values() for name in names})
     def _check_source_fields(self):
+        evaluators = self.env["cmc.kpi.run"]._cmc_kpi_evaluators()
         for kpi in self:
-            missing = [kpi._fields[name].string for name in SOURCE_FIELDS[kpi.source_type] if not kpi[name]]
+            needed = SOURCE_FIELDS[kpi.source_type] + (tuple(evaluators.get(kpi.hook_key, {}).get("required", ())) if kpi.source_type == "hook" else ())
+            missing = [kpi._fields[name]._description_string(self.env) for name in needed if not kpi[name]]
             if missing:
                 raise ValidationError(self.env._("%(code)s needs: %(fields)s", code=kpi.code, fields=", ".join(missing)))
             if kpi.source_type == "formula" and (error := test_python_expr(expr=kpi.formula.strip(), mode="eval")):

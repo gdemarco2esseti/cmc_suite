@@ -7,12 +7,12 @@ from .cmc_utils import month_start
 
 class CmcRate(models.Model):
     _name = "cmc.rate"
-    _inherit = ["cmc.month.mixin"]
+    _inherit = ["cmc.month.mixin", "cmc.rate.holder.mixin"]
     _description = "Rate"
     _order = "date desc, id"
 
     holder_model = fields.Char(required=True)
-    holder_id = fields.Many2oneReference(model_field="holder_model", required=True)
+    holder_id = fields.Many2oneReference("Holder ID", model_field="holder_model", required=True)
     driver_id = fields.Many2one("cmc.cost.driver", string="Unit", index=True)
     cost_element_id = fields.Many2one("cmc.cost.element", index=True)
     component = fields.Selection(
@@ -67,22 +67,43 @@ class CmcRate(models.Model):
     # ---- API ------------------------------------------------------------
 
     @api.model
-    def _cmc_publish(self, origin, rows):
-        return self.create([
-            {
-                "holder_model": row["holder"]._name,
-                "holder_id": row["holder"].id,
-                "driver_id": row["driver"].id,
-                "cost_element_id": row["cost_element"].id if row.get("cost_element") else False,
-                "component": row.get("component", "total"),
-                "date": row["date"],
-                "value": row["value"],
-                "origin_model": origin._name,
-                "origin_id": origin.id,
-                "company_id": origin.company_id.id,
-            }
-            for row in rows
+    def _cmc_publish_vals(self, origin, row):
+        return {
+            "holder_model": row["holder"]._name,
+            "holder_id": row["holder"].id,
+            "driver_id": row["driver"].id,
+            "cost_element_id": row["cost_element"].id if row.get("cost_element") else False,
+            "component": row.get("component", "total"),
+            "date": month_start(row["date"]),
+            "value": row["value"],
+            "origin_model": origin._name,
+            "origin_id": origin.id,
+            "company_id": origin.company_id.id,
+        }
+
+    @api.model
+    def _cmc_publish_conflicts(self, origin, rows):
+        """Rates of `origin` already holding the (holder, unit, component, element, month) key of a row."""
+        keys = {
+            (v["holder_model"], v["holder_id"], v["driver_id"], v["component"], v["cost_element_id"], v["date"])
+            for v in (self._cmc_publish_vals(origin, row) for row in rows)
+        }
+        if not keys:
+            return self.browse()
+        existing = self.search([
+            ("origin_model", "=", origin._name), ("origin_id", "=", origin.id),
+            ("holder_id", "in", list({k[1] for k in keys})), ("date", "in", list({k[5] for k in keys})),
         ])
+        return existing.filtered(
+            lambda r: (r.holder_model, r.holder_id, r.driver_id.id, r.component, r.cost_element_id.id, r.date) in keys
+        )
+
+    @api.model
+    def _cmc_publish(self, origin, rows, replace=False):
+        if replace:
+            # why sudo + sentinel: run rates are engine rows; the version lock still applies in unlink
+            self.with_context(cmc_run_state=CMC_RUN_STATE).sudo()._cmc_publish_conflicts(origin, rows).unlink()
+        return self.create([self._cmc_publish_vals(origin, row) for row in rows])
 
     @api.model
     def _cmc_lookup(self, holder, driver, on_date, origin=None, component="total", company=None):

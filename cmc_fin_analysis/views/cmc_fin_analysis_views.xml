@@ -11,7 +11,8 @@
                 <field name="name"/>
                 <field name="year" options="{'enable_formatting': false}"/>
                 <field name="value"/>
-                <field name="common_size_pct"/>
+                <field name="common_size_pct" invisible="not common_size_computable"/>
+                <field name="common_size_computable" column_invisible="1"/>
                 <field name="yoy_pct" invisible="not yoy_computable"/>
                 <field name="yoy_computable" column_invisible="1"/>
                 <field name="comparability_break" widget="boolean_toggle"/>
@@ -117,6 +118,7 @@
                 <field name="year"/>
                 <filter name="alert" string="Alerts" domain="[('status', '=', 'alert')]"/>
                 <filter name="not_computable" string="Not computable" domain="[('status', '=', 'not_computable')]"/>
+                <filter name="computable" string="Computable only" domain="[('status', '!=', 'not_computable')]"/>
                 <group>
                     <filter name="group_area" string="Area" context="{'group_by': 'area'}"/>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
@@ -130,7 +132,7 @@
         <field name="name">Ratio Values</field>
         <field name="res_model">cmc.fin.ratio.value</field>
         <field name="view_mode">list,pivot</field>
-        <field name="context">{'search_default_group_area': 1}</field>
+        <field name="context">{'search_default_group_area': 1, 'search_default_computable': 1}</field>
     </record>
 
     <record id="action_cmc_fin_crisis" model="ir.actions.act_window">
@@ -185,6 +187,9 @@
                         <label for="name"/>
                         <h1><field name="name" readonly="state == 'done'"/></h1>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not compute_warning">
+                        <field name="compute_warning" readonly="1"/>
+                    </div>
                     <group>
                         <group>
                             <field name="year_from" options="{'enable_formatting': false}" readonly="state == 'done'"/>
@@ -192,7 +197,7 @@
                             <field name="scheme_ids" widget="many2many_tags" readonly="state == 'done'"/>
                         </group>
                         <group>
-                            <field name="excluded_journal_ids" groups="account.group_account_readonly" widget="many2many_tags" readonly="state == 'done'" domain="[('company_id', '=', company_id)]"/>
+                            <field name="excluded_journal_ids" widget="many2many_tags" readonly="state == 'done'" domain="[('company_id', '=', company_id)]"/>
                             <field name="reduced_mode" readonly="state == 'done'"/>
                             <field name="ateco_code" readonly="state == 'done'"/>
                             <field name="company_id" readonly="state == 'done'" groups="base.group_multi_company"/>
@@ -206,7 +211,8 @@
                                     <field name="name"/>
                                     <field name="year" options="{'enable_formatting': false}"/>
                                     <field name="value"/>
-                                    <field name="common_size_pct"/>
+                                    <field name="common_size_pct" invisible="not common_size_computable"/>
+                                    <field name="common_size_computable" column_invisible="1"/>
                                     <field name="yoy_pct" invisible="not yoy_computable"/>
                                     <field name="yoy_computable" column_invisible="1"/>
                                     <field name="comparability_break" widget="boolean_toggle"/>

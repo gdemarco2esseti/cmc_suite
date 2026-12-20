@@ -3,6 +3,8 @@ from datetime import date
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
+from .produced_common import produced_measure
+
 
 @tagged("post_install", "-at_install")
 class TestFullCostingSecurity(TransactionCase):
@@ -70,6 +72,8 @@ class TestFullCostingSecurity(TransactionCase):
              "date_from": date(date.today().year, 1, 1), "date_to": date(date.today().year, 12, 31)}
         )
         closing.action_compute()
+        # M53: the standard prime cost is a unit price x the produced quantity
+        produced = produced_measure(env, product, date(date.today().year, 6, 15), company=company)
         run = env["cmc.costing.run"].create(
             {
                 "name": "run %s" % company.name,
@@ -78,6 +82,7 @@ class TestFullCostingSecurity(TransactionCase):
                 "date_from": date(date.today().year, 1, 1),
                 "date_to": date(date.today().year, 12, 31),
                 "base": "multiple",
+                "produced_measure_id": produced.id,
                 "product_ids": [(6, 0, product.ids)],
                 "line_ids": [
                     (0, 0, {"center_id": center.id, "product_id": product.id,
@@ -103,6 +108,7 @@ class TestFullCostingSecurity(TransactionCase):
                     "date_from": date(date.today().year, 1, 1),
                     "date_to": date(date.today().year, 12, 31),
                     "base": "multiple",
+                    "produced_measure_id": _run.produced_measure_id.id,
                     "product_ids": [(6, 0, product.ids)],
                     "line_ids": [
                         (0, 0, {"center_id": center.id, "product_id": product.id,

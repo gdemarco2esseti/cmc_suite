@@ -11,8 +11,11 @@ imputate al centro di costo di produzione.
 ## Configurazione (step-by-step)
 
 1. Installa `cmc_mrp` (richiede `cmc_account` + `mrp_account`).
-2. Sui **centri di lavoro** / ordini di produzione, associa il **Centro di costo CMC**
-   (`cmc_center_id`) che deve assorbire il costo di produzione.
+2. Sull'**ordine di produzione** associa il **Centro di costo CMC** che deve assorbire le
+   materie prime. La **manodopera** invece non segue quel centro: va sui conti analitici
+   della **Distribuzione analitica del centro di lavoro**. Compilare quindi la distribuzione
+   analitica su ogni centro di lavoro (es. 100% sul reparto): un centro di lavoro senza
+   distribuzione analitica non genera righe di manodopera, quindi nessuna MOD.
 3. Verifica/estendi le **regole di classificazione** (`cmc_account`) perché i movimenti
    di materiale siano imputati all'elemento **Materie prime** e la manodopera a
    **Manodopera diretta**.
@@ -54,8 +57,9 @@ imputate al centro di costo di produzione.
 ## Note
 
 - Estende `mrp.production`, `stock.move` e `account.analytic.line`.
-- Ponte "invisibile": non aggiunge menu propri; il legame è il **Centro di costo CMC**
-  sull'ordine di produzione.
+- Ponte "invisibile": non aggiunge menu propri; il legame per le materie prime è il
+  **Centro di costo CMC** sull'ordine di produzione, per la manodopera la **Distribuzione
+  analitica** del centro di lavoro.
 - Evita il doppio conteggio riconciliando i consumi MRP con le righe analitiche generate:
   se `stock_account` ha **già** creato una riga analitica sul centro (consumo con
   distribuzione analitica), il ponte la **classifica e la adotta** invece di crearne una

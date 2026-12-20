@@ -34,7 +34,8 @@ class TestSecurityCompany(ProfitCase):
         run.action_compute()
         self.assertEqual(run.state, "done")
         self.assertEqual(len(run.with_user(self.cmc_user).fact_ids), 5)
-        self.assertAlmostEqual(sum(run.with_user(self.cmc_user).customer_ids.mapped("customer_profit")), 600.0)
+        # M103: pocket-based customer profits (600 - 100 off-invoice)
+        self.assertAlmostEqual(sum(run.with_user(self.cmc_user).customer_ids.mapped("customer_profit")), 500.0)
         run.action_reset_to_draft()
         self.assertFalse(run.fact_ids)
 

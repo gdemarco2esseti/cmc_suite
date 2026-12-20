@@ -120,14 +120,17 @@ MAIN FIXTURE (company A of AccountTestInvoicingCommon, March 2027, no taxes)
   Facts: F1 P1 C1 S1 qty 10 rev 900 list 1000 var -400 M1 500 ps -100; F2 P2 C1 S1 qty 18 rev 900 list 900
   var -360 M1 540 ps -90; F3 P1 C2 S2 qty 10 rev 1000 var -400 M1 600 ps -100; F4 P2 C3 S2 qty 10 rev 500
   var -200 M1 300 ps -50; F5 unassigned rev 200 M1 200.
+  M103 (pocket price): M1 = pocket (revenue + off-invoice) + variable; the facts keep the invoice M1.
   Customers  rev   var   M1    ps    M2   cts   M3    ch   M4   AR    cap  econ
-  C1        1800  -760 1040  -190   850 -300   550  -50  500 1800  -18   482
+  C1        1800  -760  980  -190   790 -300   490  -50  440 1800  -18   422
   C2        1000  -400  600  -100   500 -200   300 -100  200 1000  -10   190
-  C3         500  -200  300   -50   250 -500  -250  -50 -300  500   -5  -305
+  C3         500  -200  260   -50   210 -500  -290  -50 -340  500   -5  -345
   unassigned 200     0  200     0   200    0   200    0  200    0    0   200
-  Company: M4 600 - sustaining 205 = operating profit 395; capital -33; economic 362.
-  Whale: C1 500 (125%), C2 700 (175%), C3 400 (100%): peak 700, total 400, unrealized 300.
-  Quadrants: thresholds 1600/3300 = 48.48% margin, 1000/3300 = 30.30% cts: C1 bargain, C2 passive, C3 carriage.
+  Company: M1 2040 (3500 - 100 off-invoice - 1360); M4 500 - sustaining 205 = operating profit 295; capital -33;
+  economic 262.
+  Whale: C1 440 (146.67%), C2 640 (213.33%), C3 300 (100%): peak 640, total 300, unrealized 340.
+  Quadrants: thresholds 1500/3300 = 45.45% margin (pocket M2 over invoice revenue), 1000/3300 = 30.30% cts:
+  C1 bargain, C2 passive, C3 aggressive.
   Waterfall: C1 list 1900 disc -100 invoice 1800 freight -60 pocket 1740; C3 500 rebate -40 pocket 460.
   TCO: V1 -1000 -50 = -1050 (1.05, rank 1); V2 -950 -150 = -1100 (1.1579, rank 2).
 """
@@ -217,7 +220,7 @@ class ProfitCase(AccountTestInvoicingCommon):
         cls.receipts = cls._driver("WP09RCV", "transaction")
         # ---- standard unit costs (AD-108: planned rates are inputs of a draft version, then approved)
         cls.version = cls.env["cmc.plan.version"].create({
-            "name": "WP09 standard 2027", "version_type": "standard", "company_id": cls.company.id,
+            "name": "WP09 standard 2027", "version_type": "budget", "company_id": cls.company.id,
             "date_from": date(2027, 1, 1), "date_to": date(2027, 12, 31),
         })
         unit_costs = {cls.obj_p1: (40.0, 60.0), cls.obj_p2: (20.0, 30.0), cls.obj_p3: (20.0, 35.0), cls.obj_p4: (10.0, 30.0)}
@@ -398,7 +401,7 @@ class ProfitCase(AccountTestInvoicingCommon):
         self.p5 = self.env["product.product"].create({"name": "WP09 P5 packaged", "list_price": 10.0, "uom_id": self.env.ref("uom.product_uom_unit").id})
         obj_p5 = self.env["cmc.cost.object"]._cmc_ensure_objects(self.p5, company=self.company)
         version = self.env["cmc.plan.version"].create({
-            "name": "WP09 RN-001 std", "version_type": "standard", "company_id": self.company.id,
+            "name": "WP09 RN-001 std", "version_type": "budget", "company_id": self.company.id,
             "date_from": date(2027, 1, 1), "date_to": date(2027, 12, 31),
         })
         self.env["cmc.rate"]._cmc_publish(version, [

@@ -187,13 +187,17 @@ class TestJoint(TransactionCase):
     # constant margin cannot hand a product a NEGATIVE share of the pool:
     # A sells 100 but costs 900 to finish, so gm goes below zero
     def test_constant_gm_negative_allocation_raises(self):
-        with self.assertRaises(UserError):
+        with self.assertRaises(UserError) as caught:
             self._run("constant_gm", 1000, [
                 {"product_id": self.pA.id, "quantity": 1,
                  "unit_sales_value": 100, "separable_cost": 900},
                 {"product_id": self.pB.id, "quantity": 1,
                  "unit_sales_value": 1000},
             ])
+        # F33 (C3): the message blames the product's separable cost against its sales value net of the
+        # average margin, not the total cost against the total sales value
+        self.assertIn("separable cost", str(caught.exception).lower())
+        self.assertNotIn("exceeds the total sales value", str(caught.exception))
 
     # unit cost is a rate, not an amount: 4200 over 1M units is 0.0042, and it
     # must survive the write (the currency's 2 decimals would store 0.00)

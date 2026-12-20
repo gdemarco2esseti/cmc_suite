@@ -59,7 +59,8 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_classify_trigger_fields(self):
-        return super()._cmc_classify_trigger_fields() | {"category"}
+        # M60: directness depends on the cost object, which the work order stamps after the line is created
+        return super()._cmc_classify_trigger_fields() | {"category", "cmc_cost_object_id"}
 
     def _cmc_is_mrp_labour(self):
         """A native manufacturing-order LABOR line.
@@ -85,13 +86,15 @@ class AccountAnalyticLine(models.Model):
         # same reference mrp_account itself uses to stamp the unit
         return self.product_uom_id == self.env.ref("uom.product_uom_hour")
 
+    def _cmc_is_mrp_direct_labour(self):
+        # M60/M90: labour is direct only with a cost object on a productive center (shared K12 rule);
+        # a unit-less line is a hand-built one (no workcenter time) and keeps the plain labour profile
+        return self._cmc_is_mrp_labour() and (not self.product_uom_id or self._cmc_is_direct_labour())
+
     @api.model
     def _cmc_bridge_profiles(self):
-        # direct labor (MOD) booked by mrp_account on workcenter time
-        return super()._cmc_bridge_profiles() + [{
-            "key": "mrp_labour",
-            "match": "_cmc_is_mrp_labour",
-            "element": MOD_XMLID,
-            "behavior": "variable",
-            "directness": "direct",
-        }]
+        # labour (MOD) booked by mrp_account on workcenter time: direct when the K12 predicate holds, else indirect
+        return super()._cmc_bridge_profiles() + [
+            {"key": "mrp_labour", "match": "_cmc_is_mrp_direct_labour", "element": MOD_XMLID, "behavior": "variable", "directness": "direct"},
+            {"key": "mrp_labour_indirect", "match": "_cmc_is_mrp_labour", "element": MOD_XMLID, "behavior": "variable", "directness": "indirect"},
+        ]

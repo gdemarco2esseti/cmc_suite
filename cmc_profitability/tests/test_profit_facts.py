@@ -94,7 +94,8 @@ class TestProfitFacts(ProfitCase):
             {"variable_unit_cost": 20.0, "full_unit_cost": 30.0, "variable_cost": -360.0, "contribution_margin": 540.0},
         ])
         self.assertAlmostEqual(run.variable_cost_total, -1360.0)
-        self.assertAlmostEqual(run.contribution_total, 2140.0)
+        # M103: the run M1 starts from the pocket revenue (3500 - 100 off-invoice); the facts keep the invoice M1
+        self.assertAlmostEqual(run.contribution_total, 2040.0)
 
     def test_missing_unit_cost_is_reported(self):
         # AD-108: a sold product without a rate is listed, never silently costed at 0

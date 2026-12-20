@@ -230,6 +230,8 @@ class StdCase(TransactionCase):
         cls._budget_line(cls.y, cls.mod, "variable", 3000)
         cls.cap_z = cls._capacity(cls.z, theoretical=150, practical=120, normal=96, budget=100)
         cls.cap_y = cls._capacity(cls.y, theoretical=120, practical=100, normal=100, budget=100)
+        # M118 (C4): the prefill reads only an APPROVED budget version, so the fixture budget is approved
+        cls.budget.with_user(cls.manager).action_approve()
         # ---- actuals: one MO of F through the real cmc_mrp path + indirect overhead of Z
         cls.mo_f = cls._done_mo(cls.f, cls.bom_f, 10.0, {cls.a: 22.0, cls.b: 27.0}, duration=360.0)
         cls._indirect(cls.z, 105, "fixed")

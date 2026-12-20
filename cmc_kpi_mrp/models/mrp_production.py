@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.tools.intervals import Intervals
 
 
 class MrpProduction(models.Model):
@@ -16,6 +17,21 @@ class MrpProduction(models.Model):
         string="Lead Time (min)", compute="_compute_cmc_lead_time", store=True,
         help="Minutes from release (else creation) to close of a done order.",
     )
+
+    # why stored: the value-added feeder sums it in SQL, without loading the time entries
+    cmc_productive_minutes = fields.Float(
+        string="Productive Minutes", compute="_compute_cmc_productive_minutes", store=True,
+        help="Productive time entries of ALL the work orders merged: time shared by parallel operations counts once.",
+    )
+
+    @api.depends("workorder_ids.time_ids.date_start", "workorder_ids.time_ids.date_end", "workorder_ids.time_ids.loss_type")
+    def _compute_cmc_productive_minutes(self):
+        for production in self:
+            # running timers (no end) do not count yet
+            times = production.workorder_ids.time_ids.filtered(lambda t: t.loss_type == "productive" and t.date_start and t.date_end)
+            production.cmc_productive_minutes = sum(
+                (stop - start).total_seconds() / 60 for start, stop, _timers in Intervals([(t.date_start, t.date_end, t) for t in times])
+            )
 
     @api.depends("state", "date_finished", "cmc_date_released", "create_date")
     def _compute_cmc_lead_time(self):

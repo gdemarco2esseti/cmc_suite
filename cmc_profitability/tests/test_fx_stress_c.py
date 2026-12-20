@@ -64,7 +64,8 @@ class TestFxStressProfit(ProfitCase):
     def test_fx006b_abc_without_dates_has_its_own_message(self):
         # FX-006b: an ABC run with empty dates is told apart from one outside the span; no doubled "ABC ABC"
         undated = self._sustaining_only_abc("ABC January", date_from=False, date_to=False)
-        outside = self._sustaining_only_abc("ABC January", date_from=date(2027, 2, 15), date_to=D_TO)
+        # M22: an ABC run covers whole months, so "outside the span" is a whole month before it
+        outside = self._sustaining_only_abc("ABC February", date_from=date(2027, 2, 1), date_to=date(2027, 2, 28))
         missing_dates = self._compute_error(undated)
         out_of_span = self._compute_error(outside)
         self.assertNotEqual(missing_dates, out_of_span)

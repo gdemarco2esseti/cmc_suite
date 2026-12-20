@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.cmc_closing import CmcClosingRun as BaseClosingRun
@@ -30,15 +30,17 @@ class CmcClosingRun(models.Model):
                 raise ValidationError(self.env._("A dual rate closing needs a budget or forecast version."))
 
     def _cmc_compute(self):
+        if self.allocation_basis == "dual_rate" and self.method != "direct":
+            raise UserError(self.env._("The dual rate basis works with the direct method only: choose the direct method or the actual cost basis."))
         if self.allocation_basis == "dual_rate":
             # raises unless the version is approved; locks it against a reset while this closing is computed
             self._cmc_record_usage(self.gpk_version_id)
         return super()._cmc_compute()
 
     def _run_sequential(self, to_close, initial, prop_full, prop_final):
-        if self.allocation_basis != "dual_rate" or self.method != "direct":
+        if self.allocation_basis != "dual_rate":
             return super()._run_sequential(to_close, initial, prop_full, prop_final)
-        charges = self._cmc_gpk_charges(to_close)
+        charges, _variable = self._cmc_gpk_charges(to_close)
         # providers without a pooled budget line in the version keep the actual basis
         received, distributed = super()._run_sequential(to_close.filtered(lambda c: c.id not in charges), initial, prop_full, prop_final)
         for provider_id, shares in charges.items():
@@ -46,6 +48,19 @@ class CmcClosingRun(models.Model):
             for receiver_id, amount in shares.items():
                 received[receiver_id] += amount
         return received, distributed
+
+    def _cmc_propagate_variable(self, to_close, initial_variable, prop_full, prop_final):
+        if self.allocation_basis != "dual_rate":
+            return super()._cmc_propagate_variable(to_close, initial_variable, prop_full, prop_final)
+        charges, variable = self._cmc_gpk_charges(to_close)
+        # why: super()._run_sequential, not the generic path: the override above would charge the dual rate again
+        received, _distributed = super()._run_sequential(
+            to_close.filtered(lambda c: c.id not in charges), initial_variable, prop_full, prop_final
+        )
+        for shares in variable.values():
+            for receiver_id, amount in shares.items():
+                received[receiver_id] += amount
+        return received
 
     def _build_cost_analysis(self, centers, to_close, final_ids, received):
         if self.allocation_basis != "dual_rate":
@@ -56,7 +71,8 @@ class CmcClosingRun(models.Model):
         return super()._build_cost_analysis(centers, to_close, final_ids | set(residual), {**received, **kept})
 
     def _cmc_gpk_charges(self, to_close):
-        """{provider id: {receiver id: charge}}: per pool, fixed budget x planned share + variable budget rate x actual service."""
+        """({provider id: {receiver id: charge}}, same shape for its variable part): per pool, fixed budget x
+        planned share + variable budget rate x actual service."""
         version, company = self.gpk_version_id, self.company_id
         pools = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
         for provider, driver, behavior, amount in self.env["cmc.budget.line"]._read_group(
@@ -68,7 +84,7 @@ class CmcClosingRun(models.Model):
         ):
             pools[(provider, driver)][behavior] += -amount
         if not pools:
-            return {}
+            return {}, {}
         providers = self.env["account.analytic.account"].union(*(provider for provider, _driver in pools))
         drivers = self.env["cmc.cost.driver"].union(*(driver for _provider, driver in pools))
         planned = defaultdict(lambda: defaultdict(float))
@@ -84,17 +100,20 @@ class CmcClosingRun(models.Model):
         served = {
             (provider, receiver, driver): quantity
             for provider, receiver, driver, quantity in self.env["cmc.center.service"]._read_group(
-                Domain([("provider_id", "in", providers.ids), ("driver_id", "in", drivers.ids), ("company_id", "in", [False, company.id])]),
+                Domain([("provider_id", "in", providers.ids), ("driver_id", "in", drivers.ids), ("company_id", "in", [False, company.id])])
+                & self.env["cmc.center.service"]._cmc_period_domain(self.date_from, self.date_to),
                 ["provider_id", "receiver_id", "driver_id"], ["quantity:sum"],
             )
         }
         currency = company.currency_id
         charges = defaultdict(lambda: defaultdict(float))
+        variable = defaultdict(lambda: defaultdict(float))
         for (provider, driver), pool in pools.items():
             total = sum(planned[driver].values())
             if not total:
                 continue
             for receiver, planned_qty in planned[driver].items():
-                charge = pool["fixed"] * planned_qty / total + pool["variable"] / total * served.get((provider, receiver, driver), 0.0)
-                charges[provider.id][receiver.id] += currency.round(charge)
-        return charges
+                part = pool["variable"] / total * served.get((provider, receiver, driver), 0.0)
+                charges[provider.id][receiver.id] += currency.round(pool["fixed"] * planned_qty / total + part)
+                variable[provider.id][receiver.id] += currency.round(part)
+        return charges, variable

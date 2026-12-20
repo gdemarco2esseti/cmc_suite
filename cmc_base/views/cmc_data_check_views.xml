@@ -25,7 +25,8 @@
                         <field name="value_current"/>
                         <field name="value_reference"/>
                         <field name="difference" optional="show"/>
-                        <field name="change_pct" optional="show"/>
+                        <field name="change_pct" optional="show" invisible="change_not_computable"/>
+                        <field name="change_not_computable" string="n.c." widget="boolean" optional="show"/>
                         <field name="warning" widget="boolean" optional="hide"/>
                         <field name="message"/>
                     </list>
@@ -47,7 +48,7 @@
 
     <menuitem id="menu_cmc_data_check"
               name="Data Checks"
-              parent="menu_cmc_sec_analysis"
+              parent="menu_cmc_sec_data_quality"
               action="action_cmc_data_check_wizard"
-              sequence="80"/>
+              sequence="30"/>
 </odoo>

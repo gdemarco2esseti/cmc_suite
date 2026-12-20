@@ -1,8 +1,10 @@
 import importlib.util
 import os
+from datetime import date
 
 from odoo.modules import get_module_path
 from odoo.exceptions import AccessError
+from odoo.fields import Domain
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -64,12 +66,47 @@ class TestTimesheetMod(TransactionCase):
         self.assertNotEqual(line.cmc_cost_element_id, self.mod)
         self.assertFalse(line.cmc_behavior)
 
-    # no double imputation: classifying does not create extra lines
     def test_no_double_imputation(self):
-        before = self.AL.search_count([("account_id", "=", self.center.id)])
-        self._ts()
-        after = self.AL.search_count([("account_id", "=", self.center.id)])
-        self.assertEqual(after, before + 1)
+        """RF-INT-009 / FS-0107 AC-04 (E4): the hours on a job are labour moved off the employee's center, not added.
+
+        Rewritten for lot L3: the old version pinned «no extra line», i.e. the missing counter-entry (gap_01
+        RF-INT-009 DIFFORME). Contract in ``test_acc_fs0107.py``: the labour transfer posts MOD on the job and the
+        same amount back on ``employee.cmc_center_id`` (relocation lines summing to 0); centre + job stay equal."""
+        for model, fname in (("hr.employee", "cmc_center_id"), ("res.company", "cmc_labour_rate_mode"),
+                             ("project.project", "cmc_timesheet_usage")):
+            self.assertTrue(fname in self.env[model]._fields, "FS-0107 contract: %s.%s is missing" % (model, fname))
+        self.assertTrue("cmc.labour.transfer" in self.env.registry, "FS-0107 contract: cmc.labour.transfer is missing")
+        # a far month keeps the demo timesheets out of the figures
+        day, first, last = date(2031, 3, 15), date(2031, 3, 1), date(2031, 3, 31)
+        home = self.env["account.analytic.account"].create(
+            {"name": "Reparto di Mario", "plan_id": self.plan.id, "cmc_center_type": "final"}
+        )
+        self.AL.create({"name": "paghe Mario", "date": day, "amount": -1000.0, "account_id": home.id, "cmc_behavior": "fixed"})
+        self.emp.cmc_center_id = home
+        # AD-134 V8: a job lives on its own analytic account, never on a center (cls.project sits on a center)
+        job_account = self.env["account.analytic.account"].create({"name": "Commessa di Mario", "plan_id": self.plan.id})
+        job = self.env["project.project"].create({"name": "Commessa Mario", "account_id": job_account.id, "cmc_timesheet_usage": "job"})
+        self.env.company.cmc_labour_rate_mode = "employee"
+        self._ts(date=day, project_id=job.id)  # 2 h x 30,00 = 60,00
+        obj = self.env["cmc.cost.object"]._cmc_ensure_objects(job, company=self.env.company, object_type="project")
+
+        def totals():
+            Line = self.AL.sudo()
+            job = Line._cmc_cost_read_group(
+                Domain(Line._cmc_cost_base_domain()) & Domain("cmc_cost_object_id", "=", obj.id)
+                & Domain("date", ">=", first) & Domain("date", "<=", last)
+            )[0][0]
+            return home._cmc_cost_groups(first, last, company=self.env.company).get(home.id, 0.0), job
+
+        self.assertEqual(totals(), (1000.0, 0.0), "before the transfer the hours are not cost of the suite")
+        run = self.env["cmc.labour.transfer"].create(
+            {"name": "Mario marzo", "company_id": self.env.company.id, "date_from": first, "date_to": last}
+        )
+        run.action_compute()
+        counter = run.posted_line_ids.filtered(lambda line: line.account_id == home)
+        self.assertAlmostEqual(sum(counter.mapped("amount")), 60.0, 2, msg="the counter-entry relieves the employee's center")
+        self.assertAlmostEqual(sum(run.posted_line_ids.mapped("amount")), 0.0, 2)
+        self.assertEqual(totals(), (940.0, 60.0))
 
     # item 18 — ore su un centro NON finale (ausiliario) restano manodopera
     # INDIRETTA: la direttezza e' una proprieta' dell'oggetto di costo, non

@@ -1,0 +1,12 @@
+<odoo>
+    <menuitem id="menu_cmc_labour_rate"
+              name="Labour Rates"
+              parent="cmc_base.menu_cmc_sec_base"
+              action="action_cmc_labour_rate"
+              sequence="62"/>
+    <menuitem id="menu_cmc_labour_transfer"
+              name="Labour Transfers"
+              parent="cmc_base.menu_cmc_sec_base"
+              action="action_cmc_labour_transfer"
+              sequence="65"/>
+</odoo>

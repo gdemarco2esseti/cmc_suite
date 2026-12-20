@@ -17,8 +17,8 @@ class CmcScenarioSimulation(models.Model):
     _order = "id desc"
 
     _cmc_input_fields = (
-        "company_id", "evaluator_key", "version_id", "trials", "seed", "sampling", "swing_pct", "significance_threshold",
-        "dominant_threshold", "bin_count", "variable_ids",
+        "company_id", "evaluator_key", "evaluator_param_ref", "version_id", "trials", "seed", "sampling", "swing_pct", "significance_threshold",
+        "dominant_threshold", "bin_count", "variable_ids", "parent_simulation_id",
     )
     _cmc_result_fields = ("bin_ids", "tornado_ids", "sensitivity_ids")
     _cmc_output_fields = (
@@ -48,6 +48,7 @@ class CmcScenarioSimulation(models.Model):
     p50_output = fields.Float(digits=(16, 2), readonly=True, copy=False)
     p95_output = fields.Float(digits=(16, 2), readonly=True, copy=False)
     prob_positive_pct = fields.Float(string="P(profit > 0) %", digits=(16, 2), readonly=True, copy=False)
+    rerun_possible = fields.Boolean(compute="_compute_rerun_possible", help="Some inputs are dominant and at least one is not.")
 
     @api.constrains("trials", "bin_count", "swing_pct")
     def _check_bounds(self):
@@ -72,10 +73,11 @@ class CmcScenarioSimulation(models.Model):
             raise UserError(self.env._("The evaluator does not read the input(s) %s.", ", ".join(unknown)))
         if self.trials < MIN_TRIALS_PER_VARIABLE * len(variables):
             raise UserError(self.env._("%(variables)s variable(s) need at least %(trials)s trials.", variables=len(variables), trials=MIN_TRIALS_PER_VARIABLE * len(variables)))
-        rate = self.version_id.currency_rate
+        rate, round_amount = self.version_id.currency_rate, self.currency_id.round
 
         def profit(values):
-            return sum(evaluate(values).values()) * rate
+            # M112: rounded per cell in company currency, like the comparison
+            return sum(round_amount(amount * rate) for amount in evaluate(values).values())
 
         rng = random.Random(self.seed)
         paths = variables.mapped("input_path")
@@ -91,6 +93,9 @@ class CmcScenarioSimulation(models.Model):
             outputs.append(profit(values))
         self._scenario_write_bins(outputs)
         self._scenario_write_tornado(variables, inputs, profit)
+        if self.version_id.state == "done":
+            # why only approved: a draft version is edited on purpose (M106)
+            self._cmc_record_usage(self.version_id)
         self._scenario_write_sensitivity(variables, samples, outputs)
         stats = cmc_utils.describe(outputs)
         self.write({
@@ -112,11 +117,13 @@ class CmcScenarioSimulation(models.Model):
 
     def _scenario_write_tornado(self, variables, inputs, profit):
         swing = self.swing_pct / 100
+        # M111: every input sits at the centre of its own distribution, like the Monte Carlo
+        centered = {**inputs, **{variable.input_path: variable._center() for variable in variables}}
         rows = []
         for variable in variables:
-            base = inputs[variable.input_path]
-            low = profit({**inputs, variable.input_path: base * (1 - swing)})
-            high = profit({**inputs, variable.input_path: base * (1 + swing)})
+            base = centered[variable.input_path]
+            low = profit({**centered, variable.input_path: base * (1 - swing)})
+            high = profit({**centered, variable.input_path: base * (1 + swing)})
             rows.append({
                 "simulation_id": self.id, "variable_id": variable.id, "input_path": variable.input_path, "base_value": base,
                 "output_low": low, "output_high": high, "swing": abs(high - low),
@@ -140,6 +147,13 @@ class CmcScenarioSimulation(models.Model):
 
     # ---- re-run ---------------------------------------------------------
 
+    @api.depends("sensitivity_ids.is_dominant", "variable_ids")
+    def _compute_rerun_possible(self):
+        # M110: re-running is offered only when removing the dominant inputs leaves something to simulate
+        for sim in self:
+            dominant = sim.sensitivity_ids.filtered("is_dominant").variable_id
+            sim.rerun_possible = bool(dominant) and bool(sim.variable_ids - dominant)
+
     def _cmc_rerun_without_dominant(self):
         self.ensure_one()
         if self.state != "done":
@@ -155,6 +169,26 @@ class CmcScenarioSimulation(models.Model):
             "parent_simulation_id": self.id,
             "variable_ids": [Command.create({**vals, "simulation_id": False}) for vals in keep.copy_data()],
         })
+
+    def action_cmc_add_uncertain_inputs(self):
+        self.ensure_one()
+        prepared = self._scenario_prepare(self.version_id)
+        labels, used = prepared.get("labels") or {}, set(self.variable_ids.mapped("input_path"))
+        paths = sorted((path for path in prepared["inputs"] if path not in used), key=lambda path: labels.get(path, path))
+        wizard = self.env["cmc.scenario.input.wizard"].create({
+            "simulation_id": self.id,
+            "line_ids": [
+                Command.create({"input_path": path, "label": labels.get(path, path), "base_value": prepared["inputs"][path]})
+                for path in paths
+            ],
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": wizard._name,
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_rerun_without_dominant(self):
         rerun = self._cmc_rerun_without_dominant()
@@ -185,6 +219,10 @@ class CmcScenarioVariable(models.Model):
     low = fields.Float(digits=(16, 4))
     mode = fields.Float(digits=(16, 4))
     high = fields.Float(digits=(16, 4))
+
+    def _center(self):
+        self.ensure_one()
+        return {"normal": self.mean, "uniform": (self.low + self.high) / 2, "triangular": (self.low + self.mode + self.high) / 3}[self.distribution]
 
     def _params(self):
         self.ensure_one()

@@ -308,7 +308,14 @@ class CmcAbmInitiative(models.Model):
     )
     expected_driver_reduction = fields.Float(string="Expected Reduction (%)")
     baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True)
-    expected_annual_saving = fields.Monetary(compute="_compute_expected_annual_saving", store=True, readonly=False)
+    manual_saving = fields.Boolean(
+        string="Manual amount",
+        help="Off: the expected saving follows the baseline cost x the expected reduction. On: the amount you type is kept.",
+    )
+    expected_annual_saving = fields.Monetary(
+        compute="_compute_expected_annual_saving", store=True, readonly=False,
+        help="Baseline annual cost x expected reduction, unless the manual amount is set.",
+    )
     one_time_cost = fields.Monetary()
     payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4))
     payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2))
@@ -320,7 +327,10 @@ class CmcAbmInitiative(models.Model):
     )
     resource_action = fields.Selection([("grow", "Grow the business"), ("redeploy", "Redeploy"), ("remove", "Remove")])
     benefit_status = fields.Selection(
-        [("pending", "Pending"), ("not_realized", "Not realized"), ("partial", "Partially realized"), ("realized", "Realized")],
+        [
+            ("pending", "Pending"), ("not_assessable", "Not assessable"), ("not_realized", "Not realized"),
+            ("partial", "Partially realized"), ("realized", "Realized"),
+        ],
         compute="_compute_benefit", store=True,
     )
 
@@ -357,18 +367,18 @@ class CmcAbmInitiative(models.Model):
         for initiative in self:
             initiative.baseline_annual_cost = initiative._cmc_monthly_cost(figures, initiative.baseline_run_id) * 12
 
-    @api.depends("baseline_annual_cost", "expected_driver_reduction")
+    @api.depends("baseline_annual_cost", "expected_driver_reduction", "manual_saving")
     def _compute_expected_annual_saving(self):
-        for initiative in self:
-            # a typed (non-empty) saving is never overwritten: the reduction only defaults it
-            if not initiative.expected_annual_saving:
-                initiative.expected_annual_saving = initiative.baseline_annual_cost * initiative.expected_driver_reduction / 100.0
+        for initiative in self.filtered(lambda i: not i.manual_saving):
+            initiative.expected_annual_saving = initiative.baseline_annual_cost * initiative.expected_driver_reduction / 100.0
 
     @api.depends("one_time_cost", "expected_annual_saving")
     def _compute_payback(self):
         for initiative in self:
-            initiative.payback_years = simple_payback(initiative.one_time_cost, initiative.expected_annual_saving)
-            initiative.payback_months = initiative.payback_years * 12
+            # None (no saving to recover the investment with) is stored as 0 and shown as "n.c." by the views
+            years = simple_payback(initiative.one_time_cost, initiative.expected_annual_saving)
+            initiative.payback_years = years or 0.0
+            initiative.payback_months = (years or 0.0) * 12
 
     @api.depends(
         "activity_id", "expected_annual_saving",
@@ -391,7 +401,7 @@ class CmcAbmInitiative(models.Model):
             initiative.freed_capacity_qty = freed
             initiative.freed_capacity_cost = freed * initiative._cmc_figure(figures, baseline, 2)
             initiative.benefit_status = (
-                "pending" if not review else "not_realized" if realized <= 0
+                "pending" if not review else "not_assessable" if expected <= 0 else "not_realized" if realized <= 0
                 else "partial" if float_compare(percent, 100.0, precision_digits=2) < 0 else "realized"
             )
 
@@ -410,6 +420,7 @@ class CmcAbmBenchmark(models.Model):
         help="Companies of the runs: the record rule shows the benchmark only to users who see all of them.",
     )
     line_ids = fields.One2many("cmc.abm.benchmark.line", "benchmark_id", string="Lines")
+    warning = fields.Text(readonly=True, copy=False, help="Why the unit costs of the compared runs may not be comparable.")
 
     @api.depends("run_ids.company_id")
     def _compute_company_ids(self):
@@ -423,6 +434,17 @@ class CmcAbmBenchmark(models.Model):
                 raise UserError(self.env._("%s: some runs belong to companies that are not active.", bench.display_name))
             if len(bench.run_ids.currency_id) > 1:
                 raise UserError(self.env._("%s: the runs have different currencies, unit costs are not comparable.", bench.display_name))
+
+    def _cmc_capacity_warning(self):
+        """A run with practical capacities charges fixed cost on the capacity, one without on the used quantity (M27)."""
+        self.ensure_one()
+        with_capacity = {run.id for (run,) in self.env["cmc.abc.capacity"]._read_group([("run_id", "in", self.run_ids.ids)], ["run_id"])}
+        if not with_capacity or with_capacity >= set(self.run_ids.ids):
+            return False
+        return self.env._(
+            "These runs rate their activities on used quantity, the others on practical capacity: unit costs are not comparable: %s",
+            ", ".join(self.run_ids.filtered(lambda run: run.id not in with_capacity).mapped("name")),
+        )
 
     def action_compute(self):
         self._cmc_check_scope()
@@ -443,6 +465,7 @@ class CmcAbmBenchmark(models.Model):
                     "gap_percent": (cost.rate - top) / top * 100.0 if top else 0.0,
                     "is_best": not float_compare(cost.rate, top, precision_digits=6),
                 })
+            bench.warning = bench._cmc_capacity_warning()
             # why sudo: the lines are results of this action; users only read them
             bench.line_ids.sudo().unlink()
             self.env["cmc.abm.benchmark.line"].sudo().create(vals)

@@ -2,7 +2,8 @@
 
 Hand numbers (fixture in ``common.py``):
   measure sum: good units Jan 500 + 450 = 950 (a planned fact 99,999 is ignored); avg: cycle days (4 + 6) / 2 = 5.0;
-  ratio of two measures: OTD Jan 3 / 4 x 100 = 75.0, Feb 5 / 5 x 100 = 100.0, Mar 0 / 0 (no fact) -> "No data" (DL-010).
+  ratio of two measures: OTD Jan 3 / 4 x 100 = 75.0, Feb 5 / 5 x 100 = 100.0, Mar 0 / 0 (no fact) -> "No data" (DL-010
+  as amended by M78: "No data" only when the data is missing, never for a 0 value against a 0 target).
   ratio: current_ratio 2026 = (400 + 600) / 500 = 2.0, 2025 = 800 / 200 = 4.0 (financial analysis run).
   variance: rent on "KPI production" Jan (-900) - (-1,000) = +100 -> +10.0 %, Feb -20.0 %; YTD Feb -100 / 2,000 = -5.0 %.
   formula: MCE = processing 2 / (2 + 0.5 + 0.5 + 7) x 100 = 20.0 (Kaplan-Cooper Ch4).
@@ -182,6 +183,8 @@ class TestKpiSources(KpiCase):
 
     def test_hook_registered_evaluator_called_once_per_month(self):
         # KPI-01: an engine registers an evaluator; it receives all its KPIs at once (batch)
+        # M82 / K9 (C7, changed on purpose): registry entry {"name", "evaluate", "required"}; hook_key is a Selection of
+        # the registry, so the KPIs are created while the engine is registered
         Run = self.env["cmc.kpi.run"]
         base = type(Run)._cmc_kpi_evaluators
         calls = []
@@ -190,9 +193,10 @@ class TestKpiSources(KpiCase):
             calls.append((month, kpis))
             return {kpi.id: 7.0 * len(kpis) for kpi in kpis}
 
-        k1 = self._kpi("ext_one", "hook", hook_key="wp14_engine")
-        k2 = self._kpi("ext_two", "hook", hook_key="wp14_engine")
-        with patch.object(type(Run), "_cmc_kpi_evaluators", lambda self: {**base(self), "wp14_engine": evaluator}):
+        entry = {"name": "WP14 engine", "evaluate": evaluator, "required": ()}
+        with patch.object(type(Run), "_cmc_kpi_evaluators", lambda self: {**base(self), "wp14_engine": entry}):
+            k1 = self._kpi("ext_one", "hook", hook_key="wp14_engine")
+            k2 = self._kpi("ext_two", "hook", hook_key="wp14_engine")
             run = self._run(JAN, FEB)
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0][1], k1 | k2)
@@ -200,6 +204,12 @@ class TestKpiSources(KpiCase):
 
     def test_hook_unknown_key_raises(self):
         # KPI-01: a KPI pointing at an engine that is not installed is an error naming the key
-        self._kpi("ghost", "hook", hook_key="not_installed_engine")
+        # M82 (C7, changed on purpose): the key is chosen among the registered engines; a KPI whose engine went away
+        # (module uninstalled after the KPI was saved) still fails at compute naming the key
+        Run = self.env["cmc.kpi.run"]
+        base = type(Run)._cmc_kpi_evaluators
+        entry = {"name": "Gone engine", "evaluate": lambda run, kpis, month: {}, "required": ()}
+        with patch.object(type(Run), "_cmc_kpi_evaluators", lambda self: {**base(self), "not_installed_engine": entry}):
+            self._kpi("ghost", "hook", hook_key="not_installed_engine")
         with self.assertRaisesRegex(UserError, "not_installed_engine"):
             self._run()

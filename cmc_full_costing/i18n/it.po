@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -198,6 +198,7 @@ msgstr "Commerciale e amministrativo"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__company_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__company_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__company_id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__company_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__company_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__company_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__company_id
@@ -265,9 +266,20 @@ msgid "Cost Industriale"
 msgstr "Costo industriale"
 
 #. module: cmc_full_costing
+#: model:ir.model,name:cmc_full_costing.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_figurative_cost__cost_object_ref
 msgid "Cost Object"
 msgstr "Oggetto di costo"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__pool_ids
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_run_form
+msgid "Cost Pools"
+msgstr "Pool di costo"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__cost_primo
@@ -283,11 +295,59 @@ msgstr "Costo variabile"
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
+"Cost center %(name)s cedes hours to the jobs and also carries variable "
+"costs: the transfer of a center with variable costs cannot be costed yet in "
+"full costing. Move its variable costs to another center (or change the "
+"service allocation that brings them in), or do not transfer its hours in "
+"this period."
+msgstr ""
+"Il centro %(name)s cede ore alle commesse e ha anche costi variabili: il "
+"trasferimento di un centro con costi variabili non è ancora calcolabile nel "
+"full costing. Sposta i suoi costi variabili su un altro centro (oppure "
+"cambia il ribaltamento dei servizi che glieli porta), o non trasferire le "
+"sue ore in questo periodo."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s cedes hours to the jobs: its capacity analysis must use"
+" the Timesheet hours driver as capacity unit, and the driver lines of this "
+"run must use it too."
+msgstr ""
+"Il centro %(name)s cede ore alle commesse: la sua analisi di capacità deve "
+"usare come unità il driver «Ore dei fogli ore», e anche le righe driver di "
+"questa elaborazione devono usarlo."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
 "Cost center %(name)s has cost %(amt)s but no allocation base (no product "
 "consumes its driver)."
 msgstr ""
 "Il centro di costo %(name)s ha un costo %(amt)s ma nessuna base di riparto "
 "(nessun prodotto consuma il suo driver)."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s has driver lines on more than one driver: split its "
+"cost into one pool per driver (Cost Pools) before computing."
+msgstr ""
+"Il centro %(name)s ha righe driver su più di un driver: suddividi il suo "
+"costo in un pool per driver (Pool di costo) prima di calcolare."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s has more than one cost pool: the practical capacity "
+"basis is not available for it. Use the actual driver basis or a single pool."
+msgstr ""
+"Il centro %(name)s ha più di un pool di costo: la base capacità pratica non "
+"è disponibile. Usa la base driver a consuntivo o un solo pool."
 
 #. module: cmc_full_costing
 #. odoo-python
@@ -312,16 +372,90 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
-"Cost center %(name)s needs exactly one capacity analysis covering %(start)s "
-"- %(end)s for the practical capacity basis."
+"Cost center %(name)s is not a final center and its hours are transferred to "
+"the jobs: the hours of the employees of a non-final center cannot be "
+"transferred to the jobs yet in full costing. Move the employees to a final "
+"center, or do not transfer their hours in this period."
 msgstr ""
-"Il centro di costo %(name)s richiede esattamente un'analisi di capacità che "
-"copra %(start)s - %(end)s per la base di capacità pratica."
+"Il centro %(name)s non è un centro finale e le sue ore sono trasferite alle "
+"commesse: le ore dei dipendenti di un centro non finale non sono ancora "
+"trasferibili alle commesse nel full costing. Sposta i dipendenti su un "
+"centro finale oppure non trasferire le loro ore in questo periodo."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s needs exactly one capacity analysis for %(start)s - "
+"%(end)s for the practical capacity basis."
+msgstr ""
+"Il centro %(name)s richiede esattamente un'analisi di capacità per %(start)s"
+" - %(end)s per la base capacità pratica."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the cost transferred to the jobs (%(transferred)s) and"
+" the unused capacity (%(unused)s) exceed its fixed cost (%(fixed)s): nothing"
+" is left for the products. Check the labour rates of the transfer."
+msgstr ""
+"Centro %(name)s: il costo trasferito alle commesse (%(transferred)s) e la "
+"capacità inutilizzata (%(unused)s) superano il suo costo fisso (%(fixed)s): "
+"ai prodotti non resta nulla. Controlla le tariffe di manodopera del "
+"trasferimento."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the cost transferred to the jobs (%(transferred)s) "
+"exceeds its fixed pool (%(pool)s): a negative cost would be spread on the "
+"products. Check the labour rates of the transfer."
+msgstr ""
+"Centro %(name)s: il costo trasferito alle commesse (%(transferred)s) supera "
+"il suo pool fisso (%(pool)s): ai prodotti andrebbe un costo negativo. "
+"Controlla le tariffe di manodopera del trasferimento."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the pool of %(driver)s has a share but no product "
+"consumes that driver on the center, so its cost would vanish."
+msgstr ""
+"Centro %(name)s: il pool di %(driver)s ha una quota ma nessun prodotto "
+"consuma quel driver sul centro, quindi il suo costo andrebbe perso."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the run uses %(used)s of the capacity driver, its "
+"capacity analysis says %(actual)s actual: the idle cost would differ between"
+" the two. The hours transferred to the jobs count as used capacity: "
+"recompute a transfer made before this version."
+msgstr ""
+"Centro %(name)s: il calcolo usa %(used)s del driver di capacità, la sua "
+"analisi di capacità dice %(actual)s effettivo: il costo inutilizzato sarebbe"
+" diverso nei due motori. Le ore trasferite alle commesse contano come "
+"capacità usata: ricalcola un trasferimento fatto prima di questa versione."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid "Cost center %(name)s: the shares of its cost pools are all zero."
+msgstr "Centro %(name)s: le quote dei suoi pool di costo sono tutte zero."
 
 #. module: cmc_full_costing
 #: model:ir.model,name:cmc_full_costing.model_cmc_costing_config
 msgid "Cost configuration level per product (traceability)"
 msgstr "Livello di configurazione di costo per prodotto (tracciabilità)"
+
+#. module: cmc_full_costing
+#: model:ir.model,name:cmc_full_costing.model_cmc_costing_pool
+msgid "Cost pool split of a final center"
+msgstr "Suddivisione in pool di costo di un centro finale"
 
 #. module: cmc_full_costing
 #. odoo-python
@@ -355,12 +489,23 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
-"Costing run %(name)s uses actual direct cost or a produced quantity: its "
-"period must equal the closing run period (%(start)s - %(end)s)."
+"Costing run %(name)s has %(amt)s of period or figurative cost to spread, but"
+" its lines use different drivers that cannot be summed: set the Plant-wide "
+"Driver."
 msgstr ""
-"L'elaborazione di costing %(name)s usa il costo diretto effettivo o una "
-"quantità prodotta: il suo periodo deve coincidere con quello "
-"dell'elaborazione di chiusura (%(start)s - %(end)s)."
+"L'elaborazione di costo %(name)s ha %(amt)s di costi di periodo o figurativi"
+" da ripartire, ma le sue righe usano driver diversi che non si possono "
+"sommare: impostare il driver di stabilimento."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Costing run %(name)s: its period must equal the closing run period "
+"(%(start)s - %(end)s)."
+msgstr ""
+"Calcolo costi %(name)s: il periodo deve coincidere con quello della chiusura"
+" (%(start)s - %(end)s)."
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate__covers_full_cost
@@ -381,6 +526,7 @@ msgstr "Crea un'elaborazione di costing"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__create_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__create_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__create_uid
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__create_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__create_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__create_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__create_uid
@@ -394,6 +540,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__create_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__create_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__create_date
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__create_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__create_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__create_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__create_date
@@ -442,15 +589,22 @@ msgid "Date To"
 msgstr "Data fine"
 
 #. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__std_price_delta_not_computable
+msgid "Delta not computable"
+msgstr "Delta non calcolabile"
+
+#. module: cmc_full_costing
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_figurative_cost__cmc_directness__direct
 msgid "Direct"
 msgstr "Diretto"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_closing_run__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__display_name
@@ -462,6 +616,8 @@ msgstr "Nome visualizzato"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__driver_id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__driver_id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__driver_id
 msgid "Driver"
 msgstr "Driver"
 
@@ -560,6 +716,7 @@ msgstr "Costo figurativo (solo co.an., economico-tecnico)"
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__center_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__center_id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__center_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__center_id
 msgid "Final Center"
 msgstr "Centro finale"
@@ -626,10 +783,32 @@ msgid "Full cost per product (stored result)"
 msgstr "Costo pieno per prodotto (risultato memorizzato)"
 
 #. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Full costing"
+msgstr "Costo pieno"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__fv_split_warning
+msgid "Fv Split Warning"
+msgstr "Avviso split fisso/variabile"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__prime_cost_source
+msgid ""
+"How the prime cost is valued. Standard price: the product standard price (x produced quantity). Actual direct cost: the direct cost lines of the period stamped with the product cost object; a product without such lines falls back to its standard price x produced quantity.\n"
+"In both modes the stamped direct lines leave the overhead pool, so each cost is counted once; the difference between standard and actual prime cost is a variance and enters no cost level."
+msgstr ""
+"Come si valorizza il costo primo. Prezzo standard: il prezzo standard del prodotto (x quantità prodotta). Costo diretto effettivo: le righe di costo diretto del periodo timbrate con l'oggetto di costo del prodotto; un prodotto senza tali righe ricade sul prezzo standard x quantità prodotta.\n"
+"In entrambe le modalità le righe dirette timbrate escono dal pool dei costi indiretti, così ogni costo è contato una volta; la differenza tra costo primo standard ed effettivo è uno scostamento e non entra in nessun livello di costo."
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_closing_run__id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__id
@@ -652,17 +831,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__increment
 msgid "Increment"
 msgstr "Incremento"
-
-#. module: cmc_full_costing
-#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_result__std_price_delta
-msgid ""
-"Indicative: total industrial cost minus the reference unit standard price. A"
-" true per-unit inventory reconciliation requires the produced quantity (not "
-"modelled here)."
-msgstr ""
-"Indicativo: costo industriale totale meno il costo standard unitario di "
-"riferimento. Una vera riconciliazione di magazzino per unità richiede la "
-"quantità prodotta (non modellata qui)."
 
 #. module: cmc_full_costing
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_figurative_cost__cmc_directness__indirect
@@ -712,6 +880,16 @@ msgid "Industrial overhead"
 msgstr "Overhead industriale"
 
 #. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_result__std_price_delta
+msgid ""
+"Industrial unit cost minus the reference unit standard price. It needs the "
+"produced quantity: without it the delta is not computable (shown as n.c.)."
+msgstr ""
+"Costo industriale unitario meno il prezzo standard unitario di riferimento. "
+"Richiede la quantità prodotta: senza di essa il delta non è calcolabile "
+"(mostrato come n.c.)."
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__std_price_delta
 msgid "Industrial vs Std Delta"
 msgstr "Delta industriale vs standard"
@@ -725,6 +903,7 @@ msgstr "Interesse sul capitale"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__write_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__write_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__write_uid
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__write_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__write_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__write_uid
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__write_uid
@@ -738,6 +917,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__write_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__write_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__write_date
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__write_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_quota__write_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__write_date
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__write_date
@@ -793,10 +973,24 @@ msgid "Multiple base"
 msgstr "Base multipla"
 
 #. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__pool_ids
+msgid ""
+"Multiple base: how the cost of a center with more than one driver splits "
+"into one pool per driver."
+msgstr ""
+"Base multipla: come il costo di un centro con più di un driver si divide in "
+"un pool per driver."
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_figurative_cost__name
 msgid "Name"
 msgstr "Nome"
+
+#. module: cmc_full_costing
+#: model:ir.model.constraint,message:cmc_full_costing.constraint_cmc_costing_pool_uniq
+msgid "One cost pool per center and driver in a run."
+msgstr "Un solo pool di costo per centro e driver in un calcolo."
 
 #. module: cmc_full_costing
 #: model:ir.model.constraint,message:cmc_full_costing.constraint_cmc_costing_line_uniq
@@ -932,6 +1126,11 @@ msgid "Products in scope"
 msgstr "Prodotti considerati"
 
 #. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate__qty_warning
+msgid "Qty Warning"
+msgstr "Avviso sulla quantità"
+
+#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate_line__quantity
 msgid "Quantity"
 msgstr "Quantità"
@@ -951,6 +1150,17 @@ msgstr "Riclassificato"
 #: model_terms:ir.actions.act_window,help:cmc_full_costing.action_cmc_figurative
 msgid "Record a figurative cost"
 msgstr "Registra un costo figurativo"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_pool__share
+msgid ""
+"Relative weight of the pool inside its center, normalised over the pools of "
+"the center (percentages work, any positive weights do). Applies alike to "
+"fixed and variable cost. Zero: the driver is tracked and gets no cost."
+msgstr ""
+"Peso relativo del pool nel suo centro, normalizzato sui pool del centro "
+"(vanno bene le percentuali e qualsiasi peso positivo). Vale uguale per costo"
+" fisso e variabile. Zero: il driver è tracciato e non riceve costo."
 
 #. module: cmc_full_costing
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_run_form
@@ -979,6 +1189,7 @@ msgstr "Risultati"
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_capacity__run_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_line__run_id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__run_id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__run_id
 msgid "Run"
 msgstr "Elaborazione"
@@ -987,6 +1198,19 @@ msgstr "Elaborazione"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_config__sequence
 msgid "Sequence"
 msgstr "Sequenza"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__fv_split_warning
+msgid ""
+"Set when the closing was computed before the fixed/variable split existed."
+msgstr ""
+"Valorizzato quando la chiusura è stata calcolata prima dello split "
+"fisso/variabile."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__share
+msgid "Share"
+msgstr "Quota"
 
 #. module: cmc_full_costing
 #: model:ir.actions.act_window,name:cmc_full_costing.action_cmc_costing_simulate
@@ -1033,15 +1257,6 @@ msgid "Standard price (fallback)"
 msgstr "Prezzo standard (alternativa)"
 
 #. module: cmc_full_costing
-#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__prime_cost_source
-msgid ""
-"Standard price: the prime cost is a per-unit standard reference (product standard price) and the direct lines already stamped on the final centers stay in the overhead pool, so the pool is spread whole (sum of overhead = sum of final-center residuals); standard cost x quantity plus variances is the standard-cost run, not this one.\n"
-"Actual direct cost: the prime cost is the direct cost lines of the period stamped with the product cost object, taken out of the overhead pool so each cost is counted once. A product without such lines falls back to its standard price x produced quantity."
-msgstr ""
-"Prezzo standard: il costo primo è un riferimento standard per unità (prezzo standard del prodotto) e le righe dirette già imputate ai centri finali restano nel monte costi indiretti, che quindi viene ripartito per intero (somma dei costi indiretti = somma dei residui dei centri finali); costo standard x quantità più scostamenti è l'elaborazione a costo standard, non questa.\n"
-"Costo diretto effettivo: il costo primo è costituito dalle righe di costo diretto del periodo imputate all'oggetto di costo del prodotto, tolte dal monte costi indiretti in modo che ogni costo sia contato una sola volta. Un prodotto privo di tali righe ricade sul prezzo standard x quantità prodotta."
-
-#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__state
 msgid "State"
 msgstr "Stato"
@@ -1059,6 +1274,29 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_result__standard_price_ref
 msgid "Std Price (ref)"
 msgstr "Prezzo std (rif.)"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"The capacity analysis of cost center %(name)s reads the closing run "
+"%(other)s, not %(closing)s of this run: its fixed cost would not be the cost"
+" spread here."
+msgstr ""
+"L'analisi di capacità del centro %(name)s legge la chiusura %(other)s e non "
+"%(closing)s di questo calcolo: il suo costo fisso non sarebbe quello "
+"ripartito qui."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"The closing %(run)s was computed before the fixed/variable split: its cost "
+"received reads as all fixed. Unlink it, reset it and compute it again."
+msgstr ""
+"La chiusura %(run)s è stata calcolata prima dello split fisso/variabile: il "
+"costo ricevuto è letto tutto come fisso. Scollegala, reimpostala e "
+"ricalcolala."
 
 #. module: cmc_full_costing
 #. odoo-python
@@ -1083,6 +1321,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_full_costing/models/cmc_costing.py:0
 msgid ""
+"The prime cost on the standard price is a unit price: fill in the %(field)s,"
+" so that it is multiplied by the produced quantity."
+msgstr ""
+"Il costo primo al prezzo standard è un prezzo unitario: compilare %(field)s,"
+" così che sia moltiplicato per la quantità prodotta."
+
+#. module: cmc_full_costing
+#: model:ir.model.constraint,message:cmc_full_costing.constraint_cmc_costing_pool_share_positive
+msgid "The share of a cost pool cannot be negative."
+msgstr "La quota di un pool di costo non può essere negativa."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
 "There are no driver quantities of the allocation measures for the period "
 "(and the products) of this run: enter them in Cost Base > Driver Quantities,"
 " then prefill again. The current lines are unchanged."
@@ -1090,6 +1343,18 @@ msgstr ""
 "Non ci sono quantità driver delle misure di allocazione per il periodo (e i "
 "prodotti) di questa elaborazione: inseriscile in Base di costo > Quantità "
 "driver, poi precompila di nuovo. Le righe attuali non sono modificate."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"This result has no produced quantity: its unit costs are 0, so the bid check"
+" and the curve are not meaningful. Set the Produced Quantity Measure on the "
+"run and compute it again."
+msgstr ""
+"Questo risultato non ha quantità prodotta: i suoi costi unitari sono 0, "
+"quindi la verifica dell'offerta e la curva non sono significative. Impostare"
+" la misura della quantità prodotta sull'elaborazione e ricalcolarla."
 
 #. module: cmc_full_costing
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_result_form
@@ -1125,6 +1390,18 @@ msgstr "Non assorbito"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__unabsorbed_cost
 msgid "Unabsorbed Cost"
 msgstr "Costo non assorbito"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Unabsorbed cost"
+msgstr "Costo non assorbito"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_cockpit.py:0
+msgid "Unabsorbed cost: %s"
+msgstr "Costi non assorbiti: %s"
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate_line__unit_cost
@@ -1219,11 +1496,12 @@ msgid "e.g. Interest on capital"
 msgstr "es. interesse sul capitale"
 
 #. module: cmc_full_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__done
-msgid "Computed"
-msgstr "Calcolato"
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_result_form
+msgid "n.c."
+msgstr "n.c."
 
 #. module: cmc_full_costing
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__draft
-msgid "Draft"
-msgstr "Bozza"
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid "none"
+msgstr "nessuna"

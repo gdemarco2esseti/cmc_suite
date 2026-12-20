@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 class ProjectTask(models.Model):
     _inherit = "project.task"
 
-    cmc_progress = fields.Float(string="Physical Progress (%)", copy=False, help="Earned value reads this field, not the timesheet progress.")
+    cmc_progress = fields.Float(string="Physical Progress (%)", copy=False, tracking=True, help="Earned value reads this field, not the timesheet progress.")
 
     @api.constrains("cmc_progress")
     def _check_cmc_progress(self):

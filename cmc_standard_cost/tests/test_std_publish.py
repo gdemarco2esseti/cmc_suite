@@ -63,6 +63,38 @@ class TestStdPublish(StdCase):
             version.with_user(self.user).action_cmc_std_push_prices()
         self.assertAlmostEqual(self.f.with_company(self.company).standard_price, 0.0)
 
+    # ---- M114 (C4, added on purpose): the rates of a standard version are OUTPUTS ---------------------------
+
+    def _version_rates(self, version):
+        return self.env["cmc.rate"].search([("origin_model", "=", "cmc.plan.version"), ("origin_id", "=", version.id)])
+
+    def test_m114_reset_standard_removes_its_rates(self):
+        # M114 / K8: a draft standard has no "published" rate left in the registry
+        version = self._std_version()
+        self.assertTrue(self._version_rates(version), "precondition: approval published")
+        version.with_user(self.manager).action_reset_to_draft()
+        self.assertFalse(self._version_rates(version))
+
+    def test_m114_copy_of_standard_has_no_rates(self):
+        # M114 / K8: the copy (kaizen update) is a draft: it does not inherit the published rates
+        new = self._std_version().copy({"name": "STD copy M114"})
+        self.assertFalse(self._version_rates(new))
+
+    def test_m114_reapproval_replaces_every_rate_of_the_origin(self):
+        # M114 / K8: re-approval deletes ALL the rates of the version first, not only those of holders still
+        # present: a rate left on a holder no longer in the version (card removed) must not survive
+        version = self._std_version()
+        version.with_user(self.manager).action_reset_to_draft()
+        obj_stale = self.env["cmc.cost.object"]._cmc_ensure_objects(self.c, company=self.company)
+        # why sudo + hand-made: a rate of a holder the version no longer produces (the publisher cannot make it)
+        stale = self.env["cmc.rate"].sudo().create({
+            "origin_model": "cmc.plan.version", "origin_id": version.id, "holder_model": "cmc.cost.object",
+            "holder_id": obj_stale.id, "driver_id": self.produced.id, "component": "total", "date": TODAY.replace(day=1), "value": 7.0,
+        })
+        version.with_user(self.manager).action_approve()
+        self.assertFalse(stale.exists(), "a stale rate of the origin survived the re-approval")
+        self.assertTrue(self._version_rates(version))
+
     def test_reconciliation_card_vs_valuation(self):
         # FC-09: the managerial standard is reconciled with the valuation price, before and after the push
         version = self._std_version()

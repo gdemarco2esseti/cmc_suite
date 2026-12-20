@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 23:35+0000\n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
 "PO-Revision-Date: 2026-10-09 23:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -17,14 +17,32 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_cockpit.py:0
+msgid "%s products above target cost"
+msgstr "%s prodotti oltre il costo obiettivo"
+
+#. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_lcc_year__year
 msgid "0 = first year of the model."
 msgstr "0 = primo anno del modello."
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_feature_result__rank
-msgid "1 = cheapest."
-msgstr "1 = il più economico."
+msgid "1 = cheapest; 0 = not estimated."
+msgstr "1 = il più economico; 0 = non stimato."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_cockpit.py:0
+msgid "1 product above target cost"
+msgstr "1 prodotto oltre il costo obiettivo"
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_lcc.py:0
+msgid "A cost cannot be committed after it is incurred: %s"
+msgstr "Un costo non può essere impegnato dopo essere stato sostenuto: %s"
 
 #. module: cmc_target_lcc
 #. odoo-python
@@ -140,7 +158,7 @@ msgstr "Costo unitario base"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__baseline_id
 msgid "Baseline"
-msgstr "Base"
+msgstr "Baseline"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__basis
@@ -165,7 +183,7 @@ msgstr "Anno di pareggio"
 #. module: cmc_target_lcc
 #: model:ir.model,name:cmc_target_lcc.model_cmc_tlc_run_mixin
 msgid "CMC target / life-cycle run"
-msgstr "Esecuzione CMC di costo obiettivo / ciclo di vita"
+msgstr "Elaborazione CMC di costo obiettivo / ciclo di vita"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__calendar_year
@@ -302,6 +320,12 @@ msgstr "Vista dei costi"
 #: model_terms:ir.ui.view,arch_db:cmc_target_lcc.view_cmc_lcc_model_form
 msgid "Cost View (phase x category)"
 msgstr "Vista dei costi (fase x categoria)"
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_cockpit.py:0
+msgid "Cost gap"
+msgstr "Scostamento di costo"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_design_guideline__relative_factor
@@ -445,6 +469,11 @@ msgid "Date To"
 msgstr "Data a"
 
 #. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__deploy_warning
+msgid "Deploy Warning"
+msgstr "Avviso di dispiegamento"
+
+#. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__deployable_cost
 msgid "Deployable Cost"
 msgstr "Costo distribuibile"
@@ -491,12 +520,12 @@ msgstr "Variabili di progettazione"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__discount_factor
 msgid "Discount Factor"
-msgstr "Fattore di sconto"
+msgstr "Fattore di attualizzazione"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__discount_rate
 msgid "Discount Rate %"
-msgstr "Tasso di sconto %"
+msgstr "Tasso di attualizzazione %"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_design_guideline__display_name
@@ -564,6 +593,15 @@ msgstr "Costo stimato"
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_violation__excess
 msgid "Excess"
 msgstr "Eccesso"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_feature_result__is_estimated
+msgid ""
+"False: no cost estimated (no variable, or costed 0); the alternative is out "
+"of the ranking."
+msgstr ""
+"Falso: nessun costo stimato (nessuna variabile, o costo 0); l'alternativa è "
+"fuori dalla classifica."
 
 #. module: cmc_target_lcc
 #: model:ir.actions.act_window,name:cmc_target_lcc.action_cmc_feature_costing
@@ -666,10 +704,16 @@ msgid "Hidden"
 msgstr "Nascosto"
 
 #. module: cmc_target_lcc
-#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__holder_id
-#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__holder_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__holder_ref
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__holder_ref
 msgid "Holder"
 msgstr "Titolare"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__holder_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__holder_id
+msgid "Holder ID"
+msgstr "ID titolare"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__holder_model
@@ -726,7 +770,7 @@ msgstr "Flusso incrementale"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__incremental_npv
 msgid "Incremental Npv"
-msgstr "NPV incrementale"
+msgstr "VAN incrementale"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__inflation_rate
@@ -740,6 +784,11 @@ msgstr "Inflazione %"
 #: model_terms:ir.ui.view,arch_db:cmc_target_lcc.view_cmc_target_cost_form
 msgid "Inputs"
 msgstr "Input"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_result__is_estimated
+msgid "Is Estimated"
+msgstr "Stimato"
 
 #. module: cmc_target_lcc
 #: model:ir.model,name:cmc_target_lcc.model_cmc_kaizen_target
@@ -767,7 +816,7 @@ msgstr "Costo LC"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__lc_cost_npv
 msgid "LC Cost (NPV)"
-msgstr "Costo LC (NPV)"
+msgstr "Costo LC (VAN)"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__lc_profit
@@ -777,7 +826,7 @@ msgstr "Utile LC"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__lc_profit_npv
 msgid "LC Profit (NPV)"
-msgstr "Utile LC (NPV)"
+msgstr "Utile LC (VAN)"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__lc_revenue
@@ -893,6 +942,12 @@ msgid "Life-Cycle Year Result"
 msgstr "Risultato annuale del ciclo di vita"
 
 #. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_cockpit.py:0
+msgid "Life-cycle profit (NPV)"
+msgstr "Utile del ciclo di vita (VAN)"
+
+#. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__lifetime_volume
 msgid "Lifetime Volume"
 msgstr "Volume nel ciclo di vita"
@@ -921,7 +976,7 @@ msgstr "Rispetta l'obiettivo"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target_line__met
 msgid "Met"
-msgstr "Raggiunto"
+msgstr "Soddisfatto"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__model_id
@@ -986,6 +1041,14 @@ msgstr "Flusso netto - flusso netto di base dello stesso anno."
 msgid "No actual unit cost published for %(product)s in %(month)s."
 msgstr ""
 "Nessun costo unitario effettivo pubblicato per %(product)s in %(month)s."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_kaizen.py:0
+msgid "No actual unit cost published for %(product)s in the tracked months."
+msgstr ""
+"Nessun costo unitario effettivo pubblicato per %(product)s nei mesi "
+"monitorati."
 
 #. module: cmc_target_lcc
 #. odoo-python
@@ -1070,7 +1133,7 @@ msgstr "Modello precedente"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year__price_unit
 msgid "Price Unit"
-msgstr "Unità di prezzo"
+msgstr "Prezzo unitario"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_target_cost__allowable_cost
@@ -1137,7 +1200,7 @@ msgstr "Posizione"
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__rate_basis
 msgid "Rate Basis"
-msgstr "Base della tariffa"
+msgstr "Base del tasso di attualizzazione"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__rate_date
@@ -1286,12 +1349,18 @@ msgstr "Ritiro / smaltimento"
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost_matrix__target_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost_result__target_id
 msgid "Target"
-msgstr "Obiettivi"
+msgstr "Obiettivo"
 
 #. module: cmc_target_lcc
 #: model:ir.ui.menu,name:cmc_target_lcc.menu_cmc_sec_target_lcc
 msgid "Target & Life-Cycle Costing"
-msgstr "Costo obiettivo e costo del ciclo di vita"
+msgstr "Target e life-cycle costing"
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_cockpit.py:0
+msgid "Target & life-cycle costing"
+msgstr "Target e life-cycle costing"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_kaizen_target__variance
@@ -1381,6 +1450,37 @@ msgstr ""
 
 #. module: cmc_target_lcc
 #. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_kaizen.py:0
+msgid "The base month must come before the tracked months."
+msgstr "Il mese base deve precedere i mesi monitorati."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_target_cost.py:0
+msgid ""
+"The components add up to %(components)s but the product costs %(current)s: "
+"the deployment works on the components."
+msgstr ""
+"I componenti sommano a %(components)s ma il prodotto costa %(current)s: il "
+"dispiegamento lavora sui componenti."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_target_cost.py:0
+msgid ""
+"The components are not deployed: add the functions the customer values."
+msgstr ""
+"I componenti non sono dispiegati: aggiungere le funzioni a cui il cliente dà"
+" valore."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_feature_costing.py:0
+msgid "The guideline must be about the driver of the variable: %s"
+msgstr "La linea guida deve riguardare il driver della variabile: %s"
+
+#. module: cmc_target_lcc
+#. odoo-python
 #: code:addons/cmc_target_lcc/models/cmc_lcc.py:0
 msgid "The horizon must be at least one year."
 msgstr "L'orizzonte deve essere di almeno un anno."
@@ -1396,6 +1496,12 @@ msgstr "L'importanza delle funzioni deve sommare a 100%."
 #: code:addons/cmc_target_lcc/models/cmc_kaizen.py:0
 msgid "The last tracked month is before the first."
 msgstr "L'ultimo mese monitorato precede il primo."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: code:addons/cmc_target_lcc/models/cmc_kaizen.py:0
+msgid "The reduction must be between 0% and 100%."
+msgstr "La riduzione deve essere tra 0% e 100%."
 
 #. module: cmc_target_lcc
 #. odoo-python
@@ -1495,8 +1601,9 @@ msgstr "Anno"
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,help:cmc_target_lcc.field_cmc_lcc_cost_line__commit_year
-msgid "Year the cost is committed."
-msgstr "Anno in cui il costo è impegnato."
+msgid "Year the cost is committed (default: the year it is incurred)."
+msgstr ""
+"Anno in cui il costo è impegnato (predefinito: l'anno in cui è sostenuto)."
 
 #. module: cmc_target_lcc
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__year_ids
@@ -1511,21 +1618,3 @@ msgid ""
 "Years and costs must fall inside the horizon (0 to %(last)s): %(items)s"
 msgstr ""
 "Anni e costi devono rientrare nell'orizzonte (da 0 a %(last)s): %(items)s"
-
-#. module: cmc_target_lcc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_feature_costing__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_target_cost__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tlc_run_mixin__state__done
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_target_lcc
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_feature_costing__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_target_cost__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tlc_run_mixin__state__draft
-msgid "Draft"
-msgstr "Bozza"

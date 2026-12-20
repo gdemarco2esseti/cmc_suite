@@ -1,4 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_journal_cmc_user,account.journal,account.model_account_journal,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_fin_scheme_user,cmc.fin.scheme.user,model_cmc_fin_scheme,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_fin_scheme_manager,cmc.fin.scheme.manager,model_cmc_fin_scheme,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_fin_scheme_line_user,cmc.fin.scheme.line.user,model_cmc_fin_scheme_line,cmc_base.group_cmc_user,1,0,0,0

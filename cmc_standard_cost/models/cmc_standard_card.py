@@ -91,10 +91,19 @@ class CmcStandardCardLine(models.Model):
     driver_id = fields.Many2one("cmc.cost.driver", ondelete="restrict")
     behavior = fields.Selection([("fixed", "Fixed"), ("variable", "Variable")])
     quantity = fields.Float(digits=PRECISE, help="Per unit of the finished product.")
-    price = fields.Float(digits=PRECISE, help="A sub-assembly is priced at its card cost at roll-up time.")
-    amount = fields.Float(digits=PRECISE, compute="_compute_amount", store=True)
+    # why recursive (price and amount): the price follows the cost of a card that sums these very amounts; without it a
+    # stale cost is read in the middle of the recompute
+    price = fields.Float(
+        digits=PRECISE, compute="_compute_price", store=True, readonly=False, recursive=True, help="A sub-assembly is priced at the unit cost of its card.",
+    )
+    amount = fields.Float(digits=PRECISE, compute="_compute_amount", store=True, recursive=True)
     price_source = fields.Selection([("planned", "Planned price"), ("product", "Product cost"), ("card", "Sub-assembly card")])
     child_card_id = fields.Many2one("cmc.standard.card", string="Sub-assembly Card", copy=False, ondelete="set null")
+
+    @api.depends("child_card_id.unit_cost")
+    def _compute_price(self):
+        for line in self.filtered("child_card_id"):
+            line.price = line.child_card_id.unit_cost
 
     @api.depends("quantity", "price")
     def _compute_amount(self):

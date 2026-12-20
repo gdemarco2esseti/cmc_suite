@@ -24,15 +24,18 @@ class TestCostingPeriodMigration(TransactionCase):
         closing = self.env["cmc.closing.run"].create(
             {"name": "C", "method": "direct", "date_from": date(2019, 1, 1), "date_to": date(2019, 3, 31)}
         )
+        # AD-130 (L2): a run period now equals its closing period; an old run on February of a Q1 closing is
+        # put back in SQL, as it sits in a database migrated from 19.0.1.0.0
         dated = self.env["cmc.costing.run"].create(
-            {"name": "dated", "closing_run_id": closing.id, "date_from": date(2019, 2, 1), "date_to": date(2019, 2, 28)}
+            {"name": "dated", "closing_run_id": closing.id, "date_from": date(2019, 1, 1), "date_to": date(2019, 3, 31)}
         )
         undated = self.env["cmc.costing.run"].create(
-            {"name": "undated", "closing_run_id": closing.id, "date_from": date(2019, 1, 1), "date_to": date(2019, 1, 2)}
+            {"name": "undated", "closing_run_id": closing.id, "date_from": date(2019, 1, 1), "date_to": date(2019, 3, 31)}
         )
         self.env.flush_all()
         self.env.cr.execute("ALTER TABLE cmc_costing_run ALTER COLUMN date_from DROP NOT NULL, ALTER COLUMN date_to DROP NOT NULL")
         self.env.cr.execute("UPDATE cmc_costing_run SET date_from = NULL, date_to = NULL WHERE id = %s", (undated.id,))
+        self.env.cr.execute("UPDATE cmc_costing_run SET date_from = '2019-02-01', date_to = '2019-02-28' WHERE id = %s", (dated.id,))
         self.env.invalidate_all()
 
         _load_migrate()(self.env.cr, "19.0.1.0.0")

@@ -120,6 +120,9 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not compute_warning">
+                        <field name="compute_warning" readonly="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -341,7 +344,10 @@
         </field>
     </record>
 
-    <menuitem id="menu_cmc_sec_standard" name="Standard Cost" parent="cmc_base.menu_cmc_operations" sequence="40"/>
+    <menuitem id="menu_cmc_sec_standard"
+              name="Standard Cost"
+              parent="cmc_base.menu_cmc_operations"
+              sequence="40"/>
     <menuitem id="menu_cmc_standard_card" name="Cost Cards" parent="menu_cmc_sec_standard" action="action_cmc_standard_card" sequence="10"/>
     <menuitem id="menu_cmc_standard_variance_run" name="Variance Runs" parent="menu_cmc_sec_standard"
               action="action_cmc_standard_variance_run" sequence="20"/>

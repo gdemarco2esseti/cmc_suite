@@ -82,7 +82,7 @@ class CmcCostFunction(models.Model):
         # why sudo: the estimate reads the cost base of the company whatever the caller's
         # line rules show (same scope as _cmc_cost_groups)
         costs = self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
-            Domain(col, "=", self.center_id.id) & Domain("cmc_excluded", "=", False)
+            Domain(col, "=", self.center_id.id) & Domain(self.env["account.analytic.line"]._cmc_cost_base_domain())
             # why: relocation postings move cost between centers, they are not behavior evidence
             & self.env["account.analytic.line"]._cmc_relocation_domain(include=False)
             & Domain("company_id", "in", [False, self.company_id.id])
@@ -99,6 +99,66 @@ class CmcCostFunction(models.Model):
         )
         cost_by_month = dict(costs)
         return [(qty, cost_by_month[month]) for month, qty in quantities if month in cost_by_month]
+
+    @api.model
+    def _cmc_split_semi_variable(self, rows, company):
+        """Split semi-variable costs `(center, element, month, cost)` into fixed + variable (AD-126):
+        {"split": {(center_id, element_id, month): {"fixed", "variable", "driver_id"}}, "warning": str | False}.
+        The sum fixed + variable is always the cost: a step function leaves the rest as variable, unclipped."""
+        rows = list(rows)
+        centers = self.env["account.analytic.account"].union(*(row[0] for row in rows))
+        names = {center.id: center.name for center in centers}
+        functions = self.search([("center_id", "in", centers.ids), ("company_id", "in", company.ids)])
+        by_key = {}
+        for fn in functions:
+            by_key.setdefault((fn.center_id.id, fn.element_id.id), fn)
+        quantity = {
+            (center.id, driver.id, month): qty
+            for center, driver, month, qty in self.env["cmc.measure.quantity"]._read_group(
+                Domain("version_id", "=", False) & Domain("company_id", "=", company.id)
+                & Domain("center_id", "in", centers.ids) & Domain("driver_id", "in", functions.driver_id.ids)
+                & Domain("date", "in", sorted({month for _c, _e, month, _k in rows})),
+                groupby=["center_id", "driver_id", "date:month"],
+                aggregates=["quantity:sum"],
+            )
+        }
+        split, unmatched = {}, set()
+        for center, element, month, cost in rows:
+            fn = by_key.get((center.id, element.id)) or by_key.get((center.id, False))
+            part = fn and fn._cmc_split_row(cost, quantity.get((center.id, fn.driver_id.id, month), 0.0))
+            if not part:
+                unmatched.add(center.id)
+                part = {"fixed": cost, "variable": 0.0, "driver_id": False}
+            split[(center.id, element.id or False, month)] = part
+        warning = unmatched and self.env._(
+            "Semi-variable costs without a cost function are treated as fixed: %s", ", ".join(names[cid] for cid in sorted(unmatched))
+        )
+        return {"split": split, "warning": warning or False}
+
+    def _cmc_split_row(self, cost, qty):
+        """{"fixed", "variable", "driver_id"} of one cost at quantity `qty`; None when the function cannot tell."""
+        self.ensure_one()
+        if self.behavior == "fixed":
+            fixed = cost
+        elif self.behavior == "step":
+            step = self.step_ids.filtered(lambda s: s.qty_from <= qty < s.qty_to)[:1]
+            if not step:
+                return None
+            fixed = step.amount
+        else:
+            fixed = cost - self.variable_rate * qty
+        return {"fixed": fixed, "variable": cost - fixed, "driver_id": self.driver_id.id}
+
+    def action_cmc_evaluate_quantity(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Evaluate quantity"),
+            "res_model": "cmc.cost.function.evaluate",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_function_id": self.id},
+        }
 
     def action_estimate(self):
         self.check_access("write")
@@ -132,3 +192,26 @@ class CmcCostFunctionStep(models.Model):
     amount = fields.Monetary(string="Cost")
 
     _qty_ordered = models.Constraint("CHECK(qty_to > qty_from)", "A step must end above its start.")
+
+
+class CmcCostFunctionEvaluate(models.TransientModel):
+    _name = "cmc.cost.function.evaluate"
+    _description = "Evaluate a Cost Function"
+
+    function_id = fields.Many2one("cmc.cost.function", required=True, ondelete="cascade")
+    currency_id = fields.Many2one(related="function_id.currency_id")
+    quantity = fields.Float(digits="Product Unit")
+    amount = fields.Monetary(compute="_compute_amount")
+    range_warning = fields.Char(compute="_compute_amount")
+
+    @api.depends("function_id", "quantity")
+    def _compute_amount(self):
+        for wiz in self:
+            wiz.amount, wiz.range_warning = 0.0, False
+            if not wiz.function_id:
+                continue
+            try:
+                wiz.amount = wiz.function_id._cmc_evaluate(wiz.quantity)
+                wiz.range_warning = wiz.function_id._cmc_range_warning(wiz.quantity)
+            except UserError as err:
+                wiz.range_warning = err.args[0]

@@ -9,7 +9,7 @@
 """
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tests.common import new_test_user
 
@@ -54,6 +54,11 @@ class TestKpiSecurity(KpiCase):
         run = self._run(JAN, user=self.user)
         self.assertEqual(run.state, "done")
         self.assertAlmostEqual(self._val(run, lib["otd"], JAN).value, 75.0, places=4)
+        # F03 (B1, changed on purpose): a computed run is reset to draft before any deletion; even then the user cannot delete
+        with self.assertRaises(UserError):
+            run.with_user(self.user).unlink()
+        run.with_user(self.user).action_reset_to_draft()
+        self.assertEqual(run.state, "draft")
         with self.assertRaises(AccessError):
             run.with_user(self.user).unlink()
 

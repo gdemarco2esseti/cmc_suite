@@ -2,6 +2,8 @@ from datetime import date
 
 from odoo.tests.common import TransactionCase, tagged
 
+from .produced_common import produced_measure
+
 
 @tagged("post_install", "-at_install")
 class TestFullCostingExtra(TransactionCase):
@@ -18,7 +20,10 @@ class TestFullCostingExtra(TransactionCase):
         # the analytic lines below (dated today by default)
         cls.period = {"date_from": date(date.today().year, 1, 1), "date_to": date(date.today().year, 12, 31)}
         roots = cls.env["account.analytic.plan"].search([("parent_id", "=", False)])
-        cls.plan_alt = roots.filtered(lambda p: p._column_name() != "account_id")[:1]
+        # no demo data -> no second plan: create it (its analytic column is created on the fly)
+        cls.plan_alt = roots.filtered(lambda p: p._column_name() != "account_id")[:1] or cls.env["account.analytic.plan"].create(
+            {"name": "CMC alt plan"}
+        )
 
     def _make_cost(self, center, amount, behavior="fixed"):
         col = center.plan_id._column_name()
@@ -42,6 +47,7 @@ class TestFullCostingExtra(TransactionCase):
         p1 = self.env["product.product"].create({"name": "P1", "standard_price": 10})
         run = self.env["cmc.costing.run"].create(
             {"name": "cst", "closing_run_id": closing.id, "base": "multiple",
+             "produced_measure_id": produced_measure(self.env, p1, date(date.today().year, 6, 15)).id,
              "date_from": date(date.today().year, 1, 1),
              "date_to": date(date.today().year, 12, 31),
              "product_ids": [(6, 0, p1.ids)],

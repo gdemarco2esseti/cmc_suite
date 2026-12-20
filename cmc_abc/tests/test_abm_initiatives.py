@@ -12,8 +12,10 @@ Review run (R1 SETUP 30 / MACH 58 / QC 12, QC inspections P1 2 / P2 1): QC 1200 
 realised (2500 - 1700) x 12 = 9600 = 80 %, freed 2 inspections x baseline rate 500 = 1000 -> partial.
 Frost St.8: usage down (freed 2) but same spending 2500 -> realised 0 -> not_realized.
 RN-002: a run referenced as baseline or review of an initiative cannot be reset (UserError, dependents check:
-the initiative figures would silently become 0). A TYPED ``expected_annual_saving`` is never overwritten by a
-later recompute (reduction, baseline change): the reduction only DEFAULTS the saving while it is empty (0).
+the initiative figures would silently become 0).
+F11 (C1 fix, supersedes the RN-002 "typed saving" rule): the saving follows baseline x reduction %; a typed
+``expected_annual_saving`` is kept only with ``manual_saving`` ("Manual amount") set.
+M23 (C1 fix, K11): ``simple_payback`` returns None (n.c.) when the saving is <= 0.
 """
 
 from odoo.addons.cmc_base.models import cmc_utils
@@ -41,11 +43,11 @@ class TestAbmInitiatives(AbmCase):
         )
 
     def test_abm04_simple_payback_helper(self):
-        # ABM-04 / AD-119 / Kaplan Ch.8: payback = investment / annual saving; no saving -> 0 (not computable)
+        # ABM-04 / AD-119 / M23: payback = investment / annual saving; no saving -> None (n.c., not an immediate return)
         self.assertAlmostEqual(cmc_utils.simple_payback(583300.0, 808291.0), 0.72165, places=4)
         self.assertAlmostEqual(cmc_utils.simple_payback(6000.0, 12000.0), 0.5, places=6)
-        self.assertEqual(cmc_utils.simple_payback(6000.0, 0.0), 0.0)
-        self.assertEqual(cmc_utils.simple_payback(6000.0, -10.0), 0.0)
+        self.assertIsNone(cmc_utils.simple_payback(6000.0, 0.0))
+        self.assertIsNone(cmc_utils.simple_payback(6000.0, -10.0))
 
     def test_abm04_business_case_from_the_baseline_run(self):
         # ABM-04: annual activity cost x expected reduction = saving; payback = one-time / saving
@@ -56,8 +58,8 @@ class TestAbmInitiatives(AbmCase):
         }])
 
     def test_abm04_saving_can_be_typed(self):
-        # ABM-04 / Kaplan Ch.8: the expected saving can come from an outside estimate (808291 on 583300)
-        initiative = self._initiative(one_time_cost=583300.0)
+        # ABM-04 / Kaplan Ch.8 / F11: the expected saving can come from an outside estimate (808291 on 583300)
+        initiative = self._initiative(one_time_cost=583300.0, manual_saving=True)
         initiative.expected_annual_saving = 808291.0
         self.assertAlmostEqual(initiative.payback_years, 0.72165, places=4)
 
@@ -146,16 +148,16 @@ class TestAbmInitiatives(AbmCase):
         self.assertEqual(self.baseline.state, "draft")
 
     def test_rn002_typed_saving_survives_a_reduction_change(self):
-        # RN-002: an outside estimate typed by the team is not replaced when the reduction is edited
-        initiative = self._initiative(one_time_cost=583300.0)
+        # RN-002 / F11: an outside estimate typed with "manual amount" is not replaced when the reduction is edited
+        initiative = self._initiative(one_time_cost=583300.0, manual_saving=True)
         initiative.expected_annual_saving = 808291.0
         initiative.expected_driver_reduction = 50.0
         self.assertEqual(initiative.expected_annual_saving, 808291.0)
         self.assertAlmostEqual(initiative.payback_years, 0.72165, places=4)
 
     def test_rn002_typed_saving_survives_a_baseline_change(self):
-        # RN-002: changing the baseline run recomputes the annual cost, never the typed saving
-        initiative = self._initiative()
+        # RN-002 / F11: changing the baseline run recomputes the annual cost, never the manual saving
+        initiative = self._initiative(manual_saving=True)
         initiative.expected_annual_saving = 5000.0
         april = self._april_run()
         initiative.baseline_run_id = april
@@ -163,8 +165,8 @@ class TestAbmInitiatives(AbmCase):
         self.assertEqual(initiative.expected_annual_saving, 5000.0)
 
     def test_rn002_saving_typed_at_creation_is_kept(self):
-        # RN-002: a saving given at creation wins over the reduction default
-        initiative = self._initiative(expected_annual_saving=5000.0)
+        # RN-002 / F11: a manual saving given at creation wins over the reduction
+        initiative = self._initiative(manual_saving=True, expected_annual_saving=5000.0)
         initiative.expected_driver_reduction = 60.0
         self.assertEqual(initiative.expected_annual_saving, 5000.0)
 

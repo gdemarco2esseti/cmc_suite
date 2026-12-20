@@ -10,6 +10,7 @@
                 <field name="date_to"/>
                 <field name="coge_amount" optional="show"/>
                 <field name="coan_amount" optional="show"/>
+                <field name="excluded_amount" optional="show"/>
                 <field name="unexplained_amount" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -52,6 +53,7 @@
                                    help="General ledger expense (posted, in the period)."/>
                             <field name="coan_amount"
                                    help="Management accounting cost: analytic cost lines of the period, excluding excluded lines and revenue accounts."/>
+                            <field name="excluded_amount"/>
                             <field name="figurative_amount"
                                    help="Part of the management accounting cost made of figurative cost elements (no general ledger counterpart)."/>
                             <field name="neutral_amount"
@@ -61,11 +63,11 @@
                         </group>
                         <group>
                             <field name="unexplained_amount" class="fw-bold"
-                                   help="General Ledger Cost - (Management Accounting Cost - Figurative + Neutral). Zero when the two ledgers are fully reconciled."/>
+                                   help="General Ledger Cost - (Management Accounting Cost + Excluded - Figurative + Neutral). Zero when the two ledgers are fully reconciled."/>
                         </group>
                     </group>
                     <div class="text-muted">
-                        Unexplained = General Ledger Cost - (Management Accounting Cost - Figurative + Neutral)
+                        Unexplained = General Ledger Cost - (Management Accounting Cost + Excluded - Figurative + Neutral)
                     </div>
                 </sheet>
             </form>
@@ -98,7 +100,9 @@
         </field>
     </record>
 
-    <menuitem id="menu_cmc_coge_reconciliation" name="COGE - COAN Reconciliation"
-              parent="cmc_base.menu_cmc_sec_analysis"
-              action="action_cmc_coge_reconciliation" sequence="8"/>
+    <menuitem id="menu_cmc_coge_reconciliation"
+              name="COGE - COAN Reconciliation"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_coge_reconciliation"
+              sequence="20"/>
 </odoo>

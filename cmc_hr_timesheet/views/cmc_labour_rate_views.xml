@@ -1,0 +1,74 @@
+<odoo>
+    <record id="view_cmc_labour_rate_list" model="ir.ui.view">
+        <field name="name">cmc.labour.rate.list</field>
+        <field name="model">cmc.labour.rate</field>
+        <field name="arch" type="xml">
+            <list string="Labour Rates">
+                <field name="date"/>
+                <field name="center_id"/>
+                <field name="personnel_cost"/>
+                <field name="practical_hours"/>
+                <field name="hourly_rate"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_labour_rate_form" model="ir.ui.view">
+        <field name="name">cmc.labour.rate.form</field>
+        <field name="model">cmc.labour.rate</field>
+        <field name="arch" type="xml">
+            <form string="Labour Rate">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight"
+                            invisible="state != 'proposed'" groups="cmc_base.group_cmc_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="center_id" readonly="state == 'approved'"/>
+                            <field name="date" readonly="state == 'approved'"/>
+                            <field name="company_id" readonly="state == 'approved'" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="personnel_cost" readonly="state == 'approved'"/>
+                            <field name="practical_hours" readonly="state == 'approved'"/>
+                            <field name="hourly_rate"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_labour_rate_search" model="ir.ui.view">
+        <field name="name">cmc.labour.rate.search</field>
+        <field name="model">cmc.labour.rate</field>
+        <field name="arch" type="xml">
+            <search string="Labour Rates">
+                <field name="center_id"/>
+                <filter name="proposed" string="Proposed" domain="[('state', '=', 'proposed')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_center" string="Cost Center" context="{'group_by': 'center_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_labour_rate" model="ir.actions.act_window">
+        <field name="name">Labour Rates</field>
+        <field name="res_model">cmc.labour.rate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a labour rate</p>
+            <p>The hourly rate of a cost center in a month: personnel cost over practical hours.
+               The labour transfer reads approved rates only.</p>
+        </field>
+    </record>
+</odoo>

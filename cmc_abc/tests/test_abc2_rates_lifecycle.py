@@ -1,7 +1,8 @@
 """WP-07 / ABC-04 (rates published, AD-108), run lifecycle (AD-001/AD-113), v1 compatibility (AD-101).
 
 CONTRACT (see abc2_common for the whole WP)
-- Compute with ``date_from`` publishes ``cmc.rate`` rows (origin = run, month of date_from):
+- Compute with ``date_from`` publishes ``cmc.rate`` rows (origin = run) for EVERY month of the run (M129, C1 fix:
+  a quarterly run publishes the same rate on the 1st of each of its 3 months; test_fix_course_c1):
   holder ``cmc.abc.activity`` x driver = activity ``driver_id`` x component total / fixed / variable;
   holder product ``cmc.cost.object`` x driver = ``output_measure_id`` x unit cost total / fixed / variable.
   No ``date_from`` -> nothing published. Reset / unlink of the run removes them (mixin).

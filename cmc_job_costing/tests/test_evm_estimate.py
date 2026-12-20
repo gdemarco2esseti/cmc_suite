@@ -16,7 +16,7 @@ from .evm_common import APR, FEB, JAN, EvmCase
 class TestEvmEstimate(EvmCase):
     def test_prj01_task_estimate_pert_from_rate_card(self):
         # PRJ-01: hours O/M/P x rate of the version rate card + material -> three-point cost and PERT E / sigma per task
-        version = self._baseline(approve=False)
+        version = self._baseline(approve=False, risks=False)
         version.action_cmc_evm_plan()
         lines = version.estimate_line_ids.sorted(lambda line: line.task_id.name)
         # sorted by task name: Build (T2), Design (T1), Test (T3)
@@ -38,7 +38,7 @@ class TestEvmEstimate(EvmCase):
 
     def test_prj01_project_estimate_accuracy_band(self):
         # PRJ-01: project E = sum E, sigma = sqrt(sum sigma^2), 95 % band E +/- 2 sigma
-        version = self._baseline(approve=False)
+        version = self._baseline(approve=False, risks=False)
         version.action_cmc_evm_plan()
         sigma = math.sqrt(4165000.0)
         self.assertAlmostEqual(version.estimate_expected, 32200.0, places=2)
@@ -49,7 +49,7 @@ class TestEvmEstimate(EvmCase):
     def test_prj01_rate_card_is_the_version_own(self):
         # PRJ-01 / AD-108: the estimate reads the rate card of ITS version; another version's card never counts
         other = self._baseline(approve=False, risks=False, rate_card=((self.z, JAN, 60.0), (self.y, FEB, 90.0), (self.z, APR, 60.0)))
-        version = self._baseline(approve=False)
+        version = self._baseline(approve=False, risks=False)
         version.action_cmc_evm_plan()
         other.action_cmc_evm_plan()
         design = version.estimate_line_ids.filtered(lambda line: line.task_id == self.t1)
@@ -58,9 +58,11 @@ class TestEvmEstimate(EvmCase):
 
     def test_prj01_missing_rate_names_the_center(self):
         # PRJ-01: an hour estimate without a rate in the card is an error, never a silent zero
+        # C6 / M63 (changed on purpose): a rate is valid FROM its month, so the Y February row covers April;
+        # the gap is now a phase starting before the first row of its center
         estimates = self._estimate_vals()
-        estimates[2]["center_id"] = self.y.id  # Y has a rate in February only, the Test task starts in April
-        version = self._baseline(approve=False, estimates=estimates)
+        estimates[0]["center_id"] = self.y.id  # Y has its first rate in February, the Design task starts in January
+        version = self._baseline(approve=False, risks=False, estimates=estimates)
         with self.assertRaises(UserError) as caught:
             version.action_cmc_evm_plan()
         self.assertIn(self.y.name, str(caught.exception))

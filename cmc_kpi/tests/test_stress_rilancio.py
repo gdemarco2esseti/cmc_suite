@@ -3,6 +3,8 @@
 - DL-010 bis: a ``formula`` KPI whose input KPIs ALL have no data in the month (e.g. produced - reworked, both
   measures without driver facts) is ``no_data`` too, never "On target"; a formula over inputs with data that returns
   a real 0 against a 0 target stays on target (0 ppm is a result).
+- M78 (C7, user decision, changes DL-010): "No data" only when data is missing; 0 against a 0 target WITH data is on
+  target for every source type. M79: a 0 target exists only on percent / variance KPIs (``has_target``).
 - FX-018 bis: ``cmc.kpi.value.value_display`` / ``target_display`` (non stored) show a percent ``ratio`` KPI as a
   percentage of its fraction (0.9076 -> "90.76 %"), any other KPI with 4 digits and no suffix.
 """
@@ -41,8 +43,11 @@ class TestKpiStressRilancio(KpiCase):
 
     def test_formula_zero_with_data_against_zero_target_stays_on_target(self):
         # DL-010 bis regression: inputs with data returning a real 0 against a 0 target keep the traffic light
-        good = self._kpi("rl_good", "measure", driver_id=self.good.id, aggregation="sum")
-        row, inputs = self._formula_row("rl_good - rl_good", {"good": good})
+        # M79 (C7, changed on purpose): the 0 target is declared (has_target) on a percent formula (0 % defects)
+        good = self._kpi("rl_good", "measure", driver_id=self.good.id, aggregation="sum", target_value=900.0)
+        kpi = self._kpi("rl_formula", "formula", formula="rl_good - rl_good", unit="percent", has_target=True, target_value=0.0)
+        run = self._run(JAN, kpi_ids=[(6, 0, kpi.ids)], user=self.user)
+        row, inputs = self._val(run, kpi, JAN), {"good": self._val(run, good, JAN)}
         self.assertNotEqual(inputs["good"].status, "no_data")
         self.assertRecordValues(row, [{"status": "green", "computable": True, "value": 0.0}])
 

@@ -1,5 +1,8 @@
+from datetime import date
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 
 
 class CmcCenterService(models.Model):
@@ -56,6 +59,44 @@ class CmcCenterService(models.Model):
 
     driver_id = fields.Many2one("cmc.cost.driver", required=True, check_company=True)
     quantity = fields.Float(string="Units of Service", required=True)
+    date_from = fields.Date(string="Valid From", help="Empty = valid since ever.")
+    date_to = fields.Date(string="Valid To", help="Empty = valid forever.")
+
+    @api.model
+    def _cmc_period_domain(self, date_from, date_to):
+        """Services valid in at least part of [date_from, date_to]; an empty bound is unbounded."""
+        domain = Domain.TRUE
+        if date_to:
+            domain &= Domain("date_from", "=", False) | Domain("date_from", "<=", date_to)
+        if date_from:
+            domain &= Domain("date_to", "=", False) | Domain("date_to", ">=", date_from)
+        return domain
+
+    @api.constrains("date_from", "date_to")
+    def _check_dates_ordered(self):
+        if any(svc.date_from and svc.date_to and svc.date_to < svc.date_from for svc in self):
+            raise ValidationError(self.env._("The end of the validity cannot precede its start."))
+
+    @api.constrains("provider_id", "receiver_id", "driver_id", "company_id", "date_from", "date_to")
+    def _check_no_overlap(self):
+        # why: two agreements valid on the same day for the same key would double the service
+        candidates = self.search([
+            ("provider_id", "in", self.provider_id.ids), ("receiver_id", "in", self.receiver_id.ids),
+            ("driver_id", "in", self.driver_id.ids), ("company_id", "in", self.company_id.ids),
+        ])
+        for svc in self:
+            low, high = svc.date_from or date.min, svc.date_to or date.max
+            for other in candidates:
+                if (
+                    other != svc
+                    and (other.provider_id, other.receiver_id, other.driver_id, other.company_id)
+                    == (svc.provider_id, svc.receiver_id, svc.driver_id, svc.company_id)
+                    and (other.date_from or date.min) <= high
+                    and low <= (other.date_to or date.max)
+                ):
+                    raise ValidationError(
+                        self.env._("%(name)s overlaps another service with the same provider, receiver and unit.", name=svc.display_name)
+                    )
 
     @api.depends("provider_id", "receiver_id", "driver_id")
     def _compute_display_name(self):
@@ -66,10 +107,6 @@ class CmcCenterService(models.Model):
                 svc.driver_id.display_name or "?",
             )
 
-    _provider_receiver_uniq = models.Constraint(
-        "UNIQUE(provider_id, receiver_id, driver_id, company_id)",
-        "A service line for this provider/receiver/driver already exists.",
-    )
     _no_self_service = models.Constraint(
         "CHECK(provider_id != receiver_id)",
         "A cost center cannot provide a service to itself.",

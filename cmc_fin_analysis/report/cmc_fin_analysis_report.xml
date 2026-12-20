@@ -82,10 +82,10 @@
                                             <t t-set="cell" t-value="row['values'].get(year)"/>
                                             <td t-if="not cell or cell['status'] == 'not_computable'" class="text-end text-muted">n.c.</td>
                                             <td t-else="" t-att-class="'text-end text-danger fw-bold' if cell['status'] == 'alert' else 'text-end'">
-                                                <t t-out="cell['value']" t-options='{"widget": "float", "precision": 2}'/>
+                                                <t t-out="cell['display']"/>
                                                 <t t-if="cell['status'] == 'alert'"> (!)</t>
                                                 <div t-if="cell['benchmark'] is not None" class="small text-muted">
-                                                    Benchmark: <t t-out="cell['benchmark']" t-options='{"widget": "float", "precision": 2}'/>
+                                                    Benchmark: <t t-out="cell['benchmark_display']"/>
                                                 </div>
                                             </td>
                                         </t>
@@ -103,7 +103,7 @@
                                         <t t-foreach="years" t-as="year">
                                             <li t-if="row['values'].get(year, {}).get('status') == 'alert'" class="text-danger">
                                                 <t t-out="row['name']"/> - <t t-out="year"/>:
-                                                <t t-out="row['values'][year]['value']" t-options='{"widget": "float", "precision": 2}'/>
+                                                <t t-out="row['values'][year]['display']"/>
                                             </li>
                                         </t>
                                     </t>

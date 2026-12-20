@@ -1,7 +1,7 @@
 from collections import defaultdict
 
-from odoo import fields, models
-from odoo.exceptions import UserError
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.cmc_base.models.cmc_utils import month_start
 
@@ -75,17 +75,22 @@ class CmcFeatureCosting(models.Model):
         count = defaultdict(int)
         for vals in violations:
             count[vals["alternative_id"]] += 1
-        results = []
-        for rank, alt in enumerate(alternatives, 1):
-            gap = currency.round(estimated[alt.id] - allowable) if self.target_cost_id else 0.0
+        # F31: an alternative without an estimate (no variable, or costed 0) is "not estimated" and out of the ranking
+        priced = {alt.id for alt in alternatives if estimated[alt.id]}
+        results, rank = [], 0
+        for alt in alternatives:
+            is_estimated = alt.id in priced
+            rank += is_estimated
+            gap = currency.round(estimated[alt.id] - allowable) if self.target_cost_id and is_estimated else 0.0
             results.append({
                 "costing_id": self.id, "alternative_id": alt.id, "estimated_cost": currency.round(estimated[alt.id]),
-                "allowable_cost": allowable, "gap": gap, "meets_target": gap <= 0, "violation_count": count[alt.id], "rank": rank,
+                "allowable_cost": allowable, "gap": gap, "meets_target": is_estimated and gap <= 0, "violation_count": count[alt.id],
+                "is_estimated": is_estimated, "rank": rank if is_estimated else 0,
             })
         # why sudo: users read the results, the engine writes them (one create each)
         self.env["cmc.feature.result"].sudo().create(results)
         self.env["cmc.feature.violation"].sudo().create(violations)
-        self.write({"best_alternative_id": alternatives[:1].id})
+        self.write({"best_alternative_id": next((row["alternative_id"] for row in results if row["rank"] == 1), False)})
 
     def _tlc_violations(self, alternatives, quantity):
         guidelines = self.env["cmc.design.guideline"].search([
@@ -117,7 +122,7 @@ class CmcFeatureAlternative(models.Model):
 
 class CmcFeatureVariable(models.Model):
     _name = "cmc.feature.variable"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.run.line.mixin", "cmc.rate.holder.mixin"]
     _description = "Design Variable"
     _order = "id"
     _check_company_auto = True
@@ -129,19 +134,25 @@ class CmcFeatureVariable(models.Model):
     alternative_id = fields.Many2one("cmc.feature.alternative", required=True, ondelete="cascade", domain="[('costing_id', '=', costing_id)]")
     name = fields.Char(required=True)
     holder_model = fields.Char(required=True)
-    holder_id = fields.Many2oneReference(model_field="holder_model", required=True)
+    holder_id = fields.Many2oneReference("Holder ID", model_field="holder_model", required=True)
     driver_id = fields.Many2one("cmc.cost.driver", string="Driver", required=True)
     quantity = fields.Float(digits="Product Unit")
     guideline_id = fields.Many2one("cmc.design.guideline", string="Guideline", check_company=True)
     rate_value = fields.Float(readonly=True, copy=False, digits=(16, 6))
     amount = fields.Monetary(readonly=True, copy=False)
 
+    @api.constrains("guideline_id", "driver_id")
+    def _check_guideline_driver(self):
+        wrong = self.filtered(lambda var: var.guideline_id and var.guideline_id.driver_id != var.driver_id)
+        if wrong:
+            raise ValidationError(self.env._("The guideline must be about the driver of the variable: %s", ", ".join(wrong.mapped("name"))))
+
 
 class CmcFeatureResult(models.Model):
     _name = "cmc.feature.result"
     _inherit = ["cmc.run.result.mixin"]
     _description = "Feature Costing Result"
-    _order = "rank, id"
+    _order = "is_estimated desc, rank, id"
 
     costing_id = fields.Many2one("cmc.feature.costing", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="costing_id.company_id", store=True, index=True)
@@ -152,7 +163,8 @@ class CmcFeatureResult(models.Model):
     gap = fields.Monetary(help="Estimated - allowable.")
     meets_target = fields.Boolean()
     violation_count = fields.Integer()
-    rank = fields.Integer(help="1 = cheapest.")
+    is_estimated = fields.Boolean(default=True, help="False: no cost estimated (no variable, or costed 0); the alternative is out of the ranking.")
+    rank = fields.Integer(help="1 = cheapest; 0 = not estimated.")
 
 
 class CmcFeatureViolation(models.Model):

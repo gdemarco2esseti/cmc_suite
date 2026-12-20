@@ -7,3 +7,7 @@ from . import test_process_security
 from . import test_process_performance
 from . import test_process_run_lock
 from . import test_fx_stress_c
+from . import test_dashboard
+from . import test_fix_course_c5
+from . import test_fix_course_c5_dashboard
+from . import test_run_output_contract

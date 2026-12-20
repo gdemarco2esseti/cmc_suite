@@ -71,13 +71,42 @@ class TestStdVariance(StdCase):
         self.assertAlmostEqual(sum(run.line_ids.mapped("total_variance")), run.variance_total)
 
     def test_mo_without_card_is_counted_as_skipped(self):
-        # AD-113 (fail visibly): an MO of a product with no card is out of the variances but not silent
+        # AD-113 (fail visibly): an MO of a product with no card is out of the variances but not silent.
+        # F17 (C4, changed on purpose): its work-order hours are out of AH too (same perimeter as SH): the
+        # MO works 2 h on WC1 (center Z), yet the absorption of Z keeps AH 6 (the MO of F only)
         product = self._product("STD no card")
-        bom = self._bom(product, [(self.c, 1)])
-        mo = self._done_mo(product, bom, 1.0)
+        bom = self._bom(product, [(self.c, 1)], [(self.wc1, 60.0)])
+        mo = self._done_mo(product, bom, 1.0, duration=120.0)
+        self.assertAlmostEqual(sum(mo.workorder_ids.wc_analytic_account_line_ids.mapped("unit_amount")), 2.0, msg="precondition")
         run = self._run(self._std_version())
         self.assertFalse(run.line_ids.filtered(lambda line: line.production_id == mo))
         self.assertEqual(run.skipped_count, 1)
+        absorption = run.absorption_ids.filtered(lambda line: line.center_id == self.z)
+        self.assertRecordValues(absorption, [{"actual_qty": 6.0, "standard_qty": 5.0, "applied_actual": -96.0}])
+
+    def test_m116_off_card_component_is_usage_variance(self):
+        # M116 (C4): a component consumed but not on the card is an unplanned USAGE, valued at the actual
+        # price: quantity variance = actual amount, price variance 0 (it was all price variance before)
+        mo = self.env["mrp.production"].create(
+            {"product_id": self.f.id, "product_qty": 10.0, "bom_id": self.bom_f.id, "cmc_center_id": self.z.id}
+        )
+        mo.action_confirm()
+        extra = self.env["stock.move"].create(mo._get_move_raw_values(self.c, 2.0, self.c.uom_id))
+        extra._action_confirm()
+        mo.workorder_ids.duration = 300.0
+        mo.qty_producing = 10.0
+        for move in mo.move_raw_ids:
+            move.quantity = move.product_uom_qty
+            move.picked = True
+        mo.with_context(skip_consumption=True).button_mark_done()
+        self.assertAlmostEqual(sum(extra.cmc_mrp_analytic_line_ids.mapped("amount")), -3.0, msg="precondition: C booked at 1.5")
+        run = self._run(self._std_version())
+        self.assertRecordValues(self._vline(run, mo, "material", component=self.c), [{
+            "std_qty": 0.0, "std_price": 0.0, "actual_qty": 2.0, "actual_amount": -3.0,
+            "price_variance": 0.0, "quantity_variance": -3.0, "total_variance": -3.0,
+        }])
+        for line in self._vline(run, mo, "material"):
+            self.assertAlmostEqual(line.price_variance + line.quantity_variance, line.total_variance)
 
     def test_mo_outside_period_or_without_center_ignored(self):
         # STD-04: only done MOs of the period with a CMC center are in scope

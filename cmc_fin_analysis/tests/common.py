@@ -151,7 +151,7 @@ Extras (WP-13 W1, pinned by ``test_fin_extras.py`` / ``test_fin_report.py``)
   -(op_liab_nc-prev_op_liab_nc); liq_abs_op_nc = cf_op_investment+((fin_assets_nc+fin_assets_c)
   -(prev_fin_assets_nc+prev_fin_assets_c)); liq_abs_debt = fin_charges-(fin_debt-prev_fin_debt);
   liq_abs_equity = net_income-(equity-prev_equity); liq_residual = liq_generated-liq_abs_op_c-liq_abs_op_nc
-  -liq_abs_debt-liq_abs_equity (== cf_cash_change); liq_residual_pct = liq_residual/liq_generated*100.
+  -liq_abs_debt-liq_abs_equity (== cf_cash_change); liq_residual_pct = liq_residual/liq_generated (fraction, M50).
 - FIN-10 ``cmc.fin.ratio.area`` gains ``data_quality`` (label "Data quality"); ratios (threshold ``<=`` 0,
   unit ratio except dq_intangible_growth amount): dq_intangible_growth = intangible-prev_intangible;
   dq_inventory_vs_revenue = inventory/prev_inventory-revenue/prev_revenue;

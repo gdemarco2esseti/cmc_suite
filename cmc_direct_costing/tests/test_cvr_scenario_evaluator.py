@@ -1,5 +1,5 @@
 """WP-11 real scenario evaluator ``cvr`` (AD-102): price, volume, unit variable cost and fixed cost of the latest
-CVR analysis of the version company starting inside the version span; amount = operating result
+CVR analysis chosen by the user (M42: ``prepare(version, param)``); amount = operating result
 (price - variable_unit) x volume - fixed_cost on (center, False, month of the analysis start). Pure evaluate.
 
 Ronin WP-11 (contract in cmc_scenario/tests/common.py):
@@ -50,9 +50,10 @@ class TestCvrScenarioEvaluator(TransactionCase):
             "fixed_cost": fixed, "company_id": (company or cls.company).id,
         })
 
-    def _prepare(self, version=None):
+    def _prepare(self, version=None, cvr=None):
+        # M42: the evaluator takes the analysis chosen by the user as the parameter
         version = version or self.version
-        return version._cmc_scenario_evaluator(KEY)["prepare"](version)
+        return version._cmc_scenario_evaluator(KEY)["prepare"](version, cvr or self.cvr)
 
     def test_registered_in_hook(self):
         # AD-102: cmc_direct_costing registers its evaluator in the cmc_base hook
@@ -88,25 +89,23 @@ class TestCvrScenarioEvaluator(TransactionCase):
             for _ in range(50):
                 prepared["evaluate"](prepared["inputs"])
 
-    def test_latest_matching_analysis_wins(self):
-        # the analysis with the latest end inside the version span is read
+    def test_chosen_analysis_is_read(self):
+        # M42: the analysis passed as parameter is the one read (no implicit "latest" selection)
         later = self._cvr(date(Y, 6, 1), date(Y, 6, 30), price=12.0)
-        prepared = self._prepare()
+        prepared = self._prepare(cvr=later)
         self.assertEqual(prepared["inputs"]["price"], 12.0)
         self.assertEqual(list(prepared["evaluate"](prepared["inputs"])), [(self.center.id, False, later.date_from)])
+        self.assertEqual(self._prepare()["inputs"]["price"], 10.0)
 
-    def test_analysis_outside_span_or_other_company_ignored(self):
-        # a version with no analysis starting in its span (or only of another company) -> no input, profit 0
-        other = self.env["res.company"].create({"name": "CVR SCN other co"})
-        self._cvr(date(Y + 1, 2, 1), date(Y + 1, 2, 28), center=False, company=other)
+    def test_analysis_outside_span_is_not_filtered(self):
+        # M42: the span of the version no longer filters; months come from the chosen analysis
         version = self.env["cmc.plan.version"].create({
             "name": "CVR SCN next", "version_type": "budget", "date_from": date(Y + 1, 1, 1), "date_to": date(Y + 1, 12, 31),
             "company_id": self.company.id,
         })
-        self._cvr(date(Y, 12, 1), date(Y + 1, 1, 31))  # starts before the span
         prepared = self._prepare(version)
-        self.assertEqual(prepared["inputs"], {})
-        self.assertEqual(prepared["evaluate"]({}), {})
+        self.assertEqual(prepared["inputs"]["price"], 10.0)
+        self.assertEqual(list(prepared["evaluate"](prepared["inputs"])), [(self.center.id, False, self.cvr.date_from)])
 
     # ---- Ronin RN-001 / RN-002 / RN-003 ---------------------------------------
 
@@ -127,7 +126,7 @@ class TestCvrScenarioEvaluator(TransactionCase):
         })
         cvr = self._cvr(date(Y + 2, 3, 1), date(Y + 2, 3, 31))
         self.assertAlmostEqual(cvr._cmc_profit(), 1000.0)  # company currency
-        prepared = self._prepare(version)
+        prepared = self._prepare(version, cvr)
         self.assertEqual(prepared["inputs"], {"price": 5.0, "volume": 1000.0, "variable_unit": 3.0, "fixed_cost": 1500.0})
         out = prepared["evaluate"](prepared["inputs"])
         self.assertAlmostEqual(sum(out.values()), 500.0)
@@ -161,7 +160,7 @@ class TestCvrScenarioEvaluator(TransactionCase):
         version = self._mix_version(Y + 3)
         cvr = self._mix_cvr(Y + 3, [(100.0, 20.0, 12.0), (200.0, 10.0, 7.0)])
         line_a, line_b = cvr.line_ids.sorted("id")
-        self.assertEqual(self._prepare(version)["inputs"], {
+        self.assertEqual(self._prepare(version, cvr)["inputs"], {
             "line/%s/price" % line_a.id: 20.0, "line/%s/variable_unit" % line_a.id: 12.0, "line/%s/qty" % line_a.id: 100.0,
             "line/%s/price" % line_b.id: 10.0, "line/%s/variable_unit" % line_b.id: 7.0, "line/%s/qty" % line_b.id: 200.0,
             "fixed_cost": 1000.0,
@@ -172,7 +171,7 @@ class TestCvrScenarioEvaluator(TransactionCase):
         version = self._mix_version(Y + 3)
         mix = [(100.0, 20.0, 12.0), (200.0, 10.0, 7.0)]
         cvr = self._mix_cvr(Y + 3, mix)
-        prepared = self._prepare(version)
+        prepared = self._prepare(version, cvr)
         out = prepared["evaluate"](prepared["inputs"])
         self.assertEqual(list(out), [(self.center.id, False, date(Y + 3, 3, 1))])
         self.assertAlmostEqual(sum(out.values()), 400.0)
@@ -186,7 +185,7 @@ class TestCvrScenarioEvaluator(TransactionCase):
         version = self._mix_version(Y + 3)
         cvr = self._mix_cvr(Y + 3, [(100.0, 20.0, 12.0), (200.0, 10.0, 7.0)])
         line_a, line_b = cvr.line_ids.sorted("id")
-        prepared = self._prepare(version)
+        prepared = self._prepare(version, cvr)
         inputs, evaluate = prepared["inputs"], prepared["evaluate"]
         base = sum(evaluate(inputs).values())
         for path, new, delta in (
@@ -204,27 +203,27 @@ class TestCvrScenarioEvaluator(TransactionCase):
         version = self._mix_version(Y + 4, rate=2.0)
         cvr = self._mix_cvr(Y + 4, [(100.0, 20.0, 12.0), (200.0, 10.0, 7.0)])
         line_a = cvr.line_ids.sorted("id")[0]
-        prepared = self._prepare(version)
+        prepared = self._prepare(version, cvr)
         self.assertAlmostEqual(prepared["inputs"]["line/%s/price" % line_a.id], 10.0)
         self.assertAlmostEqual(prepared["inputs"]["line/%s/qty" % line_a.id], 100.0)
         self.assertAlmostEqual(prepared["inputs"]["fixed_cost"], 500.0)
         self.assertAlmostEqual(sum(prepared["evaluate"](prepared["inputs"]).values()), 200.0)
 
-    def _prepare_queries(self, version):
+    def _prepare_queries(self, version, cvr):
         self.env.invalidate_all()
         before = self.env.cr.sql_log_count
-        prepared = self._prepare(version)
+        prepared = self._prepare(version, cvr)
         return self.env.cr.sql_log_count - before, prepared
 
     def test_rn003_multiproduct_cost_does_not_grow_with_lines(self):
         # costo d'accesso: the mix is a recordset sized by the data -> prepare reads the lines in a batch (same query
         # count with 2 and 60 lines) and evaluate stays pure on a 60-line mix
         small, large = self._mix_version(Y + 5), self._mix_version(Y + 6)
-        self._mix_cvr(Y + 5, [(10.0, 5.0, 3.0)] * 2)
-        self._mix_cvr(Y + 6, [(10.0 + i, 5.0 + i, 3.0) for i in range(60)])
+        cvr_small = self._mix_cvr(Y + 5, [(10.0, 5.0, 3.0)] * 2)
+        cvr_large = self._mix_cvr(Y + 6, [(10.0 + i, 5.0 + i, 3.0) for i in range(60)])
         self.env.flush_all()
-        count_small, _prepared = self._prepare_queries(small)
-        count_large, prepared = self._prepare_queries(large)
+        count_small, _prepared = self._prepare_queries(small, cvr_small)
+        count_large, prepared = self._prepare_queries(large, cvr_large)
         self.assertEqual(len(prepared["inputs"]), 60 * 3 + 1)
         self.assertEqual(count_large, count_small)
         with self.assertQueryCount(0):

@@ -108,7 +108,7 @@ class MrpProduction(models.Model):
         """
         AL = self.env["account.analytic.line"]
         mp = AL._cmc_element_ref(MP_XMLID)
-        all_moves = self.move_raw_ids
+        all_moves = self._cmc_material_moves()
         if not all_moves:
             return True
         # why sudo: CMC bookkeeping lookup; a shop-floor user closing an order
@@ -139,12 +139,16 @@ class MrpProduction(models.Model):
             # today would push an order closed in the next period into the wrong
             # month and out of the cmc.capacity.analysis window.
             date = (production.date_finished or fields.Datetime.now()).date()
-            for move in production.move_raw_ids:
+            for move in production._cmc_material_moves():
                 if move.state != "done" or move.id in booked_move_ids:
                     continue
                 value = move.value or 0.0
                 if float_is_zero(value, precision_rounding=rounding):
                     continue
+                # M89: components returned by an unbuild are booked back, opposite to the consumption
+                unbuilt = bool(move.unbuild_id)
+                if unbuilt:
+                    value = -abs(value)
                 # why sudo: read-only check of the lines core already booked.
                 core_lines = move.sudo().analytic_account_line_ids.filtered(
                     lambda line: line.cmc_center_id == center
@@ -162,8 +166,8 @@ class MrpProduction(models.Model):
                     "name": move.product_id.display_name or production.name,
                     "account_id": center.id,
                     "company_id": production.company_id.id,
-                    "date": date,
-                    "unit_amount": move._get_valued_qty(),
+                    "date": move.date.date() if unbuilt else date,
+                    "unit_amount": -move._get_valued_qty() if unbuilt else move._get_valued_qty(),
                     "amount": -value,  # natural SVL sign (returns credit MP)
                     "product_id": move.product_id.id,
                     "ref": production.name,
@@ -182,6 +186,10 @@ class MrpProduction(models.Model):
             # rights on account.analytic.line; the lines are system-derived.
             AL.sudo().with_context(cmc_auto_classify=CMC_AUTO).create(vals_list)
         return True
+
+    def _cmc_material_moves(self):
+        """Consumed components plus the components an unbuild gave back (M89)."""
+        return self.move_raw_ids | self.unbuild_ids.produce_line_ids
 
     def _cmc_product_object_ids(self):
         """{production id: cost object id} of the finished product, in the MO company (AD-106)."""

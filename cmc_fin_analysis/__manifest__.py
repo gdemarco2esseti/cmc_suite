@@ -1,6 +1,6 @@
 {
     "name": "CMC - Financial Statement Analysis",
-    "version": "19.0.1.1.4",
+    "version": "19.0.1.3.0",
     "category": "Accounting/Accounting",
     "summary": "Balance sheet / P&L reclassification, ratios, cash-flow statements (analisi di bilancio)",
     "author": "EsseTech by DueEsseTi Srl",
@@ -15,6 +15,7 @@
         "views/cmc_fin_scheme_views.xml",
         "views/cmc_fin_ratio_views.xml",
         "views/cmc_fin_data_views.xml",
+        "views/account_journal_views.xml",
         "views/cmc_fin_analysis_views.xml",
         "report/cmc_fin_analysis_report.xml",
         "views/cmc_fin_menus.xml",

@@ -4,7 +4,9 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
-from odoo.addons.cmc_base.models.cmc_utils import month_start
+from odoo.addons.cmc_base.models.cmc_utils import month_start, prorate, spread
+
+NO_ENTRY = {"fixed": 0.0, "variable": 0.0}
 
 
 class CmcBudgetVarianceRun(models.Model):
@@ -38,45 +40,58 @@ class CmcBudgetVarianceRun(models.Model):
         # raises unless the version is approved; locks it against a reset while this run is computed
         self._cmc_record_usage(self.version_id)
         budget = self._cmc_budget_groups()
-        centers = self.env["account.analytic.account"].union(*(center for center, _element in budget))
-        actual_cost = centers._cmc_cost_groups(self.date_from, self.date_to, by_element=True, company=self.company_id)
+        # M38: a center with actual cost and no budget line is compared too (budget 0)
         Center, Element = self.env["account.analytic.account"], self.env["cmc.cost.element"]
-        keys = set(budget) | {(Center.browse(cid), Element.browse(eid)) for cid, eid in actual_cost}
-        drivers = self.env["cmc.cost.driver"].union(*(entry["driver"] for entry in budget.values()))
+        centers = Center.search([("cmc_center_type", "!=", False), ("company_id", "in", [False, self.company_id.id])])
+        actual_cost = centers._cmc_cost_groups(self.date_from, self.date_to, by_element=True, company=self.company_id)
+        planned_keys = {(center, element) for center, element, _driver in budget}
+        extra = {(Center.browse(cid), Element.browse(eid)) for cid, eid in actual_cost} - planned_keys
+        keys = set(budget) | {(center, element, self.env["cmc.cost.driver"]) for center, element in extra}
+        drivers = self.env["cmc.cost.driver"].union(*(driver for _center, _element, driver in keys))
         planned, actual = self._cmc_quantities(centers, drivers)
         self._cmc_check_planned_quantities(budget, planned)
         allowed = {(line.center_id, line.driver_id): line.allowed_qty for line in self.input_ids}
         practical = self._cmc_practical_capacity(centers, drivers)
-        no_entry = {"fixed": 0.0, "variable": 0.0, "driver": self.env["cmc.cost.driver"]}
+        shares = self._cmc_actual_shares(keys, budget, actual_cost)
         self.env["cmc.budget.variance.line"].create([
             self._cmc_line_vals(
-                center, element, budget.get((center, element), no_entry), -actual_cost.get((center.id, element.id), 0.0),
-                planned, actual, allowed, practical,
+                center, element, driver, budget.get((center, element, driver), NO_ENTRY), shares[(center, element, driver)], planned, actual, allowed, practical,
             )
-            for center, element in keys
+            for center, element, driver in keys
         ])
+
+    def _cmc_actual_shares(self, keys, budget, actual_cost):
+        """{(center, element, driver): actual amount}: the actual of an element is split over its driver lines by budget weight, never repeated."""
+        by_element = defaultdict(list)
+        for key in sorted(keys, key=lambda key: key[2].id):
+            by_element[key[:2]].append(key)
+        shares = {}
+        for (center, element), element_keys in by_element.items():
+            weights = {key: abs(sum(budget.get(key, NO_ENTRY).values())) for key in element_keys}
+            if not any(weights.values()):
+                weights = {key: float(index == 0) for index, key in enumerate(element_keys)}
+            shares.update(spread(-actual_cost.get((center.id, element.id), 0.0), weights, self.currency_id.rounding))
+        return shares
 
     def _cmc_budget_groups(self):
         domain = Domain([
             ("version_id", "=", self.version_id.id), ("kind", "=", "cost"), ("center_id", "!=", False),
             ("date", ">=", month_start(self.date_from)), ("date", "<=", self.date_to),
         ])
-        budget = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0, "driver": self.env["cmc.cost.driver"]})
+        budget = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
         for center, element, driver, behavior, amount in self.env["cmc.budget.line"]._read_group(
             domain, ["center_id", "element_id", "driver_id", "behavior"], ["amount_company:sum"]
         ):
-            entry = budget[(center, element)]
-            entry[behavior] += amount
-            entry["driver"] = entry["driver"] or driver
+            budget[(center, element, driver)][behavior] += amount
         return budget
 
     def _cmc_check_planned_quantities(self, budget, planned):
-        for (center, element), entry in budget.items():
-            if entry["variable"] and not planned[(center, entry["driver"])]:
+        for (center, element, driver), entry in budget.items():
+            if entry["variable"] and not planned[(center, driver)]:
                 raise UserError(self.env._(
                     "No planned quantity in %(version)s for the variable budget of %(center)s / %(element)s, driver %(driver)s.",
                     version=self.version_id.display_name, center=center.display_name, element=element.display_name,
-                    driver=entry["driver"].display_name or "-",
+                    driver=driver.display_name or "-",
                 ))
 
     def _cmc_quantities(self, centers, drivers):
@@ -93,16 +108,22 @@ class CmcBudgetVarianceRun(models.Model):
         return planned, actual
 
     def _cmc_practical_capacity(self, centers, drivers):
-        practical = defaultdict(float)
+        """{(center, driver): practical capacity of the run period}: the most specific analysis covering it, pro rata by months (AD-127)."""
+        specific = {}
         for capacity in self.env["cmc.capacity.analysis"].search([
             ("company_id", "=", self.company_id.id), ("center_id", "in", centers.ids), ("driver_id", "in", drivers.ids),
             ("date_from", "<=", self.date_from), ("date_to", ">=", self.date_to),
         ]):
-            practical[(capacity.center_id, capacity.driver_id)] += capacity.capacity_practical
+            key = (capacity.center_id, capacity.driver_id)
+            if key not in specific or (capacity.date_to - capacity.date_from, -capacity.id) < (specific[key].date_to - specific[key].date_from, -specific[key].id):
+                specific[key] = capacity
+        practical = defaultdict(float)
+        for key, capacity in specific.items():
+            practical[key] = prorate(capacity.capacity_practical, (capacity.date_from, capacity.date_to), (self.date_from, self.date_to), "months")
         return practical
 
-    def _cmc_line_vals(self, center, element, entry, actual_amount, planned, actual, allowed, practical):
-        fixed, variable, driver = entry["fixed"], entry["variable"], entry["driver"]
+    def _cmc_line_vals(self, center, element, driver, entry, actual_amount, planned, actual, allowed, practical):
+        fixed, variable = entry["fixed"], entry["variable"]
         key = (center, driver)
         planned_qty, actual_qty = planned[key], actual[key]
         allowed_qty = allowed.get(key, actual_qty) if driver else 0.0
@@ -124,6 +145,8 @@ class CmcBudgetVarianceRun(models.Model):
             "capacity_unused_budgeted": -rate * (capacity_qty - planned_qty) if rate else 0.0,
             "capacity_unused_unexpected": -rate * (planned_qty - actual_qty) if rate else 0.0,
         }
+
+
 
 
 class CmcBudgetVarianceInput(models.Model):

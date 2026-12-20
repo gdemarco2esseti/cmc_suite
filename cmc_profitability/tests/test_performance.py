@@ -34,7 +34,7 @@ class TestPerformance(ProfitCase):
         products = self.env["product.product"].create([{"name": "WP09 vol P %s-%s" % (n, i), "list_price": 10.0} for i in range(n + 1)])
         objects = self.env["cmc.cost.object"]._cmc_ensure_objects(products, company=self.company)
         version = self.env["cmc.plan.version"].create({
-            "name": "WP09 vol std %s" % n, "version_type": "standard", "company_id": self.company.id,
+            "name": "WP09 vol std %s" % n, "version_type": "budget", "company_id": self.company.id,
             "date_from": first, "date_to": last,
         })
         self.env["cmc.rate"]._cmc_publish(version, [

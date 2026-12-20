@@ -33,6 +33,12 @@ class CmcKpiTarget(models.Model):
         for target in self:
             target.target_value = target.target_input / percent_factor(target.kpi_id._cmc_is_fraction_percent())
 
+    @api.constrains("target_value", "kpi_id")
+    def _check_zero_target(self):
+        for target in self:
+            if not target.target_value and not target.kpi_id._cmc_allows_zero_target():
+                raise ValidationError(self.env._("%s: a target of 0 is allowed only on percentage KPIs and budget variances.", target.kpi_id.code))
+
     @api.constrains("date", "version_id")
     def _check_date_in_version(self):
         for target in self:

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cmc_labour_rate_user,cmc.labour.rate.user,model_cmc_labour_rate,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_labour_rate_manager,cmc.labour.rate.manager,model_cmc_labour_rate,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_labour_transfer_user,cmc.labour.transfer.user,model_cmc_labour_transfer,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_labour_transfer_manager,cmc.labour.transfer.manager,model_cmc_labour_transfer,cmc_base.group_cmc_manager,1,1,1,1

@@ -46,6 +46,12 @@ class CmcEvmEstimateLine(models.Model):
             line.cost_optimistic, line.cost_most_likely, line.cost_pessimistic = points
             line.cost_expected, line.cost_sigma = expected, sigma
 
+    def _phase_shares(self):
+        """{month: share of the phase's days falling in it}, summing to 1."""
+        self.ensure_one()
+        span = (self.date_start, self.date_end)
+        return {month: cmc_utils.prorate(1.0, span, (month, cmc_utils.month_end(month))) for month in cmc_utils.month_range(*span)}
+
     def _pert(self, o, m, p):
         self.ensure_one()
         try:
@@ -110,9 +116,8 @@ class CmcEvmRisk(models.Model):
     @api.depends("probability", "impact")
     def _compute_emv(self):
         for risk in self:
-            if not 0 <= risk.probability <= 100:
-                raise ValidationError(self.env._("%s: a probability is a percent between 0 and 100.", risk.name))
-            risk.emv = cmc_utils.emv(risk.probability / 100.0, risk.impact)
+            # why not cmc_utils.emv: it refuses a probability out of range, the constraint does that on save
+            risk.emv = risk.probability / 100.0 * risk.impact
 
     @api.constrains("probability")
     def _check_probability(self):

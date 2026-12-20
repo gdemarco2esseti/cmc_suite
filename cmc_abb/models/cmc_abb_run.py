@@ -62,6 +62,7 @@ class CmcAbbRun(models.Model):
     extrapolation_warning = fields.Boolean(readonly=True, copy=False)
     bottleneck_resource_id = fields.Many2one("cmc.abc.resource", readonly=True, copy=False)
     mix_capacity_factor = fields.Float(readonly=True, copy=False, digits=QTY, help="How far the planned mix can scale before the first resource binds.")
+    compute_warning = fields.Text(readonly=True, copy=False, help="Warnings of the last Compute: manual rates the run replaced.")
     delta_cost = fields.Monetary(readonly=True, copy=False, help="Budgeted cost minus the baseline's.")
     predicted_cost = fields.Monetary(readonly=True, copy=False, help="Forecast driver quantity x the baseline rates.")
     activity_result_ids = fields.One2many("cmc.abb.activity.result", "run_id")
@@ -75,6 +76,7 @@ class CmcAbbRun(models.Model):
         "company_id", "source_version_id", "target_version_id", "output_measure_id", "calibration_run_id",
         "calibration_tolerance", "baseline_run_id", "bill_line_ids", "usage_line_ids", "driver_override_ids", "time_state_ids",
     )
+    _cmc_output_fields = (*OUTPUT_FIELDS, "extrapolation_warning", "bottleneck_resource_id", "compute_warning", "budget_line_ids")
     _cmc_result_fields = (
         "activity_result_ids", "resource_result_ids", "object_result_ids", "capacity_state_ids", "warning_ids",
     )
@@ -83,12 +85,6 @@ class CmcAbbRun(models.Model):
     def _check_tolerance(self):
         if any(run.calibration_tolerance < 0 for run in self):
             raise ValidationError(self.env._("The calibration tolerance cannot be negative."))
-
-    def _cmc_reset_values(self):
-        return {
-            **super()._cmc_reset_values(), **dict.fromkeys(OUTPUT_FIELDS, 0.0),
-            "extrapolation_warning": False, "bottleneck_resource_id": False,
-        }
 
     # ---- lifecycle: the budget lines and rates live outside the run ----------
 
@@ -114,11 +110,12 @@ class CmcAbbRun(models.Model):
         self.ensure_one()
         results = self.sudo()
         specs = []
+        no_bill = results.warning_ids.filtered(lambda warning: warning.warning_type == "no_bill").cost_object_id
         for act in results.activity_result_ids:
             specs += [(act.activity_id, act.driver_id, comp, act[name]) for comp, name in
                       (("total", "rate"), ("fixed", "fixed_rate"), ("variable", "variable_rate"))]
         specs += [(res.resource_id, res.driver_id, "total", res.rate) for res in results.resource_result_ids]
-        specs += [(obj.cost_object_id, self.output_measure_id, "total", obj.unit_cost) for obj in results.object_result_ids]
+        specs += [(obj.cost_object_id, self.output_measure_id, "total", obj.unit_cost) for obj in results.object_result_ids if obj.cost_object_id not in no_bill]
         return specs
 
     # ---- actions ---------------------------------------------------------------
@@ -317,7 +314,8 @@ class CmcAbbActivityResult(models.Model):
     fixed_rate = fields.Float(digits=QTY)
     variable_rate = fields.Float(digits=QTY)
     assigned_cost = fields.Monetary()
-    capacity_qty = fields.Float(digits=QTY, help="Driver units the activity can still supply before its first constraining resource binds.")
+    capacity_qty = fields.Float(digits=QTY, help="Maximum driver units the activity can supply, given the use of the other activities, before its first constraining resource binds.")
+    is_new = fields.Boolean(string="New Activity", help="Planned demand with no quantity in the calibration run.")
     constraining_resource_id = fields.Many2one("cmc.abc.resource")
 
 
@@ -383,7 +381,8 @@ class CmcAbbWarning(models.Model):
     _description = "ABB Extrapolation Warning"
     _order = "run_id, warning_type, id"
 
-    warning_type = fields.Selection([("volume", "Volume"), ("mix", "Mix")], required=True)
+    warning_type = fields.Selection([("volume", "Volume"), ("mix", "Mix"), ("no_bill", "No bill of activities")], required=True)
+    is_new = fields.Boolean(string="New Activity", help="Planned demand with no quantity in the calibration run.")
     activity_id = fields.Many2one("cmc.abc.activity")
     cost_object_id = fields.Many2one("cmc.cost.object")
     calibration_qty = fields.Float(digits=QTY)

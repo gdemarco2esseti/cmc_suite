@@ -12,6 +12,10 @@ class CmcKpiScorecard(models.Model):
     name = fields.Char(required=True, translate=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     active = fields.Boolean(default=True)
+    score_cap = fields.Float(
+        string="KPI Score Limit", default=120.0, required=True,
+        help="Upper limit of the score of a single KPI inside this scorecard (FS-0803 §6).",
+    )
     responsibility_id = fields.Many2one("cmc.responsibility.center", string="Responsibility Center", check_company=True)
     perspective_ids = fields.One2many("cmc.kpi.scorecard.perspective", "scorecard_id", string="Perspectives", copy=True)
     line_ids = fields.One2many("cmc.kpi.scorecard.line", "scorecard_id", string="KPIs", copy=True)

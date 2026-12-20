@@ -490,3 +490,19 @@ class TestFixCourseB3Dashboard(TransactionCase):
         self.assertEqual(card["scope"], "out_of_period")
         self.assertFalse(card["in_period"])
         self.assertIsNone(self._item(data["alerts"], "account.unexplained"))
+
+
+@tagged("post_install", "-at_install")
+class TestFixCourseB3QueueReload(TransactionCase):
+    """Ronin RN-001 (on ac42): reloading the queue (F5, a copied link, a bookmark) must run the server action again.
+
+    The web client puts ``action.path`` of the server action in the URL; without a path it falls back to the id of the
+    act_window it returned, which has no domain since AD-124, and a reload showed every analytic line as "unclassified".
+    """
+
+    def test_rn001_queue_url_reruns_the_server_action(self):
+        server = self.env.ref("cmc_account.action_cmc_unclassified_queue")
+        window = self.env.ref("cmc_account.action_cmc_unclassified_lines")
+        self.assertEqual(server.path, "cmc-unclassified-lines")
+        self.assertFalse(window.path, "the act_window must not claim the URL: its domain is built only by the server action")
+        self.assertEqual(self.env["ir.actions.actions"].search([("path", "=", "cmc-unclassified-lines")]).id, server.id)

@@ -36,7 +36,7 @@ class CmcKpi(models.Model):
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
-    description = fields.Text()
+    description = fields.Text(translate=True)
     unit = fields.Selection(
         [("number", "Number"), ("percent", "Percent"), ("amount", "Amount"), ("days", "Days")],
         compute="_compute_unit", store=True, readonly=False,

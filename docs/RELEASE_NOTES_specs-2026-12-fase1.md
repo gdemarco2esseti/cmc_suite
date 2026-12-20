@@ -38,6 +38,7 @@ odoo-bin -d <db> -u cmc_abb,cmc_abc,cmc_account,cmc_base,cmc_budget,cmc_direct_c
 | `cmc_fin_analysis` 19.0.1.3.0 (post) | E8: rewrites the OIC 10 formulas A.1 and B, only where the customer has not edited the shipped formula. |
 | `cmc_full_costing` 19.0.1.5.0 (post) | AD-131: logs every done standard run with stamped direct costs in its period. Done runs are not rewritten. |
 | `cmc_hr_timesheet` 19.0.1.6.0 (pre, SQL) | AD-139/140: sets the timesheet usage of each project. Projects on a center or period account, and the company's internal project, become `internal`; all others become `job`. The employee center stays empty. |
+| `cmc_kpi_mrp` 19.0.1.2.0 (post) | m87: rewrites the texts of the manufacturing KPI library in every active language, only for library KPIs the customer has not edited. Measured on `cmc_f1_all`: 17 rewritten, 1 kept. Needs the `-u` of `cmc_kpi` too (its `description` becomes translatable). |
 | `cmc_job_costing` 19.0.1.4.0 (post) | E12: re-plans **draft** baselines with risks only. Approved baselines and their status reports keep their numbers. |
 | `cmc_kpi` 19.0.1.3.0 (post) | E9: no recompute. It logs how many done KPI runs keep the old score. |
 
@@ -136,11 +137,12 @@ odoo-bin -d <db> -u cmc_abb,cmc_abc,cmc_account,cmc_base,cmc_budget,cmc_direct_c
 
 ## Tests
 
-- Full regression of the 22 modules on a fresh database: 3.114 tests, 2 failed and 2 errors. The baseline 720d3c5 has the same reds, so there is no new one.
-- Known reds, all outside the scope of this release:
-  - `cmc_base` `test_t08_product_template_label`: fragile test, depends on the database language.
-  - `cmc_mrp` `test_ac42_*` (×2): real defect, `ast.literal_eval` on a `False` action domain.
-  - `cmc_kpi_mrp` `test_m87_fpy_states_its_rework_assumption`: real defect, `str(_lt())`.
+- Full regression of the 22 modules after the last fixes (20/12): 0 failed of 3.121 tests.
+- The four reds of the first run are closed:
+  - `cmc_base` `test_t08_product_template_label`: fragile test, it now reads the English source label.
+  - `cmc_mrp` `test_ac42_*` (×2): stale test, the queue domain lives in code since AD-124; the test now runs the action as a CMC user.
+  - `cmc_kpi_mrp` `test_m87_fpy_states_its_rework_assumption`: real defect, `str(_lt())` stored in a non-translatable field. Fixed: `cmc_kpi.description` is translatable, `cmc_kpi_mrp` 19.0.1.2.0 writes the library texts per language, and its migration rewrites the untouched library KPIs.
+- Unclassified cost lines queue (ronin RN-001): the server action has the path `cmc-unclassified-lines`, so a reload, a copied link or a bookmark reruns the filter. Checked on screen as a non-admin CMC user.
 - Ronin: L1, L4 and L5 objections accepted and fixed. L2/L3: six rounds; round 6 found no sustainable objection.
 
 ## Still open

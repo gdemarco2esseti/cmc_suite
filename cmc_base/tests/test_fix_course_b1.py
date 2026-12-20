@@ -592,6 +592,7 @@ class TestFixB1CostObjectLabels(TransactionCase):
 
     def test_t08_product_template_label(self):
         # T08: "Product Variant Template" described product.template wrongly
-        labels = {model: str(label) for model, label in self.env["account.analytic.line"]._selection_cost_object()}
+        # changed on purpose: read the English source, str() followed the db language (it_IT -> "Modello di prodotto")
+        labels = {model: label._translate("en_US") for model, label in self.env["account.analytic.line"]._selection_cost_object()}
         self.assertEqual(labels["product.template"], "Product Template")
         self.assertNotIn("Product Variant Template", labels.values())

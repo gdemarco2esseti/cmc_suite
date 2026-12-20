@@ -35,29 +35,49 @@ DESCRIPTIONS = {
 }
 
 
+def library_texts(lang):
+    """code -> {field: text} of the shipped library in ``lang`` (the English source for en_US)."""
+    return {
+        code: {"name": name._translate(lang), **({"description": DESCRIPTIONS[code]._translate(lang)} if code in DESCRIPTIONS else {})}
+        for code, name, *_rest in LIBRARY
+    }
+
+
 class CmcKpi(models.Model):
     _inherit = "cmc.kpi"
+
+    def _cmc_translate_library(self):
+        """Give each library KPI the shipped translation in every active language, whoever loaded it."""
+        for lang in self.env["res.lang"].get_installed():
+            if lang[0] == "en_US":
+                continue
+            texts = library_texts(lang[0])
+            for kpi in self:
+                for field, text in texts[kpi.code].items():
+                    kpi.update_field_translations(field, {lang[0]: text})
 
     @api.model
     def _cmc_load_mrp_library(self, company=None):
         """Create the missing manufacturing / delivery KPIs of the company (by code) and return all of them."""
         company = company or self.env.company
-        kpis = self.with_company(company).with_context(active_test=False)
+        # why en_US: the source of a translated field is stored in the language of the creator; the shipped terms are English
+        kpis = self.with_company(company).with_context(active_test=False, lang="en_US")
         existing = {kpi.code: kpi for kpi in kpis.search([("company_id", "=", company.id), ("code", "in", [row[0] for row in LIBRARY])])}
         vals_list = []
         for sequence, (code, name, source, unit, direction, perspective) in enumerate(LIBRARY, start=1):
             if code in existing:
                 continue
-            vals = {"code": code, "name": str(name), "company_id": company.id, "unit": unit, "direction": direction,
+            vals = {"code": code, "name": name._source, "company_id": company.id, "unit": unit, "direction": direction,
                     "perspective": perspective, "sequence": 100 + sequence}
             if code in DESCRIPTIONS:
-                vals["description"] = str(DESCRIPTIONS[code])
+                vals["description"] = DESCRIPTIONS[code]._source
             if "." in source:
                 vals.update(source_type="measure", driver_id=self.env.ref(source).id)
             else:
                 vals.update(source_type="formula", formula=source)
             vals_list.append(vals)
         created = kpis.create(vals_list) if vals_list else kpis.browse()
+        created._cmc_translate_library()
         by_code = {**existing, **{kpi.code: kpi for kpi in created}}
         return self.browse().concat(*[by_code[row[0]] for row in LIBRARY])
 

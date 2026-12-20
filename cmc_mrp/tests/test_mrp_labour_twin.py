@@ -1,4 +1,3 @@
-import ast
 import importlib.util
 import os
 
@@ -149,8 +148,19 @@ class TestMrpLabourTwin(TransactionCase):
         return self.center._cmc_cost_groups().get(self.center.id, 0.0)
 
     def _unclassified_queue(self):
-        action = self.env.ref("cmc_account.action_cmc_unclassified_lines")
-        return self.AL.search(ast.literal_eval(action.domain))
+        """Lines of the Unclassified queue as a Controlling user opens it.
+
+        Changed on purpose: the queue domain lives in code since AD-124
+        (account.analytic.line._cmc_unclassified_action); the XML action no
+        longer carries a domain, so reading action.domain gave nothing to test.
+        The domain is searched as superuser so that only the queue filter, not
+        a record rule, decides what is in it."""
+        reader = new_test_user(
+            self.env, login="cmc_twin_queue_reader",
+            groups="base.group_user,cmc_base.group_cmc_user",
+        )
+        action = self.AL.with_user(reader)._cmc_unclassified_action()
+        return self.AL.search(action["domain"])
 
     def _assert_scenario(self, mo):
         """Shared preconditions: the expected cost is the one core itself

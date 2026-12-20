@@ -19,9 +19,11 @@ ridisegno netto/lordo è un lotto separato (AD-130, AD-136 in `docs/adr/2026-12-
 Nota di rilascio: `docs/RELEASE_NOTES_specs-2026-12-fase1.md`.
 
 **Catalogo.**
-- **(a) QA + lint:** OK. 3.114 test, 2 falliti e 2 errori, tutti noti: t08 è un test fragile (dipende dalla lingua
-  del db); ac42 ×2 è un difetto vero (`ast.literal_eval` su False); m87 è un difetto vero (`str(_lt())`). Gli ultimi
-  ritocchi danno 275/275 su full_costing + hr_timesheet. ruff: 4 B023, falsi positivi.
+- **(a) QA + lint:** OK. Regressione completa dei 22 moduli del 20/12 dopo le ultime correzioni: 0 falliti su 3.121.
+  I 4 rossi del primo giro sono chiusi: t08 era un test fragile (leggeva la lingua del db, ora legge `en_US`);
+  ac42 ×2 era un test superato dal codice (il dominio della coda vive nel codice da AD-124); m87 era un difetto vero
+  (`str(_lt())` salvato in un campo non traducibile), corretto in `cmc_kpi_mrp` 19.0.1.2.0 con migrazione (17 KPI
+  della libreria riscritti, 1 tenuto perché modificato a mano). ruff: 4 B023, falsi positivi.
 - **(b) i18n:** OK. 11 moduli, 0 msgid senza traduzione rispetto al POT, `msgfmt -c` OK, caricati in `cmc_f1_all`
   e verificati da shell (azioni, campi, messaggi Python).
 - **(c) UX:** N/A (saltato su decisione di Carlo, 20/12).
@@ -37,4 +39,9 @@ Nota di rilascio: `docs/RELEASE_NOTES_specs-2026-12-fase1.md`.
 - **(j) security:** OK. Revisione del 18/12 (C1 e W1 corretti). I `sudo()` aggiunti dopo portano il loro `# why`
   ma non sono stati rivisti di nuovo.
 
-Rossi fuori perimetro, da segnalare: m87 e ac42 sono difetti veri della suite e non sono stati corretti qui.
+Correzioni aggiunte dopo il primo close-out (20/12):
+- **RN-001 coda non classificati:** l'azione server ha il path `cmc-unclassified-lines`, così F5, link e segnalibri
+  rieseguono il filtro. Provato con Playwright come utente CMC non admin (`cmc.prova` sul db di prova): URL uguale e
+  0 righe prima e dopo F5 (2 righe senza filtro). Ronin: nessuna obiezione sostenibile.
+- **Fuori perimetro, da segnalare:** l'avviso del cruscotto «N righe di costo non classificate» apre «Cost Entries»
+  con un filtro solo lato browser; da un link copiato il filtro si perde. Non corretto qui.

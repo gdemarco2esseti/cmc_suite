@@ -3,7 +3,7 @@
     "version": "19.0.1.6.1",
     "category": "Accounting/Accounting",
     "summary": "Feed accounting analytic lines into cost management with auto-classification",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_base", "account"],
     "data": [

@@ -208,7 +208,7 @@ class CmcPlanVersion(models.Model):
         costs = []
         for column in Line._get_plan_fnames():
             costs += Line._cmc_cost_read_group(
-                base & Domain(f"{column}.cmc_center_type", "!=", False), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"]
+                base & Domain(f"{column}.cmc_center_type", "!=", False) & Line._cmc_first_center_domain(column), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"]
             )
         split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
             [(center, element, month, cost) for center, element, behavior, month, cost in costs if behavior == "semi_variable"], company

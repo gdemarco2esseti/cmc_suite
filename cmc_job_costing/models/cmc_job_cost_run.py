@@ -346,7 +346,7 @@ class CmcJobCostRun(models.Model):
             rows = Line._cmc_cost_read_group(Domain([
                 ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
                 ("cmc_directness", "=", "indirect"), (col, "in", centers.ids),
-            ]) & Domain(Line._cmc_cost_base_domain()) & ~Domain(Line._cmc_labour_transfer_domain())
+            ]) & Line._cmc_first_center_domain(col) & Domain(Line._cmc_cost_base_domain()) & ~Domain(Line._cmc_labour_transfer_domain())
               & (Domain("project_id", "=", False) | Domain("project_id", "not in", projects.ids)))  # RN-003: job hours are labour; AD-137: nor the transfer legs
             total += rows[0][0]
         return self.company_id.currency_id.round(total)

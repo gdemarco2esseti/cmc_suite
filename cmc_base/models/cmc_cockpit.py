@@ -4,7 +4,8 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import date_utils, float_is_zero, format_date, formatLang
+from odoo.fields import Domain
+from odoo.tools import SQL, date_utils, float_is_zero, format_date, formatLang
 from odoo.tools.translate import LazyTranslate
 
 # module-level labels: lazily translated so they are extractable AND
@@ -115,10 +116,13 @@ class CmcCockpit(models.TransientModel):
         company_domain = [("company_id", "=", self.env.company.id)]
 
         can_read_cost = AL.has_access("read")
-        # total booked cost (whole cost base), as a magnitude
+        # RN-002 (TS-009): the cost base of the CENTERS, classified or not (AD-005: a document cost not yet
+        # classified is still a booked cost), i.e. the total of the cost analysis matrix; a cost on an account
+        # that is no center is counted apart, in the dashboard alert
+        booked_domain = Domain(AL._cmc_cost_base_domain() + company_domain) & AL._cmc_center_domain()
         total_cost = 0.0
         if can_read_cost:
-            cost_groups = AL._cmc_cost_read_group(AL._cmc_cost_base_domain() + company_domain)
+            cost_groups = AL._cmc_cost_read_group(booked_domain)
             total_cost = cost_groups[0][-1] if cost_groups else 0.0
 
         all_steps = pipeline + methods
@@ -148,7 +152,7 @@ class CmcCockpit(models.TransientModel):
         # at all, not an empty one that reads "no classified cost" (SC-082)
         can_read_chart = can_read_cost and self.env["cmc.cost.element"].has_access("read")
         el_groups = AL._cmc_cost_read_group(
-            [("cmc_cost_element_id", "!=", False)] + AL._cmc_cost_base_domain() + company_domain,
+            booked_domain & Domain("cmc_cost_element_id", "!=", False),
             groupby=["cmc_cost_element_id"],
         ) if can_read_chart else []
         # why: a net-credit element has no slice in a doughnut
@@ -219,6 +223,8 @@ class CmcCockpit(models.TransientModel):
     def _cmc_dashboard_alerts(self, period):
         return (
             self._cmc_dashboard_base_unclassified_alert(period)
+            + self._cmc_dashboard_base_outside_alert(period)
+            + self._cmc_dashboard_base_multi_center_alert(period)
             + self._cmc_dashboard_base_residual_alert(period)
             + self._cmc_dashboard_base_closing_missing_alert(period)
         )
@@ -466,38 +472,84 @@ class CmcCockpit(models.TransientModel):
 
     @api.model
     def _cmc_dashboard_classified_domain(self, AL):
-        return AL._cmc_cost_base_domain() + [
+        return Domain(AL._cmc_cost_base_domain() + [
             ("cmc_behavior", "!=", False),
             ("cmc_cost_element_id", "!=", False),
-        ] + self._cmc_dashboard_company_domain(AL)
+        ] + self._cmc_dashboard_company_domain(AL)) & AL._cmc_center_domain()
 
     @api.model
     def _cmc_dashboard_base_cost(self, period):
-        """One query for classified cost by element, previous-year cost and unclassified lines
-        (None when the caller cannot read the lines)."""
+        """One query for classified cost by element, previous-year cost and unclassified lines, one for the cost
+        outside the centers (None when the caller cannot read the lines).
+
+        RN-001 (TS-009): the figures read the lines of the cost centers only, as the closing matrix does; a cost
+        on an analytic account that is no center (a project, a department) is counted apart, in its alert."""
         def compute():
             AL = self.env["account.analytic.line"]
             if not AL.has_access("read"):
                 return None
             dated = period["kind"] != "all"
-            domain = AL._cmc_cost_base_domain() + self._cmc_dashboard_company_domain(AL)
+            base = AL._cmc_cost_base_domain() + self._cmc_dashboard_company_domain(AL)
+            domain = list(base)
             groupby = ["cmc_cost_element_id", "cmc_behavior"]
             if dated:
                 cur, prev = (self._cmc_dashboard_period_domain(period, prev=p) for p in (False, True))
                 domain += ["|", "&", *cur, "&", *prev]
                 groupby.append("date:%s" % period["kind"])
             by_element, prev_cost, unclassified, unclassified_cost = defaultdict(float), 0.0, 0, 0.0
-            for element, behavior, *rest in AL._read_group(domain, groupby, ["__count", "amount:sum"]):
-                count, cost = rest[-2], -(rest[-1] or 0.0)
-                if dated and rest[0] == period["prev_date_from"]:
+            outside, outside_amount, multi, multi_amount = 0, 0.0, 0, 0.0
+            current = Domain(base + self._cmc_dashboard_period_domain(period))
+            # RN-001: figures on the centers only; the rest (outside the centers) in its alert. RN-003: a line with
+            # a center in two plan columns is counted once, on the first, and listed apart in its own alert
+            outside_domain = current & AL._cmc_center_domain(outside=True)
+            multi_domain = current & AL._cmc_multi_center_domain()
+            for element, behavior, is_prev, is_center, is_multi, count, amount in self._cmc_dashboard_cost_rows(
+                AL, Domain(domain), Domain(base + self._cmc_dashboard_period_domain(period, prev=True)) if dated else Domain.FALSE,
+            ):
+                cost = -(amount or 0.0)
+                if not is_prev and not is_center:
+                    outside, outside_amount = outside + count, outside_amount + (amount or 0.0)
+                if not is_prev and is_multi:
+                    multi, multi_amount = multi + count, multi_amount + (amount or 0.0)
+                if not is_center:
+                    continue
+                if is_prev:
                     prev_cost += cost if element and behavior else 0.0
                 elif element and behavior:
                     by_element[element] += cost
                 else:
                     unclassified, unclassified_cost = unclassified + count, unclassified_cost + cost
+            elements = self.env["cmc.cost.element"].browse(by_element)  # one prefetch set, as `_read_group` gives
+            by_element = {element: by_element[element.id] for element in elements}
             return {"groups": list(by_element.items()), "total": sum(by_element.values()) if by_element else None,
-                    "prev": prev_cost, "unclassified": unclassified, "unclassified_cost": unclassified_cost}
+                    "prev": prev_cost, "unclassified": unclassified, "unclassified_cost": unclassified_cost,
+                    "outside": outside, "outside_cost": -(outside_amount or 0.0), "outside_domain": list(outside_domain),
+                    "multi": multi, "multi_cost": -(multi_amount or 0.0), "multi_domain": list(multi_domain)}
         return self._cmc_dashboard_memo(period, "base.cost", compute)
+
+    @api.model
+    def _cmc_dashboard_cost_rows(self, AL, domain, prev_domain):
+        """The cost lines of `domain` the caller can read, summed by element, behavior and three flags: previous
+        period, on a center (RN-001), with more than one center (RN-003). ONE query (AD-004: the dashboard has a
+        fixed query budget), with the caller's record rules.
+
+        RN-007: the flags are conditions on the row itself, compiled the way `_search` compiles its domain, not
+        `id IN (subquery)`: their cost follows the rows of the period, whatever the size of the table."""
+        query = AL._search(domain)
+        line = AL._table
+        flags = [Domain(flag).optimize_full(AL)._to_sql(AL, line, query)
+                 for flag in (prev_domain, AL._cmc_center_domain(), AL._cmc_multi_center_domain())]
+        self.env.cr.execute(SQL(
+            """SELECT r.element, r.behavior, r.is_prev, r.is_center, r.is_multi, COUNT(*), SUM(r.amount)
+                 FROM (%s) r GROUP BY 1, 2, 3, 4, 5""",
+            query.select(
+                SQL("%s AS element", SQL.identifier(line, "cmc_cost_element_id")),
+                SQL("%s AS behavior", SQL.identifier(line, "cmc_behavior")),
+                SQL("%s AS amount", SQL.identifier(line, "amount")),
+                *(SQL("COALESCE(%s, FALSE) AS %s", flag, SQL.identifier(name)) for flag, name in zip(flags, ("is_prev", "is_center", "is_multi"))),
+            ),
+        ))
+        return self.env.cr.fetchall()
 
     @api.model
     def _cmc_dashboard_base_cost_kpi(self, period):
@@ -622,14 +674,43 @@ class CmcCockpit(models.TransientModel):
         AL = self.env["account.analytic.line"]
         count, amount = cost["unclassified"], cost["unclassified_cost"]
         # the action's own domain is part of the alert domain, so the opened list counts exactly `count`
-        domain = AL._cmc_cost_base_domain() + self._cmc_dashboard_company_domain(AL) + self._cmc_dashboard_period_domain(period) + [
+        domain = list(Domain(AL._cmc_cost_base_domain() + self._cmc_dashboard_company_domain(AL) + self._cmc_dashboard_period_domain(period) + [
             "|", ("cmc_behavior", "=", False), ("cmc_cost_element_id", "=", False),
-        ]
+        ]) & AL._cmc_center_domain())
         return [self._cmc_dashboard_alert(
             "base.unclassified", "warning",
             self.env._("%(count)s unclassified cost lines (%(amount)s)", count=count, amount=self._cmc_dashboard_money(amount))
             if count > 1 else self.env._("1 unclassified cost line (%(amount)s)", amount=self._cmc_dashboard_money(amount)),
             count, "cmc_base.action_cmc_analytic_lines", domain, amount=amount)]
+
+    @api.model
+    def _cmc_dashboard_base_outside_alert(self, period):
+        """RN-001: the cost booked on analytic accounts that are no cost center, out of the dashboard figures."""
+        cost = self._cmc_dashboard_base_cost(period)
+        if not cost or not cost["outside"]:
+            return []
+        count, amount = cost["outside"], cost["outside_cost"]
+        return [self._cmc_dashboard_alert(
+            # why info: a cost on a job or a project is legitimate (job costing), it is only not a center cost
+            "base.outside_centers", "info",
+            self.env._("%(count)s cost lines on accounts that are not cost centers (%(amount)s)", count=count, amount=self._cmc_dashboard_money(amount))
+            if count > 1 else self.env._("1 cost line on an account that is not a cost center (%(amount)s)", amount=self._cmc_dashboard_money(amount)),
+            count, "cmc_base.action_cmc_analytic_lines", cost["outside_domain"], amount=amount)]
+
+    @api.model
+    def _cmc_dashboard_base_multi_center_alert(self, period):
+        """RN-003: the cost lines holding a center in two plan columns; the figures count them on the first."""
+        cost = self._cmc_dashboard_base_cost(period)
+        if not cost or not cost["multi"]:
+            return []
+        count, amount = cost["multi"], cost["multi_cost"]
+        return [self._cmc_dashboard_alert(
+            "base.multi_center", "info",
+            self.env._("%(count)s cost lines with more than one cost center, counted on the first in plan order (%(amount)s)",
+                       count=count, amount=self._cmc_dashboard_money(amount))
+            if count > 1 else self.env._("1 cost line with more than one cost center, counted on the first in plan order (%(amount)s)",
+                                         amount=self._cmc_dashboard_money(amount)),
+            count, "cmc_base.action_cmc_analytic_lines", cost["multi_domain"], amount=amount)]
 
     @api.model
     def _cmc_dashboard_base_residual_alert(self, period):

@@ -141,7 +141,7 @@ class CmcCvrAnalysis(models.Model):
         for plan, accounts in centers.grouped("plan_id").items():
             if plan:
                 rows += Line.sudo()._cmc_cost_read_group(
-                    base & Domain(plan._column_name(), "in", accounts.ids), groupby=[plan._column_name(), "cmc_cost_element_id", "date:month"])
+                    base & Domain(plan._column_name(), "in", accounts.ids) & Line._cmc_first_center_domain(plan._column_name()), groupby=[plan._column_name(), "cmc_cost_element_id", "date:month"])
         split = self.env["cmc.cost.function"]._cmc_split_semi_variable(rows, company)
         share = defaultdict(float)
         for (center_id, _element, _month), part in split["split"].items():

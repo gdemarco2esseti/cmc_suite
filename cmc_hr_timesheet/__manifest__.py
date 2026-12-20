@@ -4,7 +4,7 @@
     "version": "19.0.1.6.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "depends": ["cmc_account", "hr_timesheet", "project_account"],
     "data": [
         "security/cmc_hr_timesheet_security.xml",

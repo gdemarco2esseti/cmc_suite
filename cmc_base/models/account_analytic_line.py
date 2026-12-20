@@ -154,6 +154,43 @@ class AccountAnalyticLine(models.Model):
         return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)]
 
     @api.model
+    def _cmc_center_in_domain(self, fname, has=True):
+        """The plan column `fname` holds a cost center (a typed or a period center); `has=False`: it does not."""
+        if has:
+            return Domain(f"{fname}.cmc_center_type", "!=", False) | Domain(f"{fname}.cmc_is_period", "=", True)
+        return Domain(fname, "=", False) | (Domain(f"{fname}.cmc_center_type", "=", False) & Domain(f"{fname}.cmc_is_period", "=", False))
+
+    @api.model
+    def _cmc_center_domain(self, outside=False):
+        """Lines on a cost center in ANY plan column; `outside`: the complement.
+
+        Written leaf by leaf, without subqueries, so it can also travel to the client as an action domain."""
+        fnames = self._get_plan_fnames()
+        if outside:
+            return Domain.AND(self._cmc_center_in_domain(fname, has=False) for fname in fnames)
+        return Domain.OR(self._cmc_center_in_domain(fname) for fname in fnames)
+
+    @api.model
+    def _cmc_first_center_domain(self, fname):
+        """RN-003: the lines whose center is the one in column `fname`, i.e. no plan column before it holds a center.
+
+        A line carries ONE center: the first in plan order, the one `cmc_center_id` shows. Every reader that sums
+        the cost of centers column by column adds this domain, or a line with two centers is counted twice."""
+        fnames = self._get_plan_fnames()
+        if fname not in fnames:
+            return Domain.TRUE
+        return Domain.AND(self._cmc_center_in_domain(name, has=False) for name in fnames[:fnames.index(fname)])
+
+    @api.model
+    def _cmc_multi_center_domain(self):
+        """RN-003: the lines holding a center in two plan columns or more (counted on the first, see above)."""
+        fnames = self._get_plan_fnames()
+        return Domain.OR(
+            self._cmc_center_in_domain(first) & self._cmc_center_in_domain(second)
+            for i, first in enumerate(fnames) for second in fnames[i + 1:]
+        )
+
+    @api.model
     def _cmc_capacity_excluded_domain(self):
         # why: the capacity pools read the cost GROSS. A module that writes internal labour-transfer legs
         # (cmc_hr_timesheet, lot L3) returns here the domain matching them, so they never enter the pool

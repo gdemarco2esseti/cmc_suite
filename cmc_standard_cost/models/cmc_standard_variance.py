@@ -232,7 +232,7 @@ class CmcStandardVarianceRun(models.Model):
         for plan, accounts in centers.grouped("plan_id").items():
             column = plan._column_name()
             for center, element, behavior, month, amount in Line._read_group(
-                base & Domain(column, "in", accounts.ids), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"], ["amount:sum"]
+                base & Domain(column, "in", accounts.ids) & Line._cmc_first_center_domain(column), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"], ["amount:sum"]
             ):
                 if behavior in ("semi_variable", False):
                     to_split[(center, element, month)] -= amount

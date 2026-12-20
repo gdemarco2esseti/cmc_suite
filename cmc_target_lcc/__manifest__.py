@@ -4,7 +4,7 @@
     "version": "19.0.1.1.1",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "depends": ["cmc_base"],
     "data": [
         "security/ir.model.access.csv",

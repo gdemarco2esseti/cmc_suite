@@ -126,7 +126,7 @@ class CmcAbbVarianceRun(models.Model):
         for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
             col = plan._column_name()
             for center, element, amount in Line._cmc_cost_read_group(
-                base & ~stamped & Domain(col, "in", centers.ids), [col, "cmc_cost_element_id"]
+                base & ~stamped & Domain(col, "in", centers.ids) & Line._cmc_first_center_domain(col), [col, "cmc_cost_element_id"]
             ):
                 covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
                 if len(covering) > 1:

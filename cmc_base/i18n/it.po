@@ -25,6 +25,30 @@ msgstr " (il metodo diretto ignora i servizi verso altri centri ausiliari)"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(count)s cost lines on accounts that are not cost centers (%(amount)s)"
+msgstr "%(count)s righe di costo su conti che non sono centri di costo (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "1 cost line on an account that is not a cost center (%(amount)s)"
+msgstr "1 riga di costo su un conto che non è un centro di costo (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(count)s cost lines with more than one cost center, counted on the first in plan order (%(amount)s)"
+msgstr "%(count)s righe di costo con più di un centro di costo, contate sul primo nell'ordine dei piani (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "1 cost line with more than one cost center, counted on the first in plan order (%(amount)s)"
+msgstr "1 riga di costo con più di un centro di costo, contata sul primo nell'ordine dei piani (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "%(count)s unclassified cost lines (%(amount)s)"
 msgstr "%(count)s righe di costo non classificate (%(amount)s)"
 

@@ -1,10 +1,10 @@
 {
     "name": "CMC - Activity-Based Budgeting and Capacity",
     "summary": "Reverse ABC from forecast volume, spending profiles, capacity time states, driver what-if, ABC variances",
-    "version": "19.0.1.0.5",
+    "version": "19.0.1.0.6",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "depends": ["cmc_abc", "cmc_budget"],
     "data": [
         "security/ir.model.access.csv",

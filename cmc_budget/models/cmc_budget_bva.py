@@ -45,16 +45,28 @@ class CmcBudgetBva(models.Model):
         # why dynamic: a center lives on any analytic plan, so its cost sits in the column of that plan (M33); the
         # cost base is the one of the suite (AD-124). A revenue plan line with a center meets the revenue posted on
         # its analytic account; the center-less row keeps the rest, so the GL revenue is never counted twice (M39)
-        columns = SQL(", ").join(SQL("(l.%s)", SQL.identifier(column)) for column in self.env["account.analytic.line"]._get_plan_fnames())
+        # RN-003: a line carries ONE center, its first in plan order (typed or period, as `cmc_center_id`); only a
+        # typed first center is compared here, so a line with two centers is never counted twice
+        columns = SQL(", ").join(
+            SQL("(l.%s, %s)", SQL.identifier(column), position)
+            for position, column in enumerate(self.env["account.analytic.line"]._get_plan_fnames())
+        )
         return SQL(
             """
             WITH actual AS (
                 SELECT l.company_id, date_trunc('month', l.date)::date AS date, 'cost'::varchar AS kind,
                        c.id AS center_id, l.cmc_cost_element_id AS element_id, SUM(l.amount) AS amount
                   FROM account_analytic_line l
-                 CROSS JOIN LATERAL (VALUES %(columns)s) AS col(account_id)
-                  JOIN account_analytic_account c ON c.id = col.account_id AND c.cmc_center_type IS NOT NULL
-                 WHERE l.cmc_excluded IS NOT TRUE AND (l.cmc_behavior IS NOT NULL OR l.amount < 0)
+                 CROSS JOIN LATERAL (
+                        SELECT a.id, a.cmc_center_type
+                          FROM (VALUES %(columns)s) AS col(account_id, position)
+                          JOIN account_analytic_account a ON a.id = col.account_id
+                               AND (a.cmc_center_type IS NOT NULL OR a.cmc_is_period IS TRUE)
+                      ORDER BY col.position
+                         LIMIT 1
+                       ) AS c
+                 WHERE c.cmc_center_type IS NOT NULL
+                   AND l.cmc_excluded IS NOT TRUE AND (l.cmc_behavior IS NOT NULL OR l.amount < 0)
               GROUP BY 1, 2, 4, 5
                  UNION ALL
                 SELECT m.company_id, date_trunc('month', m.date)::date, 'revenue'::varchar,

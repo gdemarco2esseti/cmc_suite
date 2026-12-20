@@ -118,7 +118,7 @@ class AccountAnalyticAccount(models.Model):
                 continue
             col = plan._column_name()
             groupby = [col, "cmc_cost_element_id"] if by_element else [col]
-            groups = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids), groupby=groupby)
+            groups = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col), groupby=groupby)
             for vals in groups:
                 account = vals[0]
                 if by_element:
@@ -147,7 +147,7 @@ class AccountAnalyticAccount(models.Model):
             col = plan._column_name()
             # why sudo: certified company scope, as _cmc_cost_groups
             rows = Line.sudo()._read_group(
-                excluded & Domain([("company_id", "in", [False] + company.ids), ("date", ">=", date_from), ("date", "<=", date_to), (col, "in", accounts.ids)]),
+                excluded & Domain([("company_id", "in", [False] + company.ids), ("date", ">=", date_from), ("date", "<=", date_to), (col, "in", accounts.ids)]) & Line._cmc_first_center_domain(col),
                 [col], ["unit_amount:sum"],
             )
             for account, qty in rows:
@@ -208,7 +208,7 @@ class AccountAnalyticAccount(models.Model):
         """Cost-base lines of the subtree; the action runs as the user (no sudo)."""
         self.ensure_one()
         domain = Domain.OR(
-            Domain(plan._column_name(), "in", accounts.ids)
+            Domain(plan._column_name(), "in", accounts.ids) & self.env["account.analytic.line"]._cmc_first_center_domain(plan._column_name())
             for plan, accounts in self._cmc_center_descendants().grouped("plan_id").items()
             if plan
         ) & Domain("cmc_excluded", "=", False) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)

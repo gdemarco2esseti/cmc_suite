@@ -278,7 +278,7 @@ class CmcCostingRun(models.Model):
             if not plan:
                 continue
             col = plan._column_name()
-            rows = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids), [col, "cmc_cost_object_id", "cmc_behavior"])
+            rows = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col), [col, "cmc_cost_object_id", "cmc_behavior"])
             for center, obj, behavior, cost in rows:
                 costs[(center.id, obj.id, behavior)] += cost
         return costs

@@ -69,7 +69,7 @@ class CmcAbcRun(models.Model):
         in_scope = unassigned = 0.0
         for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
             col = plan._column_name()
-            scope = base & Domain(col, "in", centers.ids)
+            scope = base & Domain(col, "in", centers.ids) & Line._cmc_first_center_domain(col)
             in_scope += Line._cmc_cost_read_group(scope)[0][0]
             groups += Line._cmc_cost_read_group(scope & pooled, [col, "cmc_cost_element_id", "cmc_behavior", "date:month"])
             if not self.trace_direct:

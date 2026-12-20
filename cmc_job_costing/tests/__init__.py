@@ -21,3 +21,4 @@ from . import test_run_output_contract
 from . import test_acc_fs0605
 from . import test_rn_l5
 from . import test_acc_fs0107_job
+from . import test_rn003_multi_center

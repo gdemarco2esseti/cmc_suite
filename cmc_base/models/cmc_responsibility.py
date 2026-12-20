@@ -98,7 +98,7 @@ class CmcResponsibilityCenter(models.Model):
             if not plan:
                 continue
             col = plan._column_name()
-            scope = base & Domain(col, "in", accounts.ids)
+            scope = base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col)
             for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=[col, "cmc_cost_element_id"]):
                 # no element = unclassified = not controllable
                 cost[center.id, bool(element and element.cmc_controllable)] += amount

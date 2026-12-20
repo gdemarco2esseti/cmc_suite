@@ -448,7 +448,8 @@ class CmcCostingRun(models.Model):
                 raise UserError(self.env._(
                     "Cost center %(name)s cedes hours to the jobs and also carries variable costs: the transfer of a "
                     "center with variable costs cannot be costed yet in full costing. Move its variable costs to "
-                    "another center, or do not transfer its hours in this period.",
+                    "another center (or change the service allocation that brings them in), or do not transfer its "
+                    "hours in this period.",
                     name=name,
                 ))
             if float_compare(fixed + leg_total, 0.0, precision_rounding=rounding) < 0:

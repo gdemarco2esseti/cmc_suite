@@ -17,43 +17,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: cmc_hr_timesheet
-#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__check_type
-msgid "Check Type"
-msgstr "Tipo di controllo"
-
-#. module: cmc_hr_timesheet
-#: model:ir.model,name:cmc_hr_timesheet.model_cmc_data_check_wizard
-msgid "Data Check"
-msgstr "Controllo dati"
-
-#. module: cmc_hr_timesheet
-#: model:ir.model,name:cmc_hr_timesheet.model_cmc_data_check_wizard_line
-msgid "Data Check Result"
-msgstr "Esito del controllo dati"
-
-#. module: cmc_hr_timesheet
-#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__display_name
-#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__display_name
-msgid "Display Name"
-msgstr "Nome visualizzato"
-
-#. module: cmc_hr_timesheet
-#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__id
-#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__id
-msgid "ID"
-msgstr "ID"
-
-#. module: cmc_hr_timesheet
 #. odoo-python
-#: code:addons/cmc_hr_timesheet/models/cmc_data_check.py:0
-msgid "Timesheet hours with a zero cost: set the hourly cost of the employee."
-msgstr ""
-"Ore del foglio ore con costo zero: impostare il costo orario del dipendente."
-
-#. module: cmc_hr_timesheet
-#: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__cmc_data_check_wizard_line__check_type__zero_cost_hours
-msgid "Zero-cost hours"
-msgstr "Ore a costo zero"
+#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
+msgid "%(employee)s %(hours)s h"
+msgstr "%(employee)s %(hours)s h"
 
 #. module: cmc_hr_timesheet
 #. odoo-python
@@ -66,19 +33,17 @@ msgstr ""
 "di calcolarne un altro."
 
 #. module: cmc_hr_timesheet
-#. odoo-python
-#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
-msgid ""
-"%s timesheet hours on jobs belong to employees without a cost center: they "
-"are not transferred."
-msgstr ""
-"%s ore di fogli ore su commesse appartengono a dipendenti senza centro di "
-"costo: non vengono trasferite."
-
-#. module: cmc_hr_timesheet
 #: model:ir.model.constraint,message:cmc_hr_timesheet.constraint_cmc_labour_rate_center_month_uniq
 msgid "A center has one labour rate per month."
 msgstr "Un centro ha una sola tariffa della manodopera al mese."
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_labour_rate.py:0
+msgid "A labour rate is created as proposed: only the Controller approves it."
+msgstr ""
+"Una tariffa della manodopera viene creata come proposta: solo il Controller "
+"la approva."
 
 #. module: cmc_hr_timesheet
 #. odoo-python
@@ -106,7 +71,18 @@ msgstr ""
 "leggono."
 
 #. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__cmc_labour_rate__state__approved
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
 msgid "Approved"
 msgstr "Approvata"
 
@@ -121,12 +97,44 @@ msgid "Center labour rate"
 msgstr "Tariffa manodopera del centro"
 
 #. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__check_type
+msgid "Check Type"
+msgstr "Tipo di controllo"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_res_company
+msgid "Companies"
+msgstr "Aziende"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__company_id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__company_id
+msgid "Company"
+msgstr "Azienda"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
+msgid "Compute"
+msgstr "Calcola"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__compute_warning
 msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_search
+msgid "Computed"
+msgstr "Calcolato"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__center_id
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -134,6 +142,43 @@ msgstr "Centro di costo"
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_hr_employee__cmc_center_id
 msgid "Cost Center (labour)"
 msgstr "Centro di costo (manodopera)"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.actions.act_window,help:cmc_hr_timesheet.action_cmc_labour_rate
+msgid "Create a labour rate"
+msgstr "Crea una tariffa della manodopera"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.actions.act_window,help:cmc_hr_timesheet.action_cmc_labour_transfer
+msgid "Create a labour transfer"
+msgstr "Crea un trasferimento manodopera"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__create_uid
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__create_date
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__create_date
+msgid "Created on"
+msgstr "Data creazione"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_data_check_wizard
+msgid "Data Check"
+msgstr "Controllo dati"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_data_check_wizard_line
+msgid "Data Check Result"
+msgstr "Esito del controllo dati"
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__date
@@ -149,6 +194,26 @@ msgstr "Data da"
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__date_to
 msgid "Date To"
 msgstr "Data a"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_project_project__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_project_task__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_search
+msgid "Draft"
+msgstr "Bozza"
 
 #. module: cmc_hr_timesheet
 #: model:ir.model,name:cmc_hr_timesheet.model_hr_employee
@@ -188,6 +253,30 @@ msgid "Hourly Rate"
 msgstr "Tariffa oraria"
 
 #. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.res_config_settings_view_form_cmc_hr_timesheet
+msgid ""
+"How the labour transfer values the hours: at the cost of the employee or at "
+"the approved rate of the center."
+msgstr ""
+"Come il trasferimento manodopera valorizza le ore: al costo del dipendente o"
+" alla tariffa approvata del centro."
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_hr_employee__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_project_project__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_project_task__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__project_project__cmc_timesheet_usage__internal
 msgid "Internal activity"
 msgstr "Attività interna"
@@ -215,7 +304,21 @@ msgid "Jobs without an analytic account receive no labour: %s."
 msgstr "Le commesse senza conto analitico non ricevono manodopera: %s."
 
 #. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
+msgid "Labour Rate"
+msgstr "Tariffa manodopera"
+
+#. module: cmc_hr_timesheet
+#: model:ir.actions.act_window,name:cmc_hr_timesheet.action_cmc_labour_rate
+#: model:ir.ui.menu,name:cmc_hr_timesheet.menu_cmc_labour_rate
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_list
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
+msgid "Labour Rates"
+msgstr "Tariffe manodopera"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__cmc_labour_transfer_id
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
 msgid "Labour Transfer"
 msgstr "Trasferimento manodopera"
 
@@ -231,6 +334,14 @@ msgid "Labour Transfer from Timesheets"
 msgstr "Trasferimento manodopera dai fogli ore"
 
 #. module: cmc_hr_timesheet
+#: model:ir.actions.act_window,name:cmc_hr_timesheet.action_cmc_labour_transfer
+#: model:ir.ui.menu,name:cmc_hr_timesheet.menu_cmc_labour_transfer
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_list
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_search
+msgid "Labour Transfers"
+msgstr "Trasferimento manodopera"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields,help:cmc_hr_timesheet.field_account_analytic_line__cmc_labour_transfer_id
 msgid "Labour transfer run that posted this system line."
 msgstr ""
@@ -238,9 +349,45 @@ msgstr ""
 "sistema."
 
 #. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__write_uid
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__write_date
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.res_config_settings_view_form_cmc_hr_timesheet
+msgid "Management Control"
+msgstr "Controllo di gestione"
+
+#. module: cmc_hr_timesheet
 #: model:cmc.cost.element,name:cmc_hr_timesheet.cmc_element_absorbed_labour
 msgid "Manodopera assorbita"
 msgstr "Manodopera assorbita"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
+msgid "Month"
+msgstr "Mese"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.actions.act_window,help:cmc_hr_timesheet.action_cmc_labour_transfer
+msgid ""
+"Moves the cost of the timesheet hours from the cost centers of the employees"
+" to the jobs."
+msgstr ""
+"Sposta il costo delle ore dei fogli ore dai centri di costo dei dipendenti "
+"alle commesse."
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__name
@@ -265,6 +412,7 @@ msgstr "Costo del personale del centro nel mese."
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__posted_line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
 msgid "Posted Lines"
 msgstr "Righe registrate"
 
@@ -279,6 +427,11 @@ msgid "Practical capacity of the center in the month, in hours."
 msgstr "Capacità pratica del centro nel mese, in ore."
 
 #. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_project_project
+msgid "Project"
+msgstr "Progetti"
+
+#. module: cmc_hr_timesheet
 #. odoo-python
 #: code:addons/cmc_hr_timesheet/models/project_project.py:0
 msgid ""
@@ -290,14 +443,31 @@ msgstr ""
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__cmc_labour_rate__state__proposed
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
 msgid "Proposed"
 msgstr "Proposta"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
+msgid "Reset to Draft"
+msgstr "Riporta in bozza"
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
+msgid "Resetting deletes the computed results. Continue?"
+msgstr ""
+"Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__state
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__state
 msgid "State"
 msgstr "Stato"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_project_task
+msgid "Task"
+msgstr "Lavoro"
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,help:cmc_hr_timesheet.field_hr_employee__cmc_center_id
@@ -311,8 +481,27 @@ msgstr ""
 #. module: cmc_hr_timesheet
 #. odoo-python
 #: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
+msgid ""
+"The closing run %(closing)s covers this period: reopen it before computing "
+"or resetting the labour transfer, then compute the closing again."
+msgstr ""
+"La chiusura %(closing)s copre questo periodo: riaprila prima di calcolare o "
+"annullare il trasferimento manodopera, poi ricalcola la chiusura."
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
 msgid "The end date cannot precede the start date."
 msgstr "La data di fine non può precedere la data di inizio."
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.actions.act_window,help:cmc_hr_timesheet.action_cmc_labour_rate
+msgid ""
+"The hourly rate of a cost center in a month: personnel cost over practical hours.\n"
+"               The labour transfer reads approved rates only."
+msgstr ""
+"La tariffa oraria di un centro di costo in un mese: costo del personale diviso per le ore pratiche.\n"
+"               Il trasferimento manodopera legge solo le tariffe approvate."
 
 #. module: cmc_hr_timesheet
 #. odoo-python
@@ -351,81 +540,64 @@ msgid "Timesheet hours"
 msgstr "Ore dei fogli ore"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
+msgid ""
+"Timesheet hours on jobs of employees without a cost center are not "
+"transferred: %s."
+msgstr ""
+"Le ore dei fogli ore su commesse di dipendenti senza centro di costo non "
+"vengono trasferite: %s."
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
+msgid "Timesheet hours valued at zero are not transferred: %s."
+msgstr "Le ore dei fogli ore valorizzate a zero non vengono trasferite: %s."
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_data_check.py:0
+msgid "Timesheet hours with a zero cost: set the hourly cost of the employee."
+msgstr ""
+"Ore del foglio ore con costo zero: impostare il costo orario del dipendente."
+
+#. module: cmc_hr_timesheet
+#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
+msgid "Total"
+msgstr "Totale"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_project_task__display_name
+msgid ""
+"Use these keywords in the title to set new tasks:\n"
+"\n"
+"        30h Allocate 30 hours to the task\n"
+"        #tags Set tags on the task\n"
+"        @user Assign the task to a user\n"
+"        ! Set the task a medium priority\n"
+"        !! Set the task a high priority\n"
+"        !!! Set the task a urgent priority\n"
+"\n"
+"        Make sure to use the right format and order e.g. Improve the configuration screen 5h #feature #v16 @Mitchell !"
+msgstr ""
+"Usa queste parole chiave nel titolo per configurare nuovi lavori:\n"
+"\n"
+"        30h per assegnare 30 ore al lavoro\n"
+"        #tags per configurare tag nel lavoro\n"
+"        @user per assegnare il lavoro a un utente\n"
+"        ! per impostare la priorità su media\n"
+"        !! per impostare la priorità su alta\n"
+"        !!! per impostare la priorità su urgente\n"
+"\n"
+"        Assicurati di utilizzare il formato e l'ordine corretti, ad es. Migliorare la schermata di configurazione 5h #feature #v16 @Mitchell!"
+
+#. module: cmc_hr_timesheet
 #: model:ir.model.fields,help:cmc_hr_timesheet.field_cmc_labour_transfer__compute_warning
 msgid "What the last computation could not transfer cleanly."
 msgstr "Ciò che l'ultimo calcolo non ha potuto trasferire in modo pulito."
 
 #. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Labour Rates"
-msgstr "Tariffe manodopera"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Labour Rate"
-msgstr "Tariffa manodopera"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Labour Transfers"
-msgstr "Trasferimento manodopera"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Approve"
-msgstr "Approva"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Month"
-msgstr "Mese"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Draft"
-msgstr "Bozza"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Computed"
-msgstr "Calcolato"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Compute"
-msgstr "Calcola"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Reset to Draft"
-msgstr "Riporta in bozza"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Resetting deletes the computed results. Continue?"
-msgstr "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Total"
-msgstr "Totale"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "Management Control"
-msgstr "Controllo di gestione"
-
-#. module: cmc_hr_timesheet
-#: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_form
-msgid "How the labour transfer values the hours: at the cost of the employee or at the approved rate of the center."
-msgstr "Come il trasferimento manodopera valorizza le ore: al costo del dipendente o alla tariffa approvata del centro."
-
-#. module: cmc_hr_timesheet
-#. odoo-python
-#: code:addons/cmc_hr_timesheet/models/cmc_labour_transfer.py:0
-msgid ""
-"The closing run %(closing)s covers this period: reopen it before computing "
-"or resetting the labour transfer, then compute the closing again."
-msgstr ""
-"La chiusura %(closing)s copre questo periodo: riaprila prima di calcolare o "
-"annullare il trasferimento manodopera, poi ricalcola la chiusura."
+#: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__cmc_data_check_wizard_line__check_type__zero_cost_hours
+msgid "Zero-cost hours"
+msgstr "Ore a costo zero"

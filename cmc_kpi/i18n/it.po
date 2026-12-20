@@ -366,6 +366,11 @@ msgid "Cost Element"
 msgstr "Elemento di costo"
 
 #. module: cmc_kpi
+#: model:ir.model,name:cmc_kpi.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
@@ -452,6 +457,8 @@ msgid "Direction"
 msgstr "Direzione"
 
 #. module: cmc_kpi
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_cockpit__display_name
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__display_name
@@ -461,6 +468,9 @@ msgstr "Direzione"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__display_name
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__display_name
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_plan_version__display_name
+#: model:ir.model.fields,field_description:cmc_kpi.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -568,6 +578,8 @@ msgid "Hook Key"
 msgstr "Chiave dell'hook"
 
 #. module: cmc_kpi
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_cockpit__id
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__id
@@ -577,6 +589,9 @@ msgstr "Chiave dell'hook"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__id
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_plan_version__id
+#: model:ir.model.fields,field_description:cmc_kpi.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
 
@@ -593,6 +608,7 @@ msgid "Internal Process"
 msgstr "Processi interni"
 
 #. module: cmc_kpi
+#: model:ir.model,name:cmc_kpi.model_cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_line__kpi_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__kpi_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__kpi_id
@@ -637,6 +653,11 @@ msgstr "Istantanea degli indici chiave dell'elaborazione KPI"
 #: model:ir.actions.act_window,name:cmc_kpi.action_cmc_kpi_run
 msgid "KPI Runs"
 msgstr "Elaborazioni KPI"
+
+#. module: cmc_kpi
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard__score_cap
+msgid "KPI Score Limit"
+msgstr "Limite punteggio KPI"
 
 #. module: cmc_kpi
 #: model:ir.model,name:cmc_kpi.model_cmc_kpi_target
@@ -734,6 +755,11 @@ msgstr "Management Pack:"
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__source_type__measure
 msgid "Measure"
 msgstr "Misura"
+
+#. module: cmc_kpi
+#: model:ir.model,name:cmc_kpi.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
 
 #. module: cmc_kpi
 #: model:ir.ui.menu,name:cmc_kpi.menu_cmc_kpi_run
@@ -911,6 +937,7 @@ msgid "Plan Month"
 msgstr "Mese di piano"
 
 #. module: cmc_kpi
+#: model:ir.model,name:cmc_kpi.model_cmc_plan_version
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_target__version_id
 msgid "Plan Version"
 msgstr "Versione di piano"
@@ -1221,6 +1248,11 @@ msgid "Total"
 msgstr "Totale"
 
 #. module: cmc_kpi
+#: model:ir.model,name:cmc_kpi.model_stock_picking
+msgid "Transfer"
+msgstr "Trasferimento"
+
+#. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__trend
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.report_cmc_kpi_pack_document
 msgid "Trend"
@@ -1235,6 +1267,14 @@ msgstr "Delta dell'andamento"
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__unit
 msgid "Unit"
 msgstr "Unità"
+
+#. module: cmc_kpi
+#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_scorecard__score_cap
+msgid ""
+"Upper limit of the score of a single KPI inside this scorecard (FS-0803 §6)."
+msgstr ""
+"Limite massimo del punteggio di un singolo KPI dentro questa scorecard "
+"(FS-0803 §6)."
 
 #. module: cmc_kpi
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__value_ids
@@ -1350,15 +1390,3 @@ msgstr "on_time_delivery"
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "the formula cannot be evaluated"
 msgstr "la formula non può essere valutata"
-
-#. module: cmc_kpi
-#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard__score_cap
-msgid "KPI Score Limit"
-msgstr "Limite punteggio KPI"
-
-#. module: cmc_kpi
-#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_scorecard__score_cap
-msgid ""
-"Upper limit of the score of a single KPI inside this scorecard (FS-0803 §6)."
-msgstr ""
-"Limite massimo del punteggio di un singolo KPI dentro questa scorecard (FS-0803 §6)."

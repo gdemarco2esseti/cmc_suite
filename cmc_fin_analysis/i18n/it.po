@@ -62,6 +62,30 @@ msgstr ""
 
 #. module: cmc_fin_analysis
 #. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the investments less disposal_nbv differ from the change of the "
+"operating non-current assets plus the depreciation by %(gap)s: a disposal "
+"may be missing."
+msgstr ""
+"%(year)s: gli investimenti meno disposal_nbv differiscono di %(gap)s dalla "
+"variazione delle immobilizzazioni operative più gli ammortamenti: potrebbe "
+"mancare una cessione."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
+msgid ""
+"%(year)s: the operating non-current assets fall by %(fall)s more than the "
+"depreciation, but no disposal is entered (disposal_nbv, disposal_proceeds): "
+"the OIC 10 cash flow may be wrong."
+msgstr ""
+"%(year)s: le immobilizzazioni operative scendono di %(fall)s più degli "
+"ammortamenti, ma non è inserita alcuna cessione (disposal_nbv, "
+"disposal_proceeds): il rendiconto finanziario OIC 10 potrebbe essere errato."
+
+#. module: cmc_fin_analysis
+#. odoo-python
 #: code:addons/cmc_fin_analysis/models/cmc_cockpit.py:0
 msgid "%s financial ratios on alert"
 msgstr "%s indici di bilancio in allerta"
@@ -464,6 +488,11 @@ msgid "Contribution margin"
 msgstr "Margine di contribuzione"
 
 #. module: cmc_fin_analysis
+#: model:ir.model,name:cmc_fin_analysis.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_fin_analysis
 #: model:cmc.fin.ratio,name:cmc_fin_analysis.ratio_ke
 msgid "Cost of equity (Ke)"
 msgstr "Costo del capitale proprio (Ke)"
@@ -590,6 +619,7 @@ msgstr "Ammortamenti"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_account_journal__display_name
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__display_name
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__display_name
@@ -890,6 +920,7 @@ msgstr "Saldi storici"
 
 #. module: cmc_fin_analysis
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_account_journal__id
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__id
@@ -1903,25 +1934,3 @@ msgstr "vuoto"
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.report_cmc_fin_analysis_document
 msgid "n.c."
 msgstr "n.c."
-
-#. module: cmc_fin_analysis
-#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
-msgid ""
-"%(year)s: the operating non-current assets fall by %(fall)s more than the "
-"depreciation, but no disposal is entered (disposal_nbv, disposal_proceeds): "
-"the OIC 10 cash flow may be wrong."
-msgstr ""
-"%(year)s: le immobilizzazioni operative scendono di %(fall)s più degli "
-"ammortamenti, ma non è inserita alcuna cessione (disposal_nbv, "
-"disposal_proceeds): il rendiconto finanziario OIC 10 potrebbe essere errato."
-
-#. module: cmc_fin_analysis
-#: code:addons/cmc_fin_analysis/models/cmc_fin_analysis.py:0
-msgid ""
-"%(year)s: the investments less disposal_nbv differ from the change of the "
-"operating non-current assets plus the depreciation by %(gap)s: a disposal "
-"may be missing."
-msgstr ""
-"%(year)s: gli investimenti meno disposal_nbv differiscono di %(gap)s dalla "
-"variazione delle immobilizzazioni operative più gli ammortamenti: potrebbe "
-"mancare una cessione."

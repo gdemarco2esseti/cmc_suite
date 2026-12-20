@@ -276,6 +276,15 @@ msgstr ""
 " Continuare?"
 
 #. module: cmc_job_costing
+#. odoo-python
+#: code:addons/cmc_job_costing/models/cmc_plan_version.py:0
+msgid ""
+"Assign a work package with an estimate to these risks before planning: %s"
+msgstr ""
+"Assegna un work package con una stima a questi rischi prima di pianificare: "
+"%s"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_run__bac
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_task_line__bac
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__bac
@@ -470,6 +479,11 @@ msgid "Cost Impact"
 msgstr "Impatto sui costi"
 
 #. module: cmc_job_costing
+#: model:ir.model,name:cmc_job_costing.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_estimate_line__cost_most_likely
 msgid "Cost Most Likely"
 msgstr "Costo più probabile"
@@ -635,6 +649,7 @@ msgid "Direct costs"
 msgstr "Costi diretti"
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_change_request__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve__display_name
@@ -647,6 +662,7 @@ msgstr "Costi diretti"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_rate__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__display_name
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_rate__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_project__display_name
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_task__display_name
@@ -895,6 +911,7 @@ msgid "Hours Pessimistic"
 msgstr "Ore pessimistiche"
 
 #. module: cmc_job_costing
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_change_request__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve__id
@@ -907,6 +924,7 @@ msgstr "Ore pessimistiche"
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_rate__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__id
+#: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_rate__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_project__id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_project_task__id
@@ -1427,6 +1445,11 @@ msgid "Plan Baseline"
 msgstr "Pianifica baseline"
 
 #. module: cmc_job_costing
+#: model:ir.model,name:cmc_job_costing.model_cmc_plan_version
+msgid "Plan Version"
+msgstr "Versione di piano"
+
+#. module: cmc_job_costing
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__planned_value
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
 msgid "Planned Value"
@@ -1942,11 +1965,3 @@ msgstr "Lavori in corso"
 #: code:addons/cmc_job_costing/models/project_project.py:0
 msgid "project_id"
 msgstr "Progetto"
-
-#. module: cmc_job_costing
-#: code:addons/cmc_job_costing/models/cmc_plan_version.py:0
-msgid ""
-"Assign a work package with an estimate to these risks before planning: %s"
-msgstr ""
-"Assegna un work package con una stima a questi rischi prima di pianificare: "
-"%s"

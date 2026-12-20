@@ -109,6 +109,11 @@ msgstr ""
 "prezzo."
 
 #. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__ledger_cost
 msgid "Analytic cost base of the span."
 msgstr "Base di costo analitica dell'arco temporale."
@@ -385,6 +390,11 @@ msgid "Cost Element"
 msgstr "Elemento di costo"
 
 #. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__cost_object_id
@@ -573,6 +583,8 @@ msgid "Discount Amount"
 msgstr "Importo dello sconto"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__display_name
@@ -658,6 +670,8 @@ msgid "Gl Revenue"
 msgstr "Ricavi da contabilità generale"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__id
@@ -1302,6 +1316,12 @@ msgstr "Ricavi %(revenue)s · Margine %(margin)s"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__revenue_total
 msgid "Revenue Total"
 msgstr "Ricavi totali"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "Revenue adjustments"
+msgstr "Rettifiche dei ricavi"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__reconciliation_gl_revenue

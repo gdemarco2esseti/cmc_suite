@@ -459,6 +459,11 @@ msgid "Cost Center"
 msgstr "Centro di costo"
 
 #. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_closing_run
+msgid "Cost Center Closing Run"
+msgstr "Chiusura dei centri di costo"
+
+#. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__element_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__element_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__element_id
@@ -470,6 +475,11 @@ msgstr "Elemento di costo"
 #: model:ir.model,name:cmc_budget.model_cmc_cost_element
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_budget
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_bva_search
@@ -598,7 +608,10 @@ msgstr "Termini predefiniti delle righe di ricavo."
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
@@ -701,7 +714,10 @@ msgstr "Budget flessibile"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__id
 msgid "ID"
 msgstr "ID"
@@ -857,6 +873,11 @@ msgstr "Piano"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__plan_amount
 msgid "Plan Amount"
 msgstr "Importo di piano"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_plan_version
+msgid "Plan Version"
+msgstr "Versione di piano"
 
 #. module: cmc_budget
 #: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_budget_line

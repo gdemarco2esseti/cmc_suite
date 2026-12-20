@@ -42,6 +42,11 @@ msgid "Analytic Cost without GL"
 msgstr "Costo analitico senza contabilità generale"
 
 #. module: cmc_account
+#: model:ir.model,name:cmc_account.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
 msgid ""
 "Analytic cost lines without a general ledger account and not figurative "
@@ -178,6 +183,16 @@ msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
 
 #. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_center_cost_report
+msgid "Cost by Center and Roll-up"
+msgstr "Costo per centro e consolidamento"
+
+#. module: cmc_account
 #: model:ir.model.fields,help:cmc_account.field_cmc_coge_reconciliation__excluded_amount
 msgid ""
 "Cost of the excluded analytic lines: their ledger entry is in the general "
@@ -232,9 +247,14 @@ msgstr "Diretto"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_account_account__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_center_cost_report__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -333,9 +353,14 @@ msgstr ""
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_account_account__id
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_center_cost_report__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__id
 msgid "ID"
 msgstr "ID"
 
@@ -348,6 +373,11 @@ msgstr "Imputazione"
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_classification_rule__cmc_directness__indirect
 msgid "Indirect"
 msgstr "Indiretto"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_account_move_line
+msgid "Journal Item"
+msgstr "Movimento contabile"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__write_uid
@@ -421,6 +451,11 @@ msgstr "Corrispondenza (vuoto = qualsiasi)"
 msgid "Match if the financial account code starts with this prefix."
 msgstr ""
 "Corrisponde se il codice del conto finanziario inizia con questo prefisso."
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__move_line_id

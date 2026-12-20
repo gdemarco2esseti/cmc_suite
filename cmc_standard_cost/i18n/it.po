@@ -317,6 +317,11 @@ msgid "Cost Center"
 msgstr "Centro di costo"
 
 #. module: cmc_standard_cost
+#: model:ir.model,name:cmc_standard_cost.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_standard_cost
 #: model_terms:ir.actions.act_window,help:cmc_standard_cost.action_cmc_standard_variance_run
 msgid "Create a variance run"
 msgstr "Crea un'elaborazione degli scostamenti"
@@ -386,6 +391,7 @@ msgid "Difference x quantity on hand."
 msgstr "Differenza x quantità disponibile."
 
 #. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_absorption_line__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card__display_name
@@ -437,6 +443,7 @@ msgid "Fixed Rate"
 msgstr "Tariffa fissa"
 
 #. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_absorption_line__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card__id
@@ -590,6 +597,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:cmc_standard_cost.selection__cmc_standard_rate__capacity_basis__normal
 msgid "Normal capacity"
 msgstr "Capacità normale"
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_standard_variance.py:0
+msgid ""
+"Not in the mix / yield split (unit of measure not convertible with the other"
+" components): %s."
+msgstr ""
+"Esclusi dal calcolo di mix / resa (unità di misura non convertibile con gli "
+"altri componenti): %s."
 
 #. module: cmc_standard_cost
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__old_cost
@@ -1183,13 +1200,3 @@ msgstr "Resa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__yield_variance
 msgid "Yield Variance"
 msgstr "Scostamento di resa"
-
-#. module: cmc_standard_cost
-#. odoo-python
-#: code:addons/cmc_standard_cost/models/cmc_standard_variance.py:0
-msgid ""
-"Not in the mix / yield split (unit of measure not convertible with the other"
-" components): %s."
-msgstr ""
-"Esclusi dal calcolo di mix / resa (unità di misura non convertibile con gli "
-"altri componenti): %s."

@@ -76,6 +76,16 @@ msgstr "%(pct)s %% vs stesso periodo %(period)s"
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"%(runs)s is read by the capacity analyses %(analyses)s. Unlink it from them "
+"first."
+msgstr ""
+"%(runs)s è letto dalle analisi di capacità %(analyses)s. Scollegalo prima da"
+" esse."
+
+#. module: cmc_base
+#. odoo-python
 #: code:addons/cmc_base/models/cmc_plan_version.py:0
 msgid "%(versions)s is not approved: approve the plan version first."
 msgstr "%(versions)s non è approvata: approvare prima la versione di piano."
@@ -439,6 +449,11 @@ msgstr "Analisi e decisioni"
 #: model:ir.model,name:cmc_base.model_account_analytic_account
 msgid "Analytic Account"
 msgstr "Conto analitico"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_account_analytic_plan
@@ -822,6 +837,11 @@ msgid "Change n.c."
 msgstr "Variazione n.c."
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__check_type
+msgid "Check Type"
+msgstr "Tipo di controllo"
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_evaluate_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
@@ -1008,6 +1028,7 @@ msgstr "Calcola"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_joint_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kpi_run__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_labour_transfer__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_profit_run__state__done
@@ -1038,6 +1059,11 @@ msgstr "Consumatore"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__consumer_model
 msgid "Consumer Model"
 msgstr "Modello consumatore"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_res_partner
+msgid "Contact"
+msgstr "Contatto"
 
 #. module: cmc_base
 #. odoo-javascript
@@ -1184,6 +1210,11 @@ msgid "Cost Center Closing Result Line"
 msgstr "Riga risultato chiusura centri"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_closing_run
+msgid "Cost Center Closing Run"
+msgstr "Chiusura dei centri di costo"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_center_type
 msgid "Cost Center Type"
 msgstr "Tipo di centro di costo"
@@ -1243,6 +1274,11 @@ msgid "Cost Element"
 msgstr "Elemento di costo"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_cost_element
+msgid "Cost Element (nature)"
+msgstr "Elemento di costo (natura)"
+
+#. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_element
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_element
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_element_list
@@ -1292,6 +1328,11 @@ msgid "Cost Initial"
 msgstr "Costo iniziale"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_initial_variable
+msgid "Cost Initial Variable"
+msgstr "Costo iniziale variabile"
+
+#. module: cmc_base
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_root
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_line_form_cmc
 msgid "Cost Management"
@@ -1304,6 +1345,11 @@ msgstr "Controllo di gestione"
 #: model:res.groups.privilege,name:cmc_base.res_groups_privilege_cmc
 msgid "Cost Management & Controlling"
 msgstr "Controllo di gestione"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_base
 #. odoo-python
@@ -1332,6 +1378,16 @@ msgstr "Oggetti di costo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received
 msgid "Cost Received"
 msgstr "Costo ricevuto"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_fixed
+msgid "Cost Received Fixed"
+msgstr "Costo ricevuto fisso"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_variable
+msgid "Cost Received Variable"
+msgstr "Costo ricevuto variabile"
 
 #. module: cmc_base
 #. odoo-python
@@ -1668,6 +1724,16 @@ msgid "Dashboards"
 msgstr "Dashboard"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_data_check_wizard
+msgid "Data Check"
+msgstr "Controllo dati"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_data_check_wizard_line
+msgid "Data Check Result"
+msgstr "Esito del controllo dati"
+
+#. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_data_check_wizard
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_data_check
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
@@ -1756,6 +1822,7 @@ msgstr "Discrezionale"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_plan__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__display_name
@@ -1766,16 +1833,24 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__display_name
@@ -1786,6 +1861,8 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_product_template__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1818,6 +1895,7 @@ msgstr "Fermo %"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_joint_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kpi_run__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_labour_transfer__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__draft
@@ -2075,6 +2153,24 @@ msgid "Fixed cost"
 msgstr "Costo fisso"
 
 #. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
+msgid ""
+"Fixed cost absorbed above the fixed cost pool (actual above practical)."
+msgstr ""
+"Costo fisso assorbito oltre il pool di costi fissi (consuntiva sopra la "
+"pratica)."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
+msgid "Fixed cost of the theoretical capacity left idle by construction."
+msgstr "Costo fisso della capacità teorica lasciata inattiva per costruzione."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__fv_split_computed
+msgid "Fixed/Variable Split"
+msgstr "Ripartizione fisso/variabile"
+
+#. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__forecast
 msgid "Forecast"
 msgstr "Previsione"
@@ -2095,6 +2191,11 @@ msgstr "Costo pieno"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__function_id
 msgid "Function"
 msgstr "Funzione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__fv_split_warning
+msgid "Fv Split Warning"
+msgstr "Avviso ripartizione fisso/variabile"
 
 #. module: cmc_base
 #. odoo-python
@@ -2140,6 +2241,7 @@ msgstr "Modello titolare"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_plan__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__id
@@ -2150,16 +2252,24 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__id
@@ -2170,6 +2280,8 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__id
+#: model:ir.model.fields,field_description:cmc_base.field_product_template__id
+#: model:ir.model.fields,field_description:cmc_base.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
@@ -2213,6 +2325,11 @@ msgstr "Info"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
 msgid "Initial"
 msgstr "Iniziale"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Initial Variable"
+msgstr "Iniziale variabile"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__measure_type__intensity
@@ -2438,6 +2555,11 @@ msgstr "Natura della misura"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 msgid "Measure Quantities"
 msgstr "Quantità delle misure"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__measure_type
@@ -2696,6 +2818,20 @@ msgid "Outside the selected period"
 msgstr "Fuori dal periodo selezionato"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
+msgid "Over Absorbed Cost"
+msgstr "Costo sovra-assorbito"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_line__cost_initial_variable
+msgid ""
+"Own cost with variable behavior (semi-variable and unclassified cost are "
+"fixed)."
+msgstr ""
+"Costo proprio con comportamento variabile (i costi semivariabili e non "
+"classificati sono fissi)."
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_parent_id
 msgid "Parent Cost Center"
 msgstr "Centro di costo padre"
@@ -2725,6 +2861,7 @@ msgid "Period closing"
 msgstr "Chiusura periodo"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_plan_version
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__version_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
 msgid "Plan Version"
@@ -2788,6 +2925,7 @@ msgstr "Periodo precedente"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
+#: model:ir.model,name:cmc_base.model_product_template
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__product
 msgid "Product"
 msgstr "Prodotto"
@@ -2890,6 +3028,11 @@ msgid "Range Warning"
 msgstr "Avviso di intervallo"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_rate
+msgid "Rate"
+msgstr "Tariffa"
+
+#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__rate_ids
 msgid "Rate Card"
 msgstr "Listino tariffe"
@@ -2925,10 +3068,28 @@ msgid "Real (contabile)"
 msgstr "Reale (contabile)"
 
 #. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__closing_run_id
+msgid ""
+"Reallocation whose cost received by the center joins its fixed cost pool."
+msgstr ""
+"Ribaltamento il cui costo ricevuto dal centro entra nel suo pool di costi "
+"fissi."
+
+#. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
 msgid "Received"
 msgstr "Ricevuto"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Received Fixed"
+msgstr "Ricevuto fisso"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Received Variable"
+msgstr "Ricevuto variabile"
 
 #. module: cmc_base
 #. odoo-python
@@ -3240,6 +3401,16 @@ msgid "Sequence"
 msgstr "Sequenza"
 
 #. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_run__fv_split_computed
+msgid ""
+"Set by Compute: the cost received is split into fixed and variable. Closings"
+" computed before the split existed keep their figures and read as all fixed."
+msgstr ""
+"Impostato da Calcola: il costo ricevuto è ripartito in fisso e variabile. Le"
+" chiusure calcolate prima che esistesse la ripartizione mantengono i loro "
+"valori e risultano tutte fisse."
+
+#. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid ""
@@ -3254,6 +3425,14 @@ msgstr ""
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "Set the history span of %(name)s before estimating."
 msgstr "Impostare l'intervallo di storico di %(name)s prima di stimare."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__fv_split_warning
+msgid ""
+"Set when the closing was computed before the fixed/variable split existed."
+msgstr ""
+"Valorizzato quando la chiusura è stata calcolata prima che esistesse la "
+"ripartizione fisso/variabile."
 
 #. module: cmc_base
 #: model:ir.actions.client,name:cmc_base.action_cmc_setup_guide
@@ -3438,6 +3617,39 @@ msgstr "Conto destinazione"
 #: code:addons/cmc_base/models/cmc_allocation.py:0
 msgid "The amount to allocate must be greater than zero."
 msgstr "L'importo da ripartire deve essere maggiore di zero."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The closing %(run)s was computed before the fixed/variable split: its cost "
+"received reads as all fixed. Unlink it, reset it and compute it again."
+msgstr ""
+"La chiusura %(run)s è stata calcolata prima della ripartizione "
+"fisso/variabile: il costo ricevuto risulta tutto fisso. Scollegala, "
+"reimpostala e ricalcolala."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The closing run %(run)s (%(closing_start)s - %(closing_end)s) has not the "
+"period %(start)s - %(end)s of the capacity analysis of %(center)s."
+msgstr ""
+"La chiusura %(run)s (%(closing_start)s - %(closing_end)s) non ha il periodo "
+"%(start)s - %(end)s dell'analisi di capacità di %(center)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "The closing run %(run)s belongs to another company."
+msgstr "La chiusura %(run)s appartiene a un'altra azienda."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "The closing run %(run)s is not computed."
+msgstr "La chiusura %(run)s non è calcolata."
 
 #. module: cmc_base
 #. odoo-python
@@ -3754,6 +3966,11 @@ msgid "Unused Capacity Cost"
 msgstr "Costo della capacità inutilizzata"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
+msgid "Unused Theoretical Cost"
+msgstr "Costo della capacità teorica inutilizzata"
+
+#. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "Unused capacity"
@@ -3863,6 +4080,11 @@ msgstr ""
 "modificarla."
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__version_type
+msgid "Version Type"
+msgstr "Tipo di versione"
+
+#. module: cmc_base
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__warning
@@ -3905,7 +4127,7 @@ msgstr "ABC"
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid "account.analytic.account"
-msgstr ""
+msgstr "account.analytic.account"
 
 #. module: cmc_base
 #. odoo-python
@@ -3923,7 +4145,7 @@ msgstr "Chiusura"
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_rate_holder_mixin.py:0
 msgid "cmc.cost.object"
-msgstr ""
+msgstr "cmc.cost.object"
 
 #. module: cmc_base
 #. odoo-python
@@ -3941,7 +4163,7 @@ msgstr "elaborazioni"
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "costing"
-msgstr ""
+msgstr "costing"
 
 #. module: cmc_base
 #. odoo-python
@@ -3959,7 +4181,7 @@ msgstr "la data di fine precede la data di inizio"
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "decision"
-msgstr ""
+msgstr "decision"
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
@@ -3990,7 +4212,7 @@ msgstr "es. Reparto produzione"
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "financial"
-msgstr ""
+msgstr "financial"
 
 #. module: cmc_base
 #. odoo-python
@@ -4025,37 +4247,37 @@ msgstr "n.c."
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "performance"
-msgstr ""
+msgstr "performance"
 
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "planning"
-msgstr ""
+msgstr "planning"
 
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid "product.template"
-msgstr ""
+msgstr "product.template"
 
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid "project.project"
-msgstr ""
+msgstr "project.project"
 
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid "res.partner"
-msgstr ""
+msgstr "res.partner"
 
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 msgid "sale.order.line"
-msgstr ""
+msgstr "sale.order.line"
 
 #. module: cmc_base
 #. odoo-python
@@ -4102,96 +4324,3 @@ msgstr "· <strong>Al:</strong>"
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "— pick the one you need and apply it"
 msgstr "— scegli e applica quella che ti serve"
-
-#. module: cmc_base
-#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
-msgid "Fixed cost absorbed above the fixed cost pool (actual above practical)."
-msgstr "Costo fisso assorbito oltre il pool di costi fissi (consuntiva sopra la pratica)."
-
-#. module: cmc_base
-#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
-msgid "Fixed cost of the theoretical capacity left idle by construction."
-msgstr "Costo fisso della capacità teorica lasciata inattiva per costruzione."
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
-msgid "Over Absorbed Cost"
-msgstr "Costo sovra-assorbito"
-
-#. module: cmc_base
-#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__closing_run_id
-msgid "Reallocation whose cost received by the center joins its fixed cost pool."
-msgstr "Ribaltamento il cui costo ricevuto dal centro entra nel suo pool di costi fissi."
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
-msgid "Unused Theoretical Cost"
-msgstr "Costo della capacità teorica inutilizzata"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_capacity.py:0
-msgid "The closing run %(run)s belongs to another company."
-msgstr "La chiusura %(run)s appartiene a un'altra azienda."
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_capacity.py:0
-msgid ""
-"The closing run %(run)s (%(closing_start)s - %(closing_end)s) has not the "
-"period %(start)s - %(end)s of the capacity analysis of %(center)s."
-msgstr ""
-"La chiusura %(run)s (%(closing_start)s - %(closing_end)s) non ha il periodo "
-"%(start)s - %(end)s dell'analisi di capacità di %(center)s."
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_capacity.py:0
-msgid "The closing run %(run)s is not computed."
-msgstr "La chiusura %(run)s non è calcolata."
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_closing.py:0
-msgid ""
-"%(runs)s is read by the capacity analyses %(analyses)s. Unlink it from them "
-"first."
-msgstr ""
-"%(runs)s è letto dalle analisi di capacità %(analyses)s. Scollegalo prima da "
-"esse."
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_initial_variable
-msgid "Cost Initial Variable"
-msgstr "Costo iniziale variabile"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_variable
-msgid "Cost Received Variable"
-msgstr "Costo ricevuto variabile"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_fixed
-msgid "Cost Received Fixed"
-msgstr "Costo ricevuto fisso"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__fv_split_computed
-msgid "Fixed/Variable Split"
-msgstr "Ripartizione fisso/variabile"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__fv_split_warning
-msgid "Fv Split Warning"
-msgstr "Avviso ripartizione fisso/variabile"
-
-#. module: cmc_base
-#. odoo-python
-#: code:addons/cmc_base/models/cmc_capacity.py:0
-msgid ""
-"The closing %(run)s was computed before the fixed/variable split: its cost "
-"received reads as all fixed. Unlink it, reset it and compute it again."
-msgstr ""
-"La chiusura %(run)s è stata calcolata prima della ripartizione fisso/"
-"variabile: il costo ricevuto risulta tutto fisso. Scollegala, reimpostala e "
-"ricalcolala."

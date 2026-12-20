@@ -10,7 +10,7 @@ class CmcBudgetBva(models.Model):
     _depends = {
         "cmc.budget.line": ["version_id", "date", "kind", "center_id", "element_id", "behavior", "business_line_id", "amount_company"],
         "cmc.plan.version": ["company_id", "state", "version_type", "date_from", "date_to", "alert_threshold"],
-        "account.analytic.line": ["company_id", "account_id", "date", "amount", "cmc_cost_element_id", "cmc_behavior", "cmc_excluded"],
+        "account.analytic.line": ["company_id", "cmc_center_id", "date", "amount", "cmc_cost_element_id", "cmc_behavior", "cmc_excluded"],
         "account.analytic.account": ["cmc_center_type"],
         "account.move.line": ["company_id", "account_id", "date", "balance", "parent_state", "analytic_distribution"],
         "account.account": ["account_type"],
@@ -45,26 +45,15 @@ class CmcBudgetBva(models.Model):
         # why dynamic: a center lives on any analytic plan, so its cost sits in the column of that plan (M33); the
         # cost base is the one of the suite (AD-124). A revenue plan line with a center meets the revenue posted on
         # its analytic account; the center-less row keeps the rest, so the GL revenue is never counted twice (M39)
-        # RN-003: a line carries ONE center, its first in plan order (typed or period, as `cmc_center_id`); only a
-        # typed first center is compared here, so a line with two centers is never counted twice
-        columns = SQL(", ").join(
-            SQL("(l.%s, %s)", SQL.identifier(column), position)
-            for position, column in enumerate(self.env["account.analytic.line"]._get_plan_fnames())
-        )
+        # RN-003: a line carries ONE center, the stored `cmc_center_id` (typed or period); only a typed center is
+        # compared here, so a line with two centers is never counted twice
         return SQL(
             """
             WITH actual AS (
                 SELECT l.company_id, date_trunc('month', l.date)::date AS date, 'cost'::varchar AS kind,
                        c.id AS center_id, l.cmc_cost_element_id AS element_id, SUM(l.amount) AS amount
                   FROM account_analytic_line l
-                 CROSS JOIN LATERAL (
-                        SELECT a.id, a.cmc_center_type
-                          FROM (VALUES %(columns)s) AS col(account_id, position)
-                          JOIN account_analytic_account a ON a.id = col.account_id
-                               AND (a.cmc_center_type IS NOT NULL OR a.cmc_is_period IS TRUE)
-                      ORDER BY col.position
-                         LIMIT 1
-                       ) AS c
+                  JOIN account_analytic_account c ON c.id = l.cmc_center_id
                  WHERE c.cmc_center_type IS NOT NULL
                    AND l.cmc_excluded IS NOT TRUE AND (l.cmc_behavior IS NOT NULL OR l.amount < 0)
               GROUP BY 1, 2, 4, 5
@@ -159,5 +148,4 @@ class CmcBudgetBva(models.Model):
                    (g.version_id IN (SELECT id FROM latest)) AS is_latest_version
               FROM grouped g
             """,
-            columns=columns,
         )

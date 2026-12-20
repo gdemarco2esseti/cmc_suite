@@ -1,10 +1,10 @@
 from collections import defaultdict
-from collections.abc import Collection
 
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from odoo.tools import SQL
 from odoo.tools.translate import LazyTranslate
 
 from .cmc_run_mixin import CMC_RUN_STATE
@@ -15,6 +15,21 @@ _lt = LazyTranslate(__name__)
 # ``cmc_auto_classify`` could be forged by any client. An ``object()`` cannot be
 # serialised, hence only server code can put it there.
 CMC_AUTO = object()
+
+
+def center_update_sql(fnames, where):
+    """UPDATE giving the lines matching `where` (SQL on the alias ``l``) their center: the first account of the plan
+    columns `fnames`, in that order, that is a cost center (RN-003). The one place where the rule is written in
+    SQL: the compute writes it in Python, the pre-migration and the recompute hooks run this."""
+    first = SQL("COALESCE(%s)", SQL(", ").join(
+        SQL("(SELECT a.id FROM account_analytic_account a WHERE a.id = l.%s AND a.cmc_is_center)", SQL.identifier(fname))
+        for fname in fnames
+    ))
+    return SQL(
+        "UPDATE account_analytic_line l SET cmc_center_id = %(first)s WHERE (%(where)s) AND l.cmc_center_id IS DISTINCT FROM %(first)s",
+        first=first, where=where,
+    )
+
 
 CAPACITY_DERIVED_FIELDS = (
     "fixed_cost",
@@ -59,11 +74,12 @@ class AccountAnalyticLine(models.Model):
         string="Cost Center",
         compute="_compute_cmc_center_id",
         inverse="_inverse_cmc_center_id",
-        search="_search_cmc_center_id",
-        store=False,
-        domain="['|', ('cmc_center_type', '!=', False), ('cmc_is_period', '=', True)]",
-        help="Convenience field: routes the cost to a cost center regardless of "
-        "the analytic plan it lives on.",
+        store=True,
+        readonly=False,
+        index=True,
+        domain="[('cmc_is_center', '=', True)]",
+        help="The cost center of the line, whatever the analytic plan it lives on: the first cost center in the "
+        "order of the plans. Every cost management figure reads it.",
     )
     cmc_cost_amount = fields.Monetary(
         string="Cost",
@@ -155,41 +171,47 @@ class AccountAnalyticLine(models.Model):
         return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)]
 
     @api.model
-    def _cmc_center_in_domain(self, fname, has=True):
-        """The plan column `fname` holds a cost center (a typed or a period center); `has=False`: it does not."""
-        if has:
-            return Domain(f"{fname}.cmc_center_type", "!=", False) | Domain(f"{fname}.cmc_is_period", "=", True)
-        return Domain(fname, "=", False) | (Domain(f"{fname}.cmc_center_type", "=", False) & Domain(f"{fname}.cmc_is_period", "=", False))
+    def _cmc_center_in_domain(self, fname):
+        """The plan column `fname` holds a cost center (a typed or a period center)."""
+        return Domain(f"{fname}.cmc_is_center", "=", True)
 
     @api.model
     def _cmc_center_domain(self, outside=False):
-        """Lines on a cost center in ANY plan column; `outside`: the complement.
-
-        Written leaf by leaf, without subqueries, so it can also travel to the client as an action domain."""
-        fnames = self._get_plan_fnames()
-        if outside:
-            return Domain.AND(self._cmc_center_in_domain(fname, has=False) for fname in fnames)
-        return Domain.OR(self._cmc_center_in_domain(fname) for fname in fnames)
-
-    @api.model
-    def _cmc_first_center_domain(self, fname):
-        """RN-003: the lines whose center is the one in column `fname`, i.e. no plan column before it holds a center.
-
-        A line carries ONE center: the first in plan order, the one `cmc_center_id` shows. Every reader that sums
-        the cost of centers column by column adds this domain, or a line with two centers is counted twice."""
-        fnames = self._get_plan_fnames()
-        if fname not in fnames:
-            return Domain.TRUE
-        return Domain.AND(self._cmc_center_in_domain(name, has=False) for name in fnames[:fnames.index(fname)])
+        """Lines on a cost center; `outside`: the lines with no cost center in any plan column."""
+        return Domain("cmc_center_id", "=" if outside else "!=", False)
 
     @api.model
     def _cmc_multi_center_domain(self):
-        """RN-003: the lines holding a center in two plan columns or more (counted on the first, see above)."""
+        """RN-003: the lines holding a center in two plan columns or more (they belong to the first, `cmc_center_id`)."""
         fnames = self._get_plan_fnames()
         return Domain.OR(
             self._cmc_center_in_domain(first) & self._cmc_center_in_domain(second)
             for i, first in enumerate(fnames) for second in fnames[i + 1:]
         )
+
+    @api.model
+    def _cmc_lines_of_accounts_sql(self, account_ids):
+        """SQL condition (alias ``l``): the line holds one of `account_ids` in a plan column."""
+        return SQL(" OR ").join(SQL("l.%s = ANY(%s)", SQL.identifier(fname), list(account_ids)) for fname in self._get_plan_fnames())
+
+    @api.model
+    def _cmc_multi_center_sql(self):
+        """SQL condition (alias ``l``): the line holds a cost center in two plan columns or more."""
+        columns = SQL(", ").join(SQL("l.%s", SQL.identifier(fname)) for fname in self._get_plan_fnames())
+        return SQL("(SELECT COUNT(*) FROM account_analytic_account a WHERE a.id IN (%s) AND a.cmc_is_center) > 1", columns)
+
+    @api.model
+    def _cmc_recompute_center(self, where):
+        """Give the lines matching the SQL condition `where` their stored center again, in one UPDATE.
+
+        For the changes the ORM dependencies do not see: the order of the plans (RN-006) and the raw UPDATE with
+        which the core moves an account to another plan. Every company: the center is not a matter of rules.
+        Raw SQL, no `modified()`: a stored field depending on `cmc_center_id` would not follow; the SQL views
+        declare it in `_depends`. Returns the number of lines rewritten."""
+        self.env.flush_all()
+        self.env.cr.execute(center_update_sql(self._get_plan_fnames(), where))
+        self.invalidate_model(["cmc_center_id"])
+        return self.env.cr.rowcount
 
     @api.model
     def _cmc_capacity_excluded_domain(self):
@@ -235,38 +257,21 @@ class AccountAnalyticLine(models.Model):
         ]
         return [(model, label) for model, label in candidates if model in self.env]
 
+    # why no "<column>.cmc_is_center" dependency: an account becoming (or no longer being) a center rewrites its
+    # lines in one SQL UPDATE (account.analytic.account.write): through the ORM 60k lines took 2.5 s in the request
     @api.depends(lambda self: self._get_plan_fnames())
     def _compute_cmc_center_id(self):
+        """RN-003: the center of the line is its first cost center in plan order; the one place of the rule."""
         for line in self:
-            accounts = line._get_analytic_accounts()
-            centers = accounts.filtered(
-                lambda a: a.cmc_center_type or a.cmc_is_period
-            )
-            line.cmc_center_id = centers[:1].id if centers else False
-
-    def _search_cmc_center_id(self, operator, value):
-        """The field is the first column of the Cost Entry screen: without a
-        search implementation it cannot be filtered, grouped or sorted.
-
-        RN-003: a line is found under the center it shows, its first center in plan order. A column matches
-        only when it holds a center and no column before it does, so neither the second center of a line nor a
-        job named like the center (an account that is not a center) brings the line in."""
-        if operator in Domain.NEGATIVE_OPERATORS:
-            return NotImplemented
-        domain = Domain.OR(
-            Domain(fname, operator, value) & self._cmc_center_in_domain(fname) & self._cmc_first_center_domain(fname)
-            for fname in self._get_plan_fnames()
-        )
-        # "no center" is not a column value: it is the line with no center in any column
-        # why Collection: the ORM turns "=" into "in" with an OrderedSet, which is not a set
-        values = value if isinstance(value, Collection) and not isinstance(value, str) else [value]
-        if operator in ("=", "in") and False in values:
-            domain |= self._cmc_center_domain(outside=True)
-        return domain
+            centers = line._get_analytic_accounts().filtered("cmc_is_center")
+            line.cmc_center_id = centers[:1]
 
     def _inverse_cmc_center_id(self):
         for line in self:
             center = line.cmc_center_id
+            if center and not center.cmc_is_center:
+                # why: the field is stored, so a non-center written over RPC would stay on the line as its center
+                raise ValidationError(self.env._("%s is not a cost center.", center.display_name))
             new_col = (
                 center.plan_id._column_name() if center and center.plan_id else False
             )
@@ -275,7 +280,7 @@ class AccountAnalyticLine(models.Model):
                 line[new_col] = center.id
             # then clear any OTHER plan column holding a cost-center/period account
             for acc in line._get_analytic_accounts():
-                if (acc.cmc_center_type or acc.cmc_is_period) and acc != center:
+                if acc.cmc_is_center and acc != center:
                     col = acc.plan_id._column_name()
                     if col != new_col:
                         line[col] = False

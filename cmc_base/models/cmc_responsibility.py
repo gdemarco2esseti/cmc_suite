@@ -86,7 +86,7 @@ class CmcResponsibilityCenter(models.Model):
         return result
 
     def _cmc_center_figures(self, centers, company, date_from, date_to):
-        """({(center id, controllable): cost}, {center id: revenue}) in two reads per analytic plan.
+        """({(center id, controllable): cost}, {center id: revenue}) in two reads.
         Cost = -amount of the debit lines and of the allocation lines (a relocation nets out);
         revenue = the other credit lines (an allocation counter-line is not revenue)."""
         Line = self.env["account.analytic.line"].sudo()
@@ -94,16 +94,13 @@ class CmcResponsibilityCenter(models.Model):
         # the one cost base (E3); what it leaves out, an income line, is revenue
         is_cost = Domain(Line._cmc_cost_base_domain()) | (Domain("cmc_excluded", "=", False) & Line._cmc_relocation_domain())
         cost, revenue = defaultdict(float), defaultdict(float)
-        for plan, accounts in centers.grouped("plan_id").items():
-            if not plan:
-                continue
-            col = plan._column_name()
-            scope = base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col)
-            for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=[col, "cmc_cost_element_id"]):
-                # no element = unclassified = not controllable
-                cost[center.id, bool(element and element.cmc_controllable)] += amount
-            for center, amount in Line._read_group(scope & Domain("cmc_excluded", "=", False) & ~is_cost & ~Domain(Line._cmc_revenue_excluded_domain()), [col], ["amount:sum"]):
-                revenue[center.id] += amount
+        # RN-003: a line is the cost (or the revenue) of its stored center
+        scope = base & Domain("cmc_center_id", "in", centers.ids)
+        for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=["cmc_center_id", "cmc_cost_element_id"]):
+            # no element = unclassified = not controllable
+            cost[center.id, bool(element and element.cmc_controllable)] += amount
+        for center, amount in Line._read_group(scope & Domain("cmc_excluded", "=", False) & ~is_cost & ~Domain(Line._cmc_revenue_excluded_domain()), ["cmc_center_id"], ["amount:sum"]):
+            revenue[center.id] += amount
         return cost, revenue
 
 

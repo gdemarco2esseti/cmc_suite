@@ -1145,11 +1145,26 @@ msgstr "Utente controllo di gestione"
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_center_id
 msgid ""
-"Convenience field: routes the cost to a cost center regardless of the "
-"analytic plan it lives on."
+"The cost center of the line, whatever the analytic plan it lives on: the "
+"first cost center in the order of the plans. Every cost management figure "
+"reads it."
 msgstr ""
-"Campo di comodità: instrada il costo a un centro di costo indipendentemente "
-"dal piano analitico su cui si trova."
+"Il centro di costo della riga, su qualunque piano analitico si trovi: il "
+"primo centro di costo nell'ordine dei piani. Tutte le cifre del controllo di "
+"gestione lo leggono."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_account__cmc_is_center
+msgid ""
+"A typed or a period cost center: the accounts a cost line can belong to."
+msgstr ""
+"Un centro di costo con tipo o un centro di periodo: i conti a cui può "
+"appartenere una riga di costo."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_is_center
+msgid "Is a Cost Center"
+msgstr "È un centro di costo"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__parent_id
@@ -1224,9 +1239,16 @@ msgstr "Comportamento del costo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_form_cmc
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 msgid "Cost Center"
 msgstr "Centro di costo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_line.py:0
+msgid "%s is not a cost center."
+msgstr "%s non è un centro di costo."
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_closing_line

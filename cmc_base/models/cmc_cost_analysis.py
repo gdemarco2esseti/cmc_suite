@@ -105,11 +105,9 @@ class CmcCostAnalysisLine(models.Model):
                 "domain": [("run_id", "=", run.id), ("center_id", "=", center.id)],
             }
         Line = self.env["account.analytic.line"]
-        col = center.plan_id._column_name()
         domain = (
             Domain(Line._cmc_cost_base_domain())
-            & Domain(col, "=", center.id)
-            & Line._cmc_first_center_domain(col)
+            & Domain("cmc_center_id", "=", center.id)
             & Domain("cmc_cost_element_id", "=", self.element_id.id or False)
             & Domain("company_id", "in", [False, run.company_id.id])
             & Domain("date", ">=", run.date_from)

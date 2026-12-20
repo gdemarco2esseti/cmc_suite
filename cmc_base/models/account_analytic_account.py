@@ -48,6 +48,18 @@ class AccountAnalyticAccount(models.Model):
         "(ribaltamento) pool; consumed only at the 'complessivo' cost level. "
         "A period center should NOT have a cost center type.",
     )
+    cmc_is_center = fields.Boolean(
+        string="Is a Cost Center",
+        compute="_compute_cmc_is_center",
+        store=True,
+        index=True,
+        help="A typed or a period cost center: the accounts a cost line can belong to.",
+    )
+
+    @api.depends("cmc_center_type", "cmc_is_period")
+    def _compute_cmc_is_center(self):
+        for account in self:
+            account.cmc_is_center = bool(account.cmc_center_type or account.cmc_is_period)
 
     @api.constrains("cmc_is_period", "cmc_center_type")
     def _check_period_no_type(self):
@@ -59,6 +71,28 @@ class AccountAnalyticAccount(models.Model):
                         "type (it would be double-counted in the ribaltamento)."
                     )
                 )
+
+    def write(self, vals):
+        if not {"cmc_center_type", "cmc_is_period"} & vals.keys():
+            return super().write(vals)
+        before = {account.id: account.cmc_is_center for account in self}
+        res = super().write(vals)
+        self.flush_recordset(["cmc_is_center"])
+        changed = [account.id for account in self if account.cmc_is_center != before[account.id]]
+        if changed:
+            # the lines of an account that became (or is no longer) a center get their center again (CONSOLIDA)
+            Line = self.env["account.analytic.line"]
+            Line._cmc_recompute_center(Line._cmc_lines_of_accounts_sql(changed))
+        return res
+
+    def _update_accounts_in_analytic_lines(self, new_fname, current_fname, accounts):
+        # why: the core moves the column values with a raw UPDATE, which the ORM dependencies of the stored
+        # center never see; the lines of the moved accounts get their center again (RN-006, CONSOLIDA)
+        res = super()._update_accounts_in_analytic_lines(new_fname, current_fname, accounts)
+        if current_fname != new_fname and accounts:
+            Line = self.env["account.analytic.line"]
+            Line._cmc_recompute_center(Line._cmc_lines_of_accounts_sql(accounts.ids))
+        return res
 
     def _cmc_center_descendants(self):
         """Self + every CMC descendant: one search per tree level (bounded master data)."""
@@ -113,21 +147,17 @@ class AccountAnalyticAccount(models.Model):
         elif controllable is False:
             base &= Domain("cmc_cost_element_id", "=", False) | Domain("cmc_cost_element_id.cmc_controllable", "=", False)
         result = {}
-        for plan, accounts in self.grouped("plan_id").items():
-            if not plan:
-                continue
-            col = plan._column_name()
-            groupby = [col, "cmc_cost_element_id"] if by_element else [col]
-            groups = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col), groupby=groupby)
-            for vals in groups:
-                account = vals[0]
-                if by_element:
-                    element, amount = vals[1], vals[2]
-                    key = (account.id, element.id if element else False)
-                else:
-                    amount = vals[1]
-                    key = account.id
-                result[key] = result.get(key, 0.0) + (amount or 0.0)
+        # RN-003: a line is the cost of ONE center, the stored `cmc_center_id` (CONSOLIDA)
+        groupby = ["cmc_center_id", "cmc_cost_element_id"] if by_element else ["cmc_center_id"]
+        for vals in Line._cmc_cost_read_group(base & Domain("cmc_center_id", "in", self.ids), groupby=groupby):
+            account = vals[0]
+            if by_element:
+                element, amount = vals[1], vals[2]
+                key = (account.id, element.id if element else False)
+            else:
+                amount = vals[1]
+                key = account.id
+            result[key] = result.get(key, 0.0) + (amount or 0.0)
         return result
 
     def _cmc_transfer_legs(self, date_from, date_to, company):
@@ -140,18 +170,12 @@ class AccountAnalyticAccount(models.Model):
             return {}
         total = self._cmc_cost_groups(date_from, date_to, company=company, extra_domain=excluded)
         variable = self._cmc_cost_groups(date_from, date_to, behavior="variable", company=company, extra_domain=excluded)
-        hours = defaultdict(float)
-        for plan, accounts in self.grouped("plan_id").items():
-            if not plan:
-                continue
-            col = plan._column_name()
-            # why sudo: certified company scope, as _cmc_cost_groups
-            rows = Line.sudo()._read_group(
-                excluded & Domain([("company_id", "in", [False] + company.ids), ("date", ">=", date_from), ("date", "<=", date_to), (col, "in", accounts.ids)]) & Line._cmc_first_center_domain(col),
-                [col], ["unit_amount:sum"],
-            )
-            for account, qty in rows:
-                hours[account.id] += qty
+        # why sudo: certified company scope, as _cmc_cost_groups
+        hours = {center.id: qty for center, qty in Line.sudo()._read_group(
+            excluded & Domain([("company_id", "in", [False] + company.ids), ("date", ">=", date_from), ("date", "<=", date_to),
+                               ("cmc_center_id", "in", self.ids)]),
+            ["cmc_center_id"], ["unit_amount:sum"],
+        )}
         return {center_id: (total.get(center_id, 0.0), variable.get(center_id, 0.0), hours.get(center_id, 0.0)) for center_id in self.ids}
 
     def _cmc_fixed_variable_pools(self, date_from, date_to, company, closing_run=False):
@@ -207,11 +231,10 @@ class AccountAnalyticAccount(models.Model):
     def action_cmc_drilldown(self, date_from, date_to):
         """Cost-base lines of the subtree; the action runs as the user (no sudo)."""
         self.ensure_one()
-        domain = Domain.OR(
-            Domain(plan._column_name(), "in", accounts.ids) & self.env["account.analytic.line"]._cmc_first_center_domain(plan._column_name())
-            for plan, accounts in self._cmc_center_descendants().grouped("plan_id").items()
-            if plan
-        ) & Domain("cmc_excluded", "=", False) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        domain = (
+            Domain("cmc_center_id", "in", self._cmc_center_descendants().ids) & Domain("cmc_excluded", "=", False)
+            & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        )
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Cost lines of %(center)s", center=self.display_name),

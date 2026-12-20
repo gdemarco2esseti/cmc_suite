@@ -229,15 +229,14 @@ class CmcStandardVarianceRun(models.Model):
         ])
         indirect = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
         to_split = defaultdict(float)
-        for plan, accounts in centers.grouped("plan_id").items():
-            column = plan._column_name()
-            for center, element, behavior, month, amount in Line._read_group(
-                base & Domain(column, "in", accounts.ids) & Line._cmc_first_center_domain(column), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"], ["amount:sum"]
-            ):
-                if behavior in ("semi_variable", False):
-                    to_split[(center, element, month)] -= amount
-                else:
-                    indirect[center.id]["variable" if behavior == "variable" else "fixed"] += amount
+        # RN-003: a line is the cost of its stored center
+        for center, element, behavior, month, amount in Line._read_group(
+            base & Domain("cmc_center_id", "in", centers.ids), ["cmc_center_id", "cmc_cost_element_id", "cmc_behavior", "date:month"], ["amount:sum"]
+        ):
+            if behavior in ("semi_variable", False):
+                to_split[(center, element, month)] -= amount
+            else:
+                indirect[center.id]["variable" if behavior == "variable" else "fixed"] += amount
         split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
             [(*key, cost) for key, cost in to_split.items()], self.company_id
         )

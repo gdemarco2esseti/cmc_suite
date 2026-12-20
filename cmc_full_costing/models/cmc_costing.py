@@ -274,13 +274,10 @@ class CmcCostingRun(models.Model):
             ("cmc_cost_object_id.company_id", "=", self.company_id.id),
         ])
         costs = defaultdict(float)
-        for plan, accounts in centers.grouped("plan_id").items():
-            if not plan:
-                continue
-            col = plan._column_name()
-            rows = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col), [col, "cmc_cost_object_id", "cmc_behavior"])
-            for center, obj, behavior, cost in rows:
-                costs[(center.id, obj.id, behavior)] += cost
+        # RN-003: a line is the cost of its stored center
+        rows = Line._cmc_cost_read_group(base & Domain("cmc_center_id", "in", centers.ids), ["cmc_center_id", "cmc_cost_object_id", "cmc_behavior"])
+        for center, obj, behavior, cost in rows:
+            costs[(center.id, obj.id, behavior)] += cost
         return costs
 
     def _product_objects(self, products):

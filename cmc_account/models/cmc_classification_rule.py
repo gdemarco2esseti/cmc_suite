@@ -60,8 +60,8 @@ class CmcClassificationRule(models.Model):
                 ))
 
     def _matches(self, line, center=None):
-        """Pure-Python match. ``center`` may be precomputed by the caller to
-        avoid re-evaluating the non-stored ``cmc_center_id`` per rule."""
+        """Pure-Python match. ``center`` may be passed by the caller, read once
+        for all the rules (``cmc_center_id`` is stored on the line)."""
         self.ensure_one()
         if self.general_account_id and self.general_account_id != line.general_account_id:
             return False

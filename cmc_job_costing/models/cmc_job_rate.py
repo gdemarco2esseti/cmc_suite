@@ -14,7 +14,7 @@ class CmcJobRate(models.Model):
 
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
-    center_id = fields.Many2one("account.analytic.account", string="Resource Center", required=True, check_company=True, index=True)
+    center_id = fields.Many2one("account.analytic.account", string="Resource Center", required=True, check_company=True, index=True, domain="[('cmc_is_center', '=', True)]")
     category_id = fields.Many2one(
         "hr.employee.category", string="Employee Category", index=True,
         help="Empty = every employee of the center without a rate of their own category.",

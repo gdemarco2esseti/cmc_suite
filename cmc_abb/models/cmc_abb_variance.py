@@ -123,21 +123,20 @@ class CmcAbbVarianceRun(models.Model):
         for res in resources.read(["center_id", "cost_element_ids"], load=False):
             by_center[res["center_id"]].append(res)
         cost = defaultdict(float)
-        for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
-            col = plan._column_name()
-            for center, element, amount in Line._cmc_cost_read_group(
-                base & ~stamped & Domain(col, "in", centers.ids) & Line._cmc_first_center_domain(col), [col, "cmc_cost_element_id"]
-            ):
-                covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
-                if len(covering) > 1:
-                    raise UserError(
-                        self.env._(
-                            "Several resources of %(center)s cover the same cost: it would be counted twice.",
-                            center=center.display_name,
-                        )
+        # RN-003: a line is the cost of its stored center
+        for center, element, amount in Line._cmc_cost_read_group(
+            base & ~stamped & Domain("cmc_center_id", "in", resources.center_id.ids), ["cmc_center_id", "cmc_cost_element_id"]
+        ):
+            covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
+            if len(covering) > 1:
+                raise UserError(
+                    self.env._(
+                        "Several resources of %(center)s cover the same cost: it would be counted twice.",
+                        center=center.display_name,
                     )
-                if covering:
-                    cost[covering[0]["id"]] += amount
+                )
+            if covering:
+                cost[covering[0]["id"]] += amount
         return cost
 
     def _cmc_line_vals(self, row, share, actual_demand, actual_cost):

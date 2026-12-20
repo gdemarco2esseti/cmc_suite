@@ -3,7 +3,7 @@
     "version": "19.0.1.5.0",
     "category": "Accounting/Accounting",
     "summary": "Full product cost (single/multiple base, 4 cost configurations, figurative)",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_base", "product"],
     "data": [

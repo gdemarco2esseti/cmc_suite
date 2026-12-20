@@ -5,7 +5,7 @@
     "category": "Accounting/Management Control",
     # why OPL-1: third-party module that only runs on top of Enterprise (timesheet_grid)
     "license": "OPL-1",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "depends": ["timesheet_grid", "cmc_hr_timesheet"],
     "installable": True,
     "auto_install": True,

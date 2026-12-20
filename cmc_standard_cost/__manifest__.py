@@ -3,7 +3,7 @@
     "version": "19.0.1.2.1",
     "category": "Accounting/Accounting",
     "summary": "Standard cost cards, predetermined rates, MO variances, over/under-absorbed overhead, standard price push",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_budget", "cmc_mrp"],
     "data": [

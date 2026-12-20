@@ -4,7 +4,7 @@
     "category": "Accounting/Accounting",
     "summary": "Master and flexible budget, rolling forecast, spending/capacity variances, GPK dual-rate closing, cash forecast",
     "description": "Known limit: the cash forecast is net of VAT (no VAT cash timing is modelled).",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_account"],
     "data": [

@@ -3,7 +3,7 @@
     "version": "19.0.1.9.0",
     "category": "Accounting/Accounting",
     "summary": "Fondamenta del controllo di gestione: tassonomia dei costi e oggetto di costo",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["analytic", "product"],
     "data": [

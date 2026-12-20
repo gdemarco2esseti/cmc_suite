@@ -3,7 +3,7 @@
     "version": "19.0.1.3.0",
     "category": "Accounting/Accounting",
     "summary": "Balance sheet / P&L reclassification, ratios, cash-flow statements (analisi di bilancio)",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_account"],
     "data": [

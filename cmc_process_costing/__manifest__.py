@@ -4,7 +4,7 @@
     "category": "Accounting/Management Control",
     "summary": "Process costing per department and month: equivalent units (weighted average / FIFO), "
                "spoilage, transferred-in chaining, cost of production report",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_mrp"],
     "data": [

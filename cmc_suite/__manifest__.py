@@ -19,7 +19,7 @@ models of its own.
     "version": "19.0.1.1.0",
     "category": "Accounting/Accounting",
     "license": "LGPL-3",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "depends": [
         "cmc_base",
         "cmc_abc",

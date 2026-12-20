@@ -5,7 +5,7 @@
     "version": "19.0.1.2.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     # why both: the feeders read mrp.workorder / mrp.production (cmc_mrp) into the cmc_kpi measure catalogue
     "depends": ["cmc_kpi", "cmc_mrp"],
     "data": [

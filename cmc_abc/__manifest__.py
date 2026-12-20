@@ -4,7 +4,7 @@
     "version": "19.0.3.1.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "depends": ["cmc_base", "product"],
     "data": [
         "security/ir.model.access.csv",

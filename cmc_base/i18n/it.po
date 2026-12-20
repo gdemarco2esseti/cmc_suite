@@ -25,6 +25,30 @@ msgstr " (il metodo diretto ignora i servizi verso altri centri ausiliari)"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(count)s cost lines on accounts that are not cost centers (%(amount)s)"
+msgstr "%(count)s righe di costo su conti che non sono centri di costo (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "1 cost line on an account that is not a cost center (%(amount)s)"
+msgstr "1 riga di costo su un conto che non è un centro di costo (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "%(count)s cost lines with more than one cost center, counted on the first in plan order (%(amount)s)"
+msgstr "%(count)s righe di costo con più di un centro di costo, contate sul primo nell'ordine dei piani (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
+msgid "1 cost line with more than one cost center, counted on the first in plan order (%(amount)s)"
+msgstr "1 riga di costo con più di un centro di costo, contata sul primo nell'ordine dei piani (%(amount)s)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cockpit.py:0
 msgid "%(count)s unclassified cost lines (%(amount)s)"
 msgstr "%(count)s righe di costo non classificate (%(amount)s)"
 
@@ -4324,3 +4348,49 @@ msgstr "· <strong>Al:</strong>"
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "— pick the one you need and apply it"
 msgstr "— scegli e applica quella che ti serve"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_list
+msgid "Cost lines"
+msgstr "Righe di costo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Cost lines of %(center)s - %(element)s"
+msgstr "Righe di costo di %(center)s - %(element)s"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_list
+msgid "Open the cost lines of this cell"
+msgstr "Apri le righe di costo di questa cella"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Reallocation received by %(center)s"
+msgstr "Ribaltamento ricevuto da %(center)s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "no element"
+msgstr "nessun elemento"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "%(count)s lines not visible to your profile"
+msgstr "%(count)s righe non visibili al tuo profilo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "The lines sum %(now)s today, the closing computed %(cell)s"
+msgstr "Le righe oggi sommano %(now)s, la chiusura ha calcolato %(cell)s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "%(count)s lines of %(company)s: activate that company"
+msgstr "%(count)s righe di %(company)s: attiva quell'azienda"

@@ -34,6 +34,7 @@ class CmcCenterCostReport(models.Model):
                     GROUP BY 1, 2, 3, 4""",
                 lines=Line._search(
                     Domain(Line._cmc_cost_base_domain())
+                    & Line._cmc_first_center_domain(col)
                     & (Domain(f"{col}.cmc_center_type", "!=", False) | Domain(f"{col}.cmc_is_period", "=", True))
                 ).select(
                     SQL.identifier("account_analytic_line", "company_id"),

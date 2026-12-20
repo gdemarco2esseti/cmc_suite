@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Collection
 
 from odoo import api, fields, models
 from odoo.fields import Domain
@@ -154,6 +155,43 @@ class AccountAnalyticLine(models.Model):
         return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)]
 
     @api.model
+    def _cmc_center_in_domain(self, fname, has=True):
+        """The plan column `fname` holds a cost center (a typed or a period center); `has=False`: it does not."""
+        if has:
+            return Domain(f"{fname}.cmc_center_type", "!=", False) | Domain(f"{fname}.cmc_is_period", "=", True)
+        return Domain(fname, "=", False) | (Domain(f"{fname}.cmc_center_type", "=", False) & Domain(f"{fname}.cmc_is_period", "=", False))
+
+    @api.model
+    def _cmc_center_domain(self, outside=False):
+        """Lines on a cost center in ANY plan column; `outside`: the complement.
+
+        Written leaf by leaf, without subqueries, so it can also travel to the client as an action domain."""
+        fnames = self._get_plan_fnames()
+        if outside:
+            return Domain.AND(self._cmc_center_in_domain(fname, has=False) for fname in fnames)
+        return Domain.OR(self._cmc_center_in_domain(fname) for fname in fnames)
+
+    @api.model
+    def _cmc_first_center_domain(self, fname):
+        """RN-003: the lines whose center is the one in column `fname`, i.e. no plan column before it holds a center.
+
+        A line carries ONE center: the first in plan order, the one `cmc_center_id` shows. Every reader that sums
+        the cost of centers column by column adds this domain, or a line with two centers is counted twice."""
+        fnames = self._get_plan_fnames()
+        if fname not in fnames:
+            return Domain.TRUE
+        return Domain.AND(self._cmc_center_in_domain(name, has=False) for name in fnames[:fnames.index(fname)])
+
+    @api.model
+    def _cmc_multi_center_domain(self):
+        """RN-003: the lines holding a center in two plan columns or more (counted on the first, see above)."""
+        fnames = self._get_plan_fnames()
+        return Domain.OR(
+            self._cmc_center_in_domain(first) & self._cmc_center_in_domain(second)
+            for i, first in enumerate(fnames) for second in fnames[i + 1:]
+        )
+
+    @api.model
     def _cmc_capacity_excluded_domain(self):
         # why: the capacity pools read the cost GROSS. A module that writes internal labour-transfer legs
         # (cmc_hr_timesheet, lot L3) returns here the domain matching them, so they never enter the pool
@@ -208,12 +246,23 @@ class AccountAnalyticLine(models.Model):
 
     def _search_cmc_center_id(self, operator, value):
         """The field is the first column of the Cost Entry screen: without a
-        search implementation it cannot be filtered, grouped or sorted."""
+        search implementation it cannot be filtered, grouped or sorted.
+
+        RN-003: a line is found under the center it shows, its first center in plan order. A column matches
+        only when it holds a center and no column before it does, so neither the second center of a line nor a
+        job named like the center (an account that is not a center) brings the line in."""
         if operator in Domain.NEGATIVE_OPERATORS:
             return NotImplemented
-        return Domain.OR(
-            [[(fname, operator, value)] for fname in self._get_plan_fnames()]
+        domain = Domain.OR(
+            Domain(fname, operator, value) & self._cmc_center_in_domain(fname) & self._cmc_first_center_domain(fname)
+            for fname in self._get_plan_fnames()
         )
+        # "no center" is not a column value: it is the line with no center in any column
+        # why Collection: the ORM turns "=" into "in" with an OrderedSet, which is not a set
+        values = value if isinstance(value, Collection) and not isinstance(value, str) else [value]
+        if operator in ("=", "in") and False in values:
+            domain |= self._cmc_center_domain(outside=True)
+        return domain
 
     def _inverse_cmc_center_id(self):
         for line in self:

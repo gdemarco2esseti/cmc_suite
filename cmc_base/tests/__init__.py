@@ -51,3 +51,6 @@ from . import test_acc_fs0203
 from . import test_acc_fs0207
 from . import test_rn_l1
 from . import test_acc_fs0207_fv
+from . import test_ts009_coherence
+from . import test_rn003_multi_center
+from . import test_ts008_drilldown

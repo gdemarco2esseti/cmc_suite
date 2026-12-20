@@ -5,7 +5,7 @@
     "version": "19.0.1.3.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     # why stock: the KPI-02 feeders (scrap, on-time delivery) read stock.scrap / stock.picking
     "depends": ["cmc_budget", "cmc_fin_analysis", "stock"],
     "data": [

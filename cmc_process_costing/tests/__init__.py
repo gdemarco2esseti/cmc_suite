@@ -11,3 +11,4 @@ from . import test_dashboard
 from . import test_fix_course_c5
 from . import test_fix_course_c5_dashboard
 from . import test_run_output_contract
+from . import test_rn003_multi_center

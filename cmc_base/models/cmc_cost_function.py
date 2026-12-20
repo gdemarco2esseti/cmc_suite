@@ -82,7 +82,8 @@ class CmcCostFunction(models.Model):
         # why sudo: the estimate reads the cost base of the company whatever the caller's
         # line rules show (same scope as _cmc_cost_groups)
         costs = self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
-            Domain(col, "=", self.center_id.id) & Domain(self.env["account.analytic.line"]._cmc_cost_base_domain())
+            Domain(col, "=", self.center_id.id) & self.env["account.analytic.line"]._cmc_first_center_domain(col)
+            & Domain(self.env["account.analytic.line"]._cmc_cost_base_domain())
             # why: relocation postings move cost between centers, they are not behavior evidence
             & self.env["account.analytic.line"]._cmc_relocation_domain(include=False)
             & Domain("company_id", "in", [False, self.company_id.id])

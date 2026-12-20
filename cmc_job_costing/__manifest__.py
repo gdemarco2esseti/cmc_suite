@@ -1,10 +1,10 @@
 {
     "name": "CMC - Job Costing (Commesse)",
     "summary": "Job cost sheet per project: direct costs, hours x resource rate, applied overhead, WIP, job margin",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.4.1",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "depends": ["cmc_hr_timesheet"],
     "data": [
         "security/ir.model.access.csv",

@@ -1,10 +1,10 @@
 {
     "name": "CMC - Process Costing",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Accounting/Management Control",
     "summary": "Process costing per department and month: equivalent units (weighted average / FIFO), "
                "spoilage, transferred-in chaining, cost of production report",
-    "author": "EsseTech by DueEsseTi Srl",
+    "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_mrp"],
     "data": [

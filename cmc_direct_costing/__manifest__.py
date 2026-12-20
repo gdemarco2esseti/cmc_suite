@@ -1,6 +1,6 @@
 {
     "name": "CMC - Direct Costing & Decisional",
-    "version": "19.0.1.4.1",
+    "version": "19.0.1.4.2",
     "category": "Accounting/Accounting",
     "summary": "Contribution margin, break-even (CVR), operating leverage, decisions",
     "author": "Giulia De Marco",

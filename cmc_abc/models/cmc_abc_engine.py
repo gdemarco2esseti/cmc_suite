@@ -65,15 +65,13 @@ class CmcAbcRun(models.Model):
         by_center = defaultdict(list)
         for res in resources.read(["center_id", "cost_element_ids"], load=False):
             by_center[res["center_id"]].append(res)
-        groups = []
-        in_scope = unassigned = 0.0
-        for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
-            col = plan._column_name()
-            scope = base & Domain(col, "in", centers.ids) & Line._cmc_first_center_domain(col)
-            in_scope += Line._cmc_cost_read_group(scope)[0][0]
-            groups += Line._cmc_cost_read_group(scope & pooled, [col, "cmc_cost_element_id", "cmc_behavior", "date:month"])
-            if not self.trace_direct:
-                unassigned += Line._cmc_cost_read_group(scope & Domain("cmc_activity_id", "=", False) & stamped)[0][0]
+        unassigned = 0.0
+        # RN-003: a line is the cost of its stored center
+        scope = base & Domain("cmc_center_id", "in", resources.center_id.ids)
+        in_scope = Line._cmc_cost_read_group(scope)[0][0]
+        groups = Line._cmc_cost_read_group(scope & pooled, ["cmc_center_id", "cmc_cost_element_id", "cmc_behavior", "date:month"])
+        if not self.trace_direct:
+            unassigned = Line._cmc_cost_read_group(scope & Domain("cmc_activity_id", "=", False) & stamped)[0][0]
         semi = [(center, element, month, cost) for center, element, behavior, month, cost in groups if behavior == "semi_variable"]
         # why sudo: the cost functions of the run company are engine input, whoever presses Compute
         split = self.env["cmc.cost.function"].sudo()._cmc_split_semi_variable(semi, self.company_id) if semi else {"split": {}, "warning": False}
@@ -174,7 +172,7 @@ class CmcAbcRun(models.Model):
             return {}, []
         base, stamped = self._cmc_ledger_domains()
         by_center = defaultdict(_pair)
-        groups = self.env["account.analytic.line"].sudo()._cmc_cost_by_center(
+        groups = self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
             base & Domain("cmc_activity_id", "=", False) & stamped, ["cmc_cost_object_id", "cmc_center_id", "cmc_behavior"]
         )
         for obj, center, behavior, cost in groups:

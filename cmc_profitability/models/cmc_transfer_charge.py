@@ -28,7 +28,7 @@ class CmcTransferCharge(models.Model):
     currency_id = fields.Many2one(related="company_id.currency_id")
     date_from = fields.Date(required=True)
     date_to = fields.Date(required=True)
-    provider_id = fields.Many2one("account.analytic.account", string="Provider Center", required=True, check_company=True)
+    provider_id = fields.Many2one("account.analytic.account", string="Provider Center", required=True, check_company=True, domain="[('cmc_is_center', '=', True)]")
     driver_id = fields.Many2one("cmc.cost.driver", string="Service Unit", required=True, check_company=True)
     criterion = fields.Selection(CRITERIA, required=True, default="full")
     markup_percent = fields.Float()

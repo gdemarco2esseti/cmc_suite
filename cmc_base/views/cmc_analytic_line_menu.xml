@@ -55,6 +55,7 @@
                 <field name="cmc_cost_element_id"/>
                 <field name="date"/>
                 <filter name="cmc_to_classify" string="To Classify" domain="[('cmc_behavior', '=', False)]"/>
+                <filter name="cmc_group_center" string="Cost Center" context="{'group_by': 'cmc_center_id'}"/>
             </search>
         </field>
     </record>

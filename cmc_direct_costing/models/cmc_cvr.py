@@ -137,11 +137,9 @@ class CmcCvrAnalysis(models.Model):
         # why sudo: a certified figure must not depend on the lines the user can see (same rule as _cmc_cost_groups)
         base = Domain(Line._cmc_cost_base_domain()) & Domain("cmc_behavior", "=", "semi_variable") \
             & Domain("company_id", "in", [False, company.id]) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
-        rows = []
-        for plan, accounts in centers.grouped("plan_id").items():
-            if plan:
-                rows += Line.sudo()._cmc_cost_read_group(
-                    base & Domain(plan._column_name(), "in", accounts.ids) & Line._cmc_first_center_domain(plan._column_name()), groupby=[plan._column_name(), "cmc_cost_element_id", "date:month"])
+        # RN-003: a line is the cost of its stored center
+        rows = Line.sudo()._cmc_cost_read_group(
+            base & Domain("cmc_center_id", "in", centers.ids), groupby=["cmc_center_id", "cmc_cost_element_id", "date:month"])
         split = self.env["cmc.cost.function"]._cmc_split_semi_variable(rows, company)
         share = defaultdict(float)
         for (center_id, _element, _month), part in split["split"].items():

@@ -39,7 +39,7 @@ class CmcJobCostRun(models.Model):
     overhead_rate = fields.Float(digits=(16, 4), help="Per hour, or per currency unit of prime cost.")
     overhead_driver_id = fields.Many2one("cmc.cost.driver", string="Overhead Rate Unit", check_company=True)
     overhead_center_ids = fields.Many2many(
-        "account.analytic.account", string="Overhead Centers", check_company=True,
+        "account.analytic.account", string="Overhead Centers", check_company=True, domain="[('cmc_is_center', '=', True)]",
         help="The centers whose indirect cost is compared with the overhead applied.",
     )
     sheet_ids = fields.One2many("cmc.job.sheet", "run_id")
@@ -131,7 +131,6 @@ class CmcJobCostRun(models.Model):
         else:
             to_date &= Domain("cmc_cost_object_id.object_type", "=", "project")
         period = to_date & Domain("date", ">=", self.date_from)
-        plan_fields = Line._get_plan_fnames()
         reads = []
         for domain in (to_date, period):
             # timesheet lines carry the project: their hours are valued at the resource rate, never at the employee cost
@@ -140,8 +139,10 @@ class CmcJobCostRun(models.Model):
                 domain & Domain(Line._cmc_cost_base_domain()) & Domain("project_id", "=", False) & ~Domain(Line._cmc_labour_transfer_domain()),
                 ["cmc_cost_object_id", "cmc_cost_element_id"],
             )
+            # RN-003: the hours of a line go to its stored center, the one the closing reads (CONSOLIDA: no longer the
+            # center with the lowest id)
             hours = Line._read_group(
-                domain & Domain("project_id", "!=", False), ["cmc_cost_object_id", "employee_id", "date:month", *plan_fields], ["unit_amount:sum", "__count"]
+                domain & Domain("project_id", "!=", False), ["cmc_cost_object_id", "employee_id", "date:month", "cmc_center_id"], ["unit_amount:sum", "__count"]
             )
             reads.append((costs, hours))
         (costs, hours), (period_costs, period_hours) = reads
@@ -158,26 +159,22 @@ class CmcJobCostRun(models.Model):
                 if obj.id in keep:
                     direct[obj.id][0 if element == mp else 1] += cost
             direct_parts.append(direct)
-        accounts = self.env["account.analytic.account"].browse(
-            list({acc.id for row in hours for acc in row[3:-2] if acc})
-        )
-        accounts.mapped("cmc_center_type")  # one prefetch for the whole set
-        hour_parts, no_center, multi_center = [], defaultdict(float), 0
+        hour_parts, no_center = [], defaultdict(float)
         for rows in (hours, period_hours):
             out = []
-            for obj, employee, month, *rest in rows:
+            for obj, employee, month, center, qty, _count in rows:
                 if obj.id not in keep:
                     continue
-                qty, lines, cols = rest[-2], rest[-1], rest[:-2]
-                centers = sorted((acc for acc in cols if acc and (acc.cmc_center_type or acc.cmc_is_period)), key=lambda acc: acc.id)
-                if not centers:
+                if not center:
                     if rows is hours:  # the period hours are a subset of the to-date ones
                         no_center[obj] += qty
                     continue
-                if len(centers) > 1 and rows is hours:
-                    multi_center += lines
-                out.append((obj.id, employee, month, centers[0], qty))
+                out.append((obj.id, employee, month, center, qty))
             hour_parts.append(out)
+        # the lines with two centers are costed on the first: counted for the warning
+        multi_center = Line.search_count(
+            to_date & Domain("project_id", "!=", False) & Domain("cmc_cost_object_id", "in", list(keep)) & Line._cmc_multi_center_domain()
+        ) if keep else 0
         if no_center:
             raise self._cmc_no_center_error(no_center)
         return *direct_parts, *hour_parts, projects, {o.res_id: o for o in objects}, multi_center
@@ -338,18 +335,13 @@ class CmcJobCostRun(models.Model):
 
     def _cmc_overhead_actual(self, projects):
         Line = self.env["account.analytic.line"]
-        total = 0.0
-        for plan, centers in self.overhead_center_ids.grouped("plan_id").items():
-            if not plan:
-                continue
-            col = plan._column_name()
-            rows = Line._cmc_cost_read_group(Domain([
-                ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
-                ("cmc_directness", "=", "indirect"), (col, "in", centers.ids),
-            ]) & Line._cmc_first_center_domain(col) & Domain(Line._cmc_cost_base_domain()) & ~Domain(Line._cmc_labour_transfer_domain())
-              & (Domain("project_id", "=", False) | Domain("project_id", "not in", projects.ids)))  # RN-003: job hours are labour; AD-137: nor the transfer legs
-            total += rows[0][0]
-        return self.company_id.currency_id.round(total)
+        # RN-003: a line is the cost of its stored center
+        rows = Line._cmc_cost_read_group(Domain([
+            ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
+            ("cmc_directness", "=", "indirect"), ("cmc_center_id", "in", self.overhead_center_ids.ids),
+        ]) & Domain(Line._cmc_cost_base_domain()) & ~Domain(Line._cmc_labour_transfer_domain())
+          & (Domain("project_id", "=", False) | Domain("project_id", "not in", projects.ids)))  # job hours are labour; AD-137: nor the transfer legs
+        return self.company_id.currency_id.round(rows[0][0])
 
 
 class CmcJobSheet(models.Model):

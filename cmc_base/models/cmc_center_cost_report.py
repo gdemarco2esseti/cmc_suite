@@ -11,6 +11,14 @@ class CmcCenterCostReport(models.Model):
     _auto = False
     _order = "date desc"
     _rec_name = "center_id"
+    # why: the view reads the STORED center of the line, a computed field the ORM writes at flush; a search on the
+    # report must flush it first, or a line created in the same transaction is missing (CONSOLIDA)
+    _depends = {
+        "account.analytic.line": [
+            "cmc_center_id", "company_id", "cmc_cost_element_id", "date", "amount", "cmc_excluded", "cmc_behavior",
+        ],
+        "account.analytic.account": ["cmc_parent_id"],
+    }
 
     company_id = fields.Many2one("res.company", readonly=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
@@ -23,28 +31,20 @@ class CmcCenterCostReport(models.Model):
     cost = fields.Monetary(readonly=True, aggregator="sum")
 
     def _query(self):
-        # one aggregated branch per ROOT plan column: the center sits in the column of its plan
-        plans = self.env["account.analytic.plan"].sudo().search([("parent_id", "=", False)])
-        # why: the cost base is the ORM domain (cmc_account overrides it), the SQL only aggregates its lines
+        # why: the cost base is the ORM domain (cmc_account overrides it), the SQL only aggregates its lines;
+        # RN-003: a line is the cost of its stored center (CONSOLIDA)
         Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)
-        booked = SQL(" UNION ALL ").join(
-            SQL(
-                """SELECT l.company_id, l.center_id, l.element_id, date_trunc('month', l.date)::date AS date, -SUM(l.amount) AS cost
-                     FROM (%(lines)s) l
-                    GROUP BY 1, 2, 3, 4""",
-                lines=Line._search(
-                    Domain(Line._cmc_cost_base_domain())
-                    & Line._cmc_first_center_domain(col)
-                    & (Domain(f"{col}.cmc_center_type", "!=", False) | Domain(f"{col}.cmc_is_period", "=", True))
-                ).select(
-                    SQL.identifier("account_analytic_line", "company_id"),
-                    SQL("%s AS center_id", SQL.identifier("account_analytic_line", col)),
-                    SQL("%s AS element_id", SQL.identifier("account_analytic_line", "cmc_cost_element_id")),
-                    SQL.identifier("account_analytic_line", "date"),
-                    SQL.identifier("account_analytic_line", "amount"),
-                ),
-            )
-            for col in (plan._column_name() for plan in plans)
+        booked = SQL(
+            """SELECT l.company_id, l.center_id, l.element_id, date_trunc('month', l.date)::date AS date, -SUM(l.amount) AS cost
+                 FROM (%(lines)s) l
+                GROUP BY 1, 2, 3, 4""",
+            lines=Line._search(Domain(Line._cmc_cost_base_domain()) & Line._cmc_center_domain()).select(
+                SQL.identifier("account_analytic_line", "company_id"),
+                SQL("%s AS center_id", SQL.identifier("account_analytic_line", "cmc_center_id")),
+                SQL("%s AS element_id", SQL.identifier("account_analytic_line", "cmc_cost_element_id")),
+                SQL.identifier("account_analytic_line", "date"),
+                SQL.identifier("account_analytic_line", "amount"),
+            ),
         )
         return SQL(
             """WITH RECURSIVE booked AS (%(booked)s),

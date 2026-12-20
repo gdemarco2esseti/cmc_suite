@@ -30,7 +30,7 @@ Nota di rilascio: `docs/RELEASE_NOTES_specs-2026-12-fase1.md`.
 - **(e) popolazione:** INCERTO. Su cmc_demo: Delta Servizi −15,4%, azienda 1 −23.030, nessun trasferimento, 13
   analisi su driver diversi da «Ore dei fogli ore». Non misurata su cmc_corso.
 - **(f) fedeltà:** N/A (non si dichiara fedeltà).
-- **(g) rilascio:** commit locali su `feat/specs-2026-12-fase1`, non pushati, non su stage, non in produzione.
+- **(g) rilascio:** commit pushati su `origin/feat/specs-2026-12-fase1` (f283777), nessuna PR né merge, non su stage, non in produzione.
   Frammenti: N/A (saltati su decisione di Carlo, 20/12).
 - **(h) prima esecuzione:** INCERTO. Nessuna prova di aggiornamento su copie dei db demo o corso.
 - **(i) modello:** OK. AD-129..140, con il limite di L2 dichiarato come contratto.

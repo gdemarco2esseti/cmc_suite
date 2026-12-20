@@ -293,6 +293,30 @@ class TestAccFs0206(Wp04Case):
         self.assertAlmostEqual(machine.coefficient, 170000 / 855, places=4)  # 198,8304 €/machine h
         self.assertAlmostEqual(labour.coefficient, 66600 / 21812, places=4)  # 3,0534 €/MOD h
 
+    def test_ts005_t3_single_vs_multiple_difference_explained_by_base(self):
+        # TS-005 T3: same jobs, two methods. Prime cost and total do not move; the 10.998,02 that leaves A143 for B349
+        # is the depreciation: on MOD hours A143 bears 9.192/21.812 of it, on machine hours only 305/855
+        self._require_e2_contract()
+        single = self._run_cinquini("single")
+        multiple = self._run_cinquini(
+            "multiple", [self._pool(self.shop, self.cq_machine, 170000.00), self._pool(self.shop, self.cq_labour, 66600.00)]
+        )
+        for product in self.a143 | self.b349:
+            with self.subTest(product=product.name):
+                self.assertEqual(self._res(single, product).cost_primo, self._res(multiple, product).cost_primo)
+        total = sum(self._res(run, p).cost_industriale for run in (single, multiple) for p in self.a143 | self.b349)
+        self.assertAlmostEqual(total, 2 * 440880.40, places=2)
+        shift = self._res(single, self.a143).cost_industriale - self._res(multiple, self.a143).cost_industriale
+        self.assertAlmostEqual(shift, 10998.02, delta=0.015)
+        self.assertAlmostEqual(
+            self._res(multiple, self.b349).cost_industriale - self._res(single, self.b349).cost_industriale, shift, places=2
+        )
+        # the explanation: only the depreciation moves; the other indirect cost stays on MOD hours in both methods
+        depreciation_shift = 170000.00 * (9192 / 21812 - 305 / 855)
+        self.assertAlmostEqual(shift, depreciation_shift, delta=0.015)
+        labour = self._res(multiple, self.a143).quota_ids.filtered(lambda q: q.driver_id == self.cq_labour)
+        self.assertAlmostEqual(labour.amount, 66600.00 * 9192 / 21812, delta=0.01)
+
     def test_fs0206_single_base_ignores_split(self):
         # AD-132: in single base only the plant-wide driver counts; a split left on the run changes nothing
         self._require_e2_contract()

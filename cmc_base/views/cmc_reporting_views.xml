@@ -55,6 +55,8 @@
                 <field name="element_id"/>
                 <field name="amount" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_cost_lines" type="object" string="Cost lines" icon="fa-list"
+                        title="Open the cost lines of this cell"/>
             </list>
         </field>
     </record>
@@ -93,6 +95,23 @@
               sequence="10"/>
 
     <!-- ===== TS-009: consuntivo dashboards (Community pivot/graph) ===== -->
+    <record id="view_cmc_closing_line_list" model="ir.ui.view">
+        <field name="name">cmc.closing.line.list</field>
+        <field name="model">cmc.closing.line</field>
+        <field name="arch" type="xml">
+            <list string="Cost per Center" create="false" edit="false" delete="false">
+                <field name="run_id" optional="hide"/>
+                <field name="center_id"/>
+                <field name="center_type"/>
+                <field name="cost_initial" sum="Initial"/>
+                <field name="cost_received" sum="Received"/>
+                <field name="cost_distributed" sum="Distributed"/>
+                <field name="cost_residual" sum="Residual"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
     <record id="view_cmc_closing_line_pivot" model="ir.ui.view">
         <field name="name">cmc.closing.line.pivot</field>
         <field name="model">cmc.closing.line</field>

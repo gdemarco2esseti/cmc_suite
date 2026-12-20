@@ -50,6 +50,7 @@
         <field name="arch" type="xml">
             <search string="Cost Entries">
                 <field name="name" string="Description"/>
+                <field name="cmc_center_id"/>
                 <field name="account_id"/>
                 <field name="cmc_cost_element_id"/>
                 <field name="date"/>

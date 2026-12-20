@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Collection
 
 from odoo import api, fields, models
 from odoo.fields import Domain
@@ -245,12 +246,23 @@ class AccountAnalyticLine(models.Model):
 
     def _search_cmc_center_id(self, operator, value):
         """The field is the first column of the Cost Entry screen: without a
-        search implementation it cannot be filtered, grouped or sorted."""
+        search implementation it cannot be filtered, grouped or sorted.
+
+        RN-003: a line is found under the center it shows, its first center in plan order. A column matches
+        only when it holds a center and no column before it does, so neither the second center of a line nor a
+        job named like the center (an account that is not a center) brings the line in."""
         if operator in Domain.NEGATIVE_OPERATORS:
             return NotImplemented
-        return Domain.OR(
-            [[(fname, operator, value)] for fname in self._get_plan_fnames()]
+        domain = Domain.OR(
+            Domain(fname, operator, value) & self._cmc_center_in_domain(fname) & self._cmc_first_center_domain(fname)
+            for fname in self._get_plan_fnames()
         )
+        # "no center" is not a column value: it is the line with no center in any column
+        # why Collection: the ORM turns "=" into "in" with an OrderedSet, which is not a set
+        values = value if isinstance(value, Collection) and not isinstance(value, str) else [value]
+        if operator in ("=", "in") and False in values:
+            domain |= self._cmc_center_domain(outside=True)
+        return domain
 
     def _inverse_cmc_center_id(self):
         for line in self:

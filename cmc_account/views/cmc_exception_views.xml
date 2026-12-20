@@ -10,6 +10,7 @@
         <field name="arch" type="xml">
             <list string="Unclassified Cost Lines" editable="bottom" create="false" delete="false">
                 <field name="date" readonly="1"/>
+                <field name="cmc_competence_date" readonly="1" optional="hide"/>
                 <field name="name" readonly="1"/>
                 <field name="cmc_center_id" readonly="1"/>
                 <field name="general_account_id" readonly="1" optional="show"/>

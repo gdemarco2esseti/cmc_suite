@@ -82,7 +82,7 @@ class TestSecurityCompany(ProfitCase):
         for model in ("cmc.profit.run", "cmc.profit.price.element", "cmc.transfer.charge", *RESULT_MODELS):
             with self.subTest(model=model):
                 rules = self.env["ir.rule"].search([("model_id.model", "=", model), ("global", "=", True)])
-                self.assertTrue(rules.filtered(lambda r: "parent_of" in (r.domain_force or "")))
+                self.assertTrue(rules.filtered(lambda r: "company_ids" in (r.domain_force or "")))
                 xmlids = self.env["ir.model.data"].search([("model", "=", "ir.rule"), ("res_id", "in", rules.ids)])
                 self.assertTrue(xmlids)
                 self.assertFalse(any(xmlids.mapped("noupdate")))

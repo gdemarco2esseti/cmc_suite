@@ -1,6 +1,6 @@
 {
     "name": "CMC - Full Costing",
-    "version": "19.0.1.5.1",
+    "version": "19.0.1.5.2",
     "category": "Accounting/Accounting",
     "summary": "Full product cost (single/multiple base, 4 cost configurations, figurative)",
     "author": "Giulia De Marco",

@@ -304,6 +304,8 @@ msgid "Delta Profit"
 msgstr "Delta utile"
 
 #. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_cockpit__display_name
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_bin__display_name
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__display_name
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison_line__display_name
@@ -394,6 +396,8 @@ msgid "Histogram"
 msgstr "Istogramma"
 
 #. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_cockpit__id
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_bin__id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison_line__id
@@ -972,3 +976,82 @@ msgstr "Consolidamenti di versioni"
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_input_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Procedura guidata"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_comparison__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_consolidation__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_run_mixin__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_simulation__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_scenario
+#: model:ir.model,name:cmc_scenario.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_comparison__cmc_input_delta
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_consolidation__cmc_input_delta
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_run_mixin__cmc_input_delta
+#: model:ir.model.fields,help:cmc_scenario.field_cmc_scenario_simulation__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_scenario
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_simulation__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_scenario
+#: model:ir.model,name:cmc_scenario.model_cmc_plan_version
+msgid "Plan Version"
+msgstr "Versione di piano"

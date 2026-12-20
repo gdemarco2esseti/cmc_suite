@@ -743,6 +743,7 @@ msgid "Cost Level"
 msgstr "Livello di costo"
 
 #. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_cost_object
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__cost_object_id
 msgid "Cost Object"
@@ -1018,6 +1019,7 @@ msgid "Direct trace to object"
 msgstr "Tracciamento diretto sull'oggetto"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__display_name
@@ -1034,6 +1036,11 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cockpit__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_rate_holder_mixin__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1231,6 +1238,7 @@ msgid "Hierarchy level this driver measures."
 msgstr "Livello gerarchico misurato da questo driver."
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__id
@@ -1247,6 +1255,11 @@ msgstr "Livello gerarchico misurato da questo driver."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cockpit__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_rate_holder_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -2495,3 +2508,78 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_rate_holder_mixin
+msgid "CMC rate holder"
+msgstr "Titolare di tariffa CMC"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_cost_driver
+msgid "Cost Driver (allocation base)"
+msgstr "Driver di costo (base di riparto)"
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__object_type
+msgid "Object Type"
+msgstr "Tipo di oggetto"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

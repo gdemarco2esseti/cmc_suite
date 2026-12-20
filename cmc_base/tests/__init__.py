@@ -54,3 +54,7 @@ from . import test_acc_fs0207_fv
 from . import test_ts009_coherence
 from . import test_rn003_multi_center
 from . import test_ts008_drilldown
+from . import test_f2_01_periods
+from . import test_f2_01_versions
+from . import test_f2_01_confirm_snapshot
+from . import test_f2_01_multicompany

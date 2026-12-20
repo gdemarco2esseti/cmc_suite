@@ -145,11 +145,7 @@ class CmcCostAnalysisLine(models.Model):
         # why sudo: only the count and the sum of the cell's lines leave this method, never the lines; the cell
         # itself was read for the whole company (_cmc_cost_groups), so this is the figure to compare it with
         [(amount, count)] = Line.sudo()._read_group(domain, aggregates=["amount:sum", "__count"])
-        # why sudo: the matrix rule reads parent companies (parent_of), the company rule only the active ones, so
-        # with a branch active the parent record is not readable; only its name and currency are read, and the
-        # name is already on the closing the user is looking at
-        company = self.run_id.company_id.sudo()
-        currency = company.currency_id
+        currency = self.run_id.company_id.currency_id
         notes = []
         now = -(amount or 0.0)
         if currency.compare_amounts(now, self.amount):
@@ -157,11 +153,9 @@ class CmcCostAnalysisLine(models.Model):
                 "The lines sum %(now)s today, the closing computed %(cell)s",
                 now=format_amount(self.env, now, currency), cell=format_amount(self.env, self.amount, currency),
             ))
+        # the closing is company data (RF-BAS-031): whoever reads the cell has its company active, so lines it
+        # cannot see are hidden by its profile, never by the company
         hidden = count - Line.search_count(domain)
-        if hidden and company.id not in self.env.companies.ids and company.id in self.env.user.company_ids.ids:
-            # the matrix rule reads parent companies, the analytic line rule does not (ronin round 2 RN-002); the
-            # advice only to who can follow it: the company must be among the allowed ones (ronin round 3 RN-001)
-            notes.append(self.env._("%(count)s lines of %(company)s: activate that company", count=hidden, company=company.name))
-        elif hidden:
+        if hidden:
             notes.append(self.env._("%(count)s lines not visible to your profile", count=hidden))
         return notes

@@ -1,6 +1,6 @@
 {
     "name": "CMC - Financial Statement Analysis",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "category": "Accounting/Accounting",
     "summary": "Balance sheet / P&L reclassification, ratios, cash-flow statements (analisi di bilancio)",
     "author": "Giulia De Marco",

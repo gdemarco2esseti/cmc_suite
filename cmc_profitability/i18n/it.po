@@ -1795,3 +1795,56 @@ msgstr "da Redditività"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__growth
 msgid "g %"
 msgstr "g %"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_transfer_charge__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__cmc_input_delta
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_transfer_charge__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

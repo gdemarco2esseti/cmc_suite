@@ -1,6 +1,6 @@
 {
     "name": "CMC - Accounting Bridge",
-    "version": "19.0.1.6.1",
+    "version": "19.0.1.8.0",
     "category": "Accounting/Accounting",
     "summary": "Feed accounting analytic lines into cost management with auto-classification",
     "author": "Giulia De Marco",
@@ -16,6 +16,7 @@
         "views/cmc_cost_entry_views.xml",
         "data/cmc_unclassified_data.xml",
         "views/cmc_coge_reconciliation_views.xml",
+        "views/res_config_settings_views.xml",
     ],
     "installable": True,
     "application": False,

@@ -1,7 +1,7 @@
 {
     "name": "CMC - Joint Costs",
     "summary": "Allocate joint production cost to joint products and by-products",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.2.1",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
     "author": "Giulia De Marco",

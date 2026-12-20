@@ -63,6 +63,7 @@ msgstr ""
 "analitico radice."
 
 #. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_account_move__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_measure_quantity__display_name
@@ -79,6 +80,7 @@ msgid "Excluded from Cost Base"
 msgstr "Escluso dalla base di costo"
 
 #. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_account_move__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_account_move_line__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_measure_quantity__id
@@ -170,3 +172,8 @@ msgstr "Ordine di smontaggio"
 #: model:ir.model,name:cmc_mrp.model_mrp_workorder
 msgid "Work Order"
 msgstr "Ordine di lavoro"
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"

@@ -345,6 +345,7 @@ msgstr ""
 "togli la spunta a Volume derivato e inserisci il volume manualmente."
 
 #. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__display_name
@@ -376,6 +377,7 @@ msgstr ""
 "assegnate: %s"
 
 #. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__id
@@ -824,3 +826,53 @@ msgstr "stima"
 #: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
 msgid "from TDABC"
 msgstr "da TDABC"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_run__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_run__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

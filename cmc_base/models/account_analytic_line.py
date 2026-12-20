@@ -15,6 +15,12 @@ _lt = LazyTranslate(__name__)
 # ``cmc_auto_classify`` could be forged by any client. An ``object()`` cannot be
 # serialised, hence only server code can put it there.
 CMC_AUTO = object()
+# same reason: set by create() once it has checked the periods of the new lines, so the engine that runs
+# right after does not look them up again
+CMC_PERIODS_CHECKED = object()
+# same reason: marks the detaching of a closed month's line from its journal item (DL-021), the only change
+# of a closed month's line that is not refused
+CMC_GL_DETACH = object()
 
 CAPACITY_DERIVED_FIELDS = (
     "fixed_cost",
@@ -80,6 +86,15 @@ class AccountAnalyticLine(models.Model):
         readonly=True,
         help="Excluded from the cost base: a system twin of a cost already "
         "counted elsewhere.",
+    )
+    cmc_competence_date = fields.Date(
+        string="Competence Date", readonly=True, copy=False,
+        help="Original date of a line that was moved to the first open month because its own month was closed.",
+    )
+    cmc_reversal_id = fields.Many2one(
+        "account.analytic.line", string="Reversal", readonly=True, copy=False, ondelete="set null",
+        help="Line of the first open month that reverses this one, after accounting deleted or changed the journal item "
+        "of a closed month.",
     )
     cmc_relevance_min = fields.Float(string="Relevant Range Min")
     cmc_relevance_max = fields.Float(string="Relevant Range Max")
@@ -397,6 +412,45 @@ class AccountAnalyticLine(models.Model):
         if any(guarded & vals.keys() for vals in vals_list) or self.filtered("cmc_is_relocation"):
             raise UserError(self.env._("Lines posted by a run change only by computing or resetting it."))
 
+    @api.model
+    def _cmc_period_guarded_fields(self):
+        # what a closed month freezes: the figures, their classification and where they sit (DL-007). The
+        # markers of manual/bridge classification only change together with the classification itself
+        stored_cmc = {
+            fname for fname, field in self._fields.items()
+            if fname.startswith("cmc_") and field.store
+            and fname not in ("cmc_competence_date", "cmc_classified_manually", "cmc_bridge_source")
+        }
+        return {"amount", "unit_amount", "date", "general_account_id", "product_id", "partner_id", *self._get_plan_fnames(), *stored_cmc}
+
+    def _cmc_period_keys(self, day=None):
+        return [(line.company_id.id, False, day or line.date) for line in self]
+
+    def _cmc_open_lines(self):
+        """The lines whose month is open in the Actual: ONE query for the whole set."""
+        if self.env.context.get("cmc_periods_checked") is CMC_PERIODS_CHECKED:
+            return self
+        closed = self.env["cmc.control.period"]._cmc_closed_keys(self._cmc_period_keys())
+        return self.filtered(lambda line: (line.company_id.id, False, line.date.replace(day=1)) not in closed)
+
+    def _cmc_shift_late_lines(self):
+        """A line of a closed month with a journal item moves to the first open month, its original date kept
+        as competence (DL-008); without a journal item it is refused (DL-007)."""
+        Period = self.env["cmc.control.period"]
+        closed = Period._cmc_closed_keys(self._cmc_period_keys())
+        if not closed:
+            return
+        late = self.filtered(lambda line: (line.company_id.id, False, line.date.replace(day=1)) in closed)
+        manual = late.filtered(lambda line: not line.move_line_id)
+        if manual:
+            Period._cmc_check_open_many(manual._cmc_period_keys())
+        for line in late:
+            # why super(): the move is part of the creation, no period check and no capacity resync of its own
+            super(AccountAnalyticLine, line).write({
+                "cmc_competence_date": line.date,
+                "date": Period._cmc_first_open_date(line.company_id, line.date),
+            })
+
     def _cmc_check_manual_entry(self):
         # why after super(): the center is resolved from whichever plan column the line ends up with;
         # the UserError rolls the whole create/write back, so nothing half-recorded survives
@@ -414,6 +468,7 @@ class AccountAnalyticLine(models.Model):
         # inner writes must not check; the whole create is checked once below
         manual = self.env.context.get("cmc_manual_entry")
         lines = super(AccountAnalyticLine, self.with_context(cmc_manual_entry=False)).create(vals_list).with_env(self.env)
+        lines._cmc_shift_late_lines()
         if manual:
             lines._cmc_check_manual_entry()
         lines._cmc_touch_capacity(lines._cmc_capacity_rows())
@@ -422,6 +477,7 @@ class AccountAnalyticLine(models.Model):
     def write(self, vals):
         self._cmc_check_relocation_lock([vals])
         self._cmc_check_one_amount(vals)
+        self._cmc_check_period_write(vals)
         if "cmc_excluded" in vals and not self.env.su:
             raise AccessError(self.env._("The cost base exclusion is set by the system only."))
         # a twin cannot be forced back into the cost base by hand; only system
@@ -458,9 +514,63 @@ class AccountAnalyticLine(models.Model):
         self._cmc_touch_capacity(rows_before | self._cmc_capacity_rows())
         return res
 
+    def _cmc_check_period_write(self, vals):
+        # the classification engine writes only the lines it found open
+        if (
+            self.env.context.get("cmc_auto_classify") is CMC_AUTO
+            or self.env.context.get("cmc_gl_detach") is CMC_GL_DETACH
+            or not (vals.keys() & self._cmc_period_guarded_fields())
+        ):
+            return
+        # the lines where they are and, when the date changes, where they would go
+        keys = self._cmc_period_keys()
+        if vals.get("date"):
+            keys += self._cmc_period_keys(fields.Date.to_date(vals["date"]))
+        self.env["cmc.control.period"]._cmc_check_open_many(keys)
+
+    def _cmc_reversal_vals(self, first_open):
+        """Values of the reversal line, born in the first open month of the line's company and month."""
+        self.ensure_one()
+        vals = self.copy_data({
+            "move_line_id": False, "amount": -self.amount, "unit_amount": -self.unit_amount,
+            "date": first_open, "cmc_competence_date": self.cmc_competence_date or self.date,  # RN-005
+        })[0]
+        # computed stored fields are not copied
+        return {**vals, "general_account_id": self.general_account_id.id, "partner_id": self.partner_id.id}
+
+    def _cmc_reverse_closed_lines(self):
+        """DL-021: accounting deletes the lines of a closed month with a journal item: they stay, detached,
+        and a reversal is born in the first open month. Returns the lines that are really deleted."""
+        Period = self.env["cmc.control.period"]
+        closed = Period._cmc_closed_keys(self._cmc_period_keys())
+        late = self.filtered(lambda line: line.move_line_id and (line.company_id.id, False, line.date.replace(day=1)) in closed)
+        if not late:
+            return self
+        first_open = {}
+        vals_list = []
+        to_reverse = late.filtered(lambda line: not line.cmc_excluded)
+        for line in to_reverse:
+            key = (line.company_id, line.date.replace(day=1))
+            if key not in first_open:
+                first_open[key] = Period._cmc_first_open_date(*key)
+            vals_list.append(line._cmc_reversal_vals(first_open[key]))
+        # why AUTO: the reversal repeats the classification of the original, it is not a manual one
+        reversals = self.with_context(cmc_auto_classify=CMC_AUTO).create(vals_list)
+        # why sudo: the accountant who resets a bill is not the owner of the line (timesheet write checks refuse a
+        # foreign line); the sentinel limits the write to the detaching and the link to the reversal
+        detach = late.sudo().with_context(cmc_gl_detach=CMC_GL_DETACH, skip_analytic_sync=True)
+        # why the account is written: its compute follows the journal item and would empty it
+        for account, group in detach.grouped("general_account_id").items():
+            group.write({"move_line_id": False, "general_account_id": account.id})
+        for line, reversal in zip(to_reverse, reversals, strict=True):
+            line.sudo().with_context(cmc_gl_detach=CMC_GL_DETACH).write({"cmc_reversal_id": reversal.id})
+        return self - late
+
     def unlink(self):
         self._cmc_check_relocation_lock()
-        rows = self._cmc_capacity_rows()
-        res = super().unlink()
-        self._cmc_touch_capacity(rows)
+        rest = self._cmc_reverse_closed_lines()
+        self.env["cmc.control.period"]._cmc_check_open_many(rest._cmc_period_keys())
+        rows = rest._cmc_capacity_rows()
+        res = super(AccountAnalyticLine, rest).unlink()
+        rest._cmc_touch_capacity(rows)
         return res

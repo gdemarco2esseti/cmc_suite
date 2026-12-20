@@ -1,12 +1,18 @@
+from collections import defaultdict
+
 from odoo import api, fields, models
-from odoo.exceptions import UserError
-from odoo.tools import SQL
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import SQL, float_is_zero, float_round, format_date
+
+from .cmc_utils import month_start
 
 # why: the state of a run moves only through action_compute and
 # action_reset_to_draft. An object() cannot travel over RPC (the context is
 # JSON there), so neither a client nor a sudo() caller can fake a run as
 # computed, or reopen it while its results stay on screen.
 CMC_RUN_STATE = object()
+# written by the confirm / unconfirm / reset actions only
+CMC_CONFIRM_FIELDS = ("cmc_confirmed", "cmc_confirmed_by_id", "cmc_confirmed_on")
 
 
 class CmcRunMixin(models.AbstractModel):
@@ -29,9 +35,11 @@ class CmcRunMixin(models.AbstractModel):
     _cmc_editable_when_done = ("name",)
     # stored header outputs: written by Compute only (a user write is refused in any
     # state), cleared by Reset
-    _cmc_output_fields = ()
+    _cmc_output_fields = CMC_CONFIRM_FIELDS
     # a plan version keeps its rates (they are inputs) when reset
     _cmc_rates_are_inputs = False
+    # one row in the run register per computed run (a plan version is approved, not registered)
+    _cmc_has_register = True
 
     state = fields.Selection(
         selection=[("draft", "Draft"), ("done", "Computed")],
@@ -40,11 +48,81 @@ class CmcRunMixin(models.AbstractModel):
         readonly=True,
         copy=False,
     )
+    cmc_confirmed = fields.Boolean(string="Confirmed", readonly=True, copy=False)
+    cmc_confirmed_by_id = fields.Many2one("res.users", string="Confirmed by", readonly=True, copy=False)
+    cmc_confirmed_on = fields.Datetime(string="Confirmed on", readonly=True, copy=False)
+    cmc_input_delta = fields.Float(
+        string="Input Change", compute="_compute_cmc_input_delta",
+        help="Cost the run would read now minus the cost it read when computed.",
+    )
+    cmc_upstream_changed = fields.Boolean(string="Origins Changed", compute="_compute_cmc_upstream_changed")
+    cmc_measures_changed = fields.Boolean(
+        string="Measures Changed", compute="_compute_cmc_measures_changed",
+        help="A measure of the span changed, was added or was deleted since the run was computed.",
+    )
+
+    # ---- compute --------------------------------------------------------
+
+    @api.depends("state")
+    def _compute_cmc_input_delta(self):
+        self.cmc_input_delta = 0.0
+        runs = self.filtered(lambda run: run.id and run.state == "done" and run._cmc_has_register)
+        if not runs:
+            return
+        # why sudo: the register is engine data; the figure is read-only and company-scoped
+        totals = {
+            row.res_id: row.snapshot_total
+            for row in self.env["cmc.run.register"].sudo().search_fetch(
+                [("res_model", "=", self._name), ("res_id", "in", runs.ids)], ["res_id", "snapshot_total"]
+            )
+        }
+        for run in runs.filtered(lambda run: run.id in totals):
+            current = sum(row["amount"] for row in run._cmc_snapshot_inputs())
+            run.cmc_input_delta = float_round(current - totals[run.id], precision_digits=2)
+
+    @api.depends("state")
+    def _compute_cmc_measures_changed(self):
+        self.cmc_measures_changed = False
+        runs = self.filtered(lambda run: run.id and run.state == "done" and run._cmc_has_register)
+        if not runs:
+            return
+        # why sudo: the snapshot is engine data, the flag is read-only and company-scoped
+        rows = self.env["cmc.run.snapshot"].sudo().search_fetch(
+            [("register_id.res_model", "=", self._name), ("register_id.res_id", "in", runs.ids), ("driver_id", "!=", False)],
+            ["register_id", "driver_id", "center_id", "quantity"],
+        )
+        taken = defaultdict(dict)
+        for row in rows:
+            taken[row.register_id.res_id][(row.driver_id.id, row.center_id.id)] = row.quantity
+        now = runs._cmc_measure_groups()
+        for run in runs:
+            before, after = taken[run.id], now[run.id]
+            run.cmc_measures_changed = any(
+                not float_is_zero(before.get(key, 0.0) - after.get(key, 0.0), precision_digits=6) for key in before.keys() | after.keys()
+            )
+
+    @api.depends("state")
+    def _compute_cmc_upstream_changed(self):
+        self.cmc_upstream_changed = False
+        runs = self.filtered("id")
+        # why sudo: the dependency must be seen whole whatever the user's rules
+        usages = self.env["cmc.run.usage"].sudo().search_fetch(
+            [("consumer_model", "=", self._name), ("consumer_id", "in", runs.ids)], ["consumer_id", "origin_model", "origin_id"]
+        )
+        changed = set()
+        for model in set(usages.mapped("origin_model")):
+            origins = self.env[model].sudo().browse(usages.filtered(lambda u: u.origin_model == model).mapped("origin_id")).exists()
+            changed |= {(model, origin.id) for origin in origins if origin.cmc_input_delta}
+        for usage in usages:
+            if (usage.origin_model, usage.origin_id) in changed:
+                runs.browse(usage.consumer_id).cmc_upstream_changed = True
 
     # ---- CRUD -----------------------------------------------------------
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self._cmc_state_unlocked() and any(set(CMC_CONFIRM_FIELDS) & vals.keys() for vals in vals_list):
+            raise UserError(self.env._("A run is confirmed with Confirm only."))
         runs = super().create(vals_list)
         # checked on the records: a default_state in the context fills vals
         # only inside super().create()
@@ -77,6 +155,7 @@ class CmcRunMixin(models.AbstractModel):
             )
         self._cmc_check_no_dependents()
         self._cmc_release_published(rates=True)
+        self._cmc_register_unlink()
         return super().unlink()
 
     # ---- actions --------------------------------------------------------
@@ -94,6 +173,7 @@ class CmcRunMixin(models.AbstractModel):
                     runs=", ".join(computed.mapped("display_name")),
                 )
             )
+        self._cmc_check_period_open(recompute=True)
         for run in self:
             # the sentinel opens the result rows to the engine only
             engine = run.with_context(cmc_run_state=CMC_RUN_STATE)
@@ -103,11 +183,16 @@ class CmcRunMixin(models.AbstractModel):
                 engine.sudo()[fname].unlink()
             engine._cmc_compute()
             run._cmc_set_state("done")
+        self._cmc_register_sync(computed=True)
+        self._cmc_take_snapshot()
         return True
 
     def action_reset_to_draft(self):
         self.check_access("write")
+        if self.filtered("cmc_confirmed"):
+            self._cmc_check_manager()
         self._cmc_lock_rows()
+        self._cmc_check_period_open()
         self._cmc_check_no_dependents()
         self._cmc_release_published(rates=not self._cmc_rates_are_inputs)
         unlocked = self.with_context(cmc_run_state=CMC_RUN_STATE)
@@ -117,7 +202,48 @@ class CmcRunMixin(models.AbstractModel):
             # user's record rules show, is part of the reset the user was just
             # allowed to perform on the run itself
             unlocked.sudo().mapped(fname).unlink()
-        unlocked.write({**self._cmc_reset_values(), "state": "draft"})
+        unlocked.write({**self._cmc_reset_values(), **dict.fromkeys(CMC_CONFIRM_FIELDS, False), "state": "draft"})
+        self._cmc_register_reset()
+        return True
+
+    def action_cmc_confirm(self):
+        """Confirm computed runs, origins first (RF-BAS-027)."""
+        self._cmc_check_manager()
+        self._cmc_lock_rows()
+        if not self._cmc_has_register:
+            raise UserError(self.env._("%s is approved, not confirmed.", ", ".join(self.mapped("display_name"))))
+        draft = self.filtered(lambda run: run.state != "done")
+        if draft:
+            raise UserError(self.env._("Compute %(runs)s before confirming it.", runs=", ".join(draft.mapped("display_name"))))
+        pending = [origin.display_name for origin in self._cmc_origins() if not origin._cmc_is_confirmed()]
+        if pending:
+            raise UserError(self.env._("Confirm %(origins)s first: this run depends on it.", origins=", ".join(pending)))
+        self.filtered(lambda run: not run.cmc_confirmed).with_context(cmc_run_state=CMC_RUN_STATE).write({
+            "cmc_confirmed": True, "cmc_confirmed_by_id": self.env.uid, "cmc_confirmed_on": fields.Datetime.now(),
+        })
+        self._cmc_register_sync()
+        return True
+
+    def action_cmc_unconfirm(self):
+        self._cmc_check_manager()
+        self._cmc_lock_rows()
+        confirmed = self.filtered("cmc_confirmed")
+        confirmed._cmc_check_period_open()
+        # why sudo: the dependency must be seen whole whatever the user's rules
+        usages = self.env["cmc.run.usage"].sudo().search(
+            [("origin_model", "=", self._name), ("origin_id", "in", confirmed.ids)]
+        )
+        for model in set(usages.mapped("consumer_model")):
+            consumers = self.env[model].sudo().browse(
+                usages.filtered(lambda u: u.consumer_model == model).mapped("consumer_id")
+            ).exists().filtered("cmc_confirmed")
+            if consumers:
+                raise UserError(self.env._(
+                    "%(run)s is used by %(consumers)s, which is confirmed: unconfirm that first.",
+                    run=", ".join(confirmed.mapped("display_name")), consumers=", ".join(consumers.mapped("display_name")),
+                ))
+        confirmed.with_context(cmc_run_state=CMC_RUN_STATE).write(dict.fromkeys(CMC_CONFIRM_FIELDS, False))
+        confirmed._cmc_register_sync()
         return True
 
     # ---- hooks ----------------------------------------------------------
@@ -208,6 +334,174 @@ class CmcRunMixin(models.AbstractModel):
             ).unlink()
 
     # ---- helpers --------------------------------------------------------
+
+    def _cmc_check_manager(self):
+        if not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager"):
+            raise AccessError(self.env._("Only a Controlling Manager confirms or reopens a computed run."))
+
+    def _cmc_is_confirmed(self):
+        return self.cmc_confirmed
+
+    def _cmc_origins(self):
+        """The origins (runs, plan versions) these runs registered as read: a list of one-record sets."""
+        # why sudo: the dependency must be seen whole whatever the user's rules
+        usages = self.env["cmc.run.usage"].sudo().search_fetch(
+            [("consumer_model", "=", self._name), ("consumer_id", "in", self.ids)], ["origin_model", "origin_id"]
+        )
+        origins = []
+        for model in set(usages.mapped("origin_model")):
+            ids = usages.filtered(lambda u: u.origin_model == model).mapped("origin_id")
+            origins += list(self.env[model].sudo().browse(ids).exists())
+        return origins
+
+    # ---- periods, snapshot, register (RF-BAS-026/028/029) -----------------
+
+    def _cmc_period_span(self):
+        """(date_from, date_to) a run covers, or None when it has no period of its own."""
+        self.ensure_one()
+        fnames = ("date_from", "date_to") if "date_from" in self._fields else ("date", "date")
+        values = [self[fname] for fname in fnames if fname in self._fields and self._fields[fname].type == "date"]
+        return tuple(values) if len(values) == 2 and all(values) else None
+
+    def _cmc_run_version(self):
+        field = self._fields.get("version_id")
+        return self.version_id if field and field.comodel_name == "cmc.plan.version" else self.env["cmc.plan.version"]
+
+    def _cmc_check_period_open(self, recompute=False):
+        """UserError when the span of a run touches a closed month of its version (the Actual when it has none)."""
+        Period = self.env["cmc.control.period"]
+        for run in self:
+            span = run._cmc_period_span()
+            company = run.company_id if "company_id" in run._fields else False
+            if span and company:
+                closed = Period._cmc_closed_months(company, *span, version=run._cmc_run_version())
+                if closed:
+                    Period._cmc_check_open_many([(company.id, closed[0].version_id.id, closed[0].date)], recompute=recompute)
+
+    def _cmc_snapshot_inputs(self):
+        """[{"center_id", "element_id", "amount"}]: what the run reads, as it stands now. Models whose input is not
+        the cost base of their span override it."""
+        self.ensure_one()
+        span = self._cmc_period_span()
+        company = self.company_id if "company_id" in self._fields else False
+        if not (span and company):
+            return []
+        # why sudo: a certified figure must not depend on who presses Compute
+        centers = self.env["account.analytic.account"].sudo().search(
+            [("cmc_center_type", "!=", False), ("company_id", "in", [False, company.id])]
+        )
+        costs = centers._cmc_cost_groups(*span, by_element=True, company=company)
+        return [{"center_id": center, "element_id": element, "amount": amount} for (center, element), amount in costs.items()]
+
+    def _cmc_measure_groups(self):
+        """{run id: {(driver id, center id): quantity}}: the measures of the run's version in its span, as they stand
+        now. ONE read per distinct (company, version, span), not per run."""
+        by_scope = defaultdict(list)
+        result = {run.id: {} for run in self}
+        for run in self:
+            span = run._cmc_period_span()
+            company = run.company_id if "company_id" in run._fields else False
+            if span and company:
+                by_scope[(company.id, run._cmc_run_version().id, span)].append(run.id)
+        for (company, version, span), ids in by_scope.items():
+            # why sudo: a certified figure must not depend on who presses Compute
+            rows = self.env["cmc.measure.quantity"].sudo()._read_group(
+                [("company_id", "=", company), ("version_id", "=", version or False),
+                 ("date", ">=", month_start(span[0])), ("date", "<=", span[1])],
+                ["driver_id", "center_id"], ["quantity:sum"],
+            )
+            quantities = {(driver.id, center.id): quantity for driver, center, quantity in rows}
+            for run_id in ids:
+                result[run_id] = quantities
+        return result
+
+    def _cmc_declared_assumptions(self):
+        """Method, period, version, origins and capacity basis: derived from the run, never asked (DL-012)."""
+        self.ensure_one()
+        span = self._cmc_period_span()
+        parts = [
+            self.env._("Method: %s", self._description),
+            self.env._("Period: %s", "%s - %s" % tuple(format_date(self.env, day) for day in span) if span else "-"),
+            self.env._("Version: %s", self._cmc_run_version().display_name or self.env._("Actual")),
+        ]
+        origins = ", ".join(origin.display_name for origin in self._cmc_origins())
+        if origins:
+            parts.append(self.env._("Upstream: %s", origins))
+        if "capacity_basis" in self._fields and self.capacity_basis:
+            label = dict(self._fields["capacity_basis"]._description_selection(self.env))[self.capacity_basis]
+            parts.append(self.env._("Capacity basis: %s", label))
+        return "; ".join(parts)
+
+    def _cmc_registers(self):
+        return self.env["cmc.run.register"].with_context(cmc_run_state=CMC_RUN_STATE).sudo().search(
+            [("res_model", "=", self._name), ("res_id", "in", self.ids)]
+        )
+
+    def _cmc_register_sync(self, computed=False):
+        """Create (at the first Compute) or refresh the register rows of these runs."""
+        runs = self.filtered(lambda run: run._cmc_has_register)
+        Register = self.env["cmc.run.register"].with_context(cmc_run_state=CMC_RUN_STATE).sudo()
+        rows = {row.res_id: row for row in runs._cmc_registers()}
+        for run in runs:
+            span = run._cmc_period_span()
+            vals = {
+                "run_display_name": run.display_name,
+                "method": run._description,
+                "company_id": run.company_id.id if "company_id" in run._fields else False,
+                "version_id": run._cmc_run_version().id,
+                "date_from": span[0] if span else False,
+                "date_to": span[1] if span else False,
+                "state": "confirmed" if run.cmc_confirmed else run.state,
+                "confirmed_by_id": run.cmc_confirmed_by_id.id,
+                "confirmed_on": run.cmc_confirmed_on,
+            }
+            if computed:
+                vals.update(computed_by_id=self.env.uid, computed_on=fields.Datetime.now(), assumptions=run._cmc_declared_assumptions())
+            if not run.cmc_confirmed:
+                vals["reopen_note"] = False
+            row = rows.get(run.id)
+            if row:
+                row.write(vals)
+            elif computed:
+                month = span[0] if span else fields.Date.context_today(run)
+                # why tz and company in context: the sequence reads env.tz and env.company, and without them in the
+                # context each costs user/partner queries cached per env, so the cost depends on what ran before;
+                # the prefix uses the sequence date, never "now" (tz irrelevant), and the run's company is the right
+                # one for the numbering anyway (a run of company B is numbered by B's sequence, if it has one)
+                sequence = Register.env["ir.sequence"].with_context(tz="UTC").with_company(run.company_id)
+                Register.create({
+                    **vals, "res_model": run._name, "res_id": run.id,
+                    "name": sequence.next_by_code("cmc.run.register", sequence_date=month),
+                })
+
+    def _cmc_take_snapshot(self):
+        runs = self.filtered(lambda run: run._cmc_has_register)
+        if not runs:
+            return
+        # why sudo: the snapshot is engine data (sentinel), the user only reads it
+        Snapshot = self.env["cmc.run.snapshot"].with_context(cmc_run_state=CMC_RUN_STATE).sudo()
+        registers = {row.res_id: row for row in runs._cmc_registers()}
+        Snapshot.search([("register_id", "in", [row.id for row in registers.values()])]).unlink()
+        vals = []
+        measures = runs._cmc_measure_groups()
+        for run in runs:
+            vals += [
+                {"register_id": registers[run.id].id, "driver_id": driver, "center_id": center or False, "quantity": quantity}
+                for (driver, center), quantity in measures[run.id].items()
+            ]
+            vals += [
+                {"register_id": registers[run.id].id, "center_id": item["center_id"], "element_id": item["element_id"] or False, "amount": item["amount"]}
+                for item in run._cmc_snapshot_inputs()
+            ]
+        Snapshot.create(vals)
+
+    def _cmc_register_reset(self):
+        rows = self._cmc_registers()
+        rows.snapshot_ids.unlink()
+        self._cmc_register_sync()
+
+    def _cmc_register_unlink(self):
+        self._cmc_registers().unlink()
 
     def _cmc_state_unlocked(self):
         return self.env.context.get("cmc_run_state") is CMC_RUN_STATE

@@ -17,6 +17,8 @@
                     <field name="cmc_relevance_min"/>
                     <field name="cmc_relevance_max"/>
                     <field name="cmc_cost_object_ref"/>
+                    <field name="cmc_competence_date" invisible="not cmc_competence_date"/>
+                    <field name="cmc_reversal_id" invisible="not cmc_reversal_id"/>
                 </group>
             </xpath>
         </field>
@@ -33,6 +35,8 @@
                 <field name="cmc_directness" optional="hide"/>
                 <field name="cmc_cost_object_id" optional="hide"/>
                 <field name="cmc_allocation_id" optional="hide"/>
+                <field name="cmc_competence_date" optional="hide"/>
+                <field name="cmc_reversal_id" optional="hide"/>
             </field>
         </field>
     </record>

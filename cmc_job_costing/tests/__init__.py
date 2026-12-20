@@ -22,3 +22,4 @@ from . import test_acc_fs0605
 from . import test_rn_l5
 from . import test_acc_fs0107_job
 from . import test_rn003_multi_center
+from . import test_f2_01_lineage

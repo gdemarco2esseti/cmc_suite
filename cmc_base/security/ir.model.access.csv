@@ -55,3 +55,9 @@ access_cmc_attribute_value_user,cmc.attribute.value.user,model_cmc_attribute_val
 access_cmc_attribute_value_manager,cmc.attribute.value.manager,model_cmc_attribute_value,cmc_base.group_cmc_manager,1,1,1,1
 access_ir_model_cmc_manager,ir.model cmc manager,base.model_ir_model,cmc_base.group_cmc_manager,1,0,0,0
 access_cmc_cost_function_evaluate_user,cmc.cost.function.evaluate.user,model_cmc_cost_function_evaluate,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_control_period_user,cmc.control.period.user,model_cmc_control_period,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_control_period_manager,cmc.control.period.manager,model_cmc_control_period,cmc_base.group_cmc_manager,1,1,1,0
+access_cmc_control_period_log_user,cmc.control.period.log.user,model_cmc_control_period_log,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_control_period_reopen_wizard_manager,cmc.control.period.reopen.wizard.manager,model_cmc_control_period_reopen_wizard,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_run_register_responsible,cmc.run.register.responsible,model_cmc_run_register,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_run_snapshot_responsible,cmc.run.snapshot.responsible,model_cmc_run_snapshot,cmc_base.group_cmc_responsible,1,0,0,0

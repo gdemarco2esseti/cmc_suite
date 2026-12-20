@@ -193,7 +193,7 @@ class CmcCockpit(models.TransientModel):
         used = {card["area"] for card in cards}
         areas = [{"key": key, "label": str(label)} for key, _seq, label in DASHBOARD_AREAS if key in used]
         cost = next((k for k in kpis if k["key"] == "base.cost"), None)
-        currency = self.env.company.currency_id
+        currency = self._cmc_dashboard_currency()
         return {
             "header": {
                 "period": {
@@ -389,8 +389,14 @@ class CmcCockpit(models.TransientModel):
         return "up_to_date" if run_date_to >= reference else "outdated"
 
     @api.model
+    def _cmc_dashboard_currency(self):
+        # why sudo: only the currency of the company the user is working in is read (it is on every figure); its
+        # record rules cost 4 queries per dashboard load, which the budget (AD-004) cannot spare
+        return self.env.company.sudo().currency_id
+
+    @api.model
     def _cmc_dashboard_money(self, amount, short=False):
-        currency = self.env.company.currency_id
+        currency = self._cmc_dashboard_currency()
         if not (short and abs(amount) >= 1e6):
             return formatLang(self.env, amount, currency_obj=currency)
         number = "%s\u00a0Mln" % formatLang(self.env, amount / 1e6, digits=2)

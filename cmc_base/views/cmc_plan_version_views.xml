@@ -96,6 +96,36 @@
         </field>
     </record>
 
+    <record id="view_cmc_plan_version_list_revision" model="ir.ui.view">
+        <field name="name">cmc.plan.version.list.revision</field>
+        <field name="model">cmc.plan.version</field>
+        <field name="inherit_id" ref="view_cmc_plan_version_list"/>
+        <field name="arch" type="xml">
+            <field name="state" position="after">
+                <field name="revision" optional="show"/>
+                <field name="is_reference" optional="show"/>
+                <field name="status" widget="badge" optional="hide"
+                       decoration-success="status == 'approved'" decoration-muted="status == 'superseded'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_plan_version_form_revision" model="ir.ui.view">
+        <field name="name">cmc.plan.version.form.revision</field>
+        <field name="model">cmc.plan.version</field>
+        <field name="inherit_id" ref="view_cmc_plan_version_form"/>
+        <field name="arch" type="xml">
+            <widget name="web_ribbon" position="after">
+                <widget name="web_ribbon" title="Superseded" bg_color="text-bg-secondary" invisible="not superseded"/>
+            </widget>
+            <field name="parent_id" position="after">
+                <field name="revision"/>
+                <field name="is_reference"/>
+                <field name="superseded" invisible="1"/>
+            </field>
+        </field>
+    </record>
+
     <record id="action_cmc_plan_version" model="ir.actions.act_window">
         <field name="name">Plan Versions</field>
         <field name="res_model">cmc.plan.version</field>

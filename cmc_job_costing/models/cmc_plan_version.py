@@ -5,7 +5,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.cmc_base.models import cmc_utils
-from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 # locked once approved; kept apart from _cmc_input_fields, which other modules redefine whole
 EVM_INPUTS = ("project_id", "cmc_rate_driver_id", "management_reserve_percent", "evm_cost_basis")
@@ -13,8 +12,6 @@ EVM_INPUTS = ("project_id", "cmc_rate_driver_id", "management_reserve_percent", 
 
 class CmcPlanVersion(models.Model):
     _inherit = "cmc.plan.version"
-
-    _cmc_output_fields = ("cmc_superseded",)
 
     version_type = fields.Selection(selection_add=[("baseline", "Baseline")], ondelete={"baseline": "set default"})
     project_id = fields.Many2one("project.project", string="Job", check_company=True, index=True)
@@ -24,8 +21,9 @@ class CmcPlanVersion(models.Model):
         [("full", "Full cost"), ("direct", "Prime cost")], default="full", required=True,
         help="The actual cost of the status reports: the full job cost (with overhead) or the prime cost, as the estimate was priced.",
     )
+    # why related: one flag of truth with the lineage of cmc_base (DL-024); not stored, the domain of the status report searches it
     cmc_superseded = fields.Boolean(
-        string="Superseded", copy=False, readonly=True, help="A newer approved re-baseline replaced it: status reports no longer offer it.",
+        related="superseded", string="Superseded", help="A newer approved re-baseline replaced it: status reports no longer offer it.",
     )
     estimate_line_ids = fields.One2many("cmc.evm.estimate.line", "version_id", copy=True)
     baseline_line_ids = fields.One2many("cmc.evm.baseline.line", "version_id")
@@ -91,24 +89,7 @@ class CmcPlanVersion(models.Model):
             if not baseline.estimate_line_ids:
                 raise UserError(self.env._("%s has no estimate line: nothing to baseline.", baseline.display_name))
             baseline._cmc_evm_plan()
-        baselines = self.filtered(lambda v: v.version_type == "baseline" and v.state == "draft")
-        res = super().action_approve()
-        for baseline in baselines.filtered("parent_id"):
-            old = baseline._cmc_lineage() - baseline
-            # why the sentinel: an approved version accepts no write, the flag is the engine's
-            old.filtered(lambda v: v.version_type == "baseline" and v.state == "done").with_context(cmc_run_state=CMC_RUN_STATE).write(
-                {"cmc_superseded": True}
-            )
-        return res
-
-    def _cmc_lineage(self):
-        """This version and its ancestors, newest first."""
-        self.ensure_one()
-        chain, version = self.browse(), self
-        while version:
-            chain |= version
-            version = version.parent_id
-        return chain
+        return super().action_approve()
 
     def action_cmc_evm_plan(self):
         self._cmc_check_editable()

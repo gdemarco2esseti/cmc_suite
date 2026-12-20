@@ -134,6 +134,9 @@ ACTIONS_RESPONSIBLE = {
     "cmc_kpi.action_cmc_kpi_value",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    "cmc_base.action_cmc_run_register",
+    # DL-025: the analyst reads the control periods (read-only), next to the register
+    "cmc_base.action_cmc_control_period",
     "cmc_abb.action_cmc_abb_bottleneck",
     "cmc_abb.action_cmc_abb_capacity_state",
     "cmc_abb.action_cmc_abb_run",

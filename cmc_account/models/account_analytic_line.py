@@ -4,7 +4,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
-from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
+from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_PERIODS_CHECKED
 
 from .account_move_line import REVENUE_TYPES
 
@@ -113,6 +113,10 @@ class AccountAnalyticLine(models.Model):
             "product_id",
         } | set(self._get_plan_fnames())
 
+    def _cmc_reversal_vals(self, first_open):
+        # the reversal of a hand-classified line is hand-classified too: the rules must not rewrite it
+        return {**super()._cmc_reversal_vals(first_open), "cmc_classified_manually": self.cmc_classified_manually}
+
     def _cmc_write_batched(self, vals_by_line):
         """Issue ONE write per distinct vals set instead of one per record.
 
@@ -145,7 +149,8 @@ class AccountAnalyticLine(models.Model):
             ]
             if manual_ids:
                 self.browse(manual_ids).write({"cmc_classified_manually": True})
-        lines._cmc_auto_classify()
+        # why: the lines of a closed month were moved to an open one (or refused) by the base create
+        lines.with_context(cmc_periods_checked=CMC_PERIODS_CHECKED)._cmc_auto_classify()
         return lines
 
     def _cmc_classification_gate(self, vals):
@@ -282,6 +287,8 @@ class AccountAnalyticLine(models.Model):
         matching rule. Never touches manually classified or excluded lines;
         never creates new lines. One batched write for the whole set."""
         lines = self.filtered(lambda line: not (line.cmc_excluded or line.cmc_is_relocation))
+        # a closed month is frozen (DL-007): its lines are skipped, without error
+        lines = lines._cmc_open_lines()
         if not lines:
             return True
         Rule = self.env["cmc.classification.rule"]

@@ -253,8 +253,11 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_control_period__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -359,8 +362,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_control_period__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -408,6 +414,7 @@ msgid "Management Accounting Cost"
 msgstr "Costo di controllo di gestione"
 
 #. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_account_form_cmc
 msgid "Management Control"
 msgstr "Controllo di gestione"
@@ -641,3 +648,86 @@ msgstr "Non si è autorizzati a leggere la contabilità generale di %s."
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
 msgid "e.g. Q1 reconciliation"
 msgstr "es. Riconciliazione 1° trimestre"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_res_company__cmc_unclassified_threshold
+#: model:ir.model.fields,help:cmc_account.field_res_config_settings__cmc_unclassified_threshold
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account
+msgid ""
+"A control period cannot be closed while the cost lines without behavior of "
+"the month exceed this amount."
+msgstr ""
+"Un periodo di controllo non si chiude finché le righe di costo del mese "
+"senza comportamento superano questo importo."
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_res_company
+msgid "Companies"
+msgstr "Aziende"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_control_period
+msgid "Control Period"
+msgstr "Periodo di controllo"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_coge_reconciliation__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid "Unclassified"
+msgstr "Non classificati"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__cmc_unclassified_threshold
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__cmc_unclassified_threshold
+msgid "Unclassified Costs Tolerance"
+msgstr "Soglia dei costi non classificati"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_coge_reconciliation__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"

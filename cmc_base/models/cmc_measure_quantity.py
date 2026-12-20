@@ -43,6 +43,33 @@ class CmcMeasureQuantity(models.Model):
                     self.env._("A planned quantity must fall inside the span of its plan version.")
                 )
 
+    # ---- closed periods (DL-007): a measure belongs to the month and the version it is dated in ----
+
+    def _cmc_period_keys(self, vals=None):
+        if vals is None:
+            return [(fact.company_id.id, fact.version_id.id, fact.date) for fact in self]
+        return [(
+            (vals.get("company_id") or fact.company_id.id), (vals["version_id"] if "version_id" in vals else fact.version_id.id),
+            fields.Date.to_date(vals["date"]) if vals.get("date") else fact.date,
+        ) for fact in self]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        company = self.env.company.id
+        self.env["cmc.control.period"]._cmc_check_open_many(
+            [(vals.get("company_id") or company, vals.get("version_id"), fields.Date.to_date(vals.get("date"))) for vals in vals_list]
+        )
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.keys() & {"date", "version_id", "company_id", "quantity", "driver_id", "center_id", "cost_object_id"}:
+            self.env["cmc.control.period"]._cmc_check_open_many(self._cmc_period_keys() + self._cmc_period_keys(vals))
+        return super().write(vals)
+
+    def unlink(self):
+        self.env["cmc.control.period"]._cmc_check_open_many(self._cmc_period_keys())
+        return super().unlink()
+
     # ---- feeders --------------------------------------------------------
 
     @api.model
@@ -101,6 +128,9 @@ class CmcMeasureQuantity(models.Model):
                 if obj:
                     key = (profile.get("object_type"), obj._name)
                     objects[key] = objects.get(key, obj.browse()) | obj
+        # a closed month is frozen: the feeders leave it as it is
+        frozen = set(self.env["cmc.control.period"]._cmc_closed_months(company, start, stop - timedelta(days=1)).mapped("date"))
+        totals = {key: qty for key, qty in totals.items() if key[2] not in frozen}
         # one batch of cost objects per type, then one replace and one create
         object_ids = {}
         for (object_type, _model), records in objects.items():
@@ -115,6 +145,7 @@ class CmcMeasureQuantity(models.Model):
             ("company_id", "=", company.id),
             ("date", ">=", start),
             ("date", "<", stop),
+            ("date", "not in", list(frozen)),
         ]).unlink()
         self.create([
             {

@@ -17,6 +17,7 @@ line on Z.
 
 from datetime import date
 
+from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged
 from odoo.tools.misc import format_amount
 
@@ -116,31 +117,17 @@ class TestTs008CellDrilldown(CoherenceCase):
         self.assertIn(format_amount(user_env, 1450.0, currency), self.warning)
         self.assertIn(format_amount(user_env, 1400.0, currency), self.warning)
 
-    def test_t3_title_names_the_company_to_activate(self):
-        # ronin round 2 RN-002: the matrix of the parent is readable from a branch, its lines are not
-        branch = self.env["res.company"].create({"name": "TS8 branch", "parent_id": self.company.id})
-        self.cmc_user.company_ids |= branch
-        cell = self._cell("pre", self.z, self.el_mat)
-        _action, warning = split_warning(
-            cell.with_user(self.cmc_user).with_context(allowed_company_ids=[branch.id]).action_open_cost_lines()
-        )
-        self.assertIn("activate that company", warning)
-        self.assertIn(self.company.name, warning)
-        self.assertNotIn("profile", warning)
-
-    def test_t3_title_does_not_advise_a_company_the_user_cannot_activate(self):
-        # ronin round 3 RN-001: allowed only the branch, the user still reads the parent's matrix (parent_of)
+    def test_t3_branch_does_not_read_the_parent_matrix(self):
+        # RF-BAS-031 / DL-003 (replaces ronin TS-008 RN-002/RN-001 cases): a closing is company data, so from a
+        # branch the parent's matrix is no longer readable at all (it was, under parent_of)
         branch = self.env["res.company"].create({"name": "TS8 branch only", "parent_id": self.company.id})
         branch_user = new_test_user(
             self.env, login="cmc_ts8_branch_only", groups="base.group_user,cmc_base.group_cmc_user",
             company_id=branch.id, company_ids=[(6, 0, branch.ids)],
         )
         cell = self._cell("pre", self.z, self.el_mat)
-        _action, warning = split_warning(
+        with self.assertRaises(AccessError):
             cell.with_user(branch_user).with_context(allowed_company_ids=[branch.id]).action_open_cost_lines()
-        )
-        self.assertNotIn("activate", warning)
-        self.assertIn("not visible to your profile", warning)
 
     def test_t3_cell_keeps_unclassified_cost_and_leaves_income_out(self):
         _action, lines = self._open(self._cell("pre", self.y, self.el_misc))

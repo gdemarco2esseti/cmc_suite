@@ -423,6 +423,7 @@ msgid "Budget Element"
 msgstr "Elemento di budget"
 
 #. module: cmc_abb
+#: model:ir.model,name:cmc_abb.model_cmc_budget_line
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__budget_line_ids
 msgid "Budget Line"
 msgstr "Riga di budget"
@@ -813,6 +814,10 @@ msgstr "Percentuale di scostamento"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__display_name
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__display_name
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__display_name
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abc_resource__display_name
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_budget_line__display_name
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_cockpit__display_name
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_rate__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -905,6 +910,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__id
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abc_resource__id
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_budget_line__id
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_cockpit__id
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_rate__id
 msgid "ID"
 msgstr "ID"
 
@@ -1158,6 +1167,7 @@ msgid "Quantity"
 msgstr "Quantità"
 
 #. module: cmc_abb
+#: model:ir.model,name:cmc_abb.model_cmc_rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__rate
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__rate
@@ -1662,3 +1672,66 @@ msgstr "Scenario what-if"
 #: model:ir.actions.act_window,name:cmc_abb.action_cmc_abb_whatif
 msgid "What-if Scenarios"
 msgstr "Scenari what-if"
+
+#. module: cmc_abb
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_variance_run__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_abb
+#: model:ir.model,name:cmc_abb.model_cmc_abc_resource
+msgid "ABC Resource"
+msgstr "Risorsa ABC"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_abb
+#: model:ir.model,name:cmc_abb.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_abb
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_run__cmc_input_delta
+#: model:ir.model.fields,help:cmc_abb.field_cmc_abb_variance_run__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

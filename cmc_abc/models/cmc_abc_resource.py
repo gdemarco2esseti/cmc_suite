@@ -15,7 +15,7 @@ class CmcAbcResource(models.Model):
     code = fields.Char(required=True, index=True)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
-    center_id = fields.Many2one("account.analytic.account", string="Cost Center", required=True, check_company=True, index=True)
+    center_id = fields.Many2one("account.analytic.account", string="Cost Center", required=True, check_company=True, index=True, domain="[('cmc_is_center', '=', True)]")
     cost_element_ids = fields.Many2many(
         "cmc.cost.element", "cmc_abc_resource_element_rel", "resource_id", "element_id", string="Cost Elements",
         check_company=True, help="Empty: every cost element of the center.",
@@ -33,10 +33,8 @@ class CmcAbcResource(models.Model):
         elements = defaultdict(set)
         # why sudo: the overlap rule must see the whole ledger, not the user's share of it
         Line = self.env["account.analytic.line"].sudo()
-        for plan, accounts in centers.sudo().grouped("plan_id").items():
-            col = plan._column_name()
-            for center, element in Line._read_group(Domain([(col, "in", accounts.ids), ("cmc_excluded", "=", False)]) & Line._cmc_first_center_domain(col), [col, "cmc_cost_element_id"]):
-                elements[center.id].add(element.id)
+        for center, element in Line._read_group(Domain([("cmc_center_id", "in", centers.ids), ("cmc_excluded", "=", False)]), ["cmc_center_id", "cmc_cost_element_id"]):
+            elements[center.id].add(element.id)
         return elements
 
     @api.constrains("center_id", "cost_element_ids", "active", "company_id")

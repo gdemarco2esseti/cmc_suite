@@ -20,7 +20,7 @@ class ProjectProject(models.Model):
         for project in self:
             account = project.account_id
             # why: the core «Internal» project (leave, training) is no job, whatever its own analytic account
-            is_internal = account.cmc_center_type or account.cmc_is_period or project == project.company_id.internal_project_id
+            is_internal = account.cmc_is_center or project == project.company_id.internal_project_id
             project.cmc_timesheet_usage = "internal" if is_internal else "job"
 
     @api.constrains("cmc_timesheet_usage", "account_id")
@@ -28,7 +28,7 @@ class ProjectProject(models.Model):
         # why only account_id: a job may carry its center on another plan column (AD-140)
         for project in self.filtered(lambda p: p.cmc_timesheet_usage == "job"):
             account = project.account_id
-            if account.cmc_center_type or account.cmc_is_period:
+            if account.cmc_is_center:
                 raise ValidationError(self.env._(
                     "Project %(project)s sits on the cost center %(center)s: it is an internal activity, not a job.",
                     project=project.display_name, center=account.display_name,

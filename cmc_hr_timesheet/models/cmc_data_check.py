@@ -1,5 +1,3 @@
-from collections import defaultdict
-
 from odoo import fields, models
 
 
@@ -11,7 +9,6 @@ class CmcDataCheckWizard(models.TransientModel):
 
     def _cmc_zero_cost_hours_lines(self):
         Line = self.env["account.analytic.line"]
-        plan_fnames = Line._get_plan_fnames()
         # why sudo: the controller audits hours of every employee, whatever the timesheet rules show
         groups = Line.sudo()._read_group(
             [
@@ -19,15 +16,12 @@ class CmcDataCheckWizard(models.TransientModel):
                 ("date", ">=", self.date_from), ("date", "<=", self.date_to),
                 ("project_id", "!=", False), ("employee_id", "!=", False),
                 ("unit_amount", ">", 0), ("amount", "=", 0),
+                ("cmc_center_id", "!=", False),  # RN-003: the stored center of the line
             ],
-            plan_fnames,
+            ["cmc_center_id"],
             ["unit_amount:sum"],
         )
-        hours_by_center = defaultdict(float)
-        for *accounts, hours in groups:
-            centers = [acc for acc in accounts if acc and (acc.cmc_center_type or acc.cmc_is_period)]
-            if centers:
-                hours_by_center[centers[0]] += hours
+        hours_by_center = dict(groups)
         return [
             {
                 "check_type": "zero_cost_hours", "center_id": center.id, "value_current": hours, "warning": True,

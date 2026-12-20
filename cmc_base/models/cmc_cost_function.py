@@ -78,11 +78,10 @@ class CmcCostFunction(models.Model):
         self.ensure_one()
         if not (self.date_from and self.date_to):
             raise UserError(self.env._("Set the history span of %(name)s before estimating.", name=self.name))
-        col = self.center_id.plan_id._column_name()
         # why sudo: the estimate reads the cost base of the company whatever the caller's
         # line rules show (same scope as _cmc_cost_groups)
         costs = self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
-            Domain(col, "=", self.center_id.id) & self.env["account.analytic.line"]._cmc_first_center_domain(col)
+            Domain("cmc_center_id", "=", self.center_id.id)
             & Domain(self.env["account.analytic.line"]._cmc_cost_base_domain())
             # why: relocation postings move cost between centers, they are not behavior evidence
             & self.env["account.analytic.line"]._cmc_relocation_domain(include=False)

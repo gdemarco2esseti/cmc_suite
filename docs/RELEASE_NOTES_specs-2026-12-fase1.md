@@ -1,6 +1,6 @@
 # Release notes — specs 2026-12, phase 0+1 «Numeri giusti» (2026-12-20)
 
-Branch `feat/specs-2026-12-fase1`, commit `deabb2c` on top of `fix/cmc-anomalie-corso` @ 720d3c5. Local only: not pushed, not merged.
+Branch `feat/specs-2026-12-fase1`, commit `deabb2c` on top of `fix/cmc-anomalie-corso` @ 720d3c5. Pushed to `origin/feat/specs-2026-12-fase1`, not merged.
 
 This release fixes the calculation errors E1-E13 of the gap analysis (`docs/specifiche-2026-12/20_gap_analysis.md` §4, §7). Each fix has an acceptance test carrying the figures of the specification or the manual (`tests/test_acc_fs*.py`). The architecture decisions are in `docs/adr/2026-12-fase1-AD-129-140.md`. The plan is in `docs/plans/2026-12-17-fase1-numeri-giusti.md`.
 

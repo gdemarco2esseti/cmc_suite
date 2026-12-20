@@ -1350,3 +1350,15 @@ msgstr "on_time_delivery"
 #: code:addons/cmc_kpi/models/cmc_kpi_run.py:0
 msgid "the formula cannot be evaluated"
 msgstr "la formula non può essere valutata"
+
+#. module: cmc_kpi
+#: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard__score_cap
+msgid "KPI Score Limit"
+msgstr "Limite punteggio KPI"
+
+#. module: cmc_kpi
+#: model:ir.model.fields,help:cmc_kpi.field_cmc_kpi_scorecard__score_cap
+msgid ""
+"Upper limit of the score of a single KPI inside this scorecard (FS-0803 §6)."
+msgstr ""
+"Limite massimo del punteggio di un singolo KPI dentro questa scorecard (FS-0803 §6)."

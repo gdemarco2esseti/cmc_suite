@@ -101,7 +101,9 @@ the KPI-02 feeders read ``stock.scrap`` / ``stock.picking``; see the report to t
    - gap_pct = (value - target) / abs(target) x 100 (higher) or (target - value) / abs(target) x 100 (lower);
      target 0 -> the signed difference itself (value - target, or target - value). Positive = better.
    - status: gap >= -amber_tolerance -> green; gap >= -red_tolerance -> amber; else red.
-   - score = min(max(100 + gap_pct, 0), 150).
+   - score (E9 / FS-0803 §6, changed on purpose): higher = value / target x 100, lower = target / value x 100,
+     clamped to [0, cap], cap = 120 by default and ``cmc.kpi.scorecard.score_cap`` inside a scorecard; target 0
+     -> 100 + the signed difference (as before). See test_acc_fs0803.py.
    - previous_value = value of the previous month: the computable row of this run only (M80, C7: never another
      run); none -> trend ``none``.
      trend_delta = value - previous_value; trend improving / worsening by the sign of delta x direction

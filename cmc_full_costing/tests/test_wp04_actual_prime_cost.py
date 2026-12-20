@@ -19,9 +19,10 @@ CONTRACT
   product with stamped direct lines; a product in scope WITHOUT stamped direct lines falls back to
   ``cost_primo = standard_price x produced_qty`` (0 without produced qty, e.g. the raw material RM) with
   origin ``standard_fallback`` and primo config row ``source = 'standard_fallback'``.
-- Standard mode by design (ruling 1): ``cost_primo`` is the per-unit standard reference and the stamped
-  direct lines STAY in the overhead pool: Σ ``cost_indiretto`` = Σ final-center residual of the closing
-  (Z 1200 + 570 direct = 1770, W 600 -> 2370). Standard x qty + variance is WP-03.
+- Standard mode (ruling 1 changed on purpose: AD-131 / FS-0208 AC-01..03, test_acc_fs0208): ``cost_primo`` =
+  standard price x produced qty and the stamped direct lines LEAVE the overhead pool exactly as in ``actual``
+  mode: Σ ``cost_indiretto`` = Σ final-center residual - stamped direct lines (2370 - 570 = 1800). The old
+  ruling spread the 570 again as overhead on top of a standard prime: directs counted twice (gap_02 RF-FC-008 b).
 Numbers: see ``wp04_common``. P1 primo 300+120 = 420, P2 150. Z pool 1200 over 100 h (12/h), W 600 over
 60 h (10/h): P1 indirect 720+300 = 1020, P2 480+300 = 780; industrial P1 1440, P2 930 (Σ 2370).
 """
@@ -89,21 +90,23 @@ class TestWp04ActualPrimeCost(Wp04Case):
             [{"cost_primo": 5000.0}, {"cost_primo": 4000.0}],
         )
 
-    def test_fc04_standard_mode_keeps_direct_lines_in_pool(self):
-        # Ruling 1 (characterization): standard mode does NOT subtract the stamped direct lines, the whole
-        # final-center residual is spread as overhead and every result is flagged 'standard'
+    def test_fc04_standard_mode_takes_direct_lines_out_of_pool(self):
+        """Changed on purpose: AD-131 / FS-0208 (was ruling 1 «standard mode keeps the direct lines in the pool»).
+
+        In standard mode the stamped direct lines ALWAYS leave the pool; ``prime_cost_source`` only decides how
+        the prime cost is valued (standard x qty here). The old ruling spread the 570 again as overhead."""
         residual = sum(
             self.closing.line_ids.filtered(lambda l: l.center_type == "final").mapped("cost_residual")
         )
         self.assertAlmostEqual(residual, 2370.0, places=2)  # Z 1200 + 570 direct + W 600
         run = self._run_a(prime_cost_source="standard")  # M53: the produced measure is required
-        self.assertAlmostEqual(sum(run.result_ids.mapped("cost_indiretto")), residual, places=2)
+        self.assertAlmostEqual(sum(run.result_ids.mapped("cost_indiretto")), residual - 570.0, places=2)
         self.assertRecordValues(
             self._res(run, self.p1) | self._res(run, self.p2),
             [
-                # Z 1770 / 100 h = 17.7/h, W 600 / 60 h = 10/h
-                {"cost_primo": 5000.0, "cost_indiretto": 1362.0, "prime_cost_origin": "standard"},
-                {"cost_primo": 4000.0, "cost_indiretto": 1008.0, "prime_cost_origin": "standard"},
+                # Z 1200 / 100 h = 12/h, W 600 / 60 h = 10/h: the same overhead as actual mode
+                {"cost_primo": 5000.0, "cost_indiretto": 1020.0, "prime_cost_origin": "standard"},
+                {"cost_primo": 4000.0, "cost_indiretto": 780.0, "prime_cost_origin": "standard"},
             ],
         )
         primo_cfg = self._res(run, self.p1).config_ids.filtered(lambda c: c.level == "primo")

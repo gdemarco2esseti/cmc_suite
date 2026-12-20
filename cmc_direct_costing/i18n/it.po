@@ -613,6 +613,12 @@ msgstr "La data di fine deve essere pari o successiva alla data di inizio."
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Enter %s greater than zero."
+msgstr "Inserire %s maggiore di zero."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "Enter the available quantity of the scarce resource."
 msgstr "Inserire la quantità disponibile della risorsa scarsa."
 
@@ -1634,3 +1640,156 @@ msgstr "da Direct costing"
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "n.d."
 msgstr "n.d."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__full_cost_unit
+msgid "0 = not available."
+msgstr "0 = non disponibile."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__below_breakeven
+msgid "Below break-even"
+msgstr "Sotto il pareggio"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__committed_qty
+msgid "Committed Volume"
+msgstr "Volume già impegnato"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__defined
+msgid "Defined"
+msgstr "Definita"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_cost
+msgid "Displaced Cost"
+msgstr "Costo delle vendite spiazzate"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_qty
+msgid "Displaced Qty"
+msgstr "Quantità spiazzata"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__incremental_cost
+msgid ""
+"Fixed costs dedicated to the order: set-up, moulds, dedicated transport."
+msgstr ""
+"Costi fissi dedicati all'ordine: attrezzaggio, stampi, trasporto dedicato."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__has_target_price
+msgid "Has Target Price"
+msgstr "Prezzo obiettivo disponibile"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__incremental_cost
+msgid "Incremental Cost"
+msgstr "Costo incrementale"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__leverage_status
+msgid "Leverage Status"
+msgstr "Stato della leva"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__line_kind
+msgid "Line Kind"
+msgstr "Tipo di riga"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__markup_pct
+msgid "Mark-up %"
+msgstr "Ricarico %"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__min_price
+msgid "Minimum Price"
+msgstr "Prezzo minimo"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__undefined
+msgid "Not defined"
+msgstr "Non definita"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__object
+msgid "Object"
+msgstr "Oggetto"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__capacity_qty
+msgid "Practical Capacity"
+msgstr "Capacità pratica"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__price_warning
+msgid "Price Warning"
+msgstr "Avviso sul prezzo"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__quote
+msgid "Quote (full cost)"
+msgstr "Preventivo (costo pieno)"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__revenue_adjustment
+msgid "Revenue Adjustment"
+msgstr "Rettifica dei ricavi"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_direct_costing_line__revenue_adjustment
+msgid "Signed: off-invoice discounts, rebates, freight charged to customers."
+msgstr ""
+"Con segno: sconti fuori fattura, premi, trasporto addebitato ai clienti."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__special_order
+msgid "Special Order"
+msgstr "Ordine speciale"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
+msgid "Special Orders"
+msgstr "Ordini speciali"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__target_price
+msgid "Target Price"
+msgstr "Prezzo obiettivo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid ""
+"The offered price (%(price).2f) covers the relevant costs but not the full "
+"cost (%(full).2f): accept it as an incremental order only."
+msgstr ""
+"Il prezzo offerto (%(price).2f) copre i costi rilevanti ma non il costo "
+"pieno (%(full).2f): accettalo solo come ordine incrementale."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid ""
+"The offered price (%(price).2f) does not cover the variable cost "
+"(%(cost).2f): the order loses money on every unit."
+msgstr ""
+"Il prezzo offerto (%(price).2f) non copre il costo variabile (%(cost).2f): "
+"l'ordine perde su ogni unità."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__full_cost_unit
+msgid "Unit Full Cost"
+msgstr "Costo pieno unitario"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__displaced_mc_unit
+msgid "Unit MC of Displaced Sales"
+msgstr "MC unitario delle vendite spiazzate"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "not defined"
+msgstr "non definita"

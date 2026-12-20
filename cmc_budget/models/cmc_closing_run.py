@@ -40,7 +40,7 @@ class CmcClosingRun(models.Model):
     def _run_sequential(self, to_close, initial, prop_full, prop_final):
         if self.allocation_basis != "dual_rate":
             return super()._run_sequential(to_close, initial, prop_full, prop_final)
-        charges = self._cmc_gpk_charges(to_close)
+        charges, _variable = self._cmc_gpk_charges(to_close)
         # providers without a pooled budget line in the version keep the actual basis
         received, distributed = super()._run_sequential(to_close.filtered(lambda c: c.id not in charges), initial, prop_full, prop_final)
         for provider_id, shares in charges.items():
@@ -48,6 +48,19 @@ class CmcClosingRun(models.Model):
             for receiver_id, amount in shares.items():
                 received[receiver_id] += amount
         return received, distributed
+
+    def _cmc_propagate_variable(self, to_close, initial_variable, prop_full, prop_final):
+        if self.allocation_basis != "dual_rate":
+            return super()._cmc_propagate_variable(to_close, initial_variable, prop_full, prop_final)
+        charges, variable = self._cmc_gpk_charges(to_close)
+        # why: super()._run_sequential, not the generic path: the override above would charge the dual rate again
+        received, _distributed = super()._run_sequential(
+            to_close.filtered(lambda c: c.id not in charges), initial_variable, prop_full, prop_final
+        )
+        for shares in variable.values():
+            for receiver_id, amount in shares.items():
+                received[receiver_id] += amount
+        return received
 
     def _build_cost_analysis(self, centers, to_close, final_ids, received):
         if self.allocation_basis != "dual_rate":
@@ -58,7 +71,8 @@ class CmcClosingRun(models.Model):
         return super()._build_cost_analysis(centers, to_close, final_ids | set(residual), {**received, **kept})
 
     def _cmc_gpk_charges(self, to_close):
-        """{provider id: {receiver id: charge}}: per pool, fixed budget x planned share + variable budget rate x actual service."""
+        """({provider id: {receiver id: charge}}, same shape for its variable part): per pool, fixed budget x
+        planned share + variable budget rate x actual service."""
         version, company = self.gpk_version_id, self.company_id
         pools = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
         for provider, driver, behavior, amount in self.env["cmc.budget.line"]._read_group(
@@ -70,7 +84,7 @@ class CmcClosingRun(models.Model):
         ):
             pools[(provider, driver)][behavior] += -amount
         if not pools:
-            return {}
+            return {}, {}
         providers = self.env["account.analytic.account"].union(*(provider for provider, _driver in pools))
         drivers = self.env["cmc.cost.driver"].union(*(driver for _provider, driver in pools))
         planned = defaultdict(lambda: defaultdict(float))
@@ -93,11 +107,13 @@ class CmcClosingRun(models.Model):
         }
         currency = company.currency_id
         charges = defaultdict(lambda: defaultdict(float))
+        variable = defaultdict(lambda: defaultdict(float))
         for (provider, driver), pool in pools.items():
             total = sum(planned[driver].values())
             if not total:
                 continue
             for receiver, planned_qty in planned[driver].items():
-                charge = pool["fixed"] * planned_qty / total + pool["variable"] / total * served.get((provider, receiver, driver), 0.0)
-                charges[provider.id][receiver.id] += currency.round(charge)
-        return charges
+                part = pool["variable"] / total * served.get((provider, receiver, driver), 0.0)
+                charges[provider.id][receiver.id] += currency.round(pool["fixed"] * planned_qty / total + part)
+                variable[provider.id][receiver.id] += currency.round(part)
+        return charges, variable

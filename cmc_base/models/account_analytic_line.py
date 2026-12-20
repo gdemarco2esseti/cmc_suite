@@ -20,6 +20,8 @@ CAPACITY_DERIVED_FIELDS = (
     "fixed_cost_coefficient",
     "imputed_fixed_cost",
     "unused_capacity_cost",
+    "unused_theoretical_cost",
+    "over_absorbed_cost",
     "utilization_rate",
     "total_cost",
     "coefficient_theoretical",
@@ -150,6 +152,18 @@ class AccountAnalyticLine(models.Model):
     def _cmc_cost_base_domain(self):
         """The cost base: classified or negative lines. A positive unclassified line is revenue (invoice)."""
         return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)]
+
+    @api.model
+    def _cmc_capacity_excluded_domain(self):
+        # why: the capacity pools read the cost GROSS. A module that writes internal labour-transfer legs
+        # (cmc_hr_timesheet, lot L3) returns here the domain matching them, so they never enter the pool
+        return Domain.FALSE
+
+    @api.model
+    def _cmc_revenue_excluded_domain(self):
+        # why: revenue is read as "not cost"; a module that takes lines out of the cost base without making them
+        # income (cmc_hr_timesheet, AD-135) returns here those lines, so they never read as negative revenue
+        return Domain.FALSE
 
     @api.model
     def _cmc_cost_read_group(self, domain, groupby=()):
@@ -379,7 +393,7 @@ class AccountAnalyticLine(models.Model):
             raise UserError(
                 self.env._("An excluded cost line cannot be classified: it is a twin of a cost already counted elsewhere.")
             )
-        watched = {"amount", "date", "cmc_behavior", "cmc_excluded"} | set(self._get_plan_fnames())
+        watched = {"amount", "date", "cmc_behavior", "cmc_excluded", "cmc_directness", "cmc_cost_object_id"} | set(self._get_plan_fnames())
         # why: inner writes of the Cost/Center inverses must not check half-built lines; checked once below
         manual = self.env.context.get("cmc_manual_entry")
         plain = super(AccountAnalyticLine, self.with_context(cmc_manual_entry=False) if manual else self)

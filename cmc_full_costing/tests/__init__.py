@@ -19,3 +19,7 @@ from . import test_fx004_prefill_guard
 from . import test_dashboard
 from . import test_fix_course_c3
 from . import test_run_output_contract
+from . import test_acc_fs0208
+from . import test_acc_fs0206
+from . import test_acc_fs0207_i3
+from . import test_ronin_l2

@@ -111,6 +111,10 @@ class CmcCvrAnalysis(models.Model):
     operating_leverage = fields.Float(
         "Operating Leverage (LO)", compute="_compute_cvr", store=True, digits=(16, 2)
     )
+    leverage_status = fields.Selection(
+        [("defined", "Defined"), ("undefined", "Not defined"), ("below_breakeven", "Below break-even")],
+        string="Leverage Status", compute="_compute_cvr", store=True,
+    )
 
     _dates_ok = models.Constraint(
         "CHECK(date_to >= date_from)", "End date must be on/after start date."
@@ -271,7 +275,10 @@ class CmcCvrAnalysis(models.Model):
         )
         # operating leverage LO = MC_total / UO (guard near-zero UO, not just 0)
         uo = mc_total - cf
-        res["operating_leverage"] = (mc_total / uo) if not float_is_zero(uo, precision_rounding=rounding) else 0.0
+        # UO = 0 -> LO tends to infinity: stated as "undefined", never as a fake 0.00
+        undefined = float_is_zero(uo, precision_rounding=rounding)
+        res["operating_leverage"] = 0.0 if undefined else mc_total / uo
+        res["leverage_status"] = "undefined" if undefined else "below_breakeven" if uo < 0 else "defined"
         return res
 
     # ---- sensitivity, iso-profit, cost structures (DC-08) -----------------
@@ -334,8 +341,8 @@ class CmcCvrAnalysis(models.Model):
             "indifference_qty": cmc_utils.indifference_qty(self.fixed_cost, self.variable_unit, fixed_cost, variable_unit),
             "profit_current": current,
             "profit_alternative": alternative,
-            "leverage_current": (self.price_unit - self.variable_unit) * self.volume / current if current else 0.0,
-            "leverage_alternative": (self.price_unit - variable_unit) * self.volume / alternative if alternative else 0.0,
+            "leverage_current": (self.price_unit - self.variable_unit) * self.volume / current if current else None,
+            "leverage_alternative": (self.price_unit - variable_unit) * self.volume / alternative if alternative else None,
         }
 
     @api.depends(
@@ -364,10 +371,11 @@ class CmcCvrAnalysis(models.Model):
                 rec.iso_profit_html = Markup("<p class='text-danger'>%s</p>") % err.args[0]
             cmp = rec._cmc_compare_structure(rec.alt_variable_unit, rec.alt_fixed_cost)
             qty = cmp["indifference_qty"]
-            rec.structure_html = Markup("<p>%s: %s<br/>%s: %.2f / %.2f<br/>%s: %.2f / %.2f</p>") % (
+            rec.structure_html = Markup("<p>%s: %s<br/>%s: %.2f / %.2f<br/>%s: %s / %s</p>") % (
                 self.env._("Indifference quantity"), "%.2f" % qty if qty is not None else "-",
                 self.env._("Profit (current / alternative)"), cmp["profit_current"], cmp["profit_alternative"],
-                self.env._("Operating leverage (current / alternative)"), cmp["leverage_current"], cmp["leverage_alternative"],
+                self.env._("Operating leverage (current / alternative)"),
+                *("%.2f" % cmp[k] if cmp[k] is not None else "-" for k in ("leverage_current", "leverage_alternative")),
             )
 
     def action_recompute(self):

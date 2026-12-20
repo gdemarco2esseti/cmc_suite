@@ -788,7 +788,7 @@
             <field name="code">oic_a1</field>
             <field name="name">A.1 Result before taxes, interest, dividends</field>
             <field name="line_type">formula</field>
-            <field name="formula">net_income+taxes+fin_charges-fin_income</field>
+            <field name="formula">net_income+taxes+fin_charges-fin_income-(disposal_proceeds-disposal_nbv)</field>
             <field name="sign">1</field>
         </record>
         <record id="line_oic_a2" model="cmc.fin.scheme.line">
@@ -824,7 +824,7 @@
             <field name="code">oic_b</field>
             <field name="name">B. Investing cash flow</field>
             <field name="line_type">formula</field>
-            <field name="formula">-((op_assets_nc-prev_op_assets_nc)+depreciation)-((fin_assets_nc+fin_assets_c)-(prev_fin_assets_nc+prev_fin_assets_c))</field>
+            <field name="formula">-((op_assets_nc-prev_op_assets_nc)+depreciation+disposal_nbv)+disposal_proceeds-((fin_assets_nc+fin_assets_c)-(prev_fin_assets_nc+prev_fin_assets_c))</field>
             <field name="sign">1</field>
         </record>
         <record id="line_oic_c" model="cmc.fin.scheme.line">

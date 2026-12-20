@@ -43,13 +43,14 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_cost_base_domain(self):
-        # with a GL account the account type decides (a credit note is revenue, a vendor refund stays a cost);
-        # the analytic sign only decides for lines without one
+        # an income-account line is never cost, whatever behavior a rule or a user gave it (E3); for the others
+        # the account type decides (a vendor refund stays a cost); the analytic sign only decides without a GL account
         return [
             ("cmc_excluded", "=", False),
+            "|", ("general_account_id", "=", False), ("general_account_id.account_type", "not in", list(REVENUE_TYPES)),
             "|", "|",
             ("cmc_behavior", "!=", False),
-            "&", ("general_account_id", "!=", False), ("general_account_id.account_type", "not in", list(REVENUE_TYPES)),
+            ("general_account_id", "!=", False),
             "&", ("general_account_id", "=", False), ("amount", "<", 0),
         ]
 

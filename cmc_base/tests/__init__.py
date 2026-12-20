@@ -46,3 +46,8 @@ from . import test_fix_course_b2
 from . import test_fix_course_b2_costs
 from . import test_fix_course_b2_utils
 from . import test_fix_course_b2_checks
+from . import test_acc_fs0101
+from . import test_acc_fs0203
+from . import test_acc_fs0207
+from . import test_rn_l1
+from . import test_acc_fs0207_fv

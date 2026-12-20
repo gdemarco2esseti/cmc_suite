@@ -5,7 +5,8 @@ Hand numbers: yield (good / (good + scrap) x 100) Jan 95.0, Feb 90.0, Mar 98.0; 
   Jan gap (95 - 96) / 96 = -1.0417 % -> amber, score 98.9583; Feb -6.25 % -> red, 93.75; Mar +2.0833 % -> green, 102.0833.
   trend Feb -5.0 worsening, Mar +8.0 improving, Jan none.
 OTD static target 95, red 10: Jan 75 -> gap -21.0526 % red, score 78.9474; Feb 100 -> +5.2632 % green.
-cycle time (lower is better) 5.0 vs 6.0 -> gap (6 - 5) / 6 = +16.6667 % green, score 116.6667.
+cycle time (lower is better) 5.0 vs 6.0 -> gap (6 - 5) / 6 = +16.6667 % green, score 6 / 5 x 100 = 120 (E9 / FS-0803:
+  target / value, no longer 100 + gap = 116.6667; the manual gives 120).
 rent BvA target 0 -> gap = the value itself: Jan +10 green (score 110), Feb -20 red (score 80).
 RN-003: cascade "ops_excellence" (yield 60 / otd 40, static targets) Jan: yield 95 vs 90 -> score 105.5556,
   otd 78.9474 -> 0.6 x 105.5556 + 0.4 x 78.9474 = 94.9123.
@@ -69,7 +70,8 @@ class TestKpiRun(KpiCase):
         row = self._val(self._run(JAN), lib["cycle_time"], JAN)
         self.assertEqual(row.status, "green")
         self.assertAlmostEqual(row.gap_pct, 16.666667, places=4)
-        self.assertAlmostEqual(row.score, 116.666667, places=4)
+        # E9 / FS-0803 §6 (changed on purpose): lower is better = target / value x 100 = 120 (was 100 + gap = 116.67)
+        self.assertAlmostEqual(row.score, 120.0, places=4)
         lib["cycle_time"].target_value = 4.0
         row = self._val(self._run(JAN), lib["cycle_time"], JAN)
         self.assertAlmostEqual(row.gap_pct, -25.0, places=4)
@@ -86,12 +88,13 @@ class TestKpiRun(KpiCase):
         self.assertAlmostEqual(self._val(run, lib["rent_bva"], FEB).score, 80.0, places=4)
 
     def test_score_capped(self):
-        # KPI-03: one runaway KPI cannot buy the scorecard: score in [0, 150]
+        # KPI-03 / E9 FS-0803 §6 (changed on purpose): one runaway KPI cannot buy the scorecard: score in [0, 120]
+        # (default cap, was 150); lower is better = target / value: 100 / 950 x 100 = 10.53, never the old floor 0
         good = self._kpi("good_capped", "measure", driver_id=self.good.id, target_value=100.0)
         bad = self._kpi("bad_floor", "measure", driver_id=self.good.id, target_value=100.0, direction="lower")
         run = self._run(JAN)
-        self.assertEqual(self._val(run, good, JAN).score, 150.0)
-        self.assertEqual(self._val(run, bad, JAN).score, 0.0)
+        self.assertAlmostEqual(self._val(run, good, JAN).score, 120.0, places=4)
+        self.assertAlmostEqual(self._val(run, bad, JAN).score, 10.526316, places=4)
 
     def test_trend_within_the_run(self):
         # KPI-01: trend vs the previous month, direction-aware

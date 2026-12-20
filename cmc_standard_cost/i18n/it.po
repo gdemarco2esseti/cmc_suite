@@ -1183,3 +1183,13 @@ msgstr "Resa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__yield_variance
 msgid "Yield Variance"
 msgstr "Scostamento di resa"
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: code:addons/cmc_standard_cost/models/cmc_standard_variance.py:0
+msgid ""
+"Not in the mix / yield split (unit of measure not convertible with the other"
+" components): %s."
+msgstr ""
+"Esclusi dal calcolo di mix / resa (unità di misura non convertibile con gli "
+"altri componenti): %s."

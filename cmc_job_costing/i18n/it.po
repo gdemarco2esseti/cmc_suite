@@ -1942,3 +1942,11 @@ msgstr "Lavori in corso"
 #: code:addons/cmc_job_costing/models/project_project.py:0
 msgid "project_id"
 msgstr "Progetto"
+
+#. module: cmc_job_costing
+#: code:addons/cmc_job_costing/models/cmc_plan_version.py:0
+msgid ""
+"Assign a work package with an estimate to these risks before planning: %s"
+msgstr ""
+"Assegna un work package con una stima a questi rischi prima di pianificare: "
+"%s"

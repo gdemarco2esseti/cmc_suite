@@ -10,3 +10,4 @@ from . import test_fx_stress_2026_10
 from . import test_dashboard
 from . import test_fix_course_b3
 from . import test_run_output_contract
+from . import test_acc_fs0202

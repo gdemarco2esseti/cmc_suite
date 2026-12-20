@@ -135,8 +135,10 @@ class CmcJobCostRun(models.Model):
         reads = []
         for domain in (to_date, period):
             # timesheet lines carry the project: their hours are valued at the resource rate, never at the employee cost
+            # why not the transfer legs: the hours are valued here at the resource rate, the legs would count them twice (AD-137)
             costs = Line._cmc_cost_read_group(
-                domain & Domain(Line._cmc_cost_base_domain()) & Domain("project_id", "=", False), ["cmc_cost_object_id", "cmc_cost_element_id"],
+                domain & Domain(Line._cmc_cost_base_domain()) & Domain("project_id", "=", False) & ~Domain(Line._cmc_labour_transfer_domain()),
+                ["cmc_cost_object_id", "cmc_cost_element_id"],
             )
             hours = Line._read_group(
                 domain & Domain("project_id", "!=", False), ["cmc_cost_object_id", "employee_id", "date:month", *plan_fields], ["unit_amount:sum", "__count"]
@@ -344,7 +346,8 @@ class CmcJobCostRun(models.Model):
             rows = Line._cmc_cost_read_group(Domain([
                 ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
                 ("cmc_directness", "=", "indirect"), (col, "in", centers.ids),
-            ]) & Domain(Line._cmc_cost_base_domain()) & (Domain("project_id", "=", False) | Domain("project_id", "not in", projects.ids)))  # RN-003: job hours are labour
+            ]) & Domain(Line._cmc_cost_base_domain()) & ~Domain(Line._cmc_labour_transfer_domain())
+              & (Domain("project_id", "=", False) | Domain("project_id", "not in", projects.ids)))  # RN-003: job hours are labour; AD-137: nor the transfer legs
             total += rows[0][0]
         return self.company_id.currency_id.round(total)
 

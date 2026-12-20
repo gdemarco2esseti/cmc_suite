@@ -66,9 +66,13 @@ class CmcStandardVarianceRun(models.Model):
         output = self._cmc_std_output(mos)
         carded = mos.filtered(lambda mo: mo.product_id.id in standard)
         vals_list = []
+        outside_mix = self.env["product.product"]
         for mo in carded:
             for line_type in ("material", "labour"):
-                vals_list += self._cmc_std_vals(mo, output.get(mo.id, 0.0), line_type, standard[mo.product_id.id][line_type], actual[line_type].get(mo.id, {}))
+                mo_vals = self._cmc_std_vals(mo, output.get(mo.id, 0.0), line_type, standard[mo.product_id.id][line_type], actual[line_type].get(mo.id, {}))
+                if line_type == "material":
+                    outside_mix |= self._cmc_std_mix(mo_vals)
+                vals_list += mo_vals
         hours = defaultdict(lambda: {"actual": 0.0, "standard": 0.0})
         # why carded only: the standard hours (SH) of an MO without card are not in the base, so neither are its actual hours (AH)
         for mo_id, centers in actual["labour"].items():
@@ -85,7 +89,8 @@ class CmcStandardVarianceRun(models.Model):
         absorption, warning = self._cmc_std_absorption_vals(version, hours)
         self.write({
             "std_amount_total": std_total, "actual_amount_total": actual_total, "variance_total": actual_total - std_total,
-            "skipped_count": len(mos) - len(carded), "compute_warning": warning,
+            "skipped_count": len(mos) - len(carded),
+            "compute_warning": "\n".join(filter(None, [warning, self._cmc_std_mix_warning(outside_mix)])) or False,
         })
         self.env["cmc.standard.absorption.line"].create(absorption)
 
@@ -178,14 +183,41 @@ class CmcStandardVarianceRun(models.Model):
                 "mix_variance": 0.0, "yield_variance": 0.0,
                 "total_variance": actual_amount + std_price * std_qty,
             })
-        if line_type == "material":
-            std_total = sum(vals["std_qty"] for vals in vals_list)
-            actual_total = sum(vals["actual_qty"] for vals in vals_list)
-            for vals in vals_list:
-                share = vals["std_qty"] / std_total if std_total else 0.0
-                vals["mix_variance"] = (share * actual_total - vals["actual_qty"]) * vals["std_price"]
-                vals["yield_variance"] = (vals["std_qty"] - share * actual_total) * vals["std_price"]
         return vals_list
+
+    def _cmc_std_mix(self, vals_list):
+        """Writes mix / yield on the material rows of one MO, within the components whose UoM shares a reference with the
+        others (RF-STD-007); returns the components left out of the mix (mix stays 0)."""
+        products = self.env["product.product"].browse([vals["component_id"] for vals in vals_list])
+        groups = []  # [[uom, [vals, ...]]]: components that can be converted into each other
+        for vals, product in zip(vals_list, products):
+            for group in groups:
+                if group[0]._has_common_reference(product.uom_id):
+                    group[1].append(vals)
+                    break
+            else:
+                groups.append([product.uom_id, [vals]])
+        if not groups:
+            return products.browse()
+        # why the heaviest group: a lid in Units next to kg of paint is the odd one out, not the base of the mix
+        group = max(groups, key=lambda grp: sum(abs(vals["std_amount"]) for vals in grp[1]))
+        base, members = group
+        uom_of = {product.id: product.uom_id for product in products}
+        factor = {vals["component_id"]: uom_of[vals["component_id"]]._compute_quantity(1.0, base, round=False) for vals in members}
+        std_total = sum(vals["std_qty"] * factor[vals["component_id"]] for vals in members)
+        actual_total = sum(vals["actual_qty"] * factor[vals["component_id"]] for vals in members)
+        for vals in members:
+            ratio = factor[vals["component_id"]]
+            share = vals["std_qty"] * ratio / std_total if std_total else 0.0
+            # the price is per component UoM, the quantities of the group are in the base one: back to the component UoM
+            vals["mix_variance"] = (share * actual_total / ratio - vals["actual_qty"]) * vals["std_price"]
+            vals["yield_variance"] = (vals["std_qty"] - share * actual_total / ratio) * vals["std_price"]
+        return products.filtered(lambda product: product.id not in {vals["component_id"] for vals in members})
+
+    def _cmc_std_mix_warning(self, products):
+        if not products:
+            return False
+        return self.env._("Not in the mix / yield split (unit of measure not convertible with the other components): %s.", ", ".join(products.mapped("display_name")))
 
     def _cmc_std_indirect(self, centers):
         """({center id: {"fixed": amount, "variable": amount}}, warning) indirect analytic cost of the period, natural sign.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cmc_element_absorbed_labour" model="cmc.cost.element">
+        <field name="name">Manodopera assorbita</field>
+        <field name="code">MODABS</field>
+        <field name="sequence">11</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cmc_measure_timesheet_hours" model="cmc.cost.driver">
+        <field name="name">Timesheet hours</field>
+        <field name="code">TIMESHEET_HOURS</field>
+        <field name="company_id" eval="False"/>
+        <field name="measure_kind">statistical</field>
+        <field name="measure_type">duration</field>
+        <field name="source">feeder</field>
+        <field name="feeder_key">timesheet_hours</field>
+    </record>
+</odoo>

@@ -12,11 +12,11 @@ CONTRACT (whole WP-10; each test file repeats the part it covers)
 reset clears outputs and result rows; company rule parent_of; ``_check_company_auto``)
 - Header inputs (all in ``_cmc_input_fields``): ``name`` required, ``company_id`` required (default env
   company), ``currency_id`` related, ``date`` Date required (month used for rate lookups),
-  ``decision_type`` Selection ``make_or_buy`` / ``drop_line`` / ``special_order`` / ``replace`` /
+  ``decision_type`` Selection ``make_or_buy`` / ``drop_line`` / ``special_order`` / ``quote`` / ``replace`` /
   ``generic`` / ``mix`` / ``investment`` required.
   make_or_buy: ``volume`` Float, ``buy_price_unit`` Monetary, ``opportunity_cost`` Monetary (added to the
   make = current column AND to the make fixed cost of Q*, RN-001: verdict and Q* never disagree).
-  special_order (quote, DIF-04): ``quote_price`` Monetary, ``target_margin_pct`` Float (percent),
+  quote (full-cost quote, DIF-04; E11: was special_order, see test_acc_fs0310.py): ``quote_price`` Monetary, ``target_margin_pct`` Float (percent),
   ``capital_charge`` Monetary, ``include_idle`` / ``include_sustaining`` Boolean,
   ``idle_burden_pct`` / ``sustaining_burden_pct`` Float (percent of the activity cost).
   mix (DC-03): ``resource_available`` Float (> 0 at Compute, else UserError), ``fixed_cost`` Monetary,
@@ -53,7 +53,7 @@ reset clears outputs and result rows; company rule parent_of; ``_check_company_a
   lines - activity costs of the side), ``differential`` =
   alternative - current, ``verdict`` Selection ``current`` / ``alternative`` / ``indifferent`` (sign at the
   currency step; False for mix), ``verdict_label`` Char (type wording, e.g. make_or_buy: "Make"/"Buy");
-  make_or_buy: ``has_indifference``, ``indifference_qty``; special_order: ``activity_cost``,
+  make_or_buy: ``has_indifference``, ``indifference_qty``; quote: ``activity_cost``,
   ``idle_burden``, ``sustaining_burden``, ``quote_cost``, ``quote_margin``, ``quote_margin_pct``;
   mix: ``mix_total_mc``, ``mix_total_throughput``, ``mix_result`` (= total MC - fixed cost),
   ``resource_used``; investment: ``effective_rate`` (percent), ``npv``, ``has_irr``, ``irr`` (percent),

@@ -97,7 +97,11 @@ class TestFixC3FullCosting(Wp04Case):
         self.assertEqual(self._res(run, self.p1).cost_primo, 5000.0)
 
     def test_m53_zero_standard_price_still_computes(self):
+        """changed on purpose: L2-RN-003 - M53 now also reads the products stamped by a work order, and the fixture
+        stamps P1 (50) and P2 (80) on Z: they get price 0 here, so that every product the check sees is at 0."""
         # M53 (proposed scope): products without a standard price add nothing incoherent: the run computes
+        for product in self.p1 | self.p2:
+            product.with_company(self.company_a).standard_price = 0.0
         products = self.env["product.product"].create([{"name": "C3 R%s" % i, "standard_price": 0} for i in range(2)])
         run = self._run_a(
             compute=False, prime_cost_source="standard", produced_measure_id=False, product_ids=[(6, 0, products.ids)],

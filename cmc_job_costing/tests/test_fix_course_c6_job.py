@@ -24,7 +24,7 @@ from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests.common import tagged
 
-from .common import D_FROM, D_MID, D_TO, JobCase
+from .common import D_MID, JobCase
 
 
 @tagged("post_install", "-at_install")
@@ -103,12 +103,13 @@ class TestFixCourseC6Job(JobCase):
             "name": "income on Z", "account_id": self.aa_oh.id, self.ccol: self.z.id, "amount": 500.0,
             "company_id": self.company_a.id, "date": D_MID,
         })
+        # FS-0107 AD-135 (L3): the core timesheet amounts on Z are no cost either; Z's only cost is this expense
+        self.su["account.analytic.line"].create({
+            "name": "expense on Z", "account_id": self.aa_oh.id, self.ccol: self.z.id, "amount": -300.0,
+            "company_id": self.company_a.id, "cmc_behavior": "fixed", "date": D_MID,
+        })
         self.rate_z.action_cmc_load_center_cost()
-        costs = self.su["account.analytic.line"].search([
-            (self.ccol, "=", self.z.id), ("date", ">=", D_FROM), ("date", "<=", D_TO), ("amount", "<", 0),
-        ])
-        self.assertTrue(costs)
-        self.assertAlmostEqual(self.rate_z.special_cost, -sum(costs.mapped("amount")), places=2)
+        self.assertAlmostEqual(self.rate_z.special_cost, 300.0, places=2)
 
     # ---- M69 / M70: warnings of the run ------------------------------------------------------------------
 

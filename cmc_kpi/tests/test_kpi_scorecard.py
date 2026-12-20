@@ -2,13 +2,14 @@
 
 Scorecard "KPI company": financial 40 (current_ratio 50, rent_bva 50), customer 30 (otd 100), internal 30
 (yield_pct 60, cycle_time 40); yield targets 96 from the version. KPI scores Jan:
-  current_ratio 2.0 vs 1.5 -> +33.3333 % -> 133.3333; rent_bva +10 (target 0) -> 110; otd 78.9474;
-  yield 98.9583; cycle_time 116.6667.
-  financial = (133.3333 x 50 + 110 x 50) / 100 = 121.6667; customer = 78.9474;
-  internal = (98.9583 x 60 + 116.6667 x 40) / 100 = 106.0417;
-  overall = 0.4 x 121.6667 + 0.3 x 78.9474 + 0.3 x 106.0417 = 104.1634.
+  E9 / FS-0803 §6 (changed on purpose): higher = v / t x 100, lower = t / v x 100, cap 120 (default score_cap).
+  current_ratio 2.0 vs 1.5 -> 133.3333 -> capped 120; rent_bva +10 (target 0) -> 110; otd 78.9474;
+  yield 98.9583; cycle_time 6 / 5 x 100 = 120.
+  financial = (120 x 50 + 110 x 50) / 100 = 115; customer = 78.9474;
+  internal = (98.9583 x 60 + 120 x 40) / 100 = 107.375;
+  overall = 0.4 x 115 + 0.3 x 78.9474 + 0.3 x 107.375 = 101.8967.
 Mar: otd and cycle_time not computable -> customer not computable, internal = yield 102.0833;
-  financial = (133.3333 + 95) / 2 = 114.1667 (rent -5 %); overall renormalised on 70 = 108.9881.
+  financial = (120 + 95) / 2 = 107.5 (rent -5 %); overall renormalised on 70 = (43 + 30.625) / 0.7 = 105.1786.
 Cascade "ops_excellence" = yield 60 + otd 40: Jan 0.6 x 98.9583 + 0.4 x 78.9474 = 90.9539 (target 100 ->
   gap -9.0461 % -> amber); Mar otd not computable -> yield score alone 102.0833.
 """
@@ -54,7 +55,7 @@ class TestKpiScorecard(KpiCase):
     def test_perspective_scores(self):
         # KPI-03: weighted score per perspective
         _lib, scorecard, run = self._scored_run()
-        for perspective, weight, score in (("financial", 40.0, 121.666667), ("customer", 30.0, 78.947368), ("internal", 30.0, 106.041667)):
+        for perspective, weight, score in (("financial", 40.0, 115.0), ("customer", 30.0, 78.947368), ("internal", 30.0, 107.375)):
             row = self._result(run, scorecard, JAN, perspective)
             self.assertEqual(row.weight, weight)
             self.assertAlmostEqual(row.score, score, places=3)
@@ -62,15 +63,15 @@ class TestKpiScorecard(KpiCase):
     def test_overall_score(self):
         # KPI-03: overall = perspectives weighted by their weights
         _lib, scorecard, run = self._scored_run()
-        self.assertAlmostEqual(self._result(run, scorecard, JAN).score, 104.163377, places=3)
+        self.assertAlmostEqual(self._result(run, scorecard, JAN).score, 101.896711, places=3)  # E9: was 104.163377
 
     def test_not_computable_kpis_renormalise(self):
         # KPI-03: a KPI without data is left out (weights renormalised), never scored 0
         _lib, scorecard, run = self._scored_run(MAR)
         self.assertRecordValues(self._result(run, scorecard, MAR, "customer"), [{"computable": False}])
         self.assertAlmostEqual(self._result(run, scorecard, MAR, "internal").score, 102.083333, places=3)
-        self.assertAlmostEqual(self._result(run, scorecard, MAR, "financial").score, 114.166667, places=3)
-        self.assertAlmostEqual(self._result(run, scorecard, MAR).score, 108.988095, places=3)
+        self.assertAlmostEqual(self._result(run, scorecard, MAR, "financial").score, 107.5, places=3)  # E9: was 114.166667
+        self.assertAlmostEqual(self._result(run, scorecard, MAR).score, 105.178571, places=3)  # E9: was 108.988095
 
     def test_perspective_weights_must_total_100(self):
         # KPI-03: weights per level = 100 %

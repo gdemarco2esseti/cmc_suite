@@ -43,14 +43,14 @@ class TestEvmSecurity(EvmCase):
         )
 
     def _manager_approved_baseline_built_by_user(self):
-        version = self._baseline(approve=False, env=self._env_a(self.user_a))
+        version = self._baseline(approve=False, risks=False, env=self._env_a(self.user_a))
         version.action_cmc_evm_plan()
         version.with_user(self.manager).action_approve()
         return version
 
     def test_cmc_user_builds_draft_baseline_but_cannot_approve(self):
         # PRJ-01/02 as the controller who prepares the estimate; approval is the manager's (AD-104)
-        version = self._baseline(approve=False, env=self._env_a(self.user_a))
+        version = self._baseline(approve=False, risks=False, env=self._env_a(self.user_a))
         version.action_cmc_evm_plan()
         self.assertAlmostEqual(version.estimate_expected, 32200.0, places=2)
         with self.assertRaises(AccessError):
@@ -99,7 +99,7 @@ class TestEvmSecurity(EvmCase):
                 env[model].search([])
 
     def test_other_company_user_sees_nothing(self):
-        # AD-115: company perimeter on every WP-15 model
+        # AD-115: company perimeter on every WP-15 model (risks kept: the risk register must exist to be hidden)
         baseline = self._baseline()
         self._evm(baseline, self.job_mar, MAR_END, {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
         self.env["cmc.evm.change.request"].create({

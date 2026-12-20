@@ -67,7 +67,8 @@ class TestDashboardFullCosting(TransactionCase):
 
     def _make_run(self, date_from, date_to, done=True, company=None, **outputs):
         company = company or self.company
-        closing = self.closing if company == self.company else self.other_closing
+        # AD-130 (L2): a run period equals its closing period - one closing per run window
+        closing = self._closing(company, date_from, date_to)
         rec = self.env[MODEL].create({
             "name": "DASH FC %s" % date_to,
             "company_id": company.id,

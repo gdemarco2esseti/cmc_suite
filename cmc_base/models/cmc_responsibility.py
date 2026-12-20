@@ -90,11 +90,9 @@ class CmcResponsibilityCenter(models.Model):
         Cost = -amount of the debit lines and of the allocation lines (a relocation nets out);
         revenue = the other credit lines (an allocation counter-line is not revenue)."""
         Line = self.env["account.analytic.line"].sudo()
-        base = (
-            Domain("cmc_excluded", "=", False) & Domain("company_id", "in", [False, company.id])
-            & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
-        )
-        is_cost = Domain("amount", "<", 0) | Line._cmc_relocation_domain()
+        base = Domain("company_id", "in", [False, company.id]) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        # the one cost base (E3); what it leaves out, an income line, is revenue
+        is_cost = Domain(Line._cmc_cost_base_domain()) | (Domain("cmc_excluded", "=", False) & Line._cmc_relocation_domain())
         cost, revenue = defaultdict(float), defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             if not plan:
@@ -104,7 +102,7 @@ class CmcResponsibilityCenter(models.Model):
             for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=[col, "cmc_cost_element_id"]):
                 # no element = unclassified = not controllable
                 cost[center.id, bool(element and element.cmc_controllable)] += amount
-            for center, amount in Line._read_group(scope & ~is_cost, [col], ["amount:sum"]):
+            for center, amount in Line._read_group(scope & Domain("cmc_excluded", "=", False) & ~is_cost & ~Domain(Line._cmc_revenue_excluded_domain()), [col], ["amount:sum"]):
                 revenue[center.id] += amount
         return cost, revenue
 

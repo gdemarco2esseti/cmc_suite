@@ -16,7 +16,7 @@ class TestEvmBaseline(EvmCase):
     def test_prj02_approve_builds_time_phased_baseline(self):
         # PRJ-02 / AD-105: approval phases each task's expected cost over its months (PV per task per month)
         # C6 / M64 / AD-127 (changed on purpose): by the days of the phase in each month, no longer evenly
-        version = self._baseline()
+        version = self._baseline(risks=False)
         self.assertEqual(version.state, "done")
         rows = version.baseline_line_ids.sorted(lambda r: (r.task_id.id, r.date))
         self.assertRecordValues(rows, [
@@ -56,7 +56,7 @@ class TestEvmBaseline(EvmCase):
 
     def test_prj02_plan_replaces_the_baseline_lines(self):
         # PRJ-02: re-planning a draft never appends a second copy of the PV
-        version = self._baseline(approve=False)
+        version = self._baseline(approve=False, risks=False)
         version.action_cmc_evm_plan()
         version.action_cmc_evm_plan()
         self.assertEqual(len(version.baseline_line_ids), 7)
@@ -72,12 +72,23 @@ class TestEvmBaseline(EvmCase):
         ])
 
     def test_prj02_reserves_and_project_budget(self):
-        # PRJ-02 (PCM Ch7): CR = sum EMV; cost baseline = BAC + CR; MR % outside the baseline; budget = baseline + MR
-        version = self._baseline()
+        # PRJ-02 (PCM Ch7): CR = sum EMV; MR % outside the baseline; budget = baseline + MR.
+        # E12 / FS-0605 §1 (changed on purpose): the contingency of a risk with a work package is INSIDE the BAC
+        # (estimates 32200 + CR 2400 = 34600 = cost baseline); was BAC 32200 with the CR only in cost_baseline.
+        # The three risks carry a task here, so the case does not depend on the (open) rule for unassigned risks.
+        version = self._baseline(approve=False, risks=False)
+        self.env["cmc.evm.risk"].create([
+            {"version_id": version.id, "name": "Supplier delay", "task_id": self.t2.id, "probability": 40.0, "impact": 5000.0},
+            {"version_id": version.id, "name": "Rework", "task_id": self.t1.id, "probability": 25.0, "impact": 4000.0},
+            {"version_id": version.id, "name": "Cheaper steel", "task_id": self.t3.id, "probability": 50.0, "impact": -1200.0},
+        ])
+        version.action_approve()
         self.assertRecordValues(version, [{
-            "bac": 32200.0, "contingency_reserve": 2400.0, "cost_baseline": 34600.0,
+            "bac": 34600.0, "contingency_reserve": 2400.0, "cost_baseline": 34600.0,
             "management_reserve": 3460.0, "project_budget": 38060.0,
         }])
+        # the 2000 EMV of Supplier delay is in T2's budget: 23100 + 2000
+        self.assertAlmostEqual(sum(version.baseline_line_ids.filtered(lambda r: r.task_id == self.t2).mapped("planned_value")), 25100.0, places=2)
 
     def test_prj02_probability_is_a_percent(self):
         # PRJ-02: a probability lies in 0..100 %
@@ -112,7 +123,7 @@ class TestEvmBaseline(EvmCase):
 
     def test_prj02_reset_and_reapprove_is_idempotent(self):
         # PRJ-02: reopening (no EVM run reads it) and approving again yields the same baseline
-        version = self._baseline()
+        version = self._baseline(risks=False)
         version.action_reset_to_draft()
         version.action_approve()
         self.assertEqual(len(version.baseline_line_ids), 7)

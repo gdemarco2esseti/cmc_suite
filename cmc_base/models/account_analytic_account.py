@@ -130,6 +130,71 @@ class AccountAnalyticAccount(models.Model):
                 result[key] = result.get(key, 0.0) + (amount or 0.0)
         return result
 
+    def _cmc_transfer_legs(self, date_from, date_to, company):
+        """{center id: (total, variable, hours)} signed cost and hours of the lines the capacity pool takes out (lot L3
+        labour-transfer legs): negative cost on the center that gives labour away. Net pool = gross pool + legs; the
+        hours are the capacity the center spent on those lines."""
+        Line = self.env["account.analytic.line"]
+        excluded = Domain(Line._cmc_capacity_excluded_domain())
+        if excluded.is_false():
+            return {}
+        total = self._cmc_cost_groups(date_from, date_to, company=company, extra_domain=excluded)
+        variable = self._cmc_cost_groups(date_from, date_to, behavior="variable", company=company, extra_domain=excluded)
+        hours = defaultdict(float)
+        for plan, accounts in self.grouped("plan_id").items():
+            if not plan:
+                continue
+            col = plan._column_name()
+            # why sudo: certified company scope, as _cmc_cost_groups
+            rows = Line.sudo()._read_group(
+                excluded & Domain([("company_id", "in", [False] + company.ids), ("date", ">=", date_from), ("date", "<=", date_to), (col, "in", accounts.ids)]),
+                [col], ["unit_amount:sum"],
+            )
+            for account, qty in rows:
+                hours[account.id] += qty
+        return {center_id: (total.get(center_id, 0.0), variable.get(center_id, 0.0), hours.get(center_id, 0.0)) for center_id in self.ids}
+
+    def _cmc_fixed_variable_pools(self, date_from, date_to, company, closing_run=False):
+        """{center id: (CF, CV)} of the period, the one pool read by the capacity analysis and full costing (AD-130).
+        CV = own variable + variable received - stamped direct variable; CF = the rest. GROSS of the labour transfer
+        (see _cmc_transfer_legs). With a closing the own cost is the one it froze (L2-RN-002), else it is read live.
+        Set-based: the number of queries depends on the plans of the centers, not on their number."""
+        Line = self.env["account.analytic.line"]
+        # why: capacity is read gross, a module may take lines out of the pool (lot L3: internal labour transfers)
+        kept = ~Domain(Line._cmc_capacity_excluded_domain())
+        # a direct line without cost object stays in the pool: only the stamped ones are prime cost
+        stamped = kept & Domain([
+            ("cmc_directness", "=", "direct"),
+            ("cmc_cost_object_id.res_model", "=", "product.product"),
+            ("cmc_cost_object_id.company_id", "=", company.id),
+        ])
+        own = self._cmc_cost_groups(date_from, date_to, company=company, extra_domain=kept)
+        own_variable = self._cmc_cost_groups(date_from, date_to, behavior="variable", company=company, extra_domain=kept)
+        direct = self._cmc_cost_groups(date_from, date_to, company=company, extra_domain=stamped)
+        direct_variable = self._cmc_cost_groups(date_from, date_to, behavior="variable", company=company, extra_domain=stamped)
+        received, received_variable = {}, {}
+        if closing_run:
+            legs = self._cmc_transfer_legs(date_from, date_to, company)
+            # why sudo: a certified figure must not depend on the lines of the closing the user may read
+            for line in closing_run.sudo().line_ids:
+                center_id = line.center_id.id
+                received[center_id] = line.cost_received
+                # a closing computed before the split has no variable received: it all reads as fixed
+                received_variable[center_id] = line.cost_received_variable if closing_run.fv_split_computed else 0.0
+                # the closing froze the NET own cost: the legs of the transfer give the gross back; a legacy closing
+                # has no frozen variable, it keeps the live (already gross) split
+                leg_total, leg_variable, _leg_hours = legs.get(center_id, (0.0, 0.0, 0.0))
+                own[center_id] = line.cost_initial - leg_total
+                if closing_run.fv_split_computed:
+                    own_variable[center_id] = line.cost_initial_variable - leg_variable
+        currency = company.currency_id
+        pools = {}
+        for center_id in self.ids:
+            variable = own_variable.get(center_id, 0.0) - direct_variable.get(center_id, 0.0) + received_variable.get(center_id, 0.0)
+            total = own.get(center_id, 0.0) - direct.get(center_id, 0.0) + received.get(center_id, 0.0)
+            pools[center_id] = (currency.round(total - variable), currency.round(variable))
+        return pools
+
     def _cmc_cost_rollup(self, date_from, date_to, company=False):
         """{id: cost of the node + all its descendants}: one cost read for the whole forest."""
         subtrees = self._cmc_center_subtrees()

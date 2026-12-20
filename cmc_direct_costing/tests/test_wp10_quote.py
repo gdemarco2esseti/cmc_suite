@@ -1,6 +1,7 @@
 """WP-10 DIF-04 - cost an order / quote from activity rates and test it against the target margin.
 
-CONTRACT (part of wp10_common; decision_type ``special_order``)
+CONTRACT (part of wp10_common; decision_type ``quote`` - E11/FS-0310: the full-cost quote is its own type, the
+``special_order`` type is the differential analysis of test_acc_fs0310.py; existing records migrate to ``quote``)
 - ``activity_cost`` = Σ activity lines quantity x rate (``cmc.rate._cmc_lookup`` of holder x driver x month
   of ``date`` in the decision company; snapshot in ``rate_value`` / ``amount``).
 - Burdens are decision-dependent (Cokins Ch.8): ``idle_burden`` = activity_cost x ``idle_burden_pct`` / 100
@@ -37,7 +38,7 @@ class TestWp10Quote(Wp10Case):
             ],
         }
         vals.update(kw)
-        return self._decision("special_order", **vals)
+        return self._decision("quote", **vals)
 
     def test_quote_cost_build_up_without_burdens(self):
         # DIF-04: 4,000 own + 20x120 + 4x150 = 3,000 activities + 200 capital = 7,200 -> 28% >= 20% -> accept

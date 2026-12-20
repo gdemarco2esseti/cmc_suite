@@ -31,6 +31,9 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not fv_split_warning">
+                        <field name="fv_split_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -64,6 +67,15 @@
                                     <field name="product_id"/>
                                     <field name="driver_id"/>
                                     <field name="driver_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cost Pools" name="pools" invisible="base == 'single'">
+                            <field name="pool_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="center_id"/>
+                                    <field name="driver_id"/>
+                                    <field name="share"/>
                                 </list>
                             </field>
                         </page>
@@ -172,6 +184,7 @@
                     <field name="quota_ids">
                         <list string="Indirect quotas by center" create="false" edit="false">
                             <field name="center_id"/>
+                            <field name="driver_id" optional="show"/>
                             <field name="coefficient"/>
                             <field name="driver_qty"/>
                             <field name="amount" sum="Total"/>

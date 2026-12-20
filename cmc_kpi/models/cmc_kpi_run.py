@@ -15,7 +15,7 @@ from .cmc_kpi_run_snapshot import BVA_KEYS
 
 TOLERANCE = 0.01  # percent points: weights are typed by hand
 TREND_EPSILON = 1e-6
-MAX_SCORE = 150.0
+DEFAULT_SCORE_CAP = 120.0  # same default as cmc.kpi.scorecard.score_cap
 CASCADE_TARGET = 100.0
 
 
@@ -42,7 +42,8 @@ def _eval_cmc_rate(run, kpis, month):
 
 
 def _measure(kpi, value, target, direction):
-    """(gap %, status, score) of a value against its target; a 0 target compares the plain difference."""
+    """(gap %, status, raw score) of a value against its target; a 0 target compares the plain difference.
+    The raw score is floored at 0 but not capped: each reader applies its own cap (FS-0803 §6)."""
     diff = value - target if direction == "higher" else target - value
     gap = diff / abs(target) * 100.0 if target else diff
     if gap >= -kpi.amber_tolerance_pct:
@@ -51,7 +52,16 @@ def _measure(kpi, value, target, direction):
         status = "amber"
     else:
         status = "red"
-    return gap, status, min(max(100.0 + gap, 0.0), MAX_SCORE)
+    if not target:
+        raw = 100.0 + diff
+    elif target < 0:
+        # why: v/t and t/v flip the direction with a negative target (RN-001 L5)
+        raw = 100.0 + gap
+    elif direction == "higher":
+        raw = value / target * 100.0
+    else:
+        raw = target / value * 100.0 if value > 0 else float("inf")
+    return gap, status, max(raw, 0.0)
 
 
 class CmcKpiRun(models.Model):
@@ -115,7 +125,7 @@ class CmcKpiRun(models.Model):
         rows = self._cmc_rows(ordered, children, formula_names, months, sources, no_data)
         self._cmc_record_sources(kpis, analyses)
         # why sudo: result rows are engine output (users hold read access only)
-        self.env["cmc.kpi.value"].sudo().create(list(rows.values()))
+        self.env["cmc.kpi.value"].sudo().create([{key: val for key, val in row.items() if key != "raw_score"} for row in rows.values()])
         self.env["cmc.kpi.scorecard.result"].sudo().create(self._cmc_scorecard_rows(scorecards, months, rows))
         self.env["cmc.kpi.run.bva"].sudo().create(self._cmc_bva_rows(months))
         self.env["cmc.kpi.run.ratio"].sudo().create(self._cmc_ratio_rows(analyses))
@@ -358,7 +368,7 @@ class CmcKpiRun(models.Model):
         vals = {
             "run_id": self.id, "company_id": self.company_id.id, "kpi_id": kpi.id, "code": kpi.code, "perspective": kpi.perspective,
             "responsibility_id": kpi.responsibility_id.id, "date": month, "value": value or 0.0, "computable": value is not None, "reason": reason,
-            "target": target, "target_source": source, "gap_pct": 0.0, "status": "none", "score": 0.0,
+            "target": target, "target_source": source, "gap_pct": 0.0, "status": "none", "score": 0.0, "raw_score": 0.0,
             "previous_value": 0.0, "trend_delta": 0.0, "trend": "none",
         }
         if empty:
@@ -366,8 +376,8 @@ class CmcKpiRun(models.Model):
         if value is None:
             return vals
         if has_target:
-            gap, status, score = _measure(kpi, value, target, direction)
-            vals |= {"gap_pct": gap, "status": status, "score": score}
+            gap, status, raw = _measure(kpi, value, target, direction)
+            vals |= {"gap_pct": gap, "status": status, "score": min(raw, DEFAULT_SCORE_CAP), "raw_score": raw}
         else:
             vals["status"] = "no_target"
         if before is not None:
@@ -412,7 +422,7 @@ class CmcKpiRun(models.Model):
                 overall = [0.0, 0.0]
                 for perspective, weight in weights.items():
                     scored = [
-                        (line.weight, rows[line.kpi_id.id, month]["score"]) for line in lines.get(perspective, ())
+                        (line.weight, min(rows[line.kpi_id.id, month]["raw_score"], scorecard.score_cap)) for line in lines.get(perspective, ())
                         if (line.kpi_id.id, month) in rows and self._cmc_is_scored(rows[line.kpi_id.id, month])
                     ]
                     score = self._cmc_weighted(scored)

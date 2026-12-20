@@ -95,7 +95,10 @@
                             <field name="mos_ratio" invisible="not has_breakeven"/>
                             <label for="mos_ratio" invisible="has_breakeven"/>
                             <div class="text-muted" invisible="has_breakeven">n.d.</div>
-                            <field name="operating_leverage"/>
+                            <field name="leverage_status"/>
+                            <field name="operating_leverage" invisible="leverage_status == 'undefined'"/>
+                            <label for="operating_leverage" invisible="leverage_status != 'undefined'"/>
+                            <div class="text-muted" invisible="leverage_status != 'undefined'">not defined</div>
                         </group>
                     </group>
                     <notebook>

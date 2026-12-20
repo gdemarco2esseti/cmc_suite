@@ -54,7 +54,8 @@ PRJ-01/02 Baseline = ``cmc.plan.version`` with ``version_type = 'baseline'`` (AD
   naming the line; the computes never swallow it into 0.
 - ``cmc.evm.baseline.line`` (time-phased PV, AD-105 month grain): ``version_id``, ``task_id``, ``date``
   (first day of month), ``planned_value`` Monetary. BAC of a task = sum of its rows.
-- ``cmc.evm.risk`` (risk register, line of the version): ``name``, ``task_id`` (optional), ``probability``
+- ``cmc.evm.risk`` (risk register, line of the version): ``name``, ``task_id`` (work package; RN-002 L5 /
+  FS-0605 §5.2: mandatory to plan the baseline when the EMV is not 0, see test_rn_l5.py), ``probability``
   Float PERCENT 0..100 (outside -> ValidationError), ``impact`` Monetary (negative = opportunity), stored
   ``emv`` = probability/100 x impact (``cmc_utils.emv``); ``_order = "emv desc, id"`` (risk ranking).
 
@@ -195,8 +196,11 @@ class EvmCase(JobCase):
         if risks:
             env["cmc.evm.risk"].create([
                 {"version_id": version.id, "name": "Supplier delay", "task_id": self.t2.id, "probability": 40.0, "impact": 5000.0},
-                {"version_id": version.id, "name": "Rework", "probability": 25.0, "impact": 4000.0},
-                {"version_id": version.id, "name": "Cheaper steel", "probability": 50.0, "impact": -1200.0},
+                # changed on purpose: RN-002 L5, FS-0605 §5.2 (the work package of a risk is mandatory). These two
+                # had no task and the engine put them on the largest work package, T2 Build (23100): they now name
+                # T2 explicitly, so every number built on this fixture is unchanged.
+                {"version_id": version.id, "name": "Rework", "task_id": self.t2.id, "probability": 25.0, "impact": 4000.0},
+                {"version_id": version.id, "name": "Cheaper steel", "task_id": self.t2.id, "probability": 50.0, "impact": -1200.0},
             ])
         if approve:
             version.action_approve()

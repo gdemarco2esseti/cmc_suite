@@ -15,7 +15,9 @@ from odoo.addons.cmc_base.models.cmc_utils import format_figure
 from .cmc_fin_utils import split_codes
 
 # inputs read by the shipped ratios: known even when the company has not typed them (the ratio is then not computable)
-SHIPPED_INPUTS = {"rf", "beta", "rm", "tax_rate", "employees", "target_dso", "target_dio_raw", "target_dio_finished", "target_dpo"}
+# the disposals of the year (OIC 10): absent means no disposal, so they read 0
+DISPOSAL_INPUTS = {"disposal_nbv", "disposal_proceeds"}
+SHIPPED_INPUTS = {"rf", "beta", "rm", "tax_rate", "employees", "target_dso", "target_dio_raw", "target_dio_finished", "target_dpo", "investments"} | DISPOSAL_INPUTS
 THRESHOLD_OPS = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
 
 
@@ -146,11 +148,11 @@ class CmcFinAnalysis(models.Model):
         mapper = _Mapper(self, schemes, {acc for accounts, _source in balances.values() for acc in accounts} | override_accounts)
         benchmarks = self._fin_benchmarks(years)
         value_vals, ratio_vals = [], []
-        prev = {}
+        prev, facts = {}, {}
         for year in years:
             accounts, source = balances[year]
             namespace = {f"prev_{code}": value for code, value in prev.items()}
-            namespace.update(inputs.get(year, {}))
+            namespace.update(dict.fromkeys(DISPOSAL_INPUTS, 0.0), **inputs.get(year, {}))
             result = self._fin_result(mapper, accounts, source)
             entries = []  # (scheme, line, value) in presentation order
             for scheme in schemes:
@@ -178,11 +180,12 @@ class CmcFinAnalysis(models.Model):
                     "comparability_break": line.code in breaks.get(year, ()),
                 })
             prev = {line.code: value for _scheme, line, value in entries}
+            facts[year] = namespace
             ratio_vals += self._fin_ratio_vals(ratios, year, namespace, benchmarks)
         # why sudo: results are written by the engine only, under the run sentinel of action_compute
         self.env["cmc.fin.analysis.value"].sudo().create(value_vals)
         self.env["cmc.fin.ratio.value"].sudo().create(ratio_vals)
-        warnings = self._fin_warnings(schemes, years, balances, overrides, mapper) + self._fin_history_gaps(balances)
+        warnings = self._fin_warnings(schemes, years, balances, overrides, mapper) + self._fin_disposal_warnings(years, facts) + self._fin_history_gaps(balances)
         self.compute_warning = "\n".join(warnings) or False
 
     def _fin_ratios(self):
@@ -232,6 +235,27 @@ class CmcFinAnalysis(models.Model):
                     warnings.append(self.env._("%(year)s: the choice on account %(code)s is ignored, it is outside the type of the scheme.", year=year, code=code))
                 elif acc not in accounts:
                     warnings.append(self.env._("%(year)s: the choice on account %(code)s is ignored, the account has no balance that year.", year=year, code=code))
+        return warnings
+
+    def _fin_disposal_warnings(self, years, facts):
+        """RN-003: a disposal left out leaves the OIC 10 check green; R1 = fixed assets fall below the depreciation, R2 = investments do not reconcile."""
+        currency, warnings = self.company_id.currency_id, []
+        for year in years[1:]:
+            now, before = facts[year], facts[year - 1]
+            if "op_assets_nc" not in now or "depreciation" not in now or "op_assets_nc" not in before:
+                continue
+            change = now["op_assets_nc"] - before["op_assets_nc"] + now["depreciation"]
+            nbv, proceeds = now.get("disposal_nbv", 0.0), now.get("disposal_proceeds", 0.0)
+            if change < 0 and not nbv and not proceeds:
+                warnings.append(self.env._(
+                    "%(year)s: the operating non-current assets fall by %(fall)s more than the depreciation, but no disposal is entered (disposal_nbv, disposal_proceeds): the OIC 10 cash flow may be wrong.",
+                    year=year, fall=format_figure(self.env, -change),
+                ))
+            if "investments" in now and (gap := now["investments"] - nbv - change) and not currency.is_zero(gap):
+                warnings.append(self.env._(
+                    "%(year)s: the investments less disposal_nbv differ from the change of the operating non-current assets plus the depreciation by %(gap)s: a disposal may be missing.",
+                    year=year, gap=format_figure(self.env, abs(gap)),
+                ))
         return warnings
 
     def _fin_rounding(self):

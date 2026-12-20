@@ -1,4 +1,5 @@
-from odoo import api, models
+from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import float_is_zero
 
 MOD_XMLID = "cmc_base.cmc_element_mod"
@@ -6,6 +7,16 @@ MOD_XMLID = "cmc_base.cmc_element_mod"
 
 class AccountAnalyticLine(models.Model):
     _inherit = "account.analytic.line"
+
+    cmc_labour_transfer_id = fields.Many2one(
+        "cmc.labour.transfer", string="Labour Transfer", index="btree_not_null", ondelete="restrict", readonly=True, copy=False,
+        help="Labour transfer run that posted this system line.",
+    )
+
+    _cmc_labour_transfer_requires_relocation = models.Constraint(
+        "CHECK(cmc_labour_transfer_id IS NULL OR cmc_is_relocation IS TRUE)",
+        "A line linked to a labour transfer must be a relocation posting.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -71,3 +82,30 @@ class AccountAnalyticLine(models.Model):
             "behavior": "variable",
             "directness": "direct",
         }]
+
+    @api.model
+    def _cmc_relocation_link_fields(self):
+        return (*super()._cmc_relocation_link_fields(), "cmc_labour_transfer_id")
+
+    @api.model
+    def _cmc_labour_transfer_domain(self):
+        # one predicate for every reader that must not count the legs of the transfer (AD-137)
+        return Domain("cmc_labour_transfer_id", "!=", False)
+
+    @api.model
+    def _cmc_cost_base_domain(self):
+        # why: AD-135, the core timesheet amounts are the payroll already booked on the centers; the hours enter the
+        # suite only through the labour transfer
+        return super()._cmc_cost_base_domain() + [("project_id", "=", False)]
+
+    @api.model
+    def _cmc_capacity_excluded_domain(self):
+        return Domain(super()._cmc_capacity_excluded_domain()) | self._cmc_labour_transfer_domain()
+
+    @api.model
+    def _cmc_revenue_excluded_domain(self):
+        # why: AD-135, only the lines the base cost domain used to hold (not income) and the transfer now ignores
+        return (
+            Domain(super()._cmc_cost_base_domain()) & Domain("project_id", "!=", False)
+            & ~self._cmc_labour_transfer_domain()
+        ) | Domain(super()._cmc_revenue_excluded_domain())

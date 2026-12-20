@@ -411,18 +411,23 @@ class TestFixB1CapacityRecompute(TransactionCase):
         })
 
     def test_m06_fixture_figures(self):
-        # M06: starting point - total 1500, fixed 1000, coefficient on practical 15
-        self.assertRecordValues(self.cap, [{"total_cost": 1500.0, "fixed_cost": 1000.0, "coefficient_practical": 15.0}])
+        """M06: starting point - total 1500, fixed 1000, coefficient on practical 1000/100 + 500/50 = 20.
+
+        Rewritten 17/12/2026 (Fase 1 E6, FS-0207 AC-06): it pinned 1500/100 = 15, the whole cost over the level."""
+        self.assertRecordValues(self.cap, [{"total_cost": 1500.0, "fixed_cost": 1000.0, "coefficient_practical": 20.0}])
 
     def test_m06_recompute_refreshes_total_and_coefficients(self):
-        # M06: a cost changed behind the ORM trigger is picked up by Recompute, total and level coefficients included
+        """M06: a cost changed behind the ORM trigger is picked up by Recompute, total and level coefficients included.
+
+        Rewritten 17/12/2026 (Fase 1 E6, FS-0207 AC-06): v = 900/50 = 18 -> practical 1000/100 + 18 = 28,
+        theoretical 1000/200 + 18 = 23, actual 1000/50 + 18 = 38 (it pinned 19 / 9.5 / 38 = 1900 / level)."""
         self.env.flush_all()
         self.env.cr.execute("UPDATE account_analytic_line SET amount = -900 WHERE id = %s", [self.variable_line.id])
         self.env.invalidate_all()
         self.cap.action_recompute()
         self.assertRecordValues(self.cap, [{
-            "fixed_cost": 1000.0, "total_cost": 1900.0, "coefficient_practical": 19.0,
-            "coefficient_theoretical": 9.5, "coefficient_actual": 38.0,
+            "fixed_cost": 1000.0, "total_cost": 1900.0, "coefficient_practical": 28.0,
+            "coefficient_theoretical": 23.0, "coefficient_actual": 38.0,
         }])
 
     def test_m06_behavior_change_moves_fixed_cost(self):

@@ -27,7 +27,7 @@ class TestWp10Performance(Wp10Case):
             self.producer, [{"holder": center, "driver": self.mh, "date": D_RATE, "value": 10.0 + i} for i, center in enumerate(centers)]
         )
         return self._decision(
-            "special_order", quote_price=1.0e6,
+            "quote", quote_price=1.0e6,
             line_ids=[self._line("own %s" % i, "cost", 0, 10.0) for i in range(n)],
             activity_ids=[self._act(center, self.mh, 1) for center in centers],
         )

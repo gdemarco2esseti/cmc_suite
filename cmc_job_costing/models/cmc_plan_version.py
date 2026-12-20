@@ -60,10 +60,11 @@ class CmcPlanVersion(models.Model):
         for version in self:
             version.contingency_reserve = sum(version.risk_ids.mapped("emv"))
 
-    @api.depends("bac", "contingency_reserve", "management_reserve_percent")
+    @api.depends("bac", "management_reserve_percent")
     def _compute_reserves(self):
         for version in self:
-            version.cost_baseline = version.bac + version.contingency_reserve
+            # why: the contingency is planned into the baseline lines, so the cost baseline is the BAC
+            version.cost_baseline = version.bac
             version.management_reserve = version.currency_id.round(version.cost_baseline * version.management_reserve_percent / 100.0)
             version.project_budget = version.cost_baseline + version.management_reserve
 
@@ -133,12 +134,33 @@ class CmcPlanVersion(models.Model):
             parts = cmc_utils.spread(currency.round(line.cost_expected), weights if sum(weights.values()) else shares, currency.rounding)
             for month, amount in parts.items():
                 phased[line.task_id.id, month] += amount
+        self._cmc_evm_add_contingency(phased)
         # why sudo: the baseline rows are written by the engine only, whoever prepares the estimate
         self.baseline_line_ids.sudo().unlink()
         self.env["cmc.evm.baseline.line"].sudo().create([
             {"version_id": self.id, "task_id": task_id, "date": month, "planned_value": amount}
             for (task_id, month), amount in phased.items()
         ])
+
+    def _cmc_evm_add_contingency(self, phased):
+        """Add to `phased` ({(task id, month): amount}) the EMV of the risks, over the months of the work package
+        in proportion to its estimate. A risk with an EMV must name a work package that has an estimate (FS-0605 §5.2)."""
+        months_by_task = defaultdict(dict)
+        for (task_id, month), amount in phased.items():
+            months_by_task[task_id][month] = amount
+        unassigned = self.risk_ids.filtered(lambda risk: risk.emv and risk.task_id.id not in months_by_task)
+        if unassigned:
+            raise UserError(self.env._(
+                "Assign a work package with an estimate to these risks before planning: %s", ", ".join(unassigned.mapped("name")),
+            ))
+        emv_by_task = defaultdict(float)
+        for risk in self.risk_ids:
+            emv_by_task[risk.task_id.id] += risk.emv
+        for task_id, emv in emv_by_task.items():
+            weights = months_by_task.get(task_id)
+            if weights and sum(weights.values()):
+                for month, amount in cmc_utils.spread(self.currency_id.round(emv), weights, self.currency_id.rounding).items():
+                    phased[task_id, month] += amount
 
     def _cmc_evm_month_rates(self, lines):
         """{line: {month: hourly rate}} from the rate card of THIS version: the latest row valid from the month (one search)."""

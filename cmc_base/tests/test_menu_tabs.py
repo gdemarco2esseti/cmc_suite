@@ -225,6 +225,9 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_target_lcc.action_cmc_lcc_model",
     "cmc_target_lcc.action_cmc_target_cost",
     "cmc_tdabc.action_cmc_tdabc_run",
+    # changed on purpose: AD-134 (lot L3) adds the labour rate and labour transfer runs for CMC users
+    "cmc_hr_timesheet.action_cmc_labour_rate",
+    "cmc_hr_timesheet.action_cmc_labour_transfer",
 }
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.

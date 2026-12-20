@@ -309,16 +309,6 @@ msgstr ""
 "costo fisso."
 
 #. module: cmc_full_costing
-#. odoo-python
-#: code:addons/cmc_full_costing/models/cmc_costing.py:0
-msgid ""
-"Cost center %(name)s needs exactly one capacity analysis covering %(start)s "
-"- %(end)s for the practical capacity basis."
-msgstr ""
-"Il centro di costo %(name)s richiede esattamente un'analisi di capacità che "
-"copra %(start)s - %(end)s per la base di capacità pratica."
-
-#. module: cmc_full_costing
 #: model:ir.model,name:cmc_full_costing.model_cmc_costing_config
 msgid "Cost configuration level per product (traceability)"
 msgstr "Livello di configurazione di costo per prodotto (tracciabilità)"
@@ -362,17 +352,6 @@ msgstr ""
 "L'elaborazione di costo %(name)s ha %(amt)s di costi di periodo o figurativi"
 " da ripartire, ma le sue righe usano driver diversi che non si possono "
 "sommare: impostare il driver di stabilimento."
-
-#. module: cmc_full_costing
-#. odoo-python
-#: code:addons/cmc_full_costing/models/cmc_costing.py:0
-msgid ""
-"Costing run %(name)s uses actual direct cost or a produced quantity: its "
-"period must equal the closing run period (%(start)s - %(end)s)."
-msgstr ""
-"L'elaborazione di costing %(name)s usa il costo diretto effettivo o una "
-"quantità prodotta: il suo periodo deve coincidere con quello "
-"dell'elaborazione di chiusura (%(start)s - %(end)s)."
 
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_simulate__covers_full_cost
@@ -1060,15 +1039,6 @@ msgid "Standard price (fallback)"
 msgstr "Prezzo standard (alternativa)"
 
 #. module: cmc_full_costing
-#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__prime_cost_source
-msgid ""
-"Standard price: the prime cost is a per-unit standard reference (product standard price) and the direct lines already stamped on the final centers stay in the overhead pool, so the pool is spread whole (sum of overhead = sum of final-center residuals); standard cost x quantity plus variances is the standard-cost run, not this one.\n"
-"Actual direct cost: the prime cost is the direct cost lines of the period stamped with the product cost object, taken out of the overhead pool so each cost is counted once. A product without such lines falls back to its standard price x produced quantity."
-msgstr ""
-"Prezzo standard: il costo primo è un riferimento standard per unità (prezzo standard del prodotto) e le righe dirette già imputate ai centri finali restano nel monte costi indiretti, che quindi viene ripartito per intero (somma dei costi indiretti = somma dei residui dei centri finali); costo standard x quantità più scostamenti è l'elaborazione a costo standard, non questa.\n"
-"Costo diretto effettivo: il costo primo è costituito dalle righe di costo diretto del periodo imputate all'oggetto di costo del prodotto, tolte dal monte costi indiretti in modo che ogni costo sia contato una sola volta. Un prodotto privo di tali righe ricade sul prezzo standard x quantità prodotta."
-
-#. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__state
 msgid "State"
 msgstr "Stato"
@@ -1283,3 +1253,196 @@ msgstr "es. interesse sul capitale"
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_result_form
 msgid "n.c."
 msgstr "n.c."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__pool_ids
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_run_form
+msgid "Cost Pools"
+msgstr "Pool di costo"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s has driver lines on more than one driver: split its "
+"cost into one pool per driver (Cost Pools) before computing."
+msgstr ""
+"Il centro %(name)s ha righe driver su più di un driver: suddividi il suo "
+"costo in un pool per driver (Pool di costo) prima di calcolare."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s has more than one cost pool: the practical capacity "
+"basis is not available for it. Use the actual driver basis or a single pool."
+msgstr ""
+"Il centro %(name)s ha più di un pool di costo: la base capacità pratica non "
+"è disponibile. Usa la base driver a consuntivo o un solo pool."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s needs exactly one capacity analysis for %(start)s - "
+"%(end)s for the practical capacity basis."
+msgstr ""
+"Il centro %(name)s richiede esattamente un'analisi di capacità per %(start)s"
+" - %(end)s per la base capacità pratica."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the pool of %(driver)s has a share but no product "
+"consumes that driver on the center, so its cost would vanish."
+msgstr ""
+"Centro %(name)s: il pool di %(driver)s ha una quota ma nessun prodotto "
+"consuma quel driver sul centro, quindi il suo costo andrebbe perso."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the run uses %(used)s of the capacity driver, its "
+"capacity analysis says %(actual)s actual: the idle cost would differ between"
+" the two. The hours transferred to the jobs count as used capacity: "
+"recompute a transfer made before this version."
+msgstr ""
+"Centro %(name)s: il calcolo usa %(used)s del driver di capacità, la sua "
+"analisi di capacità dice %(actual)s effettivo: il costo inutilizzato sarebbe"
+" diverso nei due motori. Le ore trasferite alle commesse contano come "
+"capacità usata: ricalcola un trasferimento fatto prima di questa versione."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid "Cost center %(name)s: the shares of its cost pools are all zero."
+msgstr "Centro %(name)s: le quote dei suoi pool di costo sono tutte zero."
+
+#. module: cmc_full_costing
+#: model:ir.model,name:cmc_full_costing.model_cmc_costing_pool
+msgid "Cost pool split of a final center"
+msgstr "Suddivisione in pool di costo di un centro finale"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Costing run %(name)s: its period must equal the closing run period "
+"(%(start)s - %(end)s)."
+msgstr ""
+"Calcolo costi %(name)s: il periodo deve coincidere con quello della chiusura"
+" (%(start)s - %(end)s)."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__fv_split_warning
+msgid "Fv Split Warning"
+msgstr "Avviso split fisso/variabile"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__prime_cost_source
+msgid ""
+"How the prime cost is valued. Standard price: the product standard price (x produced quantity). Actual direct cost: the direct cost lines of the period stamped with the product cost object; a product without such lines falls back to its standard price x produced quantity.\n"
+"In both modes the stamped direct lines leave the overhead pool, so each cost is counted once; the difference between standard and actual prime cost is a variance and enters no cost level."
+msgstr ""
+"Come si valorizza il costo primo. Prezzo standard: il prezzo standard del prodotto (x quantità prodotta). Costo diretto effettivo: le righe di costo diretto del periodo timbrate con l'oggetto di costo del prodotto; un prodotto senza tali righe ricade sul prezzo standard x quantità prodotta.\n"
+"In entrambe le modalità le righe dirette timbrate escono dal pool dei costi indiretti, così ogni costo è contato una volta; la differenza tra costo primo standard ed effettivo è uno scostamento e non entra in nessun livello di costo."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__pool_ids
+msgid ""
+"Multiple base: how the cost of a center with more than one driver splits "
+"into one pool per driver."
+msgstr ""
+"Base multipla: come il costo di un centro con più di un driver si divide in "
+"un pool per driver."
+
+#. module: cmc_full_costing
+#: model:ir.model.constraint,message:cmc_full_costing.constraint_cmc_costing_pool_uniq
+msgid "One cost pool per center and driver in a run."
+msgstr "Un solo pool di costo per centro e driver in un calcolo."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_pool__share
+msgid ""
+"Relative weight of the pool inside its center, normalised over the pools of "
+"the center (percentages work, any positive weights do). Applies alike to "
+"fixed and variable cost. Zero: the driver is tracked and gets no cost."
+msgstr ""
+"Peso relativo del pool nel suo centro, normalizzato sui pool del centro "
+"(vanno bene le percentuali e qualsiasi peso positivo). Vale uguale per costo"
+" fisso e variabile. Zero: il driver è tracciato e non riceve costo."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,help:cmc_full_costing.field_cmc_costing_run__fv_split_warning
+msgid ""
+"Set when the closing was computed before the fixed/variable split existed."
+msgstr ""
+"Valorizzato quando la chiusura è stata calcolata prima dello split "
+"fisso/variabile."
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_pool__share
+msgid "Share"
+msgstr "Quota"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"The capacity analysis of cost center %(name)s reads the closing run "
+"%(other)s, not %(closing)s of this run: its fixed cost would not be the cost"
+" spread here."
+msgstr ""
+"L'analisi di capacità del centro %(name)s legge la chiusura %(other)s e non "
+"%(closing)s di questo calcolo: il suo costo fisso non sarebbe quello "
+"ripartito qui."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"The closing %(run)s was computed before the fixed/variable split: its cost "
+"received reads as all fixed. Unlink it, reset it and compute it again."
+msgstr ""
+"La chiusura %(run)s è stata calcolata prima dello split fisso/variabile: il "
+"costo ricevuto è letto tutto come fisso. Scollegala, reimpostala e "
+"ricalcolala."
+
+#. module: cmc_full_costing
+#: model:ir.model.constraint,message:cmc_full_costing.constraint_cmc_costing_pool_share_positive
+msgid "The share of a cost pool cannot be negative."
+msgstr "La quota di un pool di costo non può essere negativa."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid "none"
+msgstr "nessuna"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s: the cost transferred to the jobs (%(transferred)s) "
+"exceeds its fixed pool (%(pool)s): a negative cost would be spread on the "
+"products. Check the labour rates of the transfer."
+msgstr ""
+"Centro %(name)s: il costo trasferito alle commesse (%(transferred)s) supera "
+"il suo pool fisso (%(pool)s): ai prodotti andrebbe un costo negativo. "
+"Controlla le tariffe di manodopera del trasferimento."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"Cost center %(name)s is not a final center and its hours are transferred to "
+"the jobs: the hours of the employees of a non-final center cannot be "
+"transferred to the jobs yet in full costing. Move the employees to a final "
+"center, or do not transfer their hours in this period."
+msgstr ""
+"Il centro %(name)s non è un centro finale e le sue ore sono trasferite alle "
+"commesse: le ore dei dipendenti di un centro non finale non sono ancora "
+"trasferibili alle commesse nel full costing. Sposta i dipendenti su un "
+"centro finale oppure non trasferire le loro ore in questo periodo."

@@ -844,6 +844,7 @@ msgid "Closing"
 msgstr "Chiusura"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__closing_run_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
 msgid "Closing Run"
 msgstr "Elaborazione di chiusura"
@@ -4101,3 +4102,96 @@ msgstr "· <strong>Al:</strong>"
 #: code:addons/cmc_base/static/src/cockpit/cmc_cockpit.xml:0
 msgid "— pick the one you need and apply it"
 msgstr "— scegli e applica quella che ti serve"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
+msgid "Fixed cost absorbed above the fixed cost pool (actual above practical)."
+msgstr "Costo fisso assorbito oltre il pool di costi fissi (consuntiva sopra la pratica)."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
+msgid "Fixed cost of the theoretical capacity left idle by construction."
+msgstr "Costo fisso della capacità teorica lasciata inattiva per costruzione."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__over_absorbed_cost
+msgid "Over Absorbed Cost"
+msgstr "Costo sovra-assorbito"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__closing_run_id
+msgid "Reallocation whose cost received by the center joins its fixed cost pool."
+msgstr "Ribaltamento il cui costo ricevuto dal centro entra nel suo pool di costi fissi."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__unused_theoretical_cost
+msgid "Unused Theoretical Cost"
+msgstr "Costo della capacità teorica inutilizzata"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "The closing run %(run)s belongs to another company."
+msgstr "La chiusura %(run)s appartiene a un'altra azienda."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The closing run %(run)s (%(closing_start)s - %(closing_end)s) has not the "
+"period %(start)s - %(end)s of the capacity analysis of %(center)s."
+msgstr ""
+"La chiusura %(run)s (%(closing_start)s - %(closing_end)s) non ha il periodo "
+"%(start)s - %(end)s dell'analisi di capacità di %(center)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "The closing run %(run)s is not computed."
+msgstr "La chiusura %(run)s non è calcolata."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"%(runs)s is read by the capacity analyses %(analyses)s. Unlink it from them "
+"first."
+msgstr ""
+"%(runs)s è letto dalle analisi di capacità %(analyses)s. Scollegalo prima da "
+"esse."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_initial_variable
+msgid "Cost Initial Variable"
+msgstr "Costo iniziale variabile"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_variable
+msgid "Cost Received Variable"
+msgstr "Costo ricevuto variabile"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_received_fixed
+msgid "Cost Received Fixed"
+msgstr "Costo ricevuto fisso"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__fv_split_computed
+msgid "Fixed/Variable Split"
+msgstr "Ripartizione fisso/variabile"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__fv_split_warning
+msgid "Fv Split Warning"
+msgstr "Avviso ripartizione fisso/variabile"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The closing %(run)s was computed before the fixed/variable split: its cost "
+"received reads as all fixed. Unlink it, reset it and compute it again."
+msgstr ""
+"La chiusura %(run)s è stata calcolata prima della ripartizione fisso/"
+"variabile: il costo ricevuto risulta tutto fisso. Scollegala, reimpostala e "
+"ricalcolala."

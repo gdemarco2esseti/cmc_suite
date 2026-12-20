@@ -190,7 +190,9 @@ class CmcProfitRun(models.Model):
         product_ids = sorted({key[0] for key in raw_facts if key[0]})
         products = self.env["product.product"].browse(product_ids)
         product_obj = dict(zip(product_ids, Object._cmc_ensure_objects(products, company=company).ids))
-        partner_ids = sorted({key[1] for key in raw_facts if key[1]} | set(abc["customer"]))
+        # a partner with only off-invoice amounts (no sale) still gets its row: the amount is part of the result
+        waterfall, off_invoice = self._cmc_waterfall()
+        partner_ids = sorted({key[1] for key in raw_facts if key[1]} | set(abc["customer"]) | {pid for pid in off_invoice if pid})
         partners = self.env["res.partner"].browse(partner_ids)
         customer_obj = dict(zip(partner_ids, Object._cmc_ensure_objects(partners, company=company, object_type="customer").ids))
         unassigned_obj = Object._cmc_ensure_objects(company, company=company, object_type="unassigned").id
@@ -229,7 +231,6 @@ class CmcProfitRun(models.Model):
             facts.append(fact)
         self._cmc_spread_product_sustaining(facts, abc["product"])
 
-        waterfall, off_invoice = self._cmc_waterfall()
         customers = self._cmc_customer_rows(facts, abc, customer_obj, unassigned_obj, segment_of, channel_of, partner_ids, off_invoice)
         products_rows = self._cmc_product_rows(facts, product_obj, sbu_of)
         suppliers = self._cmc_supplier_rows(abc["supplier"])
@@ -535,15 +536,17 @@ class CmcProfitRun(models.Model):
                 line["revenue"] += row.revenue
                 line["variable_cost"] -= row.variable_cost
                 line["specific_fixed_cost"] -= row.product_sustaining_cost
-            # M103: the off-invoice amounts are a customer-level figure, no product carries them
+            # M103 / E13: the off-invoice amounts are a customer-level figure, no product carries them: a line of their
+            # own, so the CHECK(revenue >= 0) holds whatever the product-less revenue
             off_invoice = sum(self.customer_ids.mapped("off_invoice_amount"))
             if off_invoice:
-                lines[unassigned]["revenue"] += off_invoice
+                lines[self.env._("Revenue adjustments")].update({"revenue_adjustment": off_invoice, "line_kind": "revenue_adjustment"})
         else:
             for row in self.customer_ids:
                 label = (row.partner_id if dimension == "customer" else row.segment_value_id).display_name or unassigned
                 line = lines[label]
-                line["revenue"] += row.pocket_amount
+                line["revenue"] += row.revenue
+                line["revenue_adjustment"] += row.off_invoice_amount
                 line["variable_cost"] -= row.variable_cost
                 line["specific_fixed_cost"] -= row.product_sustaining_cost + row.cost_to_serve + row.channel_cost
         specific = sum(line["specific_fixed_cost"] for line in lines.values())

@@ -11,3 +11,5 @@ from . import test_stress_rilancio
 from . import test_dashboard
 from . import test_fix_course_c7
 from . import test_run_output_contract
+from . import test_acc_fs0803
+from . import test_rn_l5

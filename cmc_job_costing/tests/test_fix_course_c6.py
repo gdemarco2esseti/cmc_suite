@@ -213,7 +213,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m64_fixture_baseline_phased_by_days(self):
         # M64 / AD-127: the fixture baseline by days of each month; every task total is kept (BAC 32200)
-        version = self._baseline()
+        version = self._baseline(risks=False)
         self.assertEqual(self._pv(version), {
             (self.t1, JAN): 2758.47, (self.t1, FEB): 2491.53,
             (self.t2, FEB): 7267.41, (self.t2, MAR): 8046.07, (self.t2, APR): 7786.52,
@@ -223,7 +223,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m65_status_month_pv_up_to_the_status_date(self):
         # M65: at March 15 the March PV of Build counts 15 / 31 days: 7267.41 + 3893.26; Design 5250 -> PV 16410.67
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         job_mid = self._job_run(MAR, date(2026, 3, 15))
         run = self._evm(baseline, job_mid, date(2026, 3, 15), {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
         self.assertRecordValues(run, [{"pv": 16410.67, "ev": 16800.0, "ac": 17000.0, "sv": 389.33}])
@@ -237,7 +237,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m62_recomputed_report_reads_progress_at_status_date(self):
         # M62: the progress moved on after March; the March report (computed or recomputed) keeps the March figures
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         self._track_progress("2026-02-10 12:00:00", {self.t1: 60.0, self.t2: 10.0})
         self._track_progress("2026-03-10 12:00:00", {self.t1: 100.0, self.t2: 50.0})
         self._track_progress("2026-04-20 12:00:00", {self.t2: 90.0})
@@ -254,7 +254,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m62_february_report_after_the_fact(self):
         # M62: a February report computed in April reads the February 10 progress: 5250 x 60 % + 23100 x 10 % = 5460
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         self._track_progress("2026-02-10 12:00:00", {self.t1: 60.0, self.t2: 10.0})
         self._track_progress("2026-03-10 12:00:00", {self.t1: 100.0, self.t2: 50.0})
         feb = self._evm(baseline, self.job_feb, FEB_END)
@@ -262,7 +262,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m62_untracked_progress_falls_back_to_current_value(self):
         # M62 (ADR fallback): a task without any tracked change reads its current progress
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         self._track_progress("2026-03-10 12:00:00", {self.t1: 100.0})
         self.t3.sudo().with_context(tracking_disable=True).write({"cmc_progress": 40.0})
         mar = self._evm(baseline, self.job_mar, MAR_END)
@@ -298,21 +298,21 @@ class TestFixCourseC6Evm(EvmCase):
         # M66: overhead 10 % of prime cost -> job cost 18700, prime 17000; a direct baseline reads AC = 17000
         job = self._job_run(MAR, MAR_END, overhead_rate=0.1, overhead_base="direct_cost")
         self.assertRecordValues(job.sheet_ids, [{"prime_cost": 17000.0, "job_cost": 18700.0}])
-        direct = self._baseline(evm_cost_basis="direct")
+        direct = self._baseline(risks=False, evm_cost_basis="direct")
         run = self._evm(direct, job, MAR_END, {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
         self.assertRecordValues(run, [{"ac": 17000.0, "ev": 16800.0, "cv": -200.0}])
 
     def test_m66_full_baseline_compares_job_cost(self):
         # M66 (guard): the default basis is the full job cost, as before
         job = self._job_run(MAR, MAR_END, overhead_rate=0.1, overhead_base="direct_cost")
-        full = self._baseline()
+        full = self._baseline(risks=False)
         self.assertEqual(full.evm_cost_basis, "full")
         run = self._evm(full, job, MAR_END, {self.t1: 100.0, self.t2: 50.0, self.t3: 0.0})
         self.assertRecordValues(run, [{"ac": 18700.0}])
 
     def test_m66_cost_basis_locked_when_approved(self):
         # M66: the basis decides AC: an approved baseline keeps it
-        version = self._baseline()
+        version = self._baseline(risks=False)
         with self.assertRaises(UserError):
             version.evm_cost_basis = "direct"
 
@@ -320,7 +320,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m67_portfolio_curve_sums_the_latest_report_of_each_job(self):
         # M67: with the "latest report" filter, one run per job: January PV of P 2758.47 + of Q 500 = 3258.47
-        self._history(self._baseline())
+        self._history(self._baseline(risks=False))
         q_base = self._env_a()["cmc.plan.version"].create({
             "name": "C6 baseline Q", "company_id": self.company_a.id, "date_from": JAN, "date_to": JUN_END,
             "version_type": "baseline", "project_id": self.prj_q.id, "cmc_rate_driver_id": self.hour.id,
@@ -348,14 +348,14 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_f20_cmc_user_cannot_reject_a_change_request(self):
         # F20: a rejection is final (no way back to draft): a Controlling User cannot decide it
-        cr = self._cr(self._baseline(), env=self._env_a(self.user))
+        cr = self._cr(self._baseline(risks=False), env=self._env_a(self.user))
         with self.assertRaises(AccessError):
             cr.action_reject()
         self.assertEqual(cr.state, "draft")
 
     def test_f20_manager_rejects_a_change_request(self):
         # F20: the manager, who approves, also rejects
-        cr = self._cr(self._baseline(), env=self._env_a(self.user))
+        cr = self._cr(self._baseline(risks=False), env=self._env_a(self.user))
         cr.with_user(self.manager).action_reject()
         self.assertEqual(cr.state, "rejected")
 
@@ -374,7 +374,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m72_rebaseline_named_after_lineage_and_change_request(self):
         # M72: "WP15 baseline (copy)" says nothing; the re-baseline is "Rebaseline n (CR name)"
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         first = self._cr(baseline)
         second = self._cr(baseline, name="CR-02 extra test bench", task_id=self.t3.id, cost_impact=800.0)
         first.action_approve()
@@ -384,7 +384,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_m72_approved_rebaseline_supersedes_its_parent(self):
         # M72: once the re-baseline is approved the old one is "superseded" and no longer offered to EVM reports
-        baseline = self._baseline()
+        baseline = self._baseline(risks=False)
         cr = self._cr(baseline)
         cr.action_approve()
         rebaseline = cr.new_baseline_id
@@ -414,7 +414,7 @@ class TestFixCourseC6Evm(EvmCase):
 
     def test_f03_computed_evm_report_needs_reset_before_unlink(self):
         # F03 (B1 mixin) as the manager (the Controlling User has no unlink on runs: A13, not in this lane)
-        run = self._evm(self._baseline(), self.job_mar, MAR_END, {self.t1: 100.0}, env=self._env_a(self.manager))
+        run = self._evm(self._baseline(risks=False), self.job_mar, MAR_END, {self.t1: 100.0}, env=self._env_a(self.manager))
         with self.assertRaises(UserError):
             run.unlink()
         run.action_reset_to_draft()

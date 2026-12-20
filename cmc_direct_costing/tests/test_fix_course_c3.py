@@ -18,7 +18,7 @@ CONTRACT (for the model-dev / view-dev of the lane)
 - M21 / K4: the actual-mode CF of the CVR = fixed lines + the FIXED part of the semi-variable lines
   (``cmc.cost.function._cmc_split_semi_variable``); semi-variables without a function count whole as fixed and
   the K4 warning is appended to ``range_warning``. Cardinality independent of the number of lines.
-- M41 view: in the decision form the line column ``amount_current`` is hidden for ``special_order``.
+- M41 view: in the decision form the line column ``amount_current`` is hidden for the full-cost ``quote`` (E11: formerly ``special_order``).
 - M43: price / variable cost >= 0 on ``cmc.cvr.line`` (price_unit, variable_unit) and on
   ``cmc.direct.costing.line`` (revenue, variable_cost): SQL CHECK or ValidationError.
 """
@@ -219,11 +219,12 @@ class TestFixC3Decision(Wp10Case):
                 self.assertTrue(node.get("column_invisible") or node.get("invisible"), "%s still shown" % name)
 
     def test_m41_quote_hides_current_amount(self):
-        # M41: a quote reads the alternative column only: the current amount column is hidden for special_order
+        # M41: a quote reads the alternative column only: the current amount column is hidden for the full-cost quote
+        # (E11 / FS-0310: that is now the ``quote`` type)
         arch = etree.fromstring(self.env["cmc.decision"].get_view(view_type="form")["arch"])
         nodes = arch.xpath("//field[@name='line_ids']//field[@name='amount_current']")
         self.assertTrue(nodes)
-        self.assertIn("special_order", nodes[0].get("column_invisible") or "")
+        self.assertIn("'quote'", nodes[0].get("column_invisible") or "")
 
 
 @tagged("post_install", "-at_install")

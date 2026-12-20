@@ -161,10 +161,16 @@ class TestCostingLevels(TransactionCase):
         # M53: a part-period run cannot carry a produced measure (RN-003): only a zero standard price computes without
         for product in self.p1 | self.p2:
             product.standard_price = 0.0
+        # AD-130 (L2): the run period equals its closing period - a January run reads a January closing
+        closing_jan = self.env["cmc.closing.run"].create(
+            {"name": "Chiusura gennaio", "method": "direct",
+             "date_from": date(date.today().year, 1, 1), "date_to": date(date.today().year, 1, 31)}
+        )
+        closing_jan.action_compute()
         run = self.env["cmc.costing.run"].create(
             {
                 "name": "Costing 2026",
-                "closing_run_id": self.closing.id,
+                "closing_run_id": closing_jan.id,
                 "base": "multiple",
                 "date_from": date(date.today().year, 1, 1),
                 "date_to": date(date.today().year, 1, 31),

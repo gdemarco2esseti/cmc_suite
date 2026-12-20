@@ -140,7 +140,8 @@ class TestFixC7Kpi(KpiCase):
         self.assertRecordValues(row, [{"status": "green", "target_source": "version"}])
 
     def test_m88_target_missing_not_scored(self):
-        # M88: a KPI without target does not weigh on its perspective (cycle time alone: 116.6667)
+        # M88: a KPI without target does not weigh on its perspective (cycle time alone: 6 / 5 x 100 = 120,
+        # E9 / FS-0803 changed on purpose, was 100 + gap = 116.6667)
         good = self._kpi("c7_good", "measure", driver_id=self.good.id, perspective="internal")
         cycle = self._kpi("c7_cycle", "measure", driver_id=self.cycle.id, aggregation="avg", perspective="internal",
                           direction="lower", target_value=6.0)
@@ -150,7 +151,7 @@ class TestFixC7Kpi(KpiCase):
         })
         run = self._run(JAN, kpi_ids=[(6, 0, (good | cycle).ids)], scorecard_ids=[(6, 0, scorecard.ids)], user=self.user)
         internal = run.scorecard_result_ids.filtered(lambda row: row.perspective == "internal" and row.date == JAN)
-        self.assertAlmostEqual(internal.score, 116.666667, places=3)
+        self.assertAlmostEqual(internal.score, 120.0, places=3)
 
     # ---- M80 ----------------------------------------------------------------------------------------------
 

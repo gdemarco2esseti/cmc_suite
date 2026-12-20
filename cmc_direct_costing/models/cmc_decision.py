@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, float_round
 
 from odoo.addons.cmc_base.models import cmc_utils
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
@@ -10,7 +10,8 @@ from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 DECISION_TYPES = [
     ("make_or_buy", "Make or Buy"),
     ("drop_line", "Eliminate Product Line"),
-    ("special_order", "Quote / Special Order"),
+    ("special_order", "Special Order"),
+    ("quote", "Quote (full cost)"),
     ("replace", "Replace Machine"),
     ("generic", "Generic Alternatives"),
     ("mix", "Product Mix"),
@@ -25,6 +26,7 @@ OUTPUTS = (
     "quote_margin_pct", "mix_total_mc", "mix_total_throughput", "mix_result", "resource_used",
     "effective_rate", "npv", "has_irr", "irr", "irr_note", "has_payback", "payback_years", "has_discounted_payback",
     "discounted_payback_years", "roi", "cbr",
+    "displaced_qty", "displaced_cost", "min_price", "target_price", "has_target_price", "price_warning",
 )
 
 
@@ -49,6 +51,13 @@ class CmcDecision(models.Model):
     buy_price_unit = fields.Monetary()
     opportunity_cost = fields.Monetary()
     quote_price = fields.Monetary()
+    variable_unit = fields.Monetary(string="Unit Variable Cost")
+    incremental_cost = fields.Monetary(help="Fixed costs dedicated to the order: set-up, moulds, dedicated transport.")
+    capacity_qty = fields.Float(string="Practical Capacity", digits="Product Unit")
+    committed_qty = fields.Float(string="Committed Volume", digits="Product Unit")
+    displaced_mc_unit = fields.Monetary(string="Unit MC of Displaced Sales")
+    full_cost_unit = fields.Monetary(string="Unit Full Cost", help="0 = not available.")
+    markup_pct = fields.Float(string="Mark-up %", digits=(16, 2))
     target_margin_pct = fields.Float(string="Target Margin %", digits=(16, 2))
     capital_charge = fields.Monetary()
     include_idle = fields.Boolean(string="Include Idle Capacity")
@@ -97,9 +106,16 @@ class CmcDecision(models.Model):
     discounted_payback_years = fields.Float(readonly=True, copy=False, digits=(16, 6))
     roi = fields.Float(readonly=True, copy=False, digits=(16, 6))
     cbr = fields.Float(readonly=True, copy=False, digits=(16, 4))
+    displaced_qty = fields.Float(readonly=True, copy=False, digits="Product Unit")
+    displaced_cost = fields.Monetary(readonly=True, copy=False)
+    min_price = fields.Monetary(string="Minimum Price", readonly=True, copy=False)
+    target_price = fields.Monetary(readonly=True, copy=False)
+    has_target_price = fields.Boolean(readonly=True, copy=False)
+    price_warning = fields.Char(readonly=True, copy=False)
 
     _cmc_input_fields = ( "company_id", "date", "decision_type", "line_ids", "activity_ids", "mix_line_ids", "cash_flow_ids",
-        "volume", "buy_price_unit", "opportunity_cost", "quote_price", "target_margin_pct", "capital_charge",
+        "volume", "buy_price_unit", "opportunity_cost", "quote_price", "variable_unit", "incremental_cost",
+        "capacity_qty", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct", "target_margin_pct", "capital_charge",
         "include_idle", "include_sustaining", "idle_burden_pct", "sustaining_burden_pct", "resource_available",
         "fixed_cost", "mix_ranking", "discount_rate", "inflation_rate", "tax_rate", "rate_basis", "flows_basis",
     )
@@ -121,6 +137,8 @@ class CmcDecision(models.Model):
             elif decision.decision_type == "investment":
                 decision._cmc_compute_investment()
             elif decision.decision_type == "special_order":
+                decision._cmc_compute_special_order()
+            elif decision.decision_type == "quote":
                 decision._cmc_compute_quote()
             else:
                 decision._cmc_compute_columns()
@@ -131,6 +149,7 @@ class CmcDecision(models.Model):
             "make_or_buy": (self.env._("Buy"), self.env._("Make")),
             "drop_line": (self.env._("Eliminate line"), self.env._("Keep line")),
             "special_order": (self.env._("Accept order"), self.env._("Reject order")),
+            "quote": (self.env._("Accept order"), self.env._("Reject order")),
             "replace": (self.env._("Replace"), self.env._("Keep machine")),
             "investment": (self.env._("Invest"), self.env._("Do not invest")),
             "generic": (self.env._("Alternative"), self.env._("Current")),
@@ -223,6 +242,39 @@ class CmcDecision(models.Model):
         self._cmc_finish(
             0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost,
             idle_burden=idle, sustaining_burden=sustaining, quote_cost=cost, quote_margin=margin, quote_margin_pct=pct,
+        )
+
+    def _cmc_compute_special_order(self):
+        currency = self.currency_id
+        price, unit_var, qty = self.quote_price, self.variable_unit, self.volume
+        # why: 0 would read as «no capacity, everything displaced» / «a free order»: the inputs are mandatory (FS-0310)
+        for fname in ("volume", "capacity_qty"):
+            if self[fname] <= 0:
+                raise UserError(self.env._("Enter %s greater than zero.", self._fields[fname].string))
+        displaced_qty = max(0.0, self.committed_qty + qty - self.capacity_qty)
+        displaced_cost = currency.round(displaced_qty * self.displaced_mc_unit)
+        relevant = self.incremental_cost + displaced_cost
+        differential = qty * (price - unit_var) - relevant
+        covers_variable = currency.compare_amounts(price, unit_var) > 0
+        has_target = currency.compare_amounts(self.full_cost_unit, 0.0) > 0
+        warning = False
+        if not covers_variable:
+            warning = self.env._(
+                "The offered price (%(price).2f) does not cover the variable cost (%(cost).2f): the order loses money on every unit.",
+                price=price, cost=unit_var,
+            )
+        elif has_target and currency.compare_amounts(price, self.full_cost_unit) < 0:
+            warning = self.env._(
+                "The offered price (%(price).2f) covers the relevant costs but not the full cost (%(full).2f): accept it as an incremental order only.",
+                price=price, full=self.full_cost_unit,
+            )
+        self._cmc_finish(
+            0.0, differential, verdict="alternative" if currency.compare_amounts(differential, 0.0) > 0 and covers_variable else "current",
+            displaced_qty=displaced_qty, displaced_cost=displaced_cost,
+            # rounded UP: a price rounded down would fall short of the relevant costs
+            min_price=float_round(unit_var + relevant / qty, precision_rounding=currency.rounding, rounding_method="UP") if qty else 0.0,
+            has_target_price=has_target, target_price=currency.round(self.full_cost_unit * (1 + self.markup_pct / 100)) if has_target else 0.0,
+            price_warning=warning,
         )
 
     def _cmc_compute_mix(self):

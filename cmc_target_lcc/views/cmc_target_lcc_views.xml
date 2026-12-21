@@ -30,8 +30,8 @@
         <field name="arch" type="xml">
             <form string="Target Costing Sheet">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -145,8 +145,8 @@
         <field name="arch" type="xml">
             <form string="Kaizen Target">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -222,8 +222,8 @@
         <field name="arch" type="xml">
             <form string="Feature Costing">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -354,8 +354,8 @@
         <field name="arch" type="xml">
             <form string="Life-Cycle Cost Model">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

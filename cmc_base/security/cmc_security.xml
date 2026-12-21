@@ -17,10 +17,16 @@
             <field name="privilege_id" ref="res_groups_privilege_cmc"/>
         </record>
 
+        <record id="group_cmc_direction" model="res.groups">
+            <field name="name">Controlling Direction</field>
+            <field name="privilege_id" ref="res_groups_privilege_cmc"/>
+            <field name="implied_ids" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        </record>
+
         <record id="group_cmc_user" model="res.groups">
             <field name="name">Controlling User</field>
             <field name="privilege_id" ref="res_groups_privilege_cmc"/>
-            <field name="implied_ids" eval="[(4, ref('analytic.group_analytic_accounting')), (4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="implied_ids" eval="[(4, ref('analytic.group_analytic_accounting')), (4, ref('cmc_base.group_cmc_direction'))]"/>
         </record>
 
         <record id="group_cmc_manager" model="res.groups">
@@ -211,7 +217,7 @@
         <record id="cmc_responsibility_center_user_rule" model="ir.rule">
             <field name="name">CMC responsibility center: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_responsibility_center"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
@@ -232,14 +238,14 @@
         <record id="cmc_controllability_exception_user_rule" model="ir.rule">
             <field name="name">CMC controllability exception: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_controllability_exception"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
         <record id="cmc_responsibility_capital_user_rule" model="ir.rule">
             <field name="name">CMC responsibility capital: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_responsibility_capital"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
@@ -253,7 +259,7 @@
         <record id="cmc_center_cost_report_user_rule" model="ir.rule">
             <field name="name">CMC center cost report: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_center_cost_report"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
         <record id="cmc_control_period_company_rule" model="ir.rule">
@@ -296,6 +302,89 @@
             <field name="model_id" ref="model_cmc_quality_check_result"/>
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- controlling perimeter (FS-0111, DL-113/114): the Responsible sees the lines and centers of his perimeter;
+             Direction and above see everything of the company -->
+        <record id="cmc_analytic_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC analytic line: perimeter of the responsible</field>
+            <field name="model_id" ref="analytic.model_account_analytic_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('cmc_perimeter_neutral', '=', True), ('cmc_center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_analytic_line_direction_rule" model="ir.rule">
+            <field name="name">CMC analytic line: all (direction)</field>
+            <field name="model_id" ref="analytic.model_account_analytic_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="cmc_analytic_account_perimeter_rule" model="ir.rule">
+            <field name="name">CMC analytic account: perimeter of the responsible</field>
+            <field name="model_id" ref="analytic.model_account_analytic_account"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', '&amp;', ('cmc_center_type', '=', False), ('cmc_is_period', '=', False), ('id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_analytic_account_direction_rule" model="ir.rule">
+            <field name="name">CMC analytic account: all (direction)</field>
+            <field name="model_id" ref="analytic.model_account_analytic_account"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="cmc_measure_quantity_perimeter_rule" model="ir.rule">
+            <field name="name">CMC measure quantity: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_measure_quantity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_measure_quantity_direction_rule" model="ir.rule">
+            <field name="name">CMC measure quantity: read all (direction)</field>
+            <field name="model_id" ref="model_cmc_measure_quantity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="cmc_measure_quantity_user_rule" model="ir.rule">
+            <field name="name">CMC measure quantity: all (controlling user)</field>
+            <field name="model_id" ref="model_cmc_measure_quantity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- only the confirmed runs are read by the Responsible; the Analyst reads the working ones too -->
+        <record id="cmc_run_register_responsible_rule" model="ir.rule">
+            <field name="name">CMC run register: confirmed (responsible)</field>
+            <field name="model_id" ref="model_cmc_run_register"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('state', '=', 'confirmed')]</field>
+        </record>
+
+        <record id="cmc_run_register_user_rule" model="ir.rule">
+            <field name="name">CMC run register: all (controlling user)</field>
+            <field name="model_id" ref="model_cmc_run_register"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="cmc_run_snapshot_responsible_rule" model="ir.rule">
+            <field name="name">CMC run snapshot: confirmed (responsible)</field>
+            <field name="model_id" ref="model_cmc_run_snapshot"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('register_id.state', '=', 'confirmed')]</field>
+        </record>
+
+        <record id="cmc_run_snapshot_user_rule" model="ir.rule">
+            <field name="name">CMC run snapshot: all (controlling user)</field>
+            <field name="model_id" ref="model_cmc_run_snapshot"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
         </record>
     </data>
 </odoo>

@@ -14,6 +14,24 @@ class ProjectProject(models.Model):
         "Internal: activity of a center, nothing is transferred. Excluded: not read at all.",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        projects = super().create(vals_list)
+        if any("user_id" in vals for vals in vals_list):
+            self.env["res.users"]._cmc_perimeter_reset()
+        return projects
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "user_id" in vals:
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
     @api.depends("account_id", "company_id.internal_project_id")
     def _compute_cmc_timesheet_usage(self):
         # why: AD-140, a project on a center is an internal activity of that center; the user may still pick another value

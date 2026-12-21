@@ -7,3 +7,5 @@ from . import test_ts008_drilldown_rights
 from . import test_f2_01b_employee_rule
 from . import test_f2_01b_employee_rule_privacy
 from . import test_f2_01i_labour_statement
+from . import test_f2_01k_pm_perimeter
+from . import test_f2_01k_ronin15

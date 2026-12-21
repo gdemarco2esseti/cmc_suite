@@ -11,6 +11,16 @@ from odoo.addons.cmc_base.models.cmc_utils import month_start
 FAR = date(9999, 12, 31)
 
 
+def _check_centers_company(env, pairs):
+    """Refuse a destination of another company BEFORE the write: the core check_company says it later, in other words."""
+    pairs = [(center_id, company_id) for center_id, company_id in pairs if center_id and company_id]
+    # why sudo: the center of another company is not readable by a user who sees one company only
+    centers = env["account.analytic.account"].sudo().browse([center_id for center_id, _company in pairs])
+    companies = dict(pairs)
+    if any(center.company_id and center.company_id.id != companies[center.id] for center in centers):
+        raise ValidationError(env._("The center belongs to another company"))
+
+
 class CmcClassificationRule(models.Model):
     _name = "cmc.classification.rule"
     _description = "CMC Cost Classification Rule"
@@ -122,6 +132,23 @@ class CmcClassificationRule(models.Model):
                 raise ValidationError(self.env._(
                     "The split percentages add up to %(total)s%%: they must add up to 100%%.", total="%g" % round(total, 2),
                 ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        company = self.env.company.id
+        _check_centers_company(self.env, [
+            (vals.get("destination_id"), vals["company_id"] if "company_id" in vals else company) for vals in vals_list
+        ])
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.keys() & {"destination_id", "company_id"}:
+            _check_centers_company(self.env, [
+                (vals["destination_id"] if "destination_id" in vals else rule.destination_id.id,
+                 vals["company_id"] if "company_id" in vals else rule.company_id.id)
+                for rule in self
+            ])
+        return super().write(vals)
 
     @api.constrains("destination_id", "split_line_ids")
     def _check_destination(self):
@@ -267,3 +294,20 @@ class CmcClassificationRuleSplit(models.Model):
     company_id = fields.Many2one(related="rule_id.company_id", store=True, index=True)
     destination_id = fields.Many2one("account.analytic.account", string="Destination", required=True, check_company=True, ondelete="restrict")
     percentage = fields.Float(required=True, digits=(16, 2))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        rules = self.env["cmc.classification.rule"].browse([vals["rule_id"] for vals in vals_list if vals.get("rule_id")])
+        companies = {rule.id: rule.company_id.id for rule in rules}
+        _check_centers_company(self.env, [(vals.get("destination_id"), companies.get(vals.get("rule_id"))) for vals in vals_list])
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.keys() & {"destination_id", "rule_id"}:
+            rules = self.env["cmc.classification.rule"].browse(vals["rule_id"]) if vals.get("rule_id") else None
+            _check_centers_company(self.env, [
+                (vals["destination_id"] if "destination_id" in vals else split.destination_id.id,
+                 (rules or split.rule_id).company_id.id)
+                for split in self
+            ])
+        return super().write(vals)

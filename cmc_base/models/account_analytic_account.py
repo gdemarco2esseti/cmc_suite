@@ -42,12 +42,39 @@ class AccountAnalyticAccount(models.Model):
         string="Responsibility Centers",
         readonly=True,
     )
+    _CMC_PERIMETER_KEYS = frozenset(
+        ("cmc_manager_id", "cmc_parent_id", "cmc_center_type", "cmc_is_period", "company_id", "active")
+    )
+
+    cmc_manager_id = fields.Many2one(
+        "res.users", string="Center Manager", index="btree_not_null", copy=False,
+        help="Sees the center, with all its history, as Controlling Responsible.",
+    )
     cmc_is_period = fields.Boolean(
         string="Period Cost Center",
         help="Commercial/administrative period costs. Excluded from the closing "
         "(ribaltamento) pool; consumed only at the 'complessivo' cost level. "
         "A period center should NOT have a cost center type.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        accounts = super().create(vals_list)
+        if any(self._CMC_PERIMETER_KEYS & vals.keys() for vals in vals_list):
+            self.env["res.users"]._cmc_perimeter_reset()
+        return accounts
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._CMC_PERIMETER_KEYS & vals.keys():
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
+    def _cmc_perimeter_center(self):
+        return self if self.cmc_center_type or self.cmc_is_period else self.browse()
+
+    def _cmc_perimeter_job(self):
+        return False
 
     @api.constrains("cmc_is_period", "cmc_center_type")
     def _check_period_no_type(self):

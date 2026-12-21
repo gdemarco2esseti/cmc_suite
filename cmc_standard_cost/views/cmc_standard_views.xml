@@ -114,8 +114,8 @@
         <field name="arch" type="xml">
             <form string="Standard Cost Variances">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="oe_highlight" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="state != 'done'"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" invisible="state != 'done'"
                             confirm="Resetting deletes the computed results. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -243,7 +243,7 @@
                     </list>
                 </field>
                 <footer>
-                    <button name="action_confirm" type="object" string="Confirm Push" class="btn-primary"/>
+                    <button name="action_confirm" groups="cmc_base.group_cmc_manager" type="object" string="Confirm Push" class="btn-primary"/>
                     <button string="Cancel" special="cancel"/>
                 </footer>
             </form>

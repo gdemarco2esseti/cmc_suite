@@ -43,6 +43,12 @@ class CmcMeasureQuantity(models.Model):
                     self.env._("A planned quantity must fall inside the span of its plan version.")
                 )
 
+    def _cmc_perimeter_center(self):
+        return self.center_id
+
+    def _cmc_perimeter_job(self):
+        return False
+
     # ---- closed periods (DL-007): a measure belongs to the month and the version it is dated in ----
 
     def _cmc_period_keys(self, vals=None):

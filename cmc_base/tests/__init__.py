@@ -61,3 +61,6 @@ from . import test_f2_01_multicompany
 from . import test_f2_01b_natures
 from . import test_f2_01b_controllability
 from . import test_f2_01i_quality_engine
+from . import test_f2_01k_profiles
+from . import test_f2_01k_perimeter
+from . import test_f2_01k_ronin15

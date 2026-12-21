@@ -710,3 +710,32 @@ msgstr "I trasferimenti di manodopera di %(month)s non danno zero: %(amount)s"
 #: code:addons/cmc_hr_timesheet/models/cmc_quality_check.py:0
 msgid "Timesheet hours at zero cost"
 msgstr "Ore di foglio ore a costo zero"
+
+#. module: cmc_hr_timesheet
+#: model:res.groups,name:cmc_hr_timesheet.group_cmc_project_manager
+#: model:res.groups.privilege,name:cmc_hr_timesheet.res_groups_privilege_cmc_pm
+msgid "Controlling Project Manager"
+msgstr "Project manager controllo di gestione"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_ids
+msgid "Job Perimeter"
+msgstr "Perimetro commesse"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_ids
+msgid ""
+"Jobs the user sees as Controlling Project Manager: the projects he manages."
+msgstr ""
+"Commesse che l'utente vede come Project manager del controllo di gestione: i"
+" progetti che gestisce."
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola di accesso ai record"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_res_users
+msgid "User"
+msgstr "Utente"

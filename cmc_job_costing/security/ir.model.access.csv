@@ -23,3 +23,15 @@ access_cmc_evm_curve_user,cmc.evm.curve.user,model_cmc_evm_curve,cmc_base.group_
 access_cmc_evm_curve_manager,cmc.evm.curve.manager,model_cmc_evm_curve,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_evm_curve_series_user,cmc.evm.curve.series.user,model_cmc_evm_curve_series,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_evm_curve_series_manager,cmc.evm.curve.series.manager,model_cmc_evm_curve_series,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_job_rate_direction,cmc.job.rate.direction,model_cmc_job_rate,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_job_cost_run_direction,cmc.job.cost.run.direction,model_cmc_job_cost_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_job_sheet_direction,cmc.job.sheet.direction,model_cmc_job_sheet,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_job_sheet_labour_direction,cmc.job.sheet.labour.direction,model_cmc_job_sheet_labour,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_estimate_line_direction,cmc.evm.estimate.line.direction,model_cmc_evm_estimate_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_risk_direction,cmc.evm.risk.direction,model_cmc_evm_risk,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_baseline_line_direction,cmc.evm.baseline.line.direction,model_cmc_evm_baseline_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_change_request_direction,cmc.evm.change.request.direction,model_cmc_evm_change_request,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_run_direction,cmc.evm.run.direction,model_cmc_evm_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_task_line_direction,cmc.evm.task.line.direction,model_cmc_evm_task_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_curve_direction,cmc.evm.curve.direction,model_cmc_evm_curve,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_evm_curve_series_direction,cmc.evm.curve.series.direction,model_cmc_evm_curve_series,cmc_base.group_cmc_direction,1,0,0,0

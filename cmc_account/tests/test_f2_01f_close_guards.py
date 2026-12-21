@@ -275,6 +275,6 @@ class TestF201fCloseGuards(F201bCommon):
 
     def test_dl093_migrations_folded(self):
         # DL-093: 19.0.1.11.0 and 19.0.1.12.0 were never released: one migration 19.0.1.11.0; lot C1 (DL-107) then adds 19.0.1.12.0
-        self.assertEqual(get_manifest("cmc_account")["version"], "19.0.1.12.0", "manifest version")
+        self.assertEqual(get_manifest("cmc_account")["version"], "19.0.1.13.0", "manifest version")
         migrations = set(os.listdir(os.path.join(MODULE_DIR, "migrations")))
         self.assertIn("19.0.1.11.0", migrations, "the folded migration")

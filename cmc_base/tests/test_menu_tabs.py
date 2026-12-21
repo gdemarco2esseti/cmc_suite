@@ -16,13 +16,13 @@ from odoo.addons.cmc_base.migration_utils import reload_menu_translations
 # Expected children of menu_cmc_root, in display order (sequence, id), with their groups.
 TABS = [
     ("cmc_base.menu_cmc_cockpit", 1, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_direction"),
+    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_direction"),
     # F15: open to the Responsible (group_cmc_user implies it)
     ("cmc_base.menu_cmc_tab_planning", 30, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_responsibility", 50, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_config", 90, "cmc_base.group_cmc_manager"),
 ]
 

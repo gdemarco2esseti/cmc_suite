@@ -1,7 +1,7 @@
 {
     "name": "CMC - Timesheet Bridge (MOD)",
     "summary": "Feed direct labor (MOD) cost from timesheets into management control",
-    "version": "19.0.1.8.0",
+    "version": "19.0.1.9.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
     "author": "Giulia De Marco",
@@ -15,6 +15,7 @@
         "views/cmc_labour_menus.xml",
         "views/hr_employee_views.xml",
         "views/project_project_views.xml",
+        "views/res_users_views.xml",
         "views/res_config_settings_views.xml",
     ],
     "installable": True,

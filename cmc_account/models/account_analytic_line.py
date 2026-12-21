@@ -73,7 +73,7 @@ class AccountAnalyticLine(models.Model):
     @api.model
     def _cmc_unclassified_action(self):
         # the queue = cost base + no behavior; built here so the base is never copied into XML (AD-124)
-        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+        if not self.env.user.has_group("cmc_base.group_cmc_user") and not self.env.user.has_group("cmc_account.group_cmc_accountant"):
             raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
         action = self.env["ir.actions.act_window"]._for_xml_id("cmc_account.action_cmc_unclassified_lines")
         action["domain"] = self._cmc_cost_base_domain() + [("cmc_behavior", "=", False)]
@@ -81,7 +81,7 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_queue_action(self):
-        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+        if not self.env.user.has_group("cmc_base.group_cmc_user") and not self.env.user.has_group("cmc_account.group_cmc_accountant"):
             raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
         return {
             "type": "ir.actions.act_window",

@@ -5,3 +5,6 @@ access_cmc_joint_line_user,cmc.joint.line.user,model_cmc_joint_line,cmc_base.gro
 access_cmc_joint_line_manager,cmc.joint.line.manager,model_cmc_joint_line,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_joint_result_user,cmc.joint.result.user,model_cmc_joint_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_joint_result_manager,cmc.joint.result.manager,model_cmc_joint_result,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_joint_run_direction,cmc.joint.run.direction,model_cmc_joint_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_joint_line_direction,cmc.joint.line.direction,model_cmc_joint_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_joint_result_direction,cmc.joint.result.direction,model_cmc_joint_result,cmc_base.group_cmc_direction,1,0,0,0

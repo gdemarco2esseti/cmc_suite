@@ -104,8 +104,9 @@ class AccountMoveLine(models.Model):
     @api.model
     def _cmc_reader_scope(self, company):
         """Sudo env on the posted journal items of `company`, after the CMC gate."""
+        # Direction reads the figures too (DL-121: the reconciliation statement); the CdG group implies it
         if not self.env.su and not (
-            self.env.user.has_group("cmc_base.group_cmc_user") and company in self.env.companies
+            self.env.user.has_group("cmc_base.group_cmc_direction") and company in self.env.companies
         ):
             raise AccessError(self.env._("You are not allowed to read the general ledger of %s.", company.display_name))
         # why sudo: CMC users aggregate the GL without accounting rights, inside the gate above

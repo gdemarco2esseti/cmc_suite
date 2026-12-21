@@ -9,6 +9,7 @@
                 <group name="cmc_center" string="Cost Center">
                     <group>
                         <field name="cmc_center_type"/>
+                        <field name="cmc_manager_id"/>
                     </group>
                     <group>
                         <field name="cmc_parent_id"

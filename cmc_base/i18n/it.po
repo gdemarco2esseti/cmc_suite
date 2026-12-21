@@ -5719,3 +5719,82 @@ msgstr "Tipo di tolleranza"
 #: code:addons/cmc_base/models/cmc_control_period.py:0
 msgid "You are not allowed to run the quality checks of this company."
 msgstr "Non puoi eseguire i controlli di qualità di questa azienda."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_manager_id
+msgid "Center Manager"
+msgstr "Responsabile del centro"
+
+#. module: cmc_base
+#: model:res.groups,name:cmc_base.group_cmc_direction
+msgid "Controlling Direction"
+msgstr "Direzione controllo di gestione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_users__cmc_perimeter_center_ids
+msgid "Controlling Perimeter"
+msgstr "Perimetro di controllo"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_users_form_cmc
+msgid "Controlling perimeter"
+msgstr "Perimetro di controllo"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_users__cmc_perimeter_center_ids
+msgid ""
+"Cost centers the user sees as Controlling Responsible: the ones he manages, "
+"the ones of the responsibility centers he owns, and their sub-centers when "
+"the company says so."
+msgstr ""
+"Centri di costo che l'utente vede come Responsabile del controllo di "
+"gestione: quelli che gestisce, quelli dei centri di responsabilità di cui è "
+"titolare e i loro sottocentri se l'azienda lo prevede."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_perimeter_subcenters
+msgid "Managers See Sub-centers"
+msgstr "I responsabili vedono i sottocentri"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_perimeter_neutral
+msgid ""
+"No cost center (and no job): the lines of the perimeter rules that every "
+"Responsible reads."
+msgstr ""
+"Nessun centro di costo (e nessuna commessa): le righe che le regole di "
+"perimetro lasciano leggere a ogni Responsabile."
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola di accesso ai record"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_account__cmc_manager_id
+msgid "Sees the center, with all its history, as Controlling Responsible."
+msgstr ""
+"Vede il centro, con tutto il suo storico, come Responsabile del controllo di"
+" gestione."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_perimeter_subcenters
+msgid "The manager of a cost center also sees its sub-centers."
+msgstr "Il responsabile di un centro di costo vede anche i suoi sottocentri."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/ir_rule.py:0
+msgid "You have no access to the data of center %s"
+msgstr "Non hai accesso ai dati del centro %s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/ir_rule.py:0
+msgid "You have no access to the data of job %s"
+msgstr "Non hai accesso ai dati della commessa %s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_perimeter_neutral
+msgid "Perimeter Neutral"
+msgstr "Neutra rispetto al perimetro"

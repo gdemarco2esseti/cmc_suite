@@ -7,3 +7,14 @@ class ResCompany(models.Model):
     cmc_closed_period_count = fields.Integer(
         readonly=True, copy=False, help="Closed control periods of the company: lets the period guards skip the lookup when it is 0.",
     )
+
+    cmc_perimeter_subcenters = fields.Boolean(
+        string="Managers See Sub-centers", default=True,
+        help="The manager of a cost center also sees its sub-centers.",
+    )
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "cmc_perimeter_subcenters" in vals:
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res

@@ -50,5 +50,6 @@
               name="Data Checks"
               parent="menu_cmc_sec_data_quality"
               action="action_cmc_data_check_wizard"
+              groups="cmc_base.group_cmc_user"
               sequence="30"/>
 </odoo>

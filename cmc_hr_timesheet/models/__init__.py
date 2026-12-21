@@ -7,6 +7,8 @@ from . import cmc_labour_transfer
 from . import cmc_measure_quantity
 from . import hr_employee
 from . import project_project
+from . import res_users
+from . import ir_rule
 from . import project_task
 from . import res_company
 from . import res_config_settings

@@ -36,6 +36,25 @@ class CmcResponsibilityCenter(models.Model):
         "cmc.controllability.exception", "responsibility_id", string="Controllability Exceptions"
     )
 
+    _CMC_PERIMETER_KEYS = frozenset(("owner_id", "center_ids", "active", "company_id"))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        self.env["res.users"]._cmc_perimeter_reset()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._CMC_PERIMETER_KEYS & vals.keys():
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
     @api.model
     def fields_get(self, allfields=None, attributes=None):
         res = super().fields_get(allfields, attributes)

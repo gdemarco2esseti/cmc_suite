@@ -33,3 +33,5 @@ from . import test_f2_01g_accrual
 from . import test_f2_01h_statement
 from . import test_f2_01i_quality_checks
 from . import test_f2_01j_ronin14
+from . import test_f2_01k_company_and_currency
+from . import test_f2_01k_ronin15

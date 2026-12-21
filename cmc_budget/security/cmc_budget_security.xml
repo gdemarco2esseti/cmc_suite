@@ -76,7 +76,7 @@
         <record id="cmc_budget_line_user_rule" model="ir.rule">
             <field name="name">CMC budget line: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_budget_line"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
@@ -90,7 +90,7 @@
         <record id="cmc_budget_bva_user_rule" model="ir.rule">
             <field name="name">CMC budget vs actual: all (controlling user)</field>
             <field name="model_id" ref="model_cmc_budget_bva"/>
-            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
     </data>

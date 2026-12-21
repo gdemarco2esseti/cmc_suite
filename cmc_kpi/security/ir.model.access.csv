@@ -21,3 +21,11 @@ access_cmc_kpi_run_bva_user,cmc.kpi.run.bva.user,model_cmc_kpi_run_bva,cmc_base.
 access_cmc_kpi_run_bva_manager,cmc.kpi.run.bva.manager,model_cmc_kpi_run_bva,cmc_base.group_cmc_manager,1,0,0,0
 access_cmc_kpi_run_ratio_user,cmc.kpi.run.ratio.user,model_cmc_kpi_run_ratio,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_kpi_run_ratio_manager,cmc.kpi.run.ratio.manager,model_cmc_kpi_run_ratio,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_kpi_scorecard_direction,cmc.kpi.scorecard.direction,model_cmc_kpi_scorecard,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_scorecard_perspective_direction,cmc.kpi.scorecard.perspective.direction,model_cmc_kpi_scorecard_perspective,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_scorecard_line_direction,cmc.kpi.scorecard.line.direction,model_cmc_kpi_scorecard_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_target_direction,cmc.kpi.target.direction,model_cmc_kpi_target,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_run_direction,cmc.kpi.run.direction,model_cmc_kpi_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_scorecard_result_direction,cmc.kpi.scorecard.result.direction,model_cmc_kpi_scorecard_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_run_bva_direction,cmc.kpi.run.bva.direction,model_cmc_kpi_run_bva,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_kpi_run_ratio_direction,cmc.kpi.run.ratio.direction,model_cmc_kpi_run_ratio,cmc_base.group_cmc_direction,1,0,0,0

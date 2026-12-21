@@ -2288,3 +2288,15 @@ msgstr ""
 #: code:addons/cmc_account/models/cmc_quality_check.py:0
 msgid "Unclassified queue within the threshold"
 msgstr "Coda dei non classificati entro la soglia"
+
+#. module: cmc_account
+#: model:res.groups,name:cmc_account.group_cmc_accountant
+#: model:res.groups.privilege,name:cmc_account.res_groups_privilege_cmc_accountant
+msgid "Controlling Accountant"
+msgstr "Contabile controllo di gestione"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_classification_rule.py:0
+msgid "The center belongs to another company"
+msgstr "Il centro appartiene a un'altra azienda"

@@ -71,6 +71,10 @@ class AccountAnalyticLine(models.Model):
         help="Convenience field: routes the cost to a cost center regardless of "
         "the analytic plan it lives on.",
     )
+    cmc_perimeter_neutral = fields.Boolean(
+        string="Perimeter Neutral", compute="_compute_cmc_perimeter_neutral", search="_search_cmc_perimeter_neutral",
+        help="No cost center (and no job): the lines of the perimeter rules that every Responsible reads.",
+    )
     cmc_cost_amount = fields.Monetary(
         string="Cost",
         compute="_compute_cmc_cost_amount",
@@ -205,6 +209,29 @@ class AccountAnalyticLine(models.Model):
             self._cmc_center_in_domain(first) & self._cmc_center_in_domain(second)
             for i, first in enumerate(fnames) for second in fnames[i + 1:]
         )
+
+    @api.model
+    def _cmc_perimeter_neutral_domain(self):
+        """The lines the perimeter never hides: no cost center in any column (a bridge adds: and no job)."""
+        return Domain(self._cmc_center_domain(outside=True))
+
+    @api.depends(lambda self: self._get_plan_fnames())
+    def _compute_cmc_perimeter_neutral(self):
+        neutral = self.filtered_domain(self._cmc_perimeter_neutral_domain())
+        for line in self:
+            line.cmc_perimeter_neutral = line in neutral
+
+    def _search_cmc_perimeter_neutral(self, operator, value):
+        if operator not in ("=", "!=") or not isinstance(value, bool):
+            return NotImplemented
+        domain = self._cmc_perimeter_neutral_domain()
+        return domain if (operator == "=") == value else ~domain
+
+    def _cmc_perimeter_center(self):
+        return self.cmc_center_id
+
+    def _cmc_perimeter_job(self):
+        return False
 
     @api.model
     def _cmc_capacity_excluded_domain(self):

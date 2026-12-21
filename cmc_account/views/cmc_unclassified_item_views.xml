@@ -71,5 +71,5 @@
               parent="cmc_base.menu_cmc_sec_data_quality"
               action="action_cmc_unclassified_item"
               sequence="5"
-              groups="cmc_base.group_cmc_user"/>
+              groups="cmc_base.group_cmc_user,cmc_account.group_cmc_accountant"/>
 </odoo>

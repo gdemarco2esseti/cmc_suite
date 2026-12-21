@@ -4,7 +4,6 @@ says how many lines it leaves out instead of opening an unexplained empty or par
 
 from odoo.tests.common import new_test_user, tagged
 
-from odoo.addons.cmc_base.tests.test_ts008_drilldown import split_warning
 from odoo.addons.cmc_base.tests.test_ts009_coherence import CoherenceCase
 
 
@@ -27,14 +26,17 @@ class TestTs008DrilldownHiddenLines(CoherenceCase):
         )
 
     def test_t3_title_counts_lines_hidden_to_the_profile(self):
+        # DL-120: the Analyst inherits the Direction rule «all analytic lines», so "Timesheet: own lines only" no
+        # longer hides any line of the cell from him: nothing hidden, no warning, the list opens directly. A profile
+        # that still has hidden lines (the Responsible, perimeter rule) cannot open the matrix (no ACL on
+        # cmc.cost.analysis.line / cmc.closing.run), so the hidden-lines count is not reachable through this path.
         cell = self._matrix("pre").filtered(lambda line: line.center_id == self.z)
         self.assertAlmostEqual(cell.amount, 1400.0)
-        action, warning = split_warning(cell.with_user(self.ts_controller).action_open_cost_lines())
+        action = cell.with_user(self.ts_controller).action_open_cost_lines()
+        self.assertEqual(action["type"], "ir.actions.act_window", "DL-120: no line hidden, so no warning")
         visible = self.env["account.analytic.line"].with_user(self.ts_controller).search(action["domain"])
-        hidden = len(self.lines) - len(visible)
-        self.assertTrue(hidden, "fixture: the timesheet rule hides lines without project from this profile")
-        self.assertIn("%s lines not visible to your profile" % hidden, warning)
-        self.assertNotIn("today", warning, "the lines did not change: only the profile hides them")
+        self.assertEqual(len(self.lines) - len(visible), 0, "DL-120: the Analyst sees every line of the cell")
+        self.assertEqual(visible, self.lines)
 
     def test_t3_controller_without_timesheet_group_sees_a_plain_title(self):
         cell = self._matrix("pre").filtered(lambda line: line.center_id == self.z)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_cmc_hr_timesheet" model="ir.ui.view">
+        <field name="name">res.users.form.cmc.hr.timesheet</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="cmc_base.view_users_form_cmc"/>
+        <field name="arch" type="xml">
+            <group name="cmc_perimeter_group" position="inside">
+                <field name="cmc_perimeter_job_ids" widget="many2many_tags" readonly="1"/>
+            </group>
+        </field>
+    </record>
+</odoo>

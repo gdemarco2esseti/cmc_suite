@@ -120,7 +120,7 @@
                     </list>
                 </field>
                 <footer>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" data-hotkey="q"/>
                     <button special="cancel" string="Close" data-hotkey="x"/>
                 </footer>
             </form>

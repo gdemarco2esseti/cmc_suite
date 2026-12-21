@@ -25,9 +25,9 @@
         <field name="arch" type="xml">
             <form string="COGE - COAN Reconciliation">
                 <header>
-                    <button name="action_compute" type="object" string="Compute"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute"
                             class="oe_highlight" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft"
                             confirm="Resetting deletes the computed results. Continue?"
                             invisible="state != 'done'"/>
                     <field name="state" widget="statusbar"/>

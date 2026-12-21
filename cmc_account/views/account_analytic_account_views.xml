@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The core invoice counters read journal items: CdG profiles without accounting rights could not open a centre -->
+    <record id="account_analytic_account_view_form_cmc_counters" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.cmc.counters</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="account.account_analytic_account_view_form_inherit"/>
+        <field name="arch" type="xml">
+            <button name="action_view_invoice" position="attributes">
+                <attribute name="groups">account.group_account_readonly,account.group_account_invoice</attribute>
+            </button>
+            <button name="action_view_vendor_bill" position="attributes">
+                <attribute name="groups">account.group_account_readonly,account.group_account_invoice</attribute>
+            </button>
+        </field>
+    </record>
+</odoo>

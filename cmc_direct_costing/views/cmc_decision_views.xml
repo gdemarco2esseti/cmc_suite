@@ -41,9 +41,9 @@
         <field name="arch" type="xml">
             <form string="Decision">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary"
                             invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft"
                             confirm="Resetting deletes the computed results. Continue?"
                             invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>

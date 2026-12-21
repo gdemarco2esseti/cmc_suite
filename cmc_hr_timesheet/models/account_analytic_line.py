@@ -8,6 +8,17 @@ MOD_XMLID = "cmc_base.cmc_element_mod"
 class AccountAnalyticLine(models.Model):
     _inherit = "account.analytic.line"
 
+    @api.model
+    def _cmc_perimeter_neutral_domain(self):
+        return super()._cmc_perimeter_neutral_domain() & Domain("project_id", "=", False)
+
+    @api.depends("project_id")
+    def _compute_cmc_perimeter_neutral(self):
+        super()._compute_cmc_perimeter_neutral()
+
+    def _cmc_perimeter_job(self):
+        return self.project_id
+
     cmc_labour_transfer_id = fields.Many2one(
         "cmc.labour.transfer", string="Labour Transfer", index="btree_not_null", ondelete="restrict", readonly=True, copy=False,
         help="Labour transfer run that posted this system line.",

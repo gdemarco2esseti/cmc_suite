@@ -1,0 +1,73 @@
+<odoo>
+    <record id="cmc_unclassified_item_view_list" model="ir.ui.view">
+        <field name="name">cmc.unclassified.item.view.list</field>
+        <field name="model">cmc.unclassified.item</field>
+        <field name="arch" type="xml">
+            <list string="Unclassified Journal Items" editable="bottom" create="false" delete="false"
+                  decoration-danger="is_old">
+                <field name="date" readonly="True"/>
+                <field name="age" readonly="True"/>
+                <field name="account_id" readonly="True"/>
+                <field name="partner_id" readonly="True" optional="show"/>
+                <field name="move_id" readonly="True" optional="hide"/>
+                <field name="reason" readonly="True"/>
+                <field name="reason_detail" readonly="True" optional="show"/>
+                <field name="amount" readonly="True" sum="Total"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="is_old" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide" readonly="True"/>
+                <button name="%(cmc_account.action_cmc_force_classification)d" type="action" string="Force"
+                        icon="fa-hand-o-right" context="{'default_item_id': id}"/>
+                <button name="%(cmc_account.action_cmc_account_mapping_new)d" type="action" string="Propose a mapping"
+                        icon="fa-link" invisible="reason != 'unmapped'"
+                        context="{'default_account_id': account_id, 'default_date_from': date, 'default_company_id': company_id}"/>
+                <button name="%(cmc_account.action_cmc_classification_rule_new)d" type="action" string="Create a rule"
+                        icon="fa-magic" invisible="reason == 'unmapped'" groups="cmc_base.group_cmc_manager"
+                        context="{'default_general_account_id': account_id, 'default_partner_id': partner_id, 'default_company_id': company_id}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_unclassified_item_view_search" model="ir.ui.view">
+        <field name="name">cmc.unclassified.item.view.search</field>
+        <field name="model">cmc.unclassified.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="user_id"/>
+                <filter name="mine" string="Assigned to me" domain="[('user_id', '=', uid)]"/>
+                <filter name="unassigned" string="Unassigned" domain="[('user_id', '=', False)]"/>
+                <separator/>
+                <filter name="unmapped" string="Account not mapped" domain="[('reason', '=', 'unmapped')]"/>
+                <filter name="no_rule" string="No rule" domain="[('reason', '=', 'no_rule')]"/>
+                <group name="groupby">
+                    <filter name="g_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                    <filter name="g_user" string="Assigned to" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_account" string="Account" context="{'group_by': 'account_id'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_unclassified_item" model="ir.actions.act_window">
+        <field name="name">Unclassified Journal Items</field>
+        <field name="res_model">cmc.unclassified.item</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="cmc_unclassified_item_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Every cost is classified</p>
+            <p>Journal items whose account is not mapped, or that no rule sends to a center, wait here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_unclassified_item"
+              name="Unclassified Journal Items"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_unclassified_item"
+              sequence="5"
+              groups="cmc_base.group_cmc_user"/>
+</odoo>

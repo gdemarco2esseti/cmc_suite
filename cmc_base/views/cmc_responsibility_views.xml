@@ -49,6 +49,17 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Controllability" name="controllability">
+                            <div class="text-muted">
+                                Each nature is controllable or not by default. Add a line to decide otherwise for this center.
+                            </div>
+                            <field name="controllability_exception_ids">
+                                <list string="Controllability" editable="bottom">
+                                    <field name="element_id"/>
+                                    <field name="controllable"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>

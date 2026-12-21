@@ -45,7 +45,8 @@ class CmcCogeReconciliation(models.Model):
             company = rec.company_id
             gl = Line._cmc_posted_domain(company, rec.date_from, rec.date_to) & Domain("account_id.account_type", "in", EXPENSE_TYPES)
             # C-3: `= False` is refused by analytic.mixin search, `in [False]` is the supported form
-            neutral = gl & Domain("analytic_distribution", "in", [False])
+            # a line the engine routed (rule, forcing) has analytic lines of its own: it is COAN, not neutral
+            neutral = gl & Domain("analytic_distribution", "in", [False]) & Domain("analytic_line_ids", "=", False)
             scope = Line._cmc_reader_scope(company)
             (coge,) = scope._read_group(gl, aggregates=["balance:sum"])[0]
             (neutral_amount,) = scope._read_group(neutral, aggregates=["balance:sum"])[0]

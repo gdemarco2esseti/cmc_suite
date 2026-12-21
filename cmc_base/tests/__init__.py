@@ -58,3 +58,5 @@ from . import test_f2_01_periods
 from . import test_f2_01_versions
 from . import test_f2_01_confirm_snapshot
 from . import test_f2_01_multicompany
+from . import test_f2_01b_natures
+from . import test_f2_01b_controllability

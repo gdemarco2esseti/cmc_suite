@@ -23,5 +23,23 @@
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+        <record id="cmc_account_mapping_company_rule" model="ir.rule">
+            <field name="name">CMC account mapping: multi-company</field>
+            <field name="model_id" ref="model_cmc_account_mapping"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_rule_split_company_rule" model="ir.rule">
+            <field name="name">CMC classification rule split: multi-company</field>
+            <field name="model_id" ref="model_cmc_classification_rule_split"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_unclassified_item_company_rule" model="ir.rule">
+            <field name="name">CMC unclassified item: multi-company</field>
+            <field name="model_id" ref="model_cmc_unclassified_item"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
     </data>
 </odoo>

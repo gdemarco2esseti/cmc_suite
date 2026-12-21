@@ -13,3 +13,15 @@ from . import test_run_output_contract
 from . import test_acc_fs0202
 from . import test_f2_01_period_close
 from . import test_f2_01_gl_correction
+from . import test_f2_01b_mapping
+from . import test_f2_01b_classification
+from . import test_f2_01b_queue
+from . import test_f2_01b_reclassify
+from . import test_f2_01b_conservation
+from . import test_f2_01b_effective_month
+from . import test_f2_01b_ux_fixes
+from . import test_f2_01b_closed_queue
+from . import test_f2_01b_security
+from . import test_f2_01b_home_month
+from . import test_f2_01b_repost_fill
+from . import test_f2_01b_closed_repost

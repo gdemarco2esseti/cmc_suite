@@ -173,6 +173,13 @@
             <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
         </record>
 
+        <record id="cmc_controllability_exception_company_rule" model="ir.rule">
+            <field name="name">CMC controllability exception: multi-company</field>
+            <field name="model_id" ref="model_cmc_controllability_exception"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+        </record>
+
         <record id="cmc_responsibility_capital_company_rule" model="ir.rule">
             <field name="name">CMC responsibility capital: multi-company</field>
             <field name="model_id" ref="model_cmc_responsibility_capital"/>
@@ -213,6 +220,20 @@
             <field name="model_id" ref="model_cmc_responsibility_capital"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
             <field name="domain_force">[('responsibility_id.owner_id', '=', user.id)]</field>
+        </record>
+
+        <record id="cmc_controllability_exception_responsible_rule" model="ir.rule">
+            <field name="name">CMC controllability exception: own responsibility</field>
+            <field name="model_id" ref="model_cmc_controllability_exception"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('responsibility_id.owner_id', '=', user.id)]</field>
+        </record>
+
+        <record id="cmc_controllability_exception_user_rule" model="ir.rule">
+            <field name="name">CMC controllability exception: all (controlling user)</field>
+            <field name="model_id" ref="model_cmc_controllability_exception"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
         <record id="cmc_responsibility_capital_user_rule" model="ir.rule">

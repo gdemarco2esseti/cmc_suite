@@ -1,7 +1,13 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools.misc import format_amount
+
+from .cmc_starter_plan import STARTER_PLAN
+
+CONFIGURATIONS = ("cmc_in_prime_cost", "cmc_in_industrial_cost", "cmc_in_full_cost", "cmc_in_economic_cost")
+# what a write must re-normalize: the kind and type decide which configurations a nature can have
+NORMALIZING_FIELDS = {"cmc_kind", "cmc_nature_type", "cmc_cost_timing", *CONFIGURATIONS}
 
 
 class CmcCostElement(models.Model):
@@ -25,6 +31,41 @@ class CmcCostElement(models.Model):
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company, index=True
     )
+    parent_id = fields.Many2one(
+        "cmc.cost.element", string="Parent Nature", ondelete="restrict", index="btree_not_null", check_company=True,
+        domain="[('parent_id', '=', False)]",
+    )
+    child_ids = fields.One2many("cmc.cost.element", "parent_id", string="Sub-natures")
+    cmc_nature_type = fields.Selection(
+        selection=[("cost", "Cost"), ("revenue", "Revenue")], string="Nature Type", required=True, default="cost",
+    )
+    cmc_economic_class = fields.Selection(
+        selection=[
+            ("materials", "Materials"), ("personnel", "Personnel"), ("services", "Services"),
+            ("third_party_assets", "Use of third-party assets"), ("depreciation", "Depreciation"),
+            ("other_charges", "Other charges"), ("figurative", "Figurative"),
+            ("core_revenue", "Core revenue"), ("other_revenue", "Other revenue"),
+        ],
+        string="Economic Class",
+    )
+    cmc_default_directness = fields.Selection(
+        selection=[("direct", "Direct"), ("indirect", "Indirect")], string="Default Imputation",
+        help="Filled on the cost lines of this nature that no rule or user classified.",
+    )
+    cmc_default_traceability = fields.Selection(
+        selection=[("special", "Special"), ("common", "Common")], string="Default Traceability",
+    )
+    cmc_in_prime_cost = fields.Boolean(string="Prime Cost")
+    cmc_in_industrial_cost = fields.Boolean(string="Industrial Cost")
+    cmc_in_full_cost = fields.Boolean(string="Full Cost")
+    cmc_in_economic_cost = fields.Boolean(string="Economic-technical Cost")
+    cmc_cost_timing = fields.Selection(
+        selection=[("product", "Product cost"), ("period", "Period cost")], string="Cost Timing",
+    )
+    cmc_industrial_period_confirmed = fields.Boolean(
+        string="Period Cost in Industrial Cost Confirmed",
+        help="A period cost does not value inventories: confirm that this nature must enter the industrial cost anyway.",
+    )
 
     cmc_controllable = fields.Boolean(
         string="Controllable",
@@ -43,6 +84,133 @@ class CmcCostElement(models.Model):
         "The cost element code must be unique per company "
         "(shared records included).",
     )
+
+    @api.model
+    def _cmc_normalized_vals(self, vals, kind, nature_type):
+        """The configurations a nature of this kind and type can have (FS-0101 AC-02, DL-044)."""
+        if nature_type == "revenue":
+            return {**vals, **dict.fromkeys(CONFIGURATIONS, False), "cmc_cost_timing": False}
+        if kind == "figurative":
+            return {
+                **vals, **dict.fromkeys(CONFIGURATIONS, False), "cmc_in_economic_cost": True, "cmc_cost_timing": "period",
+            }
+        return vals
+
+    @api.model
+    def _cmc_check_codes_free(self, entries, ids=()):
+        """Refuse a code already used in the company (or by two shared natures): the unique index would only say
+        «duplicate key» (AC-01). `entries` = [(code, company id)]."""
+        entries = [(code, company or False) for code, company in entries if code]
+        if not entries:
+            return
+        # why sudo: the code is unique across what the user cannot see too (shared natures hide behind record rules)
+        taken = {
+            (nature.code, nature.company_id.id or False)
+            for nature in self.sudo().with_context(active_test=False).search_fetch(
+                [("code", "in", [code for code, _company in entries]), ("id", "not in", list(ids))], ["code", "company_id"],
+            )
+        }
+        seen = set()
+        for key in entries:
+            if key in taken or key in seen:
+                raise ValidationError(self.env._("The code %(code)s is already used in this company", code=key[0]))
+            seen.add(key)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        default_company = self.env.company.id
+        self._cmc_check_codes_free([(vals.get("code"), vals["company_id"] if "company_id" in vals else default_company) for vals in vals_list])
+        vals_list = [
+            self._cmc_normalized_vals(vals, vals.get("cmc_kind", "real"), vals.get("cmc_nature_type", "cost")) for vals in vals_list
+        ]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "code" in vals or "company_id" in vals:
+            for nature in self:
+                self._cmc_check_codes_free(
+                    [(vals.get("code", nature.code), vals["company_id"] if "company_id" in vals else nature.company_id.id)],
+                    ids=nature.ids,
+                )
+        if not vals.keys() & NORMALIZING_FIELDS:
+            return super().write(vals)
+        for (kind, nature_type), group in self.grouped(
+            lambda n: (vals.get("cmc_kind", n.cmc_kind), vals.get("cmc_nature_type", n.cmc_nature_type))
+        ).items():
+            super(CmcCostElement, group).write(self._cmc_normalized_vals(vals, kind, nature_type))
+        return True
+
+    @api.constrains("parent_id")
+    def _check_parent_level(self):
+        if any(nature.parent_id.parent_id or (nature.parent_id and nature.child_ids) for nature in self):
+            raise ValidationError(self.env._("A sub-nature can only hang from a first-level nature."))
+
+    @api.constrains("cmc_cost_timing", "cmc_in_industrial_cost", "cmc_industrial_period_confirmed")
+    def _check_period_industrial(self):
+        if any(
+            nature.cmc_cost_timing == "period" and nature.cmc_in_industrial_cost and not nature.cmc_industrial_period_confirmed
+            for nature in self
+        ):
+            raise ValidationError(self.env._(
+                "A period nature does not value inventories: check that it must enter the industrial cost, then confirm it."
+            ))
+
+    @api.model
+    def action_load_starter_plan(self, *args):
+        # why: the list header button passes the selected ids, which this model-level action ignores
+        if not self.env.user.has_group("cmc_base.group_cmc_manager"):
+            raise AccessError(self.env._("Only a Controller can load the starter nature plan."))
+        company = self.env.company
+        existing = {
+            nature.code: nature
+            for nature in self.with_context(active_test=False).search([("company_id", "=", company.id), ("code", "in", [row[0] for row in STARTER_PLAN])])
+        }
+        to_create = []
+        for code, name, economic_class, directness, traceability in STARTER_PLAN:
+            nature = existing.get(code)
+            vals = {"cmc_economic_class": economic_class, "cmc_default_directness": directness, "cmc_default_traceability": traceability}
+            if nature:
+                # a nature typed by hand with a plan code only receives what it lacks
+                missing = {fname: value for fname, value in vals.items() if not nature[fname]}
+                if missing:
+                    nature.write(missing)
+                continue
+            vals.update(code=code, name=name._translate("en_US"), company_id=company.id, sequence=10 * (len(to_create) + 1))
+            vals.update(self._cmc_starter_config(economic_class, directness))
+            to_create.append(vals)
+        created = self.create(to_create)
+        self._cmc_translate_starter_names(created)
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": self.env._("Starter nature plan"),
+                "message": self.env._("%(count)s natures created.", count=len(to_create)),
+                "type": "success",
+            },
+        }
+
+    @api.model
+    def _cmc_translate_starter_names(self, natures):
+        """The plan names are code terms: write their translation in every active language (they live in the data)."""
+        names = {row[0]: row[1] for row in STARTER_PLAN}
+        langs = [code for code, _name in self.env["res.lang"].get_installed() if code != "en_US"]
+        for nature in natures:
+            for lang in langs:
+                nature.update_field_translations("name", {lang: names[nature.code]._translate(lang)})
+
+    @api.model
+    def _cmc_starter_config(self, economic_class, directness):
+        if economic_class in ("core_revenue", "other_revenue"):
+            return {"cmc_nature_type": "revenue"}
+        if economic_class == "figurative":
+            return {"cmc_kind": "figurative"}
+        industrial = economic_class != "other_charges"
+        return {
+            "cmc_in_prime_cost": directness == "direct" and economic_class in ("materials", "personnel", "services"),
+            "cmc_in_industrial_cost": industrial, "cmc_in_full_cost": True, "cmc_in_economic_cost": True,
+            "cmc_cost_timing": "product" if industrial else "period",
+        }
 
     @api.constrains("cmc_sunk", "cmc_avoidable")
     def _check_cmc_sunk_not_avoidable(self):

@@ -444,12 +444,14 @@ class AccountAnalyticLine(models.Model):
         manual = late.filtered(lambda line: not line.move_line_id)
         if manual:
             Period._cmc_check_open_many(manual._cmc_period_keys())
-        for line in late:
+        first_open = {}
+        # one write per (company, date): the first open month is read once per company and month, not per line
+        for (company, day), group in late.grouped(lambda line: (line.company_id, line.date)).items():
+            key = (company, day.replace(day=1))
+            if key not in first_open:
+                first_open[key] = Period._cmc_first_open_date(*key)
             # why super(): the move is part of the creation, no period check and no capacity resync of its own
-            super(AccountAnalyticLine, line).write({
-                "cmc_competence_date": line.date,
-                "date": Period._cmc_first_open_date(line.company_id, line.date),
-            })
+            super(AccountAnalyticLine, group).write({"cmc_competence_date": day, "date": first_open[key]})
 
     def _cmc_check_manual_entry(self):
         # why after super(): the center is resolved from whichever plan column the line ends up with;

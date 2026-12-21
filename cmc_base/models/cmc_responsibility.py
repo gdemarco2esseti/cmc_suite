@@ -32,6 +32,9 @@ class CmcResponsibilityCenter(models.Model):
         check_company=True,
     )
     capital_ids = fields.One2many("cmc.responsibility.capital", "responsibility_id", string="Invested Capital")
+    controllability_exception_ids = fields.One2many(
+        "cmc.controllability.exception", "responsibility_id", string="Controllability Exceptions"
+    )
 
     @api.model
     def fields_get(self, allfields=None, attributes=None):
@@ -52,6 +55,16 @@ class CmcResponsibilityCenter(models.Model):
         for company, company_recs in recs.grouped("company_id").items():
             centers = company_recs.center_ids._cmc_center_descendants()
             cost, revenue = self._cmc_center_figures(centers, company, date_from, date_to)
+            default_controllable = {
+                element.id: element.cmc_controllable
+                for element in self.env["cmc.cost.element"].sudo().browse(list({element for _center, element in cost if element}))
+            }
+            exceptions = {
+                (resp.id, element.id): controllable
+                for resp, element, controllable in self.env["cmc.controllability.exception"].sudo()._read_group(
+                    Domain("responsibility_id", "in", company_recs.ids), ["responsibility_id", "element_id", "controllable"]
+                )
+            }
             # the average runs over the months of the period: a month left untyped counts as zero capital
             months = len(month_range(date_from, date_to))
             capital = {
@@ -65,8 +78,15 @@ class CmcResponsibilityCenter(models.Model):
             }
             for rec in company_recs:
                 nodes = set().union(*(subtrees[center.id] for center in rec.center_ids))
-                controllable = sum(cost.get((node, True), 0.0) for node in nodes)
-                non_controllable = sum(cost.get((node, False), 0.0) for node in nodes)
+                controllable = non_controllable = 0.0
+                for (node, element), amount in cost.items():
+                    if node not in nodes:
+                        continue
+                    # an exception of this responsibility center, else the nature; no nature = not controllable
+                    if exceptions.get((rec.id, element), default_controllable.get(element, False)):
+                        controllable += amount
+                    else:
+                        non_controllable += amount
                 total_revenue = sum(revenue.get(node, 0.0) for node in nodes)
                 outcome = total_revenue - controllable - non_controllable
                 total_capital, typed = capital.get(rec, (0.0, 0))
@@ -86,7 +106,7 @@ class CmcResponsibilityCenter(models.Model):
         return result
 
     def _cmc_center_figures(self, centers, company, date_from, date_to):
-        """({(center id, controllable): cost}, {center id: revenue}) in two reads per analytic plan.
+        """({(center id, element id or False): cost}, {center id: revenue}) in two reads per analytic plan.
         Cost = -amount of the debit lines and of the allocation lines (a relocation nets out);
         revenue = the other credit lines (an allocation counter-line is not revenue)."""
         Line = self.env["account.analytic.line"].sudo()
@@ -100,11 +120,30 @@ class CmcResponsibilityCenter(models.Model):
             col = plan._column_name()
             scope = base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col)
             for center, element, amount in Line._cmc_cost_read_group(scope & is_cost, groupby=[col, "cmc_cost_element_id"]):
-                # no element = unclassified = not controllable
-                cost[center.id, bool(element and element.cmc_controllable)] += amount
+                cost[center.id, element.id or False] += amount
             for center, amount in Line._read_group(scope & Domain("cmc_excluded", "=", False) & ~is_cost & ~Domain(Line._cmc_revenue_excluded_domain()), [col], ["amount:sum"]):
                 revenue[center.id] += amount
         return cost, revenue
+
+
+class CmcControllabilityException(models.Model):
+    _name = "cmc.controllability.exception"
+    _description = "Controllability Exception"
+    _order = "responsibility_id, element_id"
+    _check_company_auto = True
+    _check_company_domain = models.check_company_domain_parent_of
+
+    responsibility_id = fields.Many2one(
+        "cmc.responsibility.center", string="Responsibility Center", required=True, ondelete="cascade", index=True,
+        check_company=True,
+    )
+    element_id = fields.Many2one("cmc.cost.element", string="Nature", required=True, ondelete="cascade", check_company=True)
+    controllable = fields.Boolean(string="Controllable")
+    company_id = fields.Many2one(related="responsibility_id.company_id", store=True, index=True)
+
+    _responsibility_element_uniq = models.UniqueIndex(
+        "(responsibility_id, element_id)", "A responsibility center has one controllability exception per nature."
+    )
 
 
 class CmcResponsibilityCapital(models.Model):

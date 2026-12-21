@@ -12,7 +12,7 @@
     </record>
 
     <menuitem id="menu_cmc_unclassified"
-              name="Unclassified Cost Lines"
+              name="Cost Lines Without Behavior"
               parent="cmc_base.menu_cmc_sec_data_quality"
               action="action_cmc_unclassified_queue"
               sequence="10"/>

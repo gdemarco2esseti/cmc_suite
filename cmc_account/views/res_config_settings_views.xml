@@ -10,6 +10,24 @@
                              help="A control period cannot be closed while the cost lines without behavior of the month exceed this amount.">
                         <field name="cmc_unclassified_threshold"/>
                     </setting>
+                    <setting id="cmc_classify_on_post_setting" company_dependent="1"
+                             help="Classify the cost lines of the general ledger when they are posted. Switch off to classify them later with the reclassification.">
+                        <field name="cmc_classify_on_post"/>
+                    </setting>
+                    <setting id="cmc_queue_setting" company_dependent="1"
+                             help="Queue items older than this number of days are flagged as old. Assignees receive the new items by default.">
+                        <field name="cmc_queue_old_days"/>
+                        <div class="content-group mt16">
+                            <div class="row mt8">
+                                <label for="cmc_queue_accountant_id" class="col-lg-4 o_light_label"/>
+                                <field name="cmc_queue_accountant_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="cmc_queue_analyst_id" class="col-lg-4 o_light_label"/>
+                                <field name="cmc_queue_analyst_id"/>
+                            </div>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

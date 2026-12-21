@@ -197,6 +197,8 @@ msgstr "Data a"
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_classification_rule__display_name
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__display_name
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__display_name
@@ -263,6 +265,8 @@ msgstr ""
 
 #. module: cmc_hr_timesheet
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_move_line__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_classification_rule__id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard__id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_data_check_wizard_line__id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__id
@@ -646,3 +650,23 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__cmc_classification_rule__rule_type__employee
+msgid "By employee center"
+msgstr "Per centro del dipendente"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_classification_rule
+msgid "CMC Cost Classification Rule"
+msgstr "Regola di classificazione costi CMC"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_account_move_line
+msgid "Journal Item"
+msgstr "Movimento contabile"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_classification_rule__rule_type
+msgid "Rule Type"
+msgstr "Tipo di regola"

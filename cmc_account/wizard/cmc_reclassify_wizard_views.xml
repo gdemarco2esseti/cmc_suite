@@ -1,0 +1,61 @@
+<odoo>
+    <record id="cmc_reclassify_wizard_view_form" model="ir.ui.view">
+        <field name="name">cmc.reclassify.wizard.view.form</field>
+        <field name="model">cmc.reclassify.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reclassify the Period">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="date"/>
+                    </group>
+                    <group invisible="not preview_done">
+                        <field name="line_count"/>
+                        <field name="total_amount"/>
+                        <field name="currency_id" invisible="True"/>
+                    </group>
+                </group>
+                <field name="preview_done" invisible="True"/>
+                <div class="alert alert-info" role="alert" invisible="preview_done">
+                    Run the preview to see what the current mappings and rules would change in the month.
+                </div>
+                <div class="alert alert-success" role="alert" invisible="not preview_done or line_count">
+                    Nothing to change: the month is already classified as the mappings and rules say.
+                </div>
+                <field name="preview_line_ids" invisible="not line_count">
+                    <list string="Changes" create="false" delete="false">
+                        <field name="move_line_id"/>
+                        <field name="amount" sum="Total"/>
+                        <field name="before"/>
+                        <field name="after"/>
+                        <field name="rule_id" optional="show"/>
+                        <field name="currency_id" column_invisible="True"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary" data-hotkey="q"
+                            invisible="preview_done"/>
+                    <button name="action_preview" type="object" string="Preview"
+                            invisible="not preview_done"/>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" data-hotkey="a"
+                            invisible="not preview_done" groups="cmc_base.group_cmc_manager"/>
+                    <button special="cancel" string="Close" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_reclassify" model="ir.actions.act_window">
+        <field name="name">Reclassify the Period</field>
+        <field name="res_model">cmc.reclassify.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_cmc_reclassify"
+              name="Reclassify the Period"
+              parent="cmc_base.menu_cmc_sec_base"
+              action="action_cmc_reclassify"
+              sequence="80"
+              groups="cmc_base.group_cmc_user"/>
+</odoo>

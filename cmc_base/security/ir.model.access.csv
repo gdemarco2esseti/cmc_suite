@@ -61,3 +61,6 @@ access_cmc_control_period_log_user,cmc.control.period.log.user,model_cmc_control
 access_cmc_control_period_reopen_wizard_manager,cmc.control.period.reopen.wizard.manager,model_cmc_control_period_reopen_wizard,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_run_register_responsible,cmc.run.register.responsible,model_cmc_run_register,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_run_snapshot_responsible,cmc.run.snapshot.responsible,model_cmc_run_snapshot,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_controllability_exception_responsible,cmc.controllability.exception.responsible,model_cmc_controllability_exception,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_controllability_exception_user,cmc.controllability.exception.user,model_cmc_controllability_exception,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_controllability_exception_manager,cmc.controllability.exception.manager,model_cmc_controllability_exception,cmc_base.group_cmc_manager,1,1,1,1

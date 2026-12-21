@@ -2,9 +2,15 @@
 
 CONTRACT (docs/plans/2026-12-20-fase2-01-lotto-A.md §2.3, §2.5)
 - ``res.company.cmc_unclassified_threshold`` (Monetary, default 0).
-- ``cmc.control.period._cmc_period_blocking_checks()``: «Unclassified» = |sum| of the cost-base lines without
-  ``cmc_behavior`` in the month (Actual only); above the threshold the close is refused with
-  "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)".
+- ``cmc.control.period._cmc_period_blocking_checks()``: «Unclassified» = |sum amount| of the items of the queue of
+  unclassified journal items (``cmc.unclassified.item``) of the month (Actual only); above the threshold the close is
+  refused with "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)".
+  Lot B1 (DL-034, docs/plans/2026-12-21-fase2-01-lotto-B.md §4.3, §6) rewrote the fixtures of AC-04: before, the queue
+  was «cost-base analytic lines without behavior» and the tests fed it with hand analytic lines; now the queue is made
+  of journal items without destination or without mapping, so the tests feed it the way production does - a bill
+  posted on an unmapped account without distribution, in a company that has at least one mapping (DL-035: without
+  mappings the engine is off). A hand analytic line without behavior no longer blocks the close (it stays in the
+  non-blocking list «Cost lines without behavior»).
 - The classification engine silently skips lines of closed months; ``cmc.manual.classification`` on a line of a
   closed month is refused.
 - An analytic line WITH a journal item dated in a closed month of the Actual moves to the first open month, with
@@ -86,6 +92,41 @@ class TestF201PeriodClose(AccountTestInvoicingCommon):
             bill.action_post()
         return bill
 
+    def _engine_on(self, data=None):
+        """DL-035: the engine classifies the GL only in a company with a mapping; the mapped account is not the
+        one the queue tests post on."""
+        data = data or self.company_data
+        company = data["company"]
+        element = self.env["cmc.cost.element"].create({"name": "F201 mapped", "code": "F201MAP", "company_id": company.id})
+        mapped = self.env["account.account"].with_company(company).create(
+            {"name": "F201 mapped cost", "code": "999202", "account_type": "expense"}
+        )
+        self.env["cmc.account.mapping"].create({
+            "company_id": company.id, "account_id": mapped.id, "outcome": "mapped", "element_id": element.id,
+            "date_from": date(2026, 1, 1),
+        })
+
+    def _queue_bill(self, amount, day, data=None):
+        """DL-034: a cost in the queue = a bill posted on an unmapped account without distribution."""
+        data = data or self.company_data
+        account = self.env["account.account"].with_company(data["company"]).search(
+            [("code", "=", "999203"), ("company_ids", "in", data["company"].id)], limit=1
+        ) or self.env["account.account"].with_company(data["company"]).create(
+            {"name": "F201 unmapped cost", "code": "999203", "account_type": "expense"}
+        )
+        bill = self.env["account.move"].with_company(data["company"]).create({
+            "move_type": "in_invoice", "partner_id": self.partner_a.id, "invoice_date": day, "date": day,
+            "journal_id": data["default_journal_purchase"].id,
+            "invoice_line_ids": [Command.create({
+                "name": "F201 unclassified", "quantity": 1.0, "price_unit": amount, "account_id": account.id,
+                "tax_ids": [Command.clear()],
+            })],
+        })
+        bill.action_post()
+        items = self.env["cmc.unclassified.item"].sudo().search([("move_id", "=", bill.id)])
+        self.assertAlmostEqual(sum(items.mapped("amount")), amount, places=2, msg="precondition: the bill is in the queue")
+        return bill
+
     @staticmethod
     def _analytic_of(bill):
         return bill.sudo().line_ids.analytic_line_ids
@@ -94,8 +135,9 @@ class TestF201PeriodClose(AccountTestInvoicingCommon):
 
     def test_close_blocked_by_unclassified_costs(self):
         # AC-04: unclassified queue 1,500.00 with threshold 0 -> «1 blocking check not passed (Unclassified: 1,500.00)»
-        line = self._cost(1500.00, OCT_DAY)
-        self.assertFalse(line.cmc_behavior, "precondition: the line is in the unclassified queue")
+        # (DL-034: the queue is now the journal items without destination or mapping, fed by a posted bill)
+        self._engine_on()
+        self._queue_bill(1500.00, OCT_DAY)
         period = self._period()
         with self.assertRaises(UserError) as caught:
             period.action_close()
@@ -107,7 +149,8 @@ class TestF201PeriodClose(AccountTestInvoicingCommon):
 
     def test_close_passes_under_threshold(self):
         # DL-013: below the company threshold the unclassified queue does not block
-        self._cost(1500.00, OCT_DAY)
+        self._engine_on()
+        self._queue_bill(1500.00, OCT_DAY)
         self._threshold(2000.00)
         period = self._period()
         period.action_close()
@@ -124,22 +167,28 @@ class TestF201PeriodClose(AccountTestInvoicingCommon):
         period.action_close()
         self.assertEqual(period.state, "closed")
 
+    def test_cost_without_behavior_no_longer_blocks(self):
+        # DL-034: «senza comportamento» is not «non classificato» any more; it stays a non-blocking list until FS-0102
+        self._engine_on()
+        line = self._cost(1500.00, OCT_DAY)
+        self.assertFalse(line.cmc_behavior)
+        period = self._period()
+        period.action_close()
+        self.assertEqual(period.state, "closed")
+
     def test_unclassified_of_other_month_does_not_block(self):
-        # DL-013: only the lines of the month count
-        self._cost(1500.00, NOV_DAY)
+        # DL-013: only the items of the month count
+        self._engine_on()
+        self._queue_bill(1500.00, NOV_DAY)
         period = self._period()
         period.action_close()
         self.assertEqual(period.state, "closed")
 
     def test_unclassified_of_other_company_does_not_block(self):
         # RF-BAS-031: the queue of another company is not this company's check
-        other = self.setup_other_company(name="F201 other")["company"]
-        self.env["account.analytic.line"].sudo().create({
-            "name": "F201 other cost", "amount": -1500.0, "date": OCT_DAY, "company_id": other.id,
-            "account_id": self.env["account.analytic.account"].create(
-                {"name": "F201 other MON", "plan_id": self.center.plan_id.id, "company_id": other.id}
-            ).id,
-        })
+        other = self.setup_other_company(name="F201 other")
+        self._engine_on(other)
+        self._queue_bill(1500.00, OCT_DAY, data=other)
         period = self._period()
         period.action_close()
         self.assertEqual(period.state, "closed")

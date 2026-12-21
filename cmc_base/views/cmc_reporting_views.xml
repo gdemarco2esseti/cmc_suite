@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- ===== Cost Element (configuration) ===== -->
+    <!-- ===== Cost and revenue natures (configuration) ===== -->
     <record id="view_cmc_cost_element_list" model="ir.ui.view">
         <field name="name">cmc.cost.element.list</field>
         <field name="model">cmc.cost.element</field>
         <field name="arch" type="xml">
-            <list string="Cost Elements" editable="bottom">
+            <list string="Cost and Revenue Natures">
+                <header>
+                    <button name="action_load_starter_plan" type="object" string="Load the starter plan"
+                            display="always" groups="cmc_base.group_cmc_manager"/>
+                </header>
                 <field name="sequence" widget="handle"/>
                 <field name="code"/>
                 <field name="name"/>
-                <field name="cmc_kind"/>
+                <field name="parent_id" optional="hide"/>
+                <field name="cmc_nature_type" optional="show"/>
+                <field name="cmc_economic_class" optional="show"/>
+                <field name="cmc_kind" optional="hide"/>
                 <field name="cmc_controllable" optional="show"/>
                 <field name="cmc_avoidable" optional="hide"/>
                 <field name="cmc_sunk" optional="hide"/>
@@ -19,14 +26,87 @@
         </field>
     </record>
 
+    <record id="cmc_cost_element_view_form" model="ir.ui.view">
+        <field name="name">cmc.cost.element.view.form</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="arch" type="xml">
+            <form string="Nature">
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Raw materials"/></h1>
+                    </div>
+                    <group>
+                        <group name="classification" string="Classification">
+                            <field name="code"/>
+                            <field name="cmc_nature_type"/>
+                            <field name="cmc_economic_class"/>
+                            <field name="parent_id"/>
+                            <field name="cmc_kind"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                        <group name="decision" string="Decision and control">
+                            <field name="cmc_controllable"/>
+                            <field name="cmc_avoidable"/>
+                            <field name="cmc_sunk"/>
+                            <field name="cmc_commitment"/>
+                        </group>
+                    </group>
+                    <group name="configurations" string="Cost configurations" invisible="cmc_nature_type == 'revenue'">
+                        <group>
+                            <field name="cmc_default_directness"/>
+                            <field name="cmc_default_traceability"/>
+                            <field name="cmc_cost_timing" readonly="cmc_kind == 'figurative'"/>
+                            <field name="cmc_industrial_period_confirmed"
+                                   invisible="cmc_cost_timing != 'period' or not cmc_in_industrial_cost"/>
+                        </group>
+                        <group>
+                            <field name="cmc_in_prime_cost" readonly="cmc_kind == 'figurative'"/>
+                            <field name="cmc_in_industrial_cost" readonly="cmc_kind == 'figurative'"/>
+                            <field name="cmc_in_full_cost" readonly="cmc_kind == 'figurative'"/>
+                            <field name="cmc_in_economic_cost" readonly="cmc_kind == 'figurative'"/>
+                        </group>
+                    </group>
+                    <field name="child_ids" invisible="not child_ids" readonly="True">
+                        <list string="Sub-natures">
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="cmc_economic_class"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_cost_element_view_search" model="ir.ui.view">
+        <field name="name">cmc.cost.element.view.search</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" string="Nature"/>
+                <filter name="costs" string="Costs" domain="[('cmc_nature_type', '=', 'cost')]"/>
+                <filter name="revenues" string="Revenues" domain="[('cmc_nature_type', '=', 'revenue')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group name="groupby">
+                    <filter name="g_class" string="Economic Class" context="{'group_by': 'cmc_economic_class'}"/>
+                    <filter name="g_parent" string="Parent Nature" context="{'group_by': 'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_cost_element" model="ir.actions.act_window">
-        <field name="name">Cost Elements</field>
+        <field name="name">Cost and Revenue Natures</field>
         <field name="res_model">cmc.cost.element</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_cmc_cost_element"
-              name="Cost Elements"
+              name="Cost and Revenue Natures"
               parent="menu_cmc_cfg_master"
               action="action_cmc_cost_element"
               sequence="10"/>

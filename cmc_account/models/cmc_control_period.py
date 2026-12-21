@@ -12,15 +12,15 @@ class CmcControlPeriod(models.Model):
         if self.version_id:
             return checks
         # why sudo: a certified figure must not depend on who presses Close
-        Line = self.env["account.analytic.line"].sudo()
+        Item = self.env["cmc.unclassified.item"].sudo()
         domain = (
-            Domain(Line._cmc_cost_base_domain())
-            & Domain("cmc_behavior", "=", False)
-            & Domain("company_id", "=", self.company_id.id)
+            Domain("company_id", "=", self.company_id.id)
             & Domain("date", ">=", self.date)
             & Domain("date", "<=", month_end(self.date))
         )
-        amount = abs(sum(total for (total,) in Line._read_group(domain, aggregates=["amount:sum"])))
+        # DL-063: line by line the positive part of the net of its items: a negative item (a difference on a closed
+        # month) corrects, it neither blocks the close nor offsets the items of other lines
+        amount = sum(max(0.0, total) for _line, total in Item._read_group(domain, ["move_line_id"], ["amount:sum"]))
         if self.company_id.currency_id.compare_amounts(amount, self.company_id.cmc_unclassified_threshold) > 0:
             checks.append({"name": self.env._("Unclassified"), "amount": amount})
         return checks

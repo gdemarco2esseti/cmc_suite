@@ -6,7 +6,8 @@ from odoo.exceptions import AccessError
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_PERIODS_CHECKED
 
-from .account_move_line import REVENUE_TYPES
+from .account_move_line import REVENUE_TYPES, GlOutcomes
+from .cmc_account_mapping import EXCLUSION_REASONS
 
 _logger = logging.getLogger(__name__)
 
@@ -20,6 +21,7 @@ CMC_CLASSIFICATION_FIELDS = {*CLASSIFICATION_FIELDS, "cmc_classified_manually"}
 CMC_ENGINE_FIELDS = {*CMC_CLASSIFICATION_FIELDS, "cmc_bridge_source"}
 # value a bridge-filled field goes back to when the bridge withdraws it
 # ('indirect' is the fill-only "unset" of the engine)
+ENGINE_FIELDS = {"cmc_origin", "cmc_rule_id", "cmc_forcing_id", "cmc_exclusion_reason"}
 BRIDGE_UNSET = {"cmc_behavior": False, "cmc_directness": "indirect", "cmc_cost_element_id": False}
 
 
@@ -40,6 +42,15 @@ class AccountAnalyticLine(models.Model):
         "fields it filled ('key:field,field'). When the line stops matching "
         "it, those fields are withdrawn.",
     )
+
+    cmc_origin = fields.Selection(
+        selection=[("distribution", "Line distribution"), ("rule", "Rule"), ("forced", "Forcing"), ("excluded", "Exclusion")],
+        string="Origin", copy=False, readonly=True, index="btree_not_null",
+        help="Who decided the destination of the line: the distribution of the journal item, a rule, a forcing, or an exclusion.",
+    )
+    cmc_rule_id = fields.Many2one("cmc.classification.rule", string="Rule", copy=False, readonly=True, ondelete="set null")
+    cmc_forcing_id = fields.Many2one("cmc.manual.classification", string="Forcing", copy=False, readonly=True, ondelete="set null")
+    cmc_exclusion_reason = fields.Selection(selection=EXCLUSION_REASONS, string="Exclusion Reason", copy=False, readonly=True)
 
     @api.model
     def _cmc_cost_base_domain(self):
@@ -62,6 +73,28 @@ class AccountAnalyticLine(models.Model):
         action = self.env["ir.actions.act_window"]._for_xml_id("cmc_account.action_cmc_unclassified_lines")
         action["domain"] = self._cmc_cost_base_domain() + [("cmc_behavior", "=", False)]
         return action
+
+    @api.model
+    def _cmc_queue_action(self):
+        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Unclassified Journal Items"),
+            "res_model": "cmc.unclassified.item",
+            "view_mode": "list,form",
+        }
+
+    @api.model
+    def _cmc_check_engine_vals(self, vals_list):
+        """Origin, rule, forcing and exclusion of a line are written by the engine only (it runs in the posting of an
+        accountant, hence the context sentinel, or in sudo)."""
+        if (
+            not self.env.su
+            and not isinstance(self.env.context.get("cmc_gl_outcomes"), GlOutcomes)
+            and any(ENGINE_FIELDS & vals.keys() for vals in vals_list)
+        ):
+            raise AccessError(self.env._("The origin of a cost line is recorded by the system only."))
 
     def _cmc_is_direct_labour(self):
         """Direct labour: a resolved cost object on a productive center."""
@@ -137,6 +170,7 @@ class AccountAnalyticLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
+        self._cmc_check_engine_vals(vals_list)
         if not (auto or self.env.su) and any("cmc_bridge_source" in vals for vals in vals_list):
             raise AccessError(self.env._("The bridge that classified a line is recorded by the system only."))
         lines = super().create(vals_list)
@@ -144,7 +178,7 @@ class AccountAnalyticLine(models.Model):
         if not auto:
             manual_ids = [
                 line.id
-                for line, vals in zip(lines, vals_list)
+                for line, vals in zip(lines, vals_list, strict=True)
                 if not line.cmc_is_relocation and any(vals.get(fname) for fname in CLASSIFICATION_FIELDS)
             ]
             if manual_ids:
@@ -178,10 +212,12 @@ class AccountAnalyticLine(models.Model):
         # relocation lines keep the classification of their run (posted under its sentinel only)
         if any(self.mapped("cmc_excluded")) or any(self.mapped("cmc_is_relocation")):
             return False
+        # why sudo: see the docstring (AD-007)
         self.sudo().with_context(cmc_classification_gate=CMC_GATE).write(vals)
         return True
 
     def write(self, vals):
+        self._cmc_check_engine_vals([vals])
         if self._cmc_classification_gate(vals):
             return True
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
@@ -292,7 +328,6 @@ class AccountAnalyticLine(models.Model):
         if not lines:
             return True
         Rule = self.env["cmc.classification.rule"]
-        rules_by_company = {}
         profiles = self._cmc_bridge_profiles()
         profile_by_key = {profile["key"]: profile for profile in profiles}
         # resolved once: _cmc_element_ref logs a missing element on every call
@@ -305,19 +340,33 @@ class AccountAnalyticLine(models.Model):
         # journal items it hangs from.
         manual_by_key = {
             (rec.move_line_id.id, rec.center_id.id): rec
+            # why sudo: see above, the override is CMC metadata
             for rec in self.env["cmc.manual.classification"].sudo().search(
                 [("move_line_id", "in", lines.move_line_id.ids)]
             )
         }
-        # why sudo: read-only read of the account -> cost-element mapping, which
-        # any user posting a cost line must be able to trigger. Resolved ONCE
-        # for the whole batch: calling .sudo() inside the loop would build a
-        # fresh environment per line and defeat the ORM prefetch (one extra
-        # query per line).
-        element_by_account = {
-            account.id: account.cmc_cost_element_id.id
-            for account in lines.general_account_id.sudo()
+        # why sudo: read-only read of the dated account mapping, which any user posting a cost line must be able to
+        # trigger. One search per company for the whole batch (never per line: the ORM prefetch would be lost)
+        Mapping = self.env["cmc.account.mapping"].sudo()
+        by_company = lines.sudo().grouped(lambda line: line.company_id or self.env.company)
+        mappings_by_company = {
+            company.id: Mapping._cmc_mappings_for(company, company_lines.general_account_id)
+            for company, company_lines in by_company.items()
         }
+        rules_by_company = {company.id: Rule._rules_for_company(company) for company in by_company}
+        mapped_element_ids = {
+            mapping.element_id.id for per_account in mappings_by_company.values() for items in per_account.values() for mapping in items
+        }
+        # the default imputation of the nature fills what the rules left (FS-0101 RF-BAS-005)
+        directness_of = {
+            element.id: element.cmc_default_directness
+            # why sudo: natures are CdG configuration read by whoever posts a cost line
+            for element in self.env["cmc.cost.element"].sudo().browse(list(
+                mapped_element_ids | set(lines.cmc_cost_element_id.ids) | {rule.cmc_cost_element_id.id for rules in rules_by_company.values() for rule in rules}
+            ))
+        }
+        # DL-054: the mapping of the reference date of the journal item (a late line: its effective month)
+        reference = lines.move_line_id._cmc_effective_months()
         vals_by_line = []
         for line in lines:
             center = line.cmc_center_id  # non-stored compute: read once per line
@@ -359,18 +408,22 @@ class AccountAnalyticLine(models.Model):
                 owned |= {fname for fname in BRIDGE_UNSET if new[fname] != before[fname]}
                 owner = profile["key"] if owned else False
             new["cmc_bridge_source"] = "%s:%s" % (owner, ",".join(sorted(owned))) if owner else False
-            mapped_element = element_by_account.get(line.general_account_id.id)
-            if not new["cmc_cost_element_id"] and mapped_element:
-                new["cmc_cost_element_id"] = mapped_element
             company = line.company_id or self.env.company
-            if company.id not in rules_by_company:
-                rules_by_company[company.id] = Rule._rules_for_company(company)
+            # the nature is the mapping valid at the date of the journal item, and it prevails on the lines born from
+            # one; the lines without a journal item keep what they have (fill-only)
+            mapping = Mapping._cmc_pick(
+                mappings_by_company[company.id].get(line.general_account_id.id, ()), reference[line.move_line_id.id][1] if line.move_line_id else line.date
+            )
+            mapped_element = mapping.element_id.id if mapping.outcome == "mapped" else False
+            if mapped_element and (line.move_line_id or not new["cmc_cost_element_id"]):
+                new["cmc_cost_element_id"] = mapped_element
             rule = next(
                 (r for r in rules_by_company[company.id] if r._matches(line, center=center)),
                 False,
             )
             if rule:
                 self._cmc_fill(new, rule.cmc_behavior, rule.cmc_directness, rule.cmc_cost_element_id.id)
+            self._cmc_fill(new, False, directness_of.get(new["cmc_cost_element_id"]), False)
             vals = {fname: value for fname, value in new.items() if value != current[fname]}
             if vals:
                 vals_by_line.append((line.id, vals))

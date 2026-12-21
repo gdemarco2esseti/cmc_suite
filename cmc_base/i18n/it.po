@@ -522,6 +522,8 @@ msgid "Approved"
 msgstr "Approvato"
 
 #. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_attribute_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_search
@@ -986,6 +988,7 @@ msgstr "Impegnato"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_cost_traceability__common
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_traceability__common
 msgid "Common"
 msgstr "Comune"
 
@@ -1007,6 +1010,7 @@ msgstr "Centro di costo comune"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__company_id
@@ -1116,6 +1120,7 @@ msgstr "Continua"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__controllable
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__controllable
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_controllable
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
@@ -1181,6 +1186,7 @@ msgstr "Copiato da"
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_cost_amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__cost
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__amount
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_nature_type__cost
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__cost
 msgid "Cost"
 msgstr "Costo"
@@ -1320,13 +1326,6 @@ msgstr "Elemento di costo"
 #: model:ir.model,name:cmc_base.model_cmc_cost_element
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
-
-#. module: cmc_base
-#: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_element
-#: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_element
-#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_element_list
-msgid "Cost Elements"
-msgstr "Elementi di costo"
 
 #. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_analytic_lines
@@ -1654,6 +1653,7 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__create_uid
@@ -1691,6 +1691,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__create_date
@@ -1861,6 +1862,7 @@ msgstr "Differenza"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_directness__direct
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__method__direct
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_directness__direct
 msgid "Direct"
 msgstr "Diretto"
 
@@ -1899,6 +1901,7 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__display_name
@@ -2331,6 +2334,7 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__id
@@ -2390,6 +2394,7 @@ msgstr "Costo fisso imputato"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_directness__indirect
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_directness__indirect
 msgid "Indirect"
 msgstr "Indiretto"
 
@@ -2524,6 +2529,7 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__write_uid
@@ -2561,6 +2567,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__write_date
@@ -3363,6 +3370,7 @@ msgstr "Contabilità per responsabilità"
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_responsibility_center
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__responsibility_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
 msgid "Responsibility Center"
 msgstr "Centro di responsabilità"
@@ -3406,6 +3414,7 @@ msgstr "Risultati"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__revenue
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_nature_type__revenue
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__revenue
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
 msgid "Revenue"
@@ -3600,6 +3609,7 @@ msgstr "Sorgente"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_cost_traceability__special
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_traceability__special
 msgid "Special"
 msgstr "Speciale"
 
@@ -5080,6 +5090,408 @@ msgid ""
 msgstr ""
 "Il periodo di %(month)s è chiuso per la versione %(version)s: chiedi a un "
 "Controller di riaprirlo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "%(count)s natures created."
+msgstr "%(count)s nature create."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_element__cmc_industrial_period_confirmed
+msgid ""
+"A period cost does not value inventories: confirm that this nature must "
+"enter the industrial cost anyway."
+msgstr ""
+"Un costo di periodo non valorizza le rimanenze: conferma che questa natura "
+"deve comunque entrare nel costo industriale."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid ""
+"A period nature does not value inventories: check that it must enter the "
+"industrial cost, then confirm it."
+msgstr ""
+"Una natura di periodo non valorizza le rimanenze: verifica che debba entrare"
+" nel costo industriale, poi confermala."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_controllability_exception_responsibility_element_uniq
+msgid "A responsibility center has one controllability exception per nature."
+msgstr ""
+"Un centro di responsabilità ha una sola eccezione di controllabilità per "
+"natura."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "A sub-nature can only hang from a first-level nature."
+msgstr "Una sottonatura può dipendere solo da una natura di primo livello."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+msgid "Classification"
+msgstr "Classificazione"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
+msgid "Controllability"
+msgstr "Controllabilità"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_controllability_exception
+msgid "Controllability Exception"
+msgstr "Eccezione di controllabilità"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__controllability_exception_ids
+msgid "Controllability Exceptions"
+msgstr "Eccezioni di controllabilità"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__core_revenue
+msgid "Core revenue"
+msgstr "Ricavi caratteristici"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_cost_timing
+msgid "Cost Timing"
+msgstr "Prodotto o periodo"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_element
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_element
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_element_list
+msgid "Cost and Revenue Natures"
+msgstr "Nature di costo e di ricavo"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+msgid "Cost configurations"
+msgstr "Configurazioni di costo"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+msgid "Costs"
+msgstr "Costi"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+msgid "Decision and control"
+msgstr "Decisione e controllo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_default_directness
+msgid "Default Imputation"
+msgstr "Imputazione predefinita"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_default_traceability
+msgid "Default Traceability"
+msgstr "Tracciabilità predefinita"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__depreciation
+msgid "Depreciation"
+msgstr "Ammortamenti"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
+msgid ""
+"Each nature is controllable or not by default. Add a line to decide "
+"otherwise for this center."
+msgstr ""
+"Ogni natura è controllabile o no per impostazione predefinita. Aggiungi una "
+"riga per decidere diversamente per questo centro."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_economic_class
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+msgid "Economic Class"
+msgstr "Classe economica"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_in_economic_cost
+msgid "Economic-technical Cost"
+msgstr "Costo economico-tecnico"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__figurative
+msgid "Figurative"
+msgstr "Figurativi"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_element__cmc_default_directness
+msgid ""
+"Filled on the cost lines of this nature that no rule or user classified."
+msgstr ""
+"Impostata sulle righe di costo di questa natura che nessuna regola o utente "
+"ha classificato."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_in_full_cost
+msgid "Full Cost"
+msgstr "Costo complessivo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_in_industrial_cost
+msgid "Industrial Cost"
+msgstr "Costo industriale"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_element_list
+msgid "Load the starter plan"
+msgstr "Carica il piano di partenza"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__materials
+msgid "Materials"
+msgstr "Materie"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__element_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+msgid "Nature"
+msgstr "Natura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_nature_type
+msgid "Nature Type"
+msgstr "Tipo di natura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Only a Controller can load the starter nature plan."
+msgstr "Solo un Controller può caricare il piano delle nature di partenza."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__other_charges
+msgid "Other charges"
+msgstr "Oneri diversi"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__other_revenue
+msgid "Other revenue"
+msgstr "Altri ricavi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__parent_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+msgid "Parent Nature"
+msgstr "Natura superiore"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_industrial_period_confirmed
+msgid "Period Cost in Industrial Cost Confirmed"
+msgstr "Costo di periodo nel costo industriale confermato"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_cost_timing__period
+msgid "Period cost"
+msgstr "Costo di periodo"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__personnel
+msgid "Personnel"
+msgstr "Personale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_in_prime_cost
+msgid "Prime Cost"
+msgstr "Costo primo"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_cost_timing__product
+msgid "Product cost"
+msgstr "Costo di prodotto"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+msgid "Revenues"
+msgstr "Ricavi"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__services
+msgid "Services"
+msgstr "Servizi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Starter nature plan"
+msgstr "Piano delle nature di partenza"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__child_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+msgid "Sub-natures"
+msgstr "Sottonature"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "The code %(code)s is already used in this company"
+msgstr "Il codice %(code)s è già usato in questa azienda"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__third_party_assets
+msgid "Use of third-party assets"
+msgstr "Godimento di beni di terzi"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
+msgid "e.g. Raw materials"
+msgstr "es. Materie prime"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Direct raw materials"
+msgstr "Materie prime dirette"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Indirect raw materials"
+msgstr "Materie prime indirette"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Consumables"
+msgstr "Materiali di consumo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Goods and packaging"
+msgstr "Merci e imballaggi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Direct personnel"
+msgstr "Personale diretto"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Indirect personnel"
+msgstr "Personale indiretto"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Administrative and sales personnel"
+msgstr "Personale amministrativo e commerciale"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "External processing"
+msgstr "Lavorazioni esterne"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Energy and utilities"
+msgstr "Energia e utenze"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Maintenance"
+msgstr "Manutenzioni"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Transport and logistics"
+msgstr "Trasporti e logistica"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Consulting and professional services"
+msgstr "Consulenze e servizi professionali"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Commissions and marketing"
+msgstr "Provvigioni e marketing"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Rents"
+msgstr "Affitti"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Rentals and leasing"
+msgstr "Noleggi e leasing"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Depreciation of tangible assets"
+msgstr "Ammortamento immobilizzazioni materiali"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Amortization of intangible assets"
+msgstr "Ammortamento immobilizzazioni immateriali"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Other operating charges"
+msgstr "Altri oneri di gestione"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Indirect taxes and duties"
+msgstr "Imposte e tasse indirette"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Provisions"
+msgstr "Accantonamenti"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Interest on own capital"
+msgstr "Interessi sul capitale proprio"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Figurative rent"
+msgstr "Affitto figurativo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Ancillary revenue"
+msgstr "Ricavi accessori"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Other revenue and income"
+msgstr "Altri ricavi e proventi"
+
+#~ msgid "Cost Elements"
+#~ msgstr "Elementi di costo"
 
 #~ msgid "%s (copy)"
 #~ msgstr "%s (copia)"

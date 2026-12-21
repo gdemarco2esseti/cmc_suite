@@ -162,6 +162,10 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abm_waste",
     "cmc_account.action_cmc_coge_reconciliation",
     "cmc_account.action_cmc_unclassified_queue",
+    # DL-0xx (lotto B1): queue of the unclassified journal items, completeness check, period reclassification
+    "cmc_account.action_cmc_unclassified_item",
+    "cmc_account.action_cmc_mapping_completeness",
+    "cmc_account.action_cmc_reclassify",
     "cmc_base.action_cmc_allocation",
     "cmc_base.action_cmc_analytic_lines",
     "cmc_base.action_cmc_capacity",
@@ -240,6 +244,8 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",
     "cmc_account.action_cmc_classification_rule",
+    # DL-0xx (lotto B1): account mapping under Configuration
+    "cmc_account.action_cmc_account_mapping",
     "cmc_base.action_cmc_attribute",
     "cmc_base.action_cmc_cost_driver",
     "cmc_base.action_cmc_cost_element",

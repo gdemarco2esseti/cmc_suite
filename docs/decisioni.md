@@ -231,3 +231,462 @@ ancora 15/10).
 `cmc_mrp/tests/test_f2_01_closed_period_mrp.py` (operatore MRP che allunga un ordine di lavoro del mese chiuso).
 · Scartata: correggere le frasi della nota di rilascio lasciando il messaggio sbagliato.
 · Perché: il messaggio era stato scritto proprio per l'operatore; costo di due righe.
+
+## Lotto B (21/12/2026) — FS-0101 / FS-0106
+
+Adottate in autonomia le opzioni raccomandate del piano `docs/plans/2026-12-21-fase2-01-lotto-B.md` §3 (testo integrale qui sotto). Si sviluppa prima B1 (DL-041).
+
+
+**DL-031 — Le righe della suite nascono nel gancio del core.** Per la quota non distribuita di una riga di costo
+registrata, il motore aggiunge i suoi valori in `account.move.line._prepare_analytic_lines()` (con `move_line_id`
+valorizzato e `cmc_origin`), così nascono al Registra, muoiono con «Reimposta in bozza» e con il cambio di
+distribuzione, e passano per le guardie di periodo del Lotto A (DL-008, DL-021).
+· Alternativa: scrivere la destinazione nella `analytic_distribution` della riga contabile (modelli di distribuzione
+o scrittura sul registrato); oppure un modello di righe CdG separato.
+· Perché: la spec vuole che la classificazione non tocchi il documento contabile (§8) e mostri l'origine; i 22
+motori leggono già `account.analytic.line`; nel gancio il ciclo di vita è quello del core, senza sincronizzazioni.
+
+**DL-032 — Distribuzione della riga = AS-IS; le regole lavorano solo sul residuo.** I modelli di distribuzione core
+restano la prima fonte. Quota residua = 100% − la massima percentuale distribuita su un piano radice che contiene
+destinazioni (centri CdG, cioè `cmc_center_type` o `cmc_is_period`, o conti del piano Progetti). 60% su C-101 → 40% alle
+regole; 100% su un piano «linea di business» → 100% alle regole.
+· Alternativa: residuo per piano (un centro per ogni piano scoperto).
+· Perché: AC-01 e AC-03 coi loro numeri; un piano facoltativo non deve togliere il centro.
+
+**DL-033 — Mappatura datata per azienda, il campo sul conto diventa una facciata.** Nuovo `cmc.account.mapping`
+(azienda, conto, esito, natura o motivo, dal/al, stato proposta/confermata, approvazione). `account.account.
+cmc_cost_element_id` diventa calcolato (mappatura valida oggi per `env.company`) con inverse che chiude la mappatura
+aperta e ne crea una dal primo giorno aperto. Migrazione: per ogni conto mappato, una mappatura confermata per ogni
+azienda del conto, dal 01/01/2000.
+· Alternativa: tenere il campo globale e aggiungere solo la validità.
+· Perché: in v19 `account.account` è condiviso fra aziende (commento in `account_account.py:6`); validità ed esclusioni
+sono per azienda; la facciata tiene vivi vista e test esistenti (`test_classification.py:21`).
+
+**DL-034 — La coda dei non classificati diventa una coda di righe contabili.** `cmc.unclassified.item`: una riga per
+(riga contabile, motivo), con importo residuo, età, assegnatario. Il controllo bloccante della chiusura (DL-013) legge
+questa coda. L'elenco di oggi (righe analitiche senza comportamento) resta, rinominato «Righe di costo senza
+comportamento», non bloccante finché FS-0102 (Lotto E) non deriva il comportamento dalla natura.
+· Alternativa: due controlli bloccanti (coda + senza comportamento).
+· Perché: AC-07/AC-09 della spec (una forzatura senza natura né comportamento svuota la coda); il Lotto A non è
+rilasciato, quindi nessun utente vede cambiare il blocco. Si riscrivono le fixture di `test_f2_01_period_close.py`
+(AC-04 FS-0105). Resta aperta la domanda del Lotto A a Giulia (soglia sul netto o sui valori assoluti).
+
+**DL-035 — Motore attivo solo dove c'è una mappatura.** `res.company.cmc_mapping_count` (scritto da create/write/
+unlink delle mappature, come DL-017) + impostazione «Classifica alla registrazione» (default sì, spec §6). Senza
+mappature il gancio esce dopo una lettura in cache.
+· Alternativa: motore sempre attivo (ogni riga di costo di ogni azienda in coda «Conto non mappato»).
+· Perché: costo zero e nessun cambiamento per le aziende (e i 3.309 metodi di test della suite, contati il 21/12) che non hanno configurato il
+CdG sulla generale.
+
+**DL-036 — Esclusione: decide la mappatura, vince sulla distribuzione, vale solo approvata.** Righe senza
+distribuzione su conto escluso e approvato: nessuna riga analitica, nessuna coda. Righe distribuite su conto escluso:
+le righe del core nascono ma sono marcate `cmc_excluded` con `cmc_exclusion_reason` (scritte in sudo dopo la create,
+come i gemelli MRP). Esclusione non approvata = conto non mappato (coda «Conto non mappato»; nella completezza
+«esclusione da approvare»). Approvare riclassifica subito le righe di quel conto nei mesi aperti.
+· Alternativa: la distribuzione vince sull'esclusione; approvazione efficace solo alla prossima riclassifica.
+· Perché: spec §2 («la natura sempre dalla mappatura oppure l'esclusione»); AC-06 FS-0101 vuole il conto fuori dalla
+completezza e dentro gli esclusi subito dopo l'approvazione, senza doppio conteggio coda + esclusi.
+
+**DL-037 — Forzatura di destinazione solo sul residuo, motivo obbligatorio, storico.** La forzatura di FS-0106 sceglie
+la destinazione della quota non distribuita (riga in coda o assegnata da regola); la distribuzione scritta sul
+documento la cambia il Contabile sul documento. `cmc.manual.classification` guadagna `reason`, `forced_destination`,
+`active` + chi/quando ha annullato; l'indice unico diventa parziale `WHERE active`. Motivo obbligatorio per le
+forzature dal wizard; la modifica in linea degli attributi di una riga già in analitica (comportamento, diretta,
+natura) resta com'è, senza motivo obbligatorio.
+· Alternativa: motivo obbligatorio anche sulle modifiche in linea.
+· Perché: la CdG non riscrive la distribuzione contabile; il motivo dappertutto romperebbe la lista modificabile e una
+ventina di test della forzatura persistente senza valore per AC-08.
+
+**DL-038 — Si estende `cmc.classification.rule`, niente modello nuovo.** Campi nuovi: `code`, `rule_type`
+(conto / ripartizione fissa; il ponte ore aggiunge «centro del dipendente»), `destination_id`, righe di ripartizione,
+`journal_id`, `product_id`, `label`, `date_from/date_to`, statistiche. Instradamento = prima regola per priorità *con
+destinazione* che combacia; la compilazione degli attributi resta quella di oggi (prima regola che combacia). Il
+prefisso accetta una lista come nel core («6310, 6311»); niente intervallo da/a. `code` e `date_from` facoltativi nel
+DB (regole esistenti), obbligatori nel form. Il criterio «centro» non instrada mai (il residuo non ha centro).
+· Alternativa: modello nuovo di «regole di destinazione».
+· Perché: una sola tabella con una sola priorità, come chiede AC-12; le regole esistenti restano valide.
+
+**DL-039 — Personale per centro del dipendente: peso = retribuzione mensile della versione alla data.** Tipo
+`employee` in `cmc_hr_timesheet`: la scrittura si ripartisce sui centri `hr.employee.cmc_center_id` in proporzione a
+`hr.version.wage` della versione valida alla data della scrittura (dipendenti attivi dell'azienda). La quota dei
+dipendenti senza centro va in coda «Dipendente senza centro»; senza nessuna retribuzione, tutto in coda «Nessun costo
+dei dipendenti». Chiude le domande 1-2 di FS-0106 §15 (costo, campo esistente).
+· Alternativa: peso sulle ore registrate del mese; centro dal conto analitico predefinito.
+· Perché: le ore mescolano classificazione e localizzazione (lo dice la spec); il campo c'è già.
+
+**DL-040 — Cespiti: AS-IS dalla distribuzione del cespite, ponte solo per il motivo.** Con `account_asset` Enterprise
+la distribuzione del cespite arriva sulle scritture d'ammortamento: nessun tipo di regola «per cespite». Un ponte
+`cmc_account_asset` (auto_install su `cmc_account` + `account_asset`, ~30 righe) manda in coda con «Cespite senza
+centro: {cespite}» le righe d'ammortamento di un cespite senza distribuzione. La scrittura riepilogativa per conto
+(da studio esterno) si ripartisce con una regola a percentuale fissa.
+· Alternativa: tipo di regola «per cespite» che legge il registro.
+· Perché: il core fa già il lavoro; OCA non verificabile qui.
+
+**DL-041 — Lotto diviso: B1 (Must + riclassificazione) e B2 (competenza + ponte cespiti).** B1: FS-0101 intero,
+FS-0106 RF-INT-001/002/003/004/005/007/022. B2: RF-INT-006 (AC-14) e RF-INT-008 (AC-05), Should.
+· Alternativa: un solo lotto.
+· Perché: la riclassificazione serve ad AC-11 FS-0101 e all'approvazione delle esclusioni, quindi sta in B1; B2 è
+indipendente e porta un modulo nuovo (guida d'installazione, regola 29).
+
+**DL-042 — Competenza mensile nel gancio, solo analitica.** `cmc_accrual_date_from/to` sulla riga contabile (scheda
+«Controllo di gestione», gruppo CdG); in `_prepare_analytic_lines` ogni valore (del core e della suite) si divide in
+quote mensili uguali, resto sull'ultimo mese, datate al primo del mese (il primo mese alla data della registrazione).
+Se la riga ha `deferred_start_date` Enterprise la suite non spalma. «Rinviati per competenza» = righe datate oltre il
+periodo di righe contabili del periodo.
+· Alternativa: riga unica e spalmatura solo in lettura.
+· Perché: tutti i motori leggono la data della riga; AC-14 si verifica con un filtro di date.
+
+**DL-043 — Nature: si estende `cmc.cost.element`; piano di partenza a richiesta.** Etichetta a schermo «Natura»,
+modello invariato (49 file lo leggono). Classe economica, diretta/indiretta, configurazioni e costo di prodotto/
+periodo facoltativi nel DB e obbligatori nel form. Il piano di partenza (~25 nature su 9 classi, codici `N.MAT.01`…)
+si carica con il pulsante «Carica il piano di partenza» per l'azienda attiva, non all'aggiornamento. «Proponi
+mappatura» usa la tabella dei prefissi l10n_it e, fuori dall'Italia, il tipo di conto; cerca le nature per codice
+nell'azienda.
+· Alternativa: 25 nature condivise caricate all'installazione/aggiornamento.
+· Perché: all'aggiornamento ogni azienda si troverebbe 25 nature nuove in lista (regola 22).
+
+**DL-044 — Configurazioni di costo = quattro booleani; conferma esplicita per «di periodo» nell'industriale.**
+`cmc_in_prime_cost`, `cmc_in_industrial_cost`, `cmc_in_full_cost`, `cmc_in_economic_cost`, `cmc_cost_timing`
+(prodotto/periodo), `cmc_industrial_period_confirmed`. Natura figurativa → solo economico-tecnico e di periodo, forzati
+in create/write. Natura di ricavo → campi nascosti e svuotati.
+· Alternativa: Many2many verso un'anagrafica delle configurazioni.
+· Perché: le quattro configurazioni sono fisse nella dottrina; l'uso nei motori resta al doc 02.
+
+**DL-045 — Eccezioni di controllabilità per centro di responsabilità, solo nei report di responsabilità.**
+`cmc.controllability.exception` (centro di responsabilità, natura, controllabile). Le applica
+`_cmc_responsibility_summary` per ogni centro di responsabilità; `_cmc_cost_groups(controllable=)` e la vista SQL
+`cmc.center.cost.report` restano al flag della natura (sono per centro di costo, non per responsabilità).
+· Alternativa: eccezioni per centro di costo.
+· Perché: RF-BAS-004/016 e AC-08 parlano di centro di responsabilità; un centro può stare in più centri di
+responsabilità (`test_wp01_responsibility.py:114`).
+
+**DL-046 — Totali della classificazione in un lettore, prospetto nel Lotto C.** `account.move.line.
+_cmc_classification_totals(company, date_from, date_to)` → totale costi CoGe, classificati, sostituiti, esclusi per
+motivo, in coda, rinviati, differenza; provato con AC-15, AC-06 (FS-0106) e AC-14. Il prospetto e il controllo
+bloccante «non quadra» restano a FS-0110 (Lotto C). Correttivo minimo alla riconciliazione esistente: «Neutrali» esclude
+le righe contabili che hanno righe della suite.
+· Alternativa: riscrivere ora la riconciliazione.
+· Perché: è FS-0110 (DL-001); senza il correttivo, appena un'azienda mappa i conti la riconciliazione conterebbe due
+volte la stessa riga.
+
+**DL-047 — Chi fa cosa fino al Lotto D (estende DL-002).** Analista (`group_cmc_user`) fa da Contabile: crea e
+propone mappature, lavora la coda, forza con motivo, lancia l'anteprima e la completezza. Controller
+(`group_cmc_manager`): nature, regole, approvazione delle esclusioni, «Applica» della riclassificazione, eccezioni di
+controllabilità.
+· Alternativa: tutto al Controller.
+· Perché: la spec dà la mappatura al Contabile e l'anteprima all'Analista; approvare e applicare restano al Controller.
+
+**DL-048 — Ricavi e cruscotto fuori dal Lotto B.** Le regole instradano solo i residui dei conti di costo
+(`EXPENSE_TYPES`); i ricavi prendono la natura dalla mappatura sulle righe distribuite (l'instradamento dei ricavi è
+FS-0108). Il cruscotto non cambia: l'avviso della coda arriva con i controlli del Lotto C.
+· Alternativa: avviso della coda subito nel cruscotto.
+· Perché: il tetto di query AD-004/F4 (`cmc_suite/tests/test_dashboard_perf.py`, 54) resta intatto; E3 (un ricavo non è
+mai costo) resta vero per costruzione.
+
+---
+
+
+**DL-049 — Precisazioni al contratto del Lotto B1 (dal test-writer, 21/12).** Adottate così:
+- «Primo giorno aperto» = giorno dopo l'ultimo periodo chiuso del Consuntivo dell'azienda; senza periodi chiusi,
+  01/01/2000 per le proposte di «Proponi mappatura», oggi per la nuova mappatura creata dalla facciata
+  `account.account.cmc_cost_element_id` (la vecchia chiude al giorno prima).
+- Il vincolo di unicità della mappatura solleva `ValidationError` con il testo della spec prima dell'indice unico.
+- `%(total)s` delle percentuali formattato senza decimali inutili («90%»).
+- Wizard di completezza: righe e totale calcolati alla creazione; `action_map()` apre `cmc.account.mapping` con
+  `default_account_id`.
+- `_cmc_classification_totals`: chiave `replaced` separata da `excluded`.
+- Regole di tipo `employee` e `split` contano come «con destinazione» (DL-038).
+- La forzatura resta dell'utente che la crea (nessun sudo che cambi `create_uid`).
+· Scartata: tornare al pianificatore per riscrivere il §4.
+· Perché: sono chiarimenti compatibili con il piano, fissati dai test.
+
+**DL-050 — Delta di sviluppo del Lotto B1 accettati (model-dev, 21/12).** `_cmc_destination_shares()` in batch al posto
+di `_cmc_destination_share()`; nessuna sentinella `CMC_GATE` (sudo con `# why`); l'Analista crea forzature
+(`cmc.manual.classification` 1,1,1,0, DL-047); il forzamento vince su «conto non mappato» (AC-09); la sovrapposizione delle
+regole si controlla solo fra regole con destinazione; il contatore `cmc_mapping_count` (mappature attive e confermate)
+spegne il motore senza query (DL-035), tenuto da create/write/unlink e dalla migrazione. Limiti dichiarati: il motivo
+«centro chiuso» non è attivo; `PROPOSAL_PREFIXES` di «Proponi mappatura» presuppone il piano dei conti italiano; i nomi
+delle nature del piano di partenza non si traducono. Due test di budget di query misuravano il primo accesso a cache
+fredda contro la cache calda: aggiunto un riscaldamento (come TestFinEngine), il confronto resta sul volume.
+· Scartata: alzare i budget.
+· Perché: con la cache calda i conteggi coincidono a 2 e 22 nature, a 1 e 31 righe.
+
+**DL-051 — Viste del Lotto B1: limiti accettati (view-dev, 21/12).** Pulsanti della coda (Forza, Proponi mappatura,
+Crea regola) come azioni con contesto precompilato, senza metodi nuovi; «Crea regola» solo per il Controller (regole in
+sola lettura all'Analista). «Carica il piano di partenza» nella lista delle nature (metodo di modello). Il wizard di
+completezza mostra il mese in cui si apre (nessun ricalcolo al cambio data); la coda non ha un filtro «vecchie» (solo
+evidenziate) né la soglia a schermo. La lista delle nature apre il form (prima era modificabile in riga).
+· Scartata: aggiungere ora campi e metodi al modello per questi tre punti.
+· Perché: non sono criteri di accettazione della spec; si rivedono dopo l'UX test.
+
+**DL-052 — Invariante «mese effettivo di una riga contabile» (ronin RN-007, 21/12; terza obiezione sul mese chiuso,
+regola 10: invariante + casi, niente toppa locale).** Per azienda e versione Consuntivo, il mese effettivo di una riga
+contabile è:
+1. il mese di competenza delle sue righe analitiche (`cmc_competence_date` o `date`, DL-029) o della sua voce di coda, se
+   ne ha;
+2. altrimenti il mese della sua data, se aperto;
+3. altrimenti il primo mese aperto successivo (DL-008).
+
+Un'unica funzione lo calcola, in batch, e la usano coda, forzatura, ricostruzione delle righe della suite, anteprima e
+applicazione della riclassifica, e il controllo di copertura delle mappature. Una forzatura o una riclassifica che
+cambierebbe un mese chiuso resta rifiutata (DL-016/028).
+
+| Caso | Atteso |
+|---|---|
+| Riga del 28/10, ottobre chiuso, tutta in coda | voce al 01/11; la forzatura è accettata; riga della suite con competenza novembre; coda vuota; novembre si chiude |
+| Stessa riga, 60% distribuito dal core | le righe del core vanno a novembre (Lotto A); la forzatura sui 400,00 residui crea la riga; coda vuota |
+| Riga tardiva + mappatura dal 01/11 + riclassifica di novembre | la riga entra nell'anteprima e viene classificata in novembre |
+| Riga tardiva + nuova regola + riclassifica di novembre | idem |
+| Riga di ottobre classificata prima della chiusura | mese effettivo ottobre: forzatura e riclassifica rifiutate o escluse; la riclassifica di novembre non la tocca |
+| Riga di novembre normale | invariata (comportamento B1) |
+· Scartata: correggere solo `_cmc_period_keys` della forzatura.
+· Perché: quattro funzioni davano quattro risposte diverse; la terza toppa sullo stesso punto non chiude il caso.
+
+**DL-053 — La forzatura rifiuta un centro di sola sintesi (ronin RN-008).** Stesso controllo della regola
+(«centro non di raggruppamento», FS-0106 §11), sia al salvataggio sia con un dominio sul campo del wizard.
+· Scartata: ammettere la forzatura su un padre.
+· Perché: la spec lo vieta «al salvataggio e alla classificazione»; i lettori della suite non ridistribuiscono il costo del padre ai figli.
+
+**DL-054 — Precisazioni a DL-052/053 (dai test, 21/12).**
+1. Caso 2 con fattura da 1.000,00 (60% distribuito, 400,00 residui).
+2. Mappature e regole si scelgono sulla «data di riferimento» della riga: la sua data se il mese è aperto, altrimenti il
+   primo giorno del mese effettivo. Vale sempre: per le righe non tardive coincide con la data.
+3. Una mappatura che copre un mese chiuso resta rifiutata (DL-023); la riga tardiva si copre con una mappatura dal primo
+   mese aperto.
+4. Il controllo di completezza conta la riga nel suo mese effettivo.
+5. RN-008: il rifiuto sta nel modello (create/write della forzatura, stesso messaggio della regola); il wizard ha in più un
+   dominio statico sui centri senza figli.
+· Scartata: applicare la data di riferimento solo alle righe tardive.
+· Perché: una regola in più per lo stesso concetto riaprirebbe RN-007.
+
+**DL-055 — Esito dell'UX test del Lotto B1 (21/12).** Corretti nel lotto: pulsante «Carica il piano di partenza»
+(TypeError), «Totale non mappato» che escludeva le proposte, titoli tecnici dei due modelli, nomi delle nature del piano
+tradotti, «Proponi» che dice quante proposte ha creato. Decisi senza codice:
+- la voce di coda senza assegnatari configurati resta non assegnata (filtro «Non assegnate»): ripiegare su chi registra
+  manderebbe la voce a un contabile che non vede il menu del controllo di gestione;
+- l'Analista raggiunge la mappatura dalla coda e dal controllo di completezza, non dal menu Configurazione (DL-025);
+- proposte su piani dei conti non italiani poco affidabili: restano proposte da confermare (DL-050);
+- date-picker che si apre da solo nella riclassifica e campo «Impegno» senza valore nel form natura: difetti estetici,
+  registrati come limiti.
+· Scartata: assegnare la coda a chi registra; aprire Configurazione all'Analista.
+· Perché: un avviso va a chi può agire (regola oca-python «un gruppo è una promessa di capacità»); la Configurazione resta del Controller.
+
+**DL-056 — Precisazioni allo sviluppo di DL-052 (21/12).** La funzione unica è `account.move.line._cmc_effective_months()`
+(batch multi-azienda; zero query senza mesi chiusi). Il punto 1 dell'invariante legge la `date` delle righe analitiche,
+non `cmc_competence_date`: il Lotto A sposta già la `date` delle righe tardive al primo mese aperto e lascia la competenza
+alla data originale. Anche i totali di classificazione passano dalla funzione. Il riparto del personale pesa i dipendenti
+alla data della riga contabile, non a quella di riferimento.
+· Scartata: competenza come chiave del mese effettivo.
+· Perché: con la competenza la riga tardiva tornerebbe in ottobre chiuso (caso 2 della tabella).
+
+**DL-057 — Esito della revisione di sicurezza del Lotto B1 (21/12).** Da correggere nel lotto:
+- W1: la facciata `account.account.cmc_cost_element_id` ha `groups="cmc_base.group_cmc_user"`; l'inverse rifiuta chi non è
+  Analista o Controller e non tocca mai un'esclusione (la si cambia dalla mappatura).
+- W2: i contesti del motore (`cmc_gl_outcomes`, `cmc_gl_posting`, `cmc_gl_memo`) diventano sentinelle oggetto di modulo,
+  come `CMC_GATE`/`CMC_AUTO`: un valore arrivato dal client non apre la guardia.
+- W3: la riclassifica controlla che l'azienda sia fra quelle dell'utente prima del sudo; `preview_done` lo scrive solo il
+  server; all'applicazione il diff si ricalcola e deve coincidere con l'anteprima, altrimenti si chiede di rifarla.
+- W4: `date_to` entra nei campi protetti dei mesi chiusi; cambiare le date di un'esclusione ne toglie l'approvazione.
+- W5: le mappature hanno la regola `company_id in company_ids`, non `parent_of` (il motore legge l'azienda esatta);
+  `action_approve` controlla l'azienda prima del sudo.
+- W6: la regola «dipendenti» mette in coda una sola voce aggregata «dipendenti senza centro (N)», senza nomi né quote per
+  persona.
+- I1: statistiche della regola solo per gli utenti CdG e per le aziende dell'utente; righe di ripartizione leggibili solo
+  agli utenti CdG.
+- I2: `check_company` su destinazione della forzatura e centro della classificazione manuale.
+- I4: l'assegnatario «contabile» della coda si sceglie fra gli utenti CdG (una voce va a chi la può vedere).
+- Ogni `sudo()` ha il suo `# why` accanto.
+Accettato: I5, la cancellazione di righe del motore da parte del contabile, che vengono ricreate dal giro successivo.
+· Scartata: dichiarare W1-W5 come limiti.
+· Perché: sono aggiramenti di ruoli e aziende su dati di controllo, e la correzione è piccola.
+
+**DL-058 — Il mese chiuso è una fotografia anche per la coda; ogni modifica successiva va al primo mese aperto (ronin
+RN-009/010, 21/12).** Quarta obiezione sul mese chiuso: l'invariante di DL-052 si estende a chi scrive, con la stessa
+regola che DL-021 applica alle righe analitiche.
+1. Una voce di coda con data in un mese chiuso non si modifica e non si cancella più: resta come fotografia del mese.
+2. Se la ricostruzione di una riga cambia il suo residuo, la differenza va al primo mese aperto, come voce a sé con il
+   suo segno («differenza su chiusura di <mese>»). Si risolve lì con forzatura, mappatura o riclassifica.
+3. Il punto 1 dell'invariante diventa: il mese effettivo di una riga per una scrittura nuova è il primo mese aperto a
+   partire dal mese della sua prima traccia (righe analitiche o voce di coda) o, se non ne ha, dalla sua data. I lettori
+   di un mese chiuso leggono la fotografia; quelli di un mese aperto la fotografia più le differenze.
+4. L'approvazione di un'esclusione ricostruisce le righe con la funzione unica (`_cmc_window_lines`), non per data.
+5. `button_draft` che cancella le voci di una riga tocca solo quelle dei mesi aperti; per i mesi chiusi vale il punto 2.
+
+| Caso | Atteso |
+|---|---|
+| 7. Riga tardiva del 28/10 (ottobre chiuso), esclusione dal 01/11 approvata | la voce di novembre sparisce senza riclassifica; completezza e totali di novembre in pari; novembre si chiude |
+| 8. Residuo 400 al 01/11, novembre chiuso con tolleranza, distribuzione portata al 50% | la voce da 400 di novembre resta; a dicembre nasce una voce da +100; forzandola, dicembre torna in pari; novembre invariato |
+| 9. Stesso caso con distribuzione portata al 100% | la voce da 400 di novembre resta; a dicembre una voce da -400 che pareggia; i totali di dicembre sono in pari |
+| 10. Reset in bozza della fattura dopo la chiusura di novembre | la voce di novembre resta; a dicembre lo storno della voce; nessun residuo |
+· Scartata: vietare la chiusura con la coda non vuota (toglierebbe la soglia di tolleranza della spec) oppure una toppa
+  locale in `_cmc_sync_queue`.
+· Perché: è la stessa regola delle righe analitiche (DL-021) e chiude la classe di difetti invece del caso. Se arriva una
+  quinta obiezione sul mese chiuso, la proposta di ronin è un unico registro dei mesi chiusi, da quotare a parte.
+
+**DL-059 — SIMPLIFY di ronin: un solo percorso di calcolo per completezza e totali.** `_cmc_completeness` e
+`_cmc_classification_totals` tengono un solo ramo, che passa dalla funzione unica, invece di due rami (con o senza mesi
+chiusi). Il budget di query resta il vincolo: se il ramo unico supera un budget, si tiene la scorciatoia senza mesi
+chiusi, dimostrando con un test che i due rami danno lo stesso risultato.
+· Scartata: tenere due rappresentazioni dello stesso calcolo senza un test che le confronti.
+· Perché: RN-007 era nato da due rappresentazioni dello stesso calcolo.
+
+**DL-060 — Precisazioni ai test di DL-057/058 (21/12).**
+1. W6 cambia il contratto: il test B1 che voleva il nome del dipendente nella voce di coda si aggiorna (solo
+   quell'asserzione, con il riferimento a DL-057).
+2. I4 con un dominio sugli utenti CdG, non con un vincolo: una configurazione salvata prima resta leggibile e i test
+   esistenti non cambiano; la scelta a schermo propone solo chi vede la coda.
+3. Caso 10: dopo `button_draft` la fotografia del mese chiuso vale per la coda; `gl_total` e classificato leggono le righe
+   registrate, come oggi.
+4. Caso 8: la forzatura della differenza a dicembre crea la riga netta (-100), non il residuo pieno.
+5. W3: con un diff diverso dall'anteprima, Applica si rifiuta con un messaggio che chiede di rifare l'anteprima.
+· Scartata: un vincolo su `cmc_queue_accountant_id`.
+· Perché: romperebbe configurazioni già salvate senza proteggere dati: la voce la vede comunque chi ha la coda.
+
+**DL-061 — Esito dello sviluppo di DL-057..060 (21/12).** Il mese di una riga ha due viste in `_cmc_effective_months`:
+quella di chi legge (`home=True`, il mese della prima traccia) e quella di chi scrive (il primo mese aperto da lì). Una riga
+non tardiva di un mese chiuso resta nel suo mese anche per chi scrive: la forzatura resta rifiutata (DL-052 caso 5), e solo
+la differenza della sua coda va al primo mese aperto. Le voci dei mesi chiusi sono immutabili per il motore, senza
+una guardia sul modello. «Dipendenti senza centro» è una voce aggregata con il conteggio fra parentesi.
+· Scartata: portare anche le righe non tardive al primo mese aperto (riscriverebbe DL-052 caso 5).
+· Perché: la riga di un mese chiuso si cambia riaprendo il mese (DL-028).
+Aperto per ronin: il mese di casa di una riga dipende dalle sue tracce (rischio se spariscono tutte) e completezza/totali
+leggono le righe invece di aggregare (costo da misurare su volume).
+
+**DL-062 — Il mese di casa di una riga contabile è memorizzato (ronin RN-011, CONSOLIDA, 21/12; quinta obiezione sul
+mese chiuso).** Un campo `cmc_month` (data, primo giorno del mese) su `account.move.line`, indicizzato, scritto dal
+motore alla registrazione: il primo mese aperto per il Consuntivo dell'azienda a partire dal mese della data. È
+immutabile finché il suo mese è chiuso; si ricalcola solo quando la registrazione torna in bozza e viene registrata di
+nuovo. La migrazione lo riempie dal valore attuale (`home=True`) per le righe registrate di costo e ricavo.
+`_cmc_effective_months` diventa la lettura del campo: per chi scrive, il mese di casa se aperto, altrimenti il primo mese
+aperto. Completezza, totali e diff della riclassifica tornano a `_read_group` su `cmc_month`: niente più giro all'indietro
+sui mesi chiusi né due viste del mese (DL-061 superata).
+Scenari che devono restare verdi: A (riga tardiva senza tracce: chiudere novembre non sposta la riga a dicembre); B
+(ridistribuzione al 100% dopo la chiusura: novembre invariato, dicembre in pari); casi 1-10 di DL-052/058; budget di query
+dei lettori costante al crescere dei mesi chiusi.
+· Scartata: una sesta correzione al calcolo dalle tracce; oppure rimandare il campo a una corsia separata.
+· Perché: il difetto è nella forma del dato. Il campo costa circa 6-7 ore, chiude RN-011 e il costo di lettura (0,56 s con 7
+  mesi chiusi su 24.000 righe, stimato circa 12 s a regime), e B1 non è ancora rilasciato. È scritto solo alla
+  registrazione, nessun cron (regola dei record caldi).
+
+**DL-063 — Cancello di chiusura con le differenze negative (ronin RN-012).** Il non classificato di un mese è la somma,
+riga per riga, della parte positiva del saldo netto delle sue voci: `Σ max(0, Σ voci della riga)`. Una voce negativa
+(«differenza su chiusura», DL-058) è una correzione, non un non classificato: non blocca la chiusura e non compensa le
+voci di altre righe. La forzatura di una voce negativa è rifiutata con un messaggio che lo spiega.
+· Scartata: il valore assoluto per voce, perché bloccherebbe un mese per una voce che nessuno può risolvere.
+· Perché: nello scenario 2 di ronin, -400 su una riga e +400 su un'altra davano 0 e chiudevano il mese con 400 non classificati.
+
+**DL-064 — Regola «dipendenti»: o tutti hanno un centro, o la quota va in coda intera (ronin RN-013).** Se anche un solo
+dipendente pesato non ha un centro, la riga non si ripartisce: tutta la quota della regola va in coda come una voce
+«Dipendenti senza centro (N)», con l'importo della riga e non con quello delle persone. Si sblocca assegnando il centro ai
+dipendenti, oppure con una forzatura.
+· Scartata: la voce aggregata della sola parte non ripartita, perché con una persona sola rivela la sua quota di stipendio.
+· Perché: non espone dati personali, e un riparto parziale nasconderebbe una configurazione incompleta.
+
+**DL-065 — Precisazioni a DL-062/064 (dai test, 21/12).**
+1. `cmc_month` si scrive sulle righe di costo e di ricavo di tutte le aziende, con il motore acceso o spento: senza mesi
+   chiusi è il mese della data, senza query in più. Così chi accende il motore più tardi trova lo storico già pronto. Le
+   righe di bilancio restano vuote.
+2. DL-064: va in coda la quota della regola (il residuo non distribuito dal core), non la riga intera.
+3. I tre test W6 che si aspettano un riparto parziale si aggiornano a DL-064, con il riferimento nel commento.
+· Scartata: scrivere `cmc_month` solo con il motore acceso.
+· Perché: accendere il motore dopo mesi chiusi richiederebbe un riempimento a parte.
+
+**DL-066 — Le righe della suite nate dal motore non sono classificazioni manuali (ronin RN-014, 21/12).** Il motore crea
+le sue righe (regola, ripartizione, dipendenti) sotto la sentinella `CMC_AUTO`, e non nasce nessun record
+`cmc.manual.classification` per loro. Rimettere in bozza e registrare di nuovo un documento dopo la chiusura del suo mese
+torna a funzionare per il contabile. Le forzature restano classificazioni manuali.
+· Scartata: allentare la guardia del periodo sulla classificazione manuale.
+· Perché: il difetto è nel segno «manuale» dato a una riga del motore, non nella guardia.
+
+**DL-067 — Un solo riempimento di `cmc_month`, all'installazione e all'aggiornamento (ronin RN-015).** La stessa
+funzione serve al `post_init_hook` di cmc_account e alla migrazione 19.0.1.10.0. Regola: il mese della prima traccia
+(righe analitiche o voce di coda) se è più avanti del mese della data, cioè una riga tardiva; altrimenti il mese della
+data, anche se è chiuso. Una riga senza tracce non viene mai spostata: il riempimento non cambia la fotografia di un mese
+chiuso. Nessun database con mesi chiusi del Lotto A è stato rilasciato (9e240b3 è solo locale), quindi il caso «tardiva
+senza tracce» nello storico non esiste.
+· Scartata: copiare `home=True` (spostava le righe senza tracce) oppure dedurre la tardività da `create_date`.
+· Perché: è la stessa regola di DL-062 senza indovinare. Lo storico vero non ha righe tardive senza tracce.
+
+**DL-068 — La forzatura rifiuta ogni voce datata in un mese chiuso (ronin RN-016).** Il wizard rifiuta la voce di un mese
+chiuso, positiva o negativa, con lo stesso messaggio della riga normale. Il controllo vale anche quando il wizard si apre
+da una riga contabile senza voce: la voce si ricava dalla riga. Una voce congelata si lavora solo riaprendo il mese
+(DL-028); le correzioni successive arrivano al primo mese aperto (DL-058).
+· Scartata: accettare la forzatura e applicarla alla riapertura del mese.
+· Perché: una forzatura che non fa niente fa credere all'Analista di aver mandato il costo a un centro.
+
+**DL-069 — Precisazioni a DL-066/068 (dai test, 21/12).**
+1. Una riga forzata rimessa in bozza e registrata dopo la chiusura del suo mese: la registrazione riesce, la fotografia
+   del mese chiuso resta ferma, la forzatura resta attiva e non viene riscritta, la riga rinasce nel primo mese aperto
+   sulla destinazione forzata, e il primo mese aperto è in pari.
+2. Con il suo mese chiuso, `cmc_month` resta quello di prima anche se la data cambia (DL-062: immutabile); si ricalcola
+   solo con il mese aperto.
+3. Il wizard aperto da una riga contabile lavora sulla voce aperta della riga: se è negativa vale il rifiuto di DL-063.
+· Scartata: riscrivere la forzatura sul mese nuovo.
+· Perché: la forzatura è un atto dell'Analista con la sua data, e la guardia del mese chiuso la protegge.
+
+**DL-070 — Riregistrare con numeri diversi una riga di un mese di controllo chiuso si rifiuta (ronin RN-017, 21/12).** Alla
+registrazione, una riga di costo o ricavo il cui `cmc_month` è chiuso non può cambiare saldo, conto o azienda rispetto a
+prima della bozza. Il messaggio è quello di DL-028: chiedere a un Controller di riaprire il mese. La stessa riga con gli
+stessi numeri si riregistra (DL-066), anche con la data spostata (DL-069). I numeri di prima si leggono dalle righe
+analitiche della fotografia (DL-021) o dalla voce di coda congelata.
+· Scartata: una quinta regola di calcolo sul saldo vivo; oppure il ridisegno «fotografia salvata alla chiusura» dentro
+  questo lotto.
+· Perché: regola 10 di Carlo. Alla terza obiezione sullo stesso invariante non si mette un'altra toppa: si applica la regola
+  già scritta (un mese chiuso si cambia riaprendolo), e il ridisegno va proposto a parte, con invariante, tabella e tempo.
+  La guardia colpisce solo chi cambia i numeri di una fattura di un mese che il controllo di gestione ha già chiuso:
+  il caso va nella guida (regola 22).
+
+**DL-071 — Installare cmc_account dove cmc_base ha già chiuso dei mesi (ronin RN-018): caso dichiarato.** Con cmc_base da
+solo, una riga rimessa in bozza e riregistrata dopo la chiusura ha le righe analitiche originali staccate (DL-021), e il
+riempimento di DL-067 la porterebbe al primo mese aperto. La guida di installazione conta prima del `-i` le righe
+staccate (`cmc_reversal_id` valorizzato); se ce ne sono, si riapre il mese prima di installare cmc_account.
+· Scartata: un collegamento persistente fra la riga staccata e la sua riga contabile, in cmc_base.
+· Perché: nessuna installazione con cmc_base da solo e mesi chiusi è stata rilasciata. Il collegamento rientra nel
+  ridisegno proposto con DL-070.
+
+**DL-072 — Precisazioni a DL-070 (dai test, 21/12).** Il controllo del mese chiuso alla riregistrazione si fa in una lettura
+per documento (`_cmc_check_open_many`), non riga per riga: oggi fa due query per riga. Dopo il rifiuto la fattura resta
+in bozza e i totali del mese chiuso restano quelli di subito prima (DL-021: il saldo contabile legge solo le righe
+registrate). Il cambio di azienda di una riga resta senza test, perché la fixture non ha un caso realistico. Il messaggio
+nomina il mese di `cmc_month`.
+· Scartata: togliere o dichiarare rosso il test delle query.
+· Perché: il costo per riga è un difetto vero sulla superficie che il lotto tocca.
+
+**DL-073 — Sviluppo di DL-070/072 (21/12).** I numeri «di prima» stanno in un campo `cmc_draft_numbers` (Json) che
+`button_draft` scrive per le righe con `cmc_month`, nelle aziende con mesi chiusi: dopo il reset le righe analitiche del
+mese chiuso sono staccate (DL-021), quindi non direbbero più a quale riga appartenevano. Il controllo alla registrazione
+non aggiunge letture; lo spostamento delle righe tardive in cmc_base raggruppa per azienda e mese (da 2 query per riga a
+costanti). Il test della riga tardiva rifiutata si aspetta anche lo storno di dicembre nato al reset (DL-058 caso 10):
+l'asserzione è corretta dall'orchestratore. Non coperti: una riga cancellata e ricreata in bozza (id nuovo) e una
+fattura rimessa in bozza prima dell'aggiornamento (nessun database con mesi chiusi è stato rilasciato).
+· Scartata: leggere i numeri di prima dalle righe analitiche staccate.
+· Perché: perdono `move_line_id` al reset, quindi il conto e la riga non si ricostruiscono.
+
+**DL-074 — Fine delle toppe sul mese chiuso nel Lotto B1 (ronin RN-019/020, CONSOLIDA, 21/12; regola 10).** L'invariante
+«un mese chiuso è una fotografia» ha avuto otto interventi (DL-021, 028, 052, 058, 062, 069, 070, 073). Nel lotto si fa
+solo l'ultimo intervento piccolo, poi la modalità si ferma e il ridisegno va a Carlo:
+- RN-019, corretto: `button_draft` azzera `cmc_month` delle righe il cui mese è ancora aperto (sotto `CMC_HOME_MONTH`), così
+  una fattura in bozza durante la chiusura prende alla registrazione il primo mese aperto. Test «bozza a cavallo della
+  chiusura», con numeri uguali e diversi.
+- RN-020, dichiarato: annullare una fattura di un mese chiuso, o cancellarne e ricrearne una riga in bozza, cambia il
+  saldo contabile letto dal mese chiuso. Il primo mese aperto resta con una differenza che non ha una riga da classificare.
+  Misura di ronin: fattura di novembre chiuso da 1.000 annullata → novembre (0, -1.000), dicembre (0, +1.000); riga
+  ricreata a 1.500 → novembre (0, -1.000), dicembre (1.500, +1.000). Va nella guida (regola 22) e nella nota di consegna.
+- Il ridisegno «fotografia salvata alla chiusura» va fra le domande finali: saldo, classificato, esclusi e coda salvati per
+  azienda, mese e conto alla chiusura; i mesi chiusi leggono quella, il primo mese aperto il vivo più le differenze. Prima
+  va decisa una scelta funzionale: la differenza di un mese chiuso che non ha una riga contabile (annullamento, riga
+  ricreata) come si classifica? Tabella dei casi minima: bozza a cavallo della chiusura (numeri uguali e diversi),
+  annullamento, riga ricreata, storno, installazione dopo mesi chiusi (RN-018). Stima dal basso, con una tolleranza
+  ampia: 1,5-2,5 giorni.
+· Scartata: una nona toppa per l'annullamento e la riga ricreata, oppure il ridisegno senza una decisione funzionale.
+· Perché: regola 10. I lotti successivi (B2, C, D, E) leggono i mesi chiusi: farli prima del ridisegno vuol dire rifarli.
+
+**DL-075 — RN-021 dichiarato con RN-020 (ronin giro 7, 21/12).** C'è un altro caso non coperto, simile a RN-020. Una
+riga tenuta in un mese chiuso (DL-069), con la classificazione nel primo mese aperto, torna in bozza mentre quel mese
+si chiude. La chiusura fotografa una differenza senza riga, e alla registrazione il mese dopo resta con la differenza
+opposta. Misura di ronin, con soglia 0: fattura del 15/10 da 1.000 con ottobre chiuso, più una riga da 200; in bozza
+durante la chiusura di novembre dà novembre (0, +1.000) e dicembre (200, −1.000). Senza il fix di DL-074 era novembre
+(200, 1.200) e dicembre (0, −1.200): il fix migliora il caso, ma non lo elimina. Il caso entra nella tabella del
+ridisegno (domanda 1).
+· Scartata: una regola che rifiuta la bozza di una fattura con righe di un mese chiuso.
+· Perché: regola 10, nessuna toppa ulteriore. Rifiutare la bozza bloccherebbe il contabile anche sugli storni legittimi.

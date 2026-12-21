@@ -6,7 +6,29 @@ class ResCompany(models.Model):
 
     cmc_unclassified_threshold = fields.Monetary(
         string="Unclassified Costs Tolerance", currency_field="currency_id", default=0.0,
-        help="A control period cannot be closed while the cost lines without behavior of the month exceed this amount.",
+        help="A control period cannot be closed while the unclassified journal items of the month exceed this amount.",
+    )
+    cmc_mapping_count = fields.Integer(
+        readonly=True, copy=False,
+        help="Confirmed account mappings of the company: the classification engine runs only where there is at least one.",
+    )
+    cmc_classify_on_post = fields.Boolean(
+        string="Classify on Posting", default=True,
+        help="Classify the cost lines of the general ledger when they are posted.",
+    )
+    cmc_queue_old_days = fields.Integer(
+        string="Old Queue Item (days)", default=10,
+        help="An item of the unclassified queue older than this is flagged as old.",
+    )
+    cmc_queue_accountant_id = fields.Many2one(
+        "res.users", string="Queue Assignee (accountant)", check_company=True,
+        # DL-057 I4: the item goes to whoever can see the queue (a domain, not a constraint: saved settings stay readable)
+        domain=lambda self: [("all_group_ids", "in", self.env.ref("cmc_base.group_cmc_user").ids)],
+        help="Default assignee of the queue items whose account is not mapped.",
+    )
+    cmc_queue_analyst_id = fields.Many2one(
+        "res.users", string="Queue Assignee (analyst)", check_company=True,
+        help="Default assignee of the other queue items.",
     )
 
 
@@ -16,3 +38,7 @@ class ResConfigSettings(models.TransientModel):
     cmc_unclassified_threshold = fields.Monetary(
         related="company_id.cmc_unclassified_threshold", readonly=False, currency_field="currency_id",
     )
+    cmc_classify_on_post = fields.Boolean(related="company_id.cmc_classify_on_post", readonly=False)
+    cmc_queue_old_days = fields.Integer(related="company_id.cmc_queue_old_days", readonly=False)
+    cmc_queue_accountant_id = fields.Many2one(related="company_id.cmc_queue_accountant_id", readonly=False)
+    cmc_queue_analyst_id = fields.Many2one(related="company_id.cmc_queue_analyst_id", readonly=False)

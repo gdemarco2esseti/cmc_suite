@@ -20,6 +20,9 @@
                 <field name="cmc_behavior"/>
                 <field name="cmc_directness"/>
                 <field name="cmc_cost_element_id"/>
+                <field name="cmc_origin" readonly="1" optional="hide"/>
+                <field name="cmc_rule_id" readonly="1" optional="hide"/>
+                <field name="cmc_exclusion_reason" readonly="1" optional="hide"/>
                 <field name="company_id" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>

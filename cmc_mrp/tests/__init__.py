@@ -7,3 +7,4 @@ from . import test_backfill
 from . import test_fx_stress_2026_10
 from . import test_fix_course_c5
 from . import test_f2_01_closed_period_mrp
+from . import test_f2_01i_production_statement

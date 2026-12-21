@@ -2034,3 +2034,257 @@ msgid ""
 msgstr ""
 "Usa le date di competenza del Controllo di gestione oppure le date di "
 "risconto, non entrambe."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "%(count)s draft document(s) dated in %(month)s for %(amount)s"
+msgstr "%(count)s documenti in bozza datati in %(month)s per %(amount)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"%(count)s excluded account(s) not approved with %(amount)s in %(month)s"
+msgstr "%(count)s conti esclusi non approvati con %(amount)s in %(month)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "%(count)s forced line(s) without nature for %(amount)s"
+msgstr "%(count)s righe forzate senza natura per %(amount)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "%(count)s revenue line(s) without product for %(amount)s"
+msgstr "%(count)s righe di ricavo senza prodotto per %(amount)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Classification matches the general ledger"
+msgstr "La classificazione torna con la contabilità generale"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Classified from the general ledger"
+msgstr "Classificati dalla contabilità generale"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Company: %s"
+msgstr "Azienda: %s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Control row"
+msgstr "Riga di controllo"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__section__cost
+msgid "Costs"
+msgstr "Costi"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Deferred by accrual"
+msgstr "Rinviati per competenza"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Description"
+msgstr "Descrizione"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Difference C - H"
+msgstr "Differenza C - H"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__domain
+msgid "Domain"
+msgstr "Dominio"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Draft documents in the period"
+msgstr "Documenti in bozza nel periodo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Excluded: %s"
+msgstr "Esclusi: %s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Exclusions to approve"
+msgstr "Esclusioni da approvare"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+msgid "Export"
+msgstr "Esporta"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Extraction date: %s"
+msgstr "Data di estrazione: %s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Figurative costs (analytic only)"
+msgstr "Costi figurativi (solo analitica)"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Forced lines without nature"
+msgstr "Righe forzate senza natura"
+
+#. module: cmc_account
+#: model:ir.actions.act_window,name:cmc_account.action_cmc_coge_statement
+#: model:ir.model,name:cmc_account.model_cmc_coge_statement
+#: model:ir.ui.menu,name:cmc_account.menu_cmc_coge_statement
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+msgid "General / Analytic Accounting Reconciliation"
+msgstr "Riconciliazione contabilità generale / analitica"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_coge_statement_line
+msgid "General / Analytic Accounting Reconciliation Row"
+msgstr "Riga della riconciliazione contabilità generale / analitica"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "General ledger"
+msgstr "Contabilità generale"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Not classified (queue)"
+msgstr "Non classificati (coda)"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+msgid "Open lines"
+msgstr "Vai alle righe"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Other analytic lines without accounting"
+msgstr "Altre righe analitiche senza contabilità"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Period: %(from)s - %(to)s"
+msgstr "Periodo: %(from)s - %(to)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Posted after the close"
+msgstr "Registrati dopo la chiusura"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_quality_check
+msgid "Quality Check"
+msgstr "Controllo di qualità"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Reconciliation"
+msgstr "Riconciliazione"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Reconciliation %(company)s %(from)s - %(to)s"
+msgstr "Riconciliazione %(company)s %(from)s - %(to)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Replaced by operational sources"
+msgstr "Sostituiti da fonti operative"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__res_model
+msgid "Res Model"
+msgstr "Modello"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Revenue without product"
+msgstr "Ricavi senza prodotto"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__section__revenue
+msgid "Revenues"
+msgstr "Ricavi"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__line_ids
+msgid "Rows"
+msgstr "Righe"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__section
+msgid "Section"
+msgstr "Sezione"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__statement_id
+msgid "Statement"
+msgstr "Prospetto"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"The classification of %(month)s does not match the general ledger: "
+"difference %(amount)s (%(accounts)s)"
+msgstr ""
+"La classificazione di %(month)s non torna con la contabilità generale: "
+"differenza %(amount)s (%(accounts)s)"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+msgid "Total analytic costs"
+msgstr "Totale costi analitici"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"Unclassified costs of %(month)s: %(amount)s in the queue, over the threshold"
+" of %(threshold)s"
+msgstr ""
+"Costi non classificati di %(month)s: %(amount)s in coda, oltre la soglia di "
+"%(threshold)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Unclassified queue within the threshold"
+msgstr "Coda dei non classificati entro la soglia"

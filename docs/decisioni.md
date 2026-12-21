@@ -1139,3 +1139,117 @@ escluso con motivo «Straordinario / neutrale» (correzione di ronin, RN-036).
 · Perché: è la seconda volta, dopo RN-005, che un attributo della riga analitica si perde nello storno. Ronin non
   propone ancora la corsia refactor. Se capita una terza volta: un elenco dichiarato dei campi «di contabilità»
   che ogni motore deve copiare.
+
+## Lotto C — prospetto di riconciliazione e controlli di qualità (FS-0110, 21/12)
+
+Base: passaggio del software-architect (AD-141…AD-150), letto dal codice e non misurato su db.
+
+**DL-102 — Perimetro: C1 adesso, il resto al Lotto E.**
+- **C1** porta il prospetto (righe A…G, K, la riga di controllo, la sezione ricavi), la riga H dei soli consumi di
+  produzione (`cmc_mrp`), la riga L della sola manodopera (`cmc_hr_timesheet`), la riga J come lettura delle righe
+  analitiche di natura figurativa, il «vai alle righe», l'esportazione xlsx e il motore dei controlli con 11
+  controlli: QC-01, 02, 03, 05 (manodopera), 07, 09 (ore a costo zero), 11, 12, 13, 15, 16.
+- **Lotto E** (FS-0107/0108/0109): H completo (consegne, rottami, inventari), QC-04, QC-10, l'instradamento dei
+  ricavi con QC-06, il generatore dei figurativi con QC-14, QC-08, il resto di QC-09, le lavorazioni dentro L e
+  dentro QC-05.
+- **QC-06 resta fuori da C1.** Oggi una fattura di vendita senza distribuzione dà ricavo analitico minore del
+  ricavo in contabilità: bloccante come da spec fermerebbe la chiusura di ogni azienda che non distribuisce i
+  ricavi. Entra con l'instradamento dei ricavi.
+- Criteri coperti in C1: AC-01 (con H da una produzione), 02, 04, 07, 08, 09, 10, 12, 13. Rinviati: AC-03, 05, 06, 11.
+· Scartata: QC-06 in C1 come avviso. Un avviso sempre rosso su chi non distribuisce i ricavi insegna a ignorare i
+  controlli.
+· Perché: le righe e i controlli rinviati dipendono da dati che oggi nessun modulo produce.
+
+**DL-103 — Il motore dei controlli sta in `cmc_base`, con un registro nel codice.**
+- `cmc.quality.check._cmc_qc_definitions()` è esteso con `super()` dal modulo che possiede i dati: `cmc_base`
+  registra QC-11/12/13, `cmc_account` QC-01/02/03/07/15/16, `cmc_hr_timesheet` QC-05/09. Con un modulo
+  disinstallato il suo controllo sparisce, senza dipendenze inverse.
+- Il catalogo è per azienda e si crea quando serve (`_cmc_ensure_catalog`): gravità e tolleranza sono
+  dell'azienda. Un codice senza definizione si ignora.
+- QC-01, QC-05 e QC-13 hanno `locked`: la gravità resta bloccante, altrimenti «Il controllo {codice} è sempre
+  bloccante» (AC-12).
+· Scartata: tutto in `cmc_account`, che dovrebbe dipendere dai ponti; dati XML `noupdate` globali, che non reggono
+  la gravità per azienda.
+· Perché: AD-141, AD-142.
+
+**DL-104 — Il prospetto si calcola a ogni apertura, riusando i lettori della fotografia.**
+- `cmc.coge.statement` (transient, in `cmc_account`). Il mese chiuso legge B…G dalla fotografia; A si legge dal vivo
+  per data; **F = A − `gl_total` del lettore**: positivo nel mese chiuso (AC-09), negativo nel primo mese aperto che
+  riceve le differenze dei mesi chiusi (DL-090).
+- H, J, L arrivano da un gancio, `_cmc_statement_contributions(company, date_from, date_to)`, esteso da `cmc_mrp`
+  (H) e `cmc_hr_timesheet` (L). Le righe analitiche senza conto generale che nessun modulo reclama vanno in una
+  riga esplicita «Altre righe analitiche senza contabilità»: niente resta nascosto e niente conta due volte.
+- Numero di query costante al crescere di mesi e righe: solo `_read_group`.
+· Scartata: un prospetto salvato. DL-090 rende già riproducibile il mese chiuso; una seconda fotografia
+  divergerebbe dalla prima.
+· Perché: AD-143, AD-144.
+
+**DL-105 — Un solo cancello di chiusura: «controlli bloccanti non superati».**
+- Gli esiti si salvano per periodo (`cmc.quality.check.result`): si ricalcolano finché il periodo è aperto, si
+  congelano alla chiusura e non si scrivono più. È la «fotografia dei controlli» del §8.3; `check_summary` ne diventa
+  la sintesi.
+- RN-033 diventa QC-01, DL-063 diventa QC-02. Si tolgono l'override di `_cmc_period_blocking_checks` in
+  `cmc_account` e la chiamata diretta a `_cmc_check_balanced`. La valutazione avviene prima di `_cmc_take_photo`, solo
+  sull'Actual. Il messaggio è quello del §11: «Il periodo non si può chiudere: {n} controllo bloccante non superato
+  ({elenco})».
+- La soglia di QC-02 resta `company.cmc_unclassified_threshold`; su QC-02 la tolleranza del controllo non si usa.
+· Scartata: tenere RN-033 e DL-063 accanto al motore. Due cancelli sulla stessa regola divergono (regola 10).
+· Perché: AD-145, AD-146, AD-147.
+
+**DL-106 — «Vai alle righe» per dominio; vecchio prospetto fuori dal menu; xlsx con intestazione.**
+- Ogni riga del prospetto e ogni esito porta `res_model` e `domain`, non un elenco di id. Per un mese chiuso il
+  dominio delle righe B…G comprende le voci di coda archiviate.
+- `cmc.coge.reconciliation` esce dal menu ma resta, perché il cruscotto lo usa. Si toglie in un lotto successivo,
+  con la sua migrazione.
+- L'esportazione è un metodo che scrive azienda, periodo e data di estrazione in testa (AC-13), con `xlsxwriter` del
+  core.
+· Scartata: l'esportazione standard della lista, che non mette l'intestazione.
+· Perché: AD-148, AD-149, AD-150.
+
+**DL-107 — Rischio coperto da un test: ricavo escluso con distribuzione.**
+Se un conto di ricavo escluso porta anche una distribuzione analitica, quel ricavo non deve contare sia tra i
+classificati sia tra gli esclusi. C1 lo copre con un test; se il test è rosso, la correzione entra nel lotto.
+
+**DL-108 — Precisazioni al contratto C1 (dal test-writer, 21/12).**
+- **K comprende la riga «Altre righe analitiche senza contabilità»**: K = G + H + J + Altre. Il §5.1 dice
+  K = G + H + J; con «Altre» a zero coincidono. Così K resta il totale dell'analitica e niente resta fuori.
+- **Forma del prospetto.** Le righe si calcolano con `_cmc_compute_lines()` e non si duplicano a un secondo calcolo.
+  B ha una riga per motivo di esclusione. I ricavi usano gli stessi codici (A, B, G, CTRL) con sezione «revenue».
+  Gli importi sono positivi.
+- **Le esclusioni da approvare restano in D** (sono in coda da DL-036) e si vedono in QC-03, non in B.
+- **QC-12 vale per ogni centro con un tipo**, compreso «Finale / comune»: nel ribaltamento i centri finali sono i
+  reparti produttivi finali, e hanno una capacità. I centri senza tipo (commesse) non contano.
+- **Importi degli esiti.** QC-09 riporta le ore; QC-11, QC-12 e QC-15 il numero dei casi.
+- **Chi è rifiutato** nei test dei diritti: un utente interno senza gruppi CdG. Il profilo Contabile è di FS-0111.
+- **Test esistenti da aggiornare.** I test che controllano i vecchi messaggi di chiusura (RN-033, «Unclassified»)
+  passano al messaggio unico di DL-105.
+· Scartata: QC-12 sui soli centri ausiliari e intermedi. Un reparto finale senza capacità non avrebbe avviso.
+· Perché: sono le scelte che i 69 test rossi fissano; si registrano prima dello sviluppo.
+
+**DL-109 — Scostamenti dello sviluppo C1 dal contratto (21/12).**
+- **Gravità bloccata come controllo in `create`/`write`**, non come `@api.constrains`: un vincolo lascerebbe il
+  valore rifiutato nella cache, e il test AC-12 rilegge la gravità dopo il rifiuto.
+- **La sezione ricavi ha le righe da A a G più il controllo**, non solo A, B, G e CTRL: senza C, D, E ed F la riga di
+  controllo dei ricavi non torna.
+- **Tolleranza in percentuale**: si calcola su una base che il controllo dichiara. Nessun controllo di C1 la usa.
+- **Versioni**: cmc_base 19.0.1.13.0, cmc_account 19.0.1.12.0 (con la migrazione di DL-107), cmc_hr_timesheet
+  19.0.1.8.0, cmc_mrp 19.0.1.6.0. Il test di DL-093 che vietava una migrazione 19.0.1.12.0 ora la attende.
+- **DL-107 misurato**: sul db di prova `cmc_f2_01` la migrazione marca 0 righe. Altre copie non misurate.
+· Scartata: `@api.constrains` sulla gravità. Il rifiuto deve lasciare il dato com'era.
+· Perché: sono le scelte con cui i 69 test sono passati verdi (1463 test dei 4 moduli, 0 errori).
+
+**DL-110 — Ronin giro 14 (OBIEZIONE): due correzioni dentro la consegna (21/12).**
+- **RN-037.** Un controllo bloccato (QC-01, QC-05, QC-13) proteggeva solo la gravità: un Controller poteva
+  archiviarlo o dargli una tolleranza enorme, e la chiusura avrebbe congelato una differenza AC-15 nella fotografia.
+  Prima di C1 RN-033 lo rifiutava sempre. Ora su un controllo bloccato non si possono togliere l'attivo né mettere una
+  tolleranza; la valutazione prende i controlli bloccati anche se archiviati e ne ignora la tolleranza. Nella lista
+  i due campi sono in sola lettura sulle righe bloccate.
+- **RN-038.** DL-107 marcava come esclusi i ricavi, ma nessun percorso li smarcava: archiviare la mappatura o cambiarne
+  l'esito e poi riclassificare lasciava il ricavo fuori dai classificati. Ora la riclassificazione considera anche i
+  ricavi, solo per l'esclusione (niente coda, niente regole), e solo nei mesi aperti.
+- **Migrazione di DL-107.** Legge la mappatura alla data di riferimento della riga, come il codice (DL-086), e non tocca
+  le righe dei mesi chiusi (I1). Su 5 copie locali le righe interessate sono 0; le copie dei clienti non sono misurate.
+· Scartata per RN-037: togliere la configurazione dei controlli bloccati dalla lista. Il Controller deve vederli e
+  sapere perché non si spengono.
+· Perché: la garanzia di RN-033 (nessuna differenza AC-15 diventa storia senza che qualcuno la veda) non può dipendere da
+  una configurazione.

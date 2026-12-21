@@ -22,3 +22,5 @@ access_cmc_reclassify_wizard_manager,cmc.reclassify.wizard.manager,model_cmc_rec
 access_cmc_reclassify_preview_line_user,cmc.reclassify.preview.line.user,model_cmc_reclassify_preview_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_reclassify_preview_line_manager,cmc.reclassify.preview.line.manager,model_cmc_reclassify_preview_line,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_gl_month_balance_user,cmc.gl.month.balance.user,model_cmc_gl_month_balance,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_coge_statement_user,cmc.coge.statement.user,model_cmc_coge_statement,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_coge_statement_line_user,cmc.coge.statement.line.user,model_cmc_coge_statement_line,cmc_base.group_cmc_user,1,1,1,1

@@ -1,7 +1,7 @@
 """Shared fixture of the Fase 2 area 01 lot A tests (FS-0105, FS-0111 RF-BAS-031).
 
 A dedicated company with one final cost center «MON» (the demo data of the main company must not leak into the
-period checks: cmc_account adds the «Unclassified» blocking check to every period close), a Controller
+period checks: cmc_account adds QC-02 (unclassified queue) and the other blocking checks to every period close), a Controller
 (``group_cmc_manager``, DL-002) and an Analyst (``group_cmc_user``) of that company only.
 
 The mixin is a plain class (no test methods): several test files reuse it.

@@ -2,7 +2,7 @@
 
 CONTRACT (docs/plans/2026-12-20-fase2-01-lotto-A.md §2.3, §2.5)
 - ``res.company.cmc_unclassified_threshold`` (Monetary, default 0).
-- ``cmc.control.period._cmc_period_blocking_checks()``: «Unclassified» = |sum amount| of the items of the queue of
+- QC-02 (DL-105, ``cmc_account`` quality check): the amount = |sum amount| of the items of the queue of
   unclassified journal items (``cmc.unclassified.item``) of the month (Actual only); above the threshold the close is
   refused with "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)".
   Lot B1 (DL-034, docs/plans/2026-12-21-fase2-01-lotto-B.md §4.3, §6) rewrote the fixtures of AC-04: before, the queue
@@ -143,7 +143,7 @@ class TestF201PeriodClose(AccountTestInvoicingCommon):
             period.action_close()
         message = str(caught.exception)
         self.assertIn("The period cannot be closed: 1 blocking check(s) not passed", message)
-        self.assertIn("Unclassified", message)
+        self.assertIn("QC-02", message)
         self.assertIn("1,500.00", message)
         self.assertEqual(period.state, "open")
 

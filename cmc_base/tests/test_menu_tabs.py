@@ -34,7 +34,7 @@ DIRECT_PARENT = {
     ],
     "cmc_base.menu_cmc_sec_data_quality": [
         "cmc_account.menu_cmc_unclassified",
-        "cmc_account.menu_cmc_coge_reconciliation",
+        "cmc_account.menu_cmc_coge_statement",
         "cmc_base.menu_cmc_data_check",
     ],
     "cmc_base.menu_cmc_operations": [
@@ -160,7 +160,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abm_quadrant",
     "cmc_abc.action_cmc_abm_value_added",
     "cmc_abc.action_cmc_abm_waste",
-    "cmc_account.action_cmc_coge_reconciliation",
+    "cmc_account.action_cmc_coge_statement",  # FS-0110 DL-106: the statement replaces the old reconciliation menu
     "cmc_account.action_cmc_unclassified_queue",
     # DL-0xx (lotto B1): queue of the unclassified journal items, completeness check, period reclassification
     "cmc_account.action_cmc_unclassified_item",
@@ -240,6 +240,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_base.action_cmc_setup_guide",
+    "cmc_base.action_cmc_quality_check",  # FS-0110 DL-103: the check catalog sits under Configuration
     "cmc_abc.action_cmc_abc_activity",
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",

@@ -494,11 +494,42 @@ class AccountMoveLine(models.Model):
         # the core loops over the lines: the batch result travels in the context, never recomputed per line (and it
         # tells the analytic line guard that the engine is writing; CMC_AUTO: its lines are no manual classification, DL-066)
         res = super(AccountMoveLine, self.with_context(cmc_gl_outcomes=outcomes, cmc_auto_classify=CMC_AUTO))._create_analytic_lines()
+        self.with_context(cmc_gl_posting=CMC_POSTING)._cmc_mark_excluded_revenue()
         if not engine:
             return res
         engine._cmc_mark_excluded(outcomes)
         engine._cmc_sync_queue(outcomes)
         return res
+
+    def _cmc_revenue_outcomes(self, reclassify=False):
+        """(open revenue lines, {line id: [excluded outcome] or []}) under the mapping of their reference date. `reclassify`: also where
+        no mapping is left, so that the flag of an exclusion that is gone can be taken away."""
+        # why sudo: the engine runs inside the posting of an accountant who has no right on the CdG configuration
+        companies = self.company_id.sudo().filtered(
+            lambda company: (reclassify or company.cmc_mapping_count) and company.cmc_classify_on_post
+        )
+        posting = self.env.context.get("cmc_gl_posting") is CMC_POSTING
+        lines = self.sudo().filtered(
+            lambda ml: ml.company_id in companies and (posting or ml.parent_state == "posted") and ml.account_id.account_type in REVENUE_TYPES
+        )._cmc_open_lines()
+        if not lines:
+            return lines, {}
+        days = lines._cmc_reference_months()
+        Mapping = lines.env["cmc.account.mapping"]
+        outcomes = {}
+        for company, company_lines in lines.grouped("company_id").items():
+            mappings = Mapping._cmc_mappings_for(company, company_lines.account_id)
+            for ml in company_lines:
+                mapping = Mapping._cmc_pick(mappings.get(ml.account_id.id, ()), days[ml.id][1])
+                outcomes[ml.id] = [{"kind": "excluded", "reason": mapping.exclusion_reason}] if mapping.outcome == "excluded" and mapping.approved else []
+        return lines, outcomes
+
+    def _cmc_mark_excluded_revenue(self, reclassify=False):
+        """DL-107: the distribution lines of a revenue under an approved exclusion are flagged out too, or the revenue would count in the
+        classified figure and in the excluded one. A revenue has no queue and no rules: the exclusion is all the engine does with it."""
+        lines, outcomes = self._cmc_revenue_outcomes(reclassify)
+        if lines:
+            lines._cmc_mark_excluded(outcomes)
 
     def _cmc_mark_excluded(self, outcomes):
         """The lines the accountant distributed on an excluded account stay, flagged out of the cost base (DL-036)."""
@@ -562,6 +593,7 @@ class AccountMoveLine(models.Model):
         """Delete and create again the engine lines of these journal items, with the queue (forcing, approval,
         reclassification). The lines of a closed month stay as they are."""
         # why sudo: whoever forces, cancels or applies acts on analytic lines of other users
+        self.sudo()._cmc_mark_excluded_revenue(reclassify=True)
         lines = self.sudo()._cmc_engine_lines()._cmc_open_lines()
         if not lines:
             return
@@ -664,13 +696,16 @@ class AccountMoveLine(models.Model):
         classification is not what the engine says today; nothing is written, the reads are batched."""
         lines = self._cmc_window_lines(company, date_from, date_to, Domain("account_id.account_type", "in", EXPENSE_TYPES))
         lines = lines._cmc_engine_lines()._cmc_open_lines()
-        if not lines:
+        # RN-038: the revenue is looked at for its exclusion only (no queue, no rules)
+        revenue = self._cmc_window_lines(company, date_from, date_to, Domain("account_id.account_type", "in", REVENUE_TYPES))
+        revenue, revenue_outcomes = revenue._cmc_revenue_outcomes(reclassify=True)
+        if not lines and not revenue:
             return []
         months = lines._cmc_reference_months()
-        outcomes = self._cmc_classify_gl(lines)
+        outcomes = self._cmc_classify_gl(lines) if lines else {}
         # why sudo: the diff is built for a Controller with no right on the analytic lines of others
         Analytic = self.env["account.analytic.line"].sudo()
-        stored = Analytic.search([("move_line_id", "in", lines.ids)]).grouped("move_line_id")
+        stored = Analytic.search([("move_line_id", "in", (lines | revenue).ids)]).grouped("move_line_id")
         queued = self.env["cmc.unclassified.item"].sudo().search([("move_line_id", "in", lines.ids)]).grouped("move_line_id")
         Mapping = self.env["cmc.account.mapping"].sudo()
         mappings = Mapping._cmc_mappings_for(company, lines.account_id)
@@ -691,6 +726,12 @@ class AccountMoveLine(models.Model):
             if current == wanted and not stale_nature:
                 continue
             changed.append((ml, current, wanted, nature, next((o["rule_id"] for o in outcomes[ml.id] if o.get("rule_id")), False)))
+        for ml in revenue:
+            core = stored.get(ml, Analytic.browse()).filtered(lambda line: line.cmc_origin in ("distribution", "excluded"))
+            current = {"parts": [], "queue": [], "excluded": next((line.cmc_exclusion_reason for line in core if line.cmc_excluded), False)}
+            wanted = {"parts": [], "queue": [], "excluded": next((o["reason"] for o in revenue_outcomes[ml.id]), False)}
+            if current != wanted:
+                changed.append((ml, current, wanted, Mapping.browse().element_id, False))
         # names are read once for the whole preview, never per row
         states = [state for _ml, current, wanted, _nature, _rule in changed for state in (current, wanted)]
         names = {

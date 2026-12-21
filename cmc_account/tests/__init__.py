@@ -30,3 +30,6 @@ from . import test_f2_01d_reference_month
 from . import test_f2_01e_full_photograph
 from . import test_f2_01f_close_guards
 from . import test_f2_01g_accrual
+from . import test_f2_01h_statement
+from . import test_f2_01i_quality_checks
+from . import test_f2_01j_ronin14

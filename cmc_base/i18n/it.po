@@ -5504,3 +5504,218 @@ msgstr "Altri ricavi e proventi"
 
 #~ msgid "%(count)s lines of %(company)s: activate that company"
 #~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid ""
+"%(count)s analytic line(s) of %(month)s on closed centers or centers with "
+"sub-centers: %(amount)s"
+msgstr ""
+"%(count)s righe analitiche di %(month)s su centri chiusi o con sottocentri: "
+"%(amount)s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid ""
+"%(count)s capacity analysis(es) with actual capacity above the practical one"
+msgstr ""
+"%(count)s analisi di capacità con capacità effettiva sopra quella pratica"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "%(count)s cost center(s) without capacity analysis covering the month"
+msgstr ""
+"%(count)s centri di costo senza un'analisi di capacità che copra il mese"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_quality_check__locked
+msgid "A locked check is always blocking."
+msgstr "Un controllo bloccato è sempre bloccante."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "Actual capacity above practical capacity"
+msgstr "Capacità effettiva sopra la capacità pratica"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__is_over_practical
+msgid "Actual capacity above the practical one (QC-11)."
+msgstr "Capacità effettiva sopra quella pratica (QC-11)."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check__severity__blocking
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__severity__blocking
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__state__blocking
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
+msgid "Blocking"
+msgstr "Bloccante"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__check_id
+msgid "Check"
+msgstr "Controllo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "Cost centers without capacity of the period"
+msgstr "Centri di costo senza capacità del periodo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__count
+msgid "Count"
+msgstr "Numero"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__domain
+msgid "Domain"
+msgstr "Dominio"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__evaluated_on
+msgid "Evaluated On"
+msgstr "Valutato il"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__is_over_practical
+msgid "Is Over Practical"
+msgstr "Sopra la capacità pratica"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "Lines on closed or grouping centers"
+msgstr "Righe su centri chiusi o di raggruppamento"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__locked
+msgid "Locked"
+msgstr "Bloccato"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_quality_check
+msgid "No quality checks yet"
+msgstr "Nessun controllo di qualità"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_control_period.py:0
+msgid "Only the Actual is evaluated: a plan version has no quality checks."
+msgstr ""
+"Si valuta solo il consuntivo: una versione di piano non ha controlli di "
+"qualità."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_form
+msgid "Open lines"
+msgstr "Vai alle righe"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__state__passed
+msgid "Passed"
+msgstr "Superato"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check__tolerance_type__percent
+msgid "Percent"
+msgstr "Percentuale"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_quality_check
+msgid "Quality Check"
+msgstr "Controllo di qualità"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_quality_check_result
+msgid "Quality Check Result"
+msgstr "Esito del controllo di qualità"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_quality_check
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__quality_result_ids
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_quality_check
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
+msgid "Quality Checks"
+msgstr "Controlli di qualità"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_form
+msgid "Quality checks"
+msgstr "Controlli di qualità"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_form
+msgid "Run checks"
+msgstr "Esegui controlli"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__severity
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__severity
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
+msgid "Severity"
+msgstr "Gravità"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "The check %s is always blocking"
+msgstr "Il controllo %s è sempre bloccante"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "The check %s is always evaluated and without tolerance"
+msgstr "Il controllo %s è sempre valutato e senza tolleranza"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_quality_check__tolerance
+msgid "The check fails above this amount (or percent of its base)."
+msgstr ""
+"Il controllo non è superato oltre questo importo (o questa percentuale della"
+" sua base)."
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_quality_check
+msgid ""
+"The checks are created when a period is first evaluated. Set the tolerance "
+"of each check or switch off a warning."
+msgstr ""
+"I controlli si creano alla prima valutazione di un periodo. Imposta la "
+"tolleranza di ogni controllo o disattiva un avviso."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_quality_check_result__domain
+msgid "The lines the result is made of, as a list literal."
+msgstr "Le righe da cui nasce l'esito, come dominio."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_control_period.py:0
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid ""
+"The results of a closed period are frozen: reopen it to evaluate the checks "
+"again."
+msgstr ""
+"Gli esiti di un periodo chiuso sono congelati: riaprilo per rifare i "
+"controlli."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_quality_check_result__severity
+msgid "The severity the check had when it was evaluated."
+msgstr "La gravità che il controllo aveva quando è stato valutato."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__tolerance_type
+msgid "Tolerance Type"
+msgstr "Tipo di tolleranza"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_control_period.py:0
+msgid "You are not allowed to run the quality checks of this company."
+msgstr "Non puoi eseguire i controlli di qualità di questa azienda."

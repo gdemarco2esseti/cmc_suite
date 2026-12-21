@@ -177,3 +177,14 @@ msgstr "Ordine di lavoro"
 #: model:ir.model,name:cmc_mrp.model_account_analytic_line
 msgid "Analytic Line"
 msgstr "Riga analitica"
+
+#. module: cmc_mrp
+#. odoo-python
+#: code:addons/cmc_mrp/models/cmc_coge_statement.py:0
+msgid "Consumptions from operational sources"
+msgstr "Consumi da fonti operative"
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_cmc_coge_statement
+msgid "General / Analytic Accounting Reconciliation"
+msgstr "Riconciliazione contabilità generale / analitica"

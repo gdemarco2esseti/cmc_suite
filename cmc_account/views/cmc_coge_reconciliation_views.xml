@@ -99,10 +99,4 @@
             <p>Compare the general ledger cost with the management accounting cost of a period and see what is left unexplained.</p>
         </field>
     </record>
-
-    <menuitem id="menu_cmc_coge_reconciliation"
-              name="COGE - COAN Reconciliation"
-              parent="cmc_base.menu_cmc_sec_data_quality"
-              action="action_cmc_coge_reconciliation"
-              sequence="20"/>
 </odoo>

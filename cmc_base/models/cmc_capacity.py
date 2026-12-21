@@ -36,6 +36,7 @@ class CmcCapacityAnalysis(models.Model):
     capacity_actual = fields.Float(digits="Product Unit")
     capacity_normal = fields.Float(digits="Product Unit")
     capacity_budget = fields.Float(digits="Product Unit")
+    is_over_practical = fields.Boolean(compute="_compute_is_over_practical", store=True, help="Actual capacity above the practical one (QC-11).")
     closing_run_id = fields.Many2one(
         "cmc.closing.run",
         string="Closing Run",
@@ -96,6 +97,11 @@ class CmcCapacityAnalysis(models.Model):
         "AND capacity_actual >= 0)",
         "Capacity values cannot be negative.",
     )
+
+    @api.depends("capacity_actual", "capacity_practical")
+    def _compute_is_over_practical(self):
+        for rec in self:
+            rec.is_over_practical = rec.capacity_actual > rec.capacity_practical
 
     @api.depends("center_id", "date_from", "date_to")
     def _compute_name(self):

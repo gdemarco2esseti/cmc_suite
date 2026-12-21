@@ -1,0 +1,125 @@
+from odoo import api, models
+from odoo.fields import Domain
+
+from odoo.addons.cmc_base.models.cmc_quality_check import money, month_label
+from odoo.addons.cmc_base.models.cmc_utils import month_end
+
+from .account_move_line import REVENUE_TYPES
+
+
+class CmcQualityCheck(models.Model):
+    _inherit = "cmc.quality.check"
+
+    @api.model
+    def _cmc_qc_definitions(self):
+        _ = self.env._
+        return {
+            **super()._cmc_qc_definitions(),
+            "QC-01": {"name": _("Classification matches the general ledger"), "severity": "blocking", "locked": True, "sequence": 10},
+            "QC-02": {"name": _("Unclassified queue within the threshold"), "severity": "blocking", "locked": False, "sequence": 20},
+            "QC-03": {"name": _("Exclusions to approve"), "severity": "blocking", "locked": False, "sequence": 30},
+            "QC-07": {"name": _("Forced lines without nature"), "severity": "warning", "locked": False, "sequence": 70},
+            "QC-15": {"name": _("Draft documents in the period"), "severity": "warning", "locked": False, "sequence": 150},
+            "QC-16": {"name": _("Revenue without product"), "severity": "warning", "locked": False, "sequence": 160},
+        }
+
+    @api.model
+    def _cmc_qc_01(self, period):
+        company, last = period.company_id, month_end(period.date)
+        Line = self.env["account.move.line"]
+        difference = Line._cmc_classification_totals(company, period.date, last)["difference"]
+        if company.currency_id.is_zero(difference):
+            return {"amount": 0.0}
+        gaps = Line._cmc_classification_gaps(company, period.date, last)
+        message = self.env._(
+            "The classification of %(month)s does not match the general ledger: difference %(amount)s (%(accounts)s)",
+            month=month_label(self.env, period.date), amount=money(self.env, company, difference),
+            accounts=", ".join(account.code for account in gaps),
+        )
+        domain = Line._cmc_posted_domain(company, period.date, last) & Domain("account_id", "in", [account.id for account in gaps])
+        return {"amount": difference, "message": message, "res_model": "account.move.line", "domain": domain}
+
+    @api.model
+    def _cmc_qc_02(self, period):
+        # DL-063: line by line the positive part of the net of its items: a negative item (a difference on a closed
+        # month) corrects, it neither blocks the close nor offsets the items of other lines
+        company = period.company_id
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("date", ">=", period.date) & Domain("date", "<=", month_end(period.date))
+            & Domain("active", "=", True)
+        )
+        rows = self.env["cmc.unclassified.item"]._read_group(domain, ["move_line_id"], ["amount:sum"])
+        amount = sum(max(0.0, total) for _line, total in rows)
+        # DL-105: the threshold is the one of the company, the tolerance of the check is not used
+        failed = company.currency_id.compare_amounts(amount, company.cmc_unclassified_threshold) > 0
+        message = self.env._(
+            "Unclassified costs of %(month)s: %(amount)s in the queue, over the threshold of %(threshold)s",
+            month=month_label(self.env, period.date), amount=money(self.env, company, amount),
+            threshold=money(self.env, company, company.cmc_unclassified_threshold),
+        ) if failed else False
+        return {
+            "failed": failed, "amount": amount, "count": len(rows), "message": message,
+            "res_model": "cmc.unclassified.item", "domain": domain,
+        }
+
+    @api.model
+    def _cmc_qc_03(self, period):
+        company = period.company_id
+        pending = [row for row in self.env["account.move.line"]._cmc_completeness(company, period.date, month_end(period.date)) if row["status"] == "to_approve"]
+        amount = sum(row["amount"] for row in pending)
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("outcome", "=", "excluded") & Domain("approved", "=", False)
+            & Domain("state", "=", "confirmed") & Domain("account_id", "in", [row["account_id"] for row in pending])
+        )
+        message = self.env._(
+            "%(count)s excluded account(s) not approved with %(amount)s in %(month)s",
+            count=len(pending), amount=money(self.env, company, amount), month=month_label(self.env, period.date),
+        ) if pending else False
+        return {"amount": amount, "count": len(pending), "message": message, "res_model": "cmc.account.mapping", "domain": domain}
+
+    @api.model
+    def _cmc_qc_07(self, period):
+        domain = (
+            Domain("company_id", "=", period.company_id.id) & Domain("date", ">=", period.date)
+            & Domain("date", "<=", month_end(period.date)) & Domain("cmc_forcing_id", "!=", False)
+            & Domain("cmc_cost_element_id", "=", False)
+        )
+        ((count, total),) = self.env["account.analytic.line"]._read_group(domain, [], ["__count", "amount:sum"])
+        amount = -(total or 0.0)
+        message = self.env._(
+            "%(count)s forced line(s) without nature for %(amount)s", count=count, amount=money(self.env, period.company_id, amount)
+        )
+        return {"amount": amount, "count": count, "message": message, "res_model": "account.analytic.line", "domain": domain}
+
+    @api.model
+    def _cmc_qc_15(self, period):
+        company, last = period.company_id, month_end(period.date)
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("state", "=", "draft") & Domain("date", ">=", period.date)
+            & Domain("date", "<=", last)
+        )
+        # the sign of a document depends on its type: bills and invoices are added by their size
+        rows = self.env["account.move"]._read_group(domain, ["move_type"], ["__count", "amount_total_signed:sum"])
+        count = sum(row[1] for row in rows)
+        amount = sum(abs(row[2] or 0.0) for row in rows)
+        message = self.env._(
+            "%(count)s draft document(s) dated in %(month)s for %(amount)s",
+            count=count, month=month_label(self.env, period.date), amount=money(self.env, company, amount),
+        )
+        return {"failed": bool(count), "amount": amount, "count": count, "message": message, "res_model": "account.move", "domain": domain}
+
+    @api.model
+    def _cmc_qc_16(self, period):
+        company = period.company_id
+        Line = self.env["account.move.line"]
+        domain = (
+            Line._cmc_posted_domain(company, period.date, month_end(period.date))
+            & Domain("account_id.account_type", "in", REVENUE_TYPES) & Domain("product_id", "=", False)
+        )
+        ((count, balance),) = Line._read_group(domain, [], ["__count", "balance:sum"])
+        amount = -(balance or 0.0)
+        message = self.env._(
+            "%(count)s revenue line(s) without product for %(amount)s", count=count, amount=money(self.env, company, amount)
+        )
+        return {"amount": amount, "count": count, "message": message, "res_model": "account.move.line", "domain": domain}
+

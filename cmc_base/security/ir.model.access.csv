@@ -64,3 +64,7 @@ access_cmc_run_snapshot_responsible,cmc.run.snapshot.responsible,model_cmc_run_s
 access_cmc_controllability_exception_responsible,cmc.controllability.exception.responsible,model_cmc_controllability_exception,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_controllability_exception_user,cmc.controllability.exception.user,model_cmc_controllability_exception,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_controllability_exception_manager,cmc.controllability.exception.manager,model_cmc_controllability_exception,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_quality_check_user,cmc.quality.check.user,model_cmc_quality_check,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_quality_check_manager,cmc.quality.check.manager,model_cmc_quality_check,cmc_base.group_cmc_manager,1,1,1,0
+access_cmc_quality_check_result_user,cmc.quality.check.result.user,model_cmc_quality_check_result,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_quality_check_result_manager,cmc.quality.check.result.manager,model_cmc_quality_check_result,cmc_base.group_cmc_manager,1,0,0,0

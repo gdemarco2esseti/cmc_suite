@@ -47,6 +47,8 @@ action = model.action_generate_year(year, year + 1)
                             invisible="state != 'open'" groups="cmc_base.group_cmc_manager"/>
                     <button name="%(action_cmc_control_period_reopen_wizard)d" type="action" string="Reopen"
                             invisible="state != 'closed'" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_cmc_run_quality_checks" type="object" string="Run checks"
+                            invisible="state != 'open'" groups="cmc_base.group_cmc_user"/>
                     <field name="state" widget="statusbar" statusbar_visible="open,closed"/>
                 </header>
                 <sheet>
@@ -69,6 +71,24 @@ action = model.action_generate_year(year, year + 1)
                         <field name="check_summary" nolabel="1" colspan="2"/>
                     </group>
                     <notebook>
+                        <page name="quality_checks" string="Quality checks">
+                            <field name="quality_result_ids" readonly="1">
+                                <list decoration-danger="state == 'blocking'" decoration-warning="state == 'warning'"
+                                      decoration-success="state == 'passed'">
+                                    <field name="code"/>
+                                    <field name="check_id"/>
+                                    <field name="severity"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'blocking'"
+                                           decoration-warning="state == 'warning'" decoration-success="state == 'passed'"/>
+                                    <field name="amount"/>
+                                    <field name="count"/>
+                                    <field name="message"/>
+                                    <field name="res_model" column_invisible="True"/>
+                                    <button name="action_open_lines" type="object" string="Open lines" icon="fa-search"
+                                            invisible="state == 'passed' or not res_model"/>
+                                </list>
+                            </field>
+                        </page>
                         <page name="history" string="History">
                             <field name="log_ids" readonly="1">
                                 <list>

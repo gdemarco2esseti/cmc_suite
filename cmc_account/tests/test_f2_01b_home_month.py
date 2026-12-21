@@ -257,9 +257,9 @@ class TestF201bHomeMonth(F201bCommon):
 
     def test_dl063_scenario2_negative_item_does_not_offset_another_line(self):
         # DL-063 scenario 2 / RN-012: -400.00 on the late line and +400.00 on a bill of 10/12 not classified gave 0 and
-        # closed December with 400.00 unclassified: now the close is refused with «Unclassified» and 400.00
+        # closed December with 400.00 unclassified: now the close is refused with QC-02 and 400.00
         self._case9()
         other = self._bill(self.acc_other, 400.00, day=DEC_DAY)
         self.assertEqual(self._items(other), [(DEC, 400.00)], "precondition: the new bill waits in December")
-        with self.assertRaisesRegex(UserError, r"Unclassified.*400\.00"):
+        with self.assertRaisesRegex(UserError, r"QC-02.*400\.00"):
             self._close(DEC, threshold=0)

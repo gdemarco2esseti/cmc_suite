@@ -5,8 +5,9 @@ from dateutil.relativedelta import relativedelta
 from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
-from odoo.tools import format_date, formatLang
+from odoo.tools import format_date
 
+from .cmc_quality_check import CMC_QC_ACTION
 from .cmc_run_mixin import CMC_RUN_STATE
 from .cmc_utils import month_end, month_start
 
@@ -39,7 +40,8 @@ class CmcControlPeriod(models.Model):
     closed_by_id = fields.Many2one("res.users", readonly=True, copy=False)
     closed_on = fields.Datetime(readonly=True, copy=False)
     log_ids = fields.One2many("cmc.control.period.log", "period_id", string="History", readonly=True)
-    check_summary = fields.Text(readonly=True, copy=False, help="The blocking checks as they stood when the period was closed.")
+    quality_result_ids = fields.One2many("cmc.quality.check.result", "period_id", string="Quality Checks", readonly=True)
+    check_summary = fields.Text(readonly=True, copy=False, help="The checks not passed as they stood when the period was closed.")
 
     _period_uniq = models.UniqueIndex("(company_id, COALESCE(version_id, 0), date)")
 
@@ -89,22 +91,53 @@ class CmcControlPeriod(models.Model):
 
     def action_close(self):
         self._cmc_check_manager()
-        for period in self.filtered(lambda p: p.state == "open"):
-            checks = period._cmc_period_blocking_checks()
-            if checks:
-                currency = period.company_id.currency_id
-                listing = "; ".join(
-                    "%s: %s" % (check["name"], formatLang(self.env, check["amount"], currency_obj=currency)) for check in checks
-                )
-                raise UserError(self.env._(
-                    "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)",
-                    count=len(checks), checks=listing,
-                ))
+        # one at a time, by date: the hook of the next month sees the previous one closed
+        for period in self.filtered(lambda p: p.state == "open").sorted("date"):
+            summary = False
+            if not period.version_id:
+                summary = period._cmc_close_gate()
+                period._cmc_before_close()
             period.with_context(cmc_period_action=CMC_PERIOD_ACTION).write({
-                "state": "closed", "closed_by_id": self.env.uid, "closed_on": fields.Datetime.now(), "check_summary": False,
+                "state": "closed", "closed_by_id": self.env.uid, "closed_on": fields.Datetime.now(), "check_summary": summary,
             })
             period._cmc_log("close")
         self._cmc_sync_closed_count()
+        return True
+
+    def _cmc_before_close(self):
+        """Hook: what the modules that own the data do after the checks passed and before the state changes."""
+
+    def _cmc_evaluate_checks(self):
+        """Evaluate the checks of the Actual period and store the results; returns them."""
+        self.ensure_one()
+        # why sudo: the checks read the data of the company whoever runs them; the access is gated by the callers
+        period = self.sudo()
+        Check = self.env["cmc.quality.check"].sudo()
+        Check._cmc_ensure_catalog(period.company_id)
+        Result = self.env["cmc.quality.check.result"].sudo().with_context(cmc_qc_action=CMC_QC_ACTION)
+        period.quality_result_ids.with_context(cmc_qc_action=CMC_QC_ACTION).unlink()
+        return Result.create(Check._cmc_evaluate(period))
+
+    def _cmc_close_gate(self):
+        """DL-105: the one gate of the close. Returns the summary of the checks not passed."""
+        results = self._cmc_evaluate_checks()
+        blocking = results.filtered(lambda r: r.state == "blocking")
+        if blocking:
+            raise UserError(self.env._(
+                "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)",
+                count=len(blocking), checks="; ".join("%s: %s" % (r.code, r.message) for r in blocking),
+            ))
+        return "\n".join("%s: %s" % (r.code, r.message) for r in results if r.state != "passed") or False
+
+    def action_cmc_run_quality_checks(self):
+        if not self.env.su and not (self.env.user.has_group("cmc_base.group_cmc_user") and self.company_id <= self.env.companies):
+            raise AccessError(self.env._("You are not allowed to run the quality checks of this company."))
+        for period in self:
+            if period.state == "closed":
+                raise UserError(self.env._("The results of a closed period are frozen: reopen it to evaluate the checks again."))
+            if period.version_id:
+                raise UserError(self.env._("Only the Actual is evaluated: a plan version has no quality checks."))
+            period._cmc_evaluate_checks()
         return True
 
     def action_reopen(self, reason):
@@ -158,12 +191,6 @@ class CmcControlPeriod(models.Model):
             "tag": "display_notification",
             "params": {"message": message, "type": "success" if created else "info", "next": {"type": "ir.actions.client", "tag": "soft_reload"}},
         }
-
-    def _cmc_period_blocking_checks(self):
-        """Checks that must pass before this period closes: [{"name": str, "amount": float}]. Extended by
-        the modules that own the data (cmc_account: unclassified costs)."""
-        self.ensure_one()
-        return []
 
     # ---- API used by the guards ----------------------------------------
 

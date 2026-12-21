@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_quality_check_list" model="ir.ui.view">
+        <field name="name">cmc.quality.check.list</field>
+        <field name="model">cmc.quality.check</field>
+        <field name="arch" type="xml">
+            <list string="Quality Checks" editable="bottom" create="0" delete="0">
+                <field name="sequence" widget="handle"/>
+                <field name="code" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="locked" column_invisible="True"/>
+                <field name="severity" readonly="locked"/>
+                <field name="tolerance" readonly="locked"/>
+                <field name="tolerance_type" readonly="locked"/>
+                <field name="active" widget="boolean_toggle" readonly="locked"/>
+                <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_quality_check_search" model="ir.ui.view">
+        <field name="name">cmc.quality.check.search</field>
+        <field name="model">cmc.quality.check</field>
+        <field name="arch" type="xml">
+            <search string="Quality Checks">
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="blocking" string="Blocking" domain="[('severity', '=', 'blocking')]"/>
+                <filter name="warning" string="Warning" domain="[('severity', '=', 'warning')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_quality_check" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">cmc.quality.check</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No quality checks yet</p>
+            <p>The checks are created when a period is first evaluated. Set the tolerance of each check or switch off a warning.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_quality_check"
+              name="Quality Checks"
+              parent="menu_cmc_config"
+              action="action_cmc_quality_check"
+              sequence="80"
+              groups="cmc_base.group_cmc_manager"/>
+</odoo>

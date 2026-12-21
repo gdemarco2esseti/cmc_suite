@@ -670,3 +670,43 @@ msgstr "Movimento contabile"
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_classification_rule__rule_type
 msgid "Rule Type"
 msgstr "Tipo di regola"
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_quality_check.py:0
+msgid "%(count)s timesheet line(s) at zero cost: %(hours)s hours"
+msgstr "%(count)s righe di foglio ore a costo zero: %(hours)s ore"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_coge_statement
+msgid "General / Analytic Accounting Reconciliation"
+msgstr "Riconciliazione contabilità generale / analitica"
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_coge_statement.py:0
+msgid "Internal transfers (informative)"
+msgstr "Trasferimenti interni (informativo)"
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_quality_check.py:0
+msgid "Labour transfers sum to zero"
+msgstr "I trasferimenti di manodopera danno zero"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_cmc_quality_check
+msgid "Quality Check"
+msgstr "Controllo di qualità"
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_quality_check.py:0
+msgid "The labour transfers of %(month)s do not sum to zero: %(amount)s"
+msgstr "I trasferimenti di manodopera di %(month)s non danno zero: %(amount)s"
+
+#. module: cmc_hr_timesheet
+#. odoo-python
+#: code:addons/cmc_hr_timesheet/models/cmc_quality_check.py:0
+msgid "Timesheet hours at zero cost"
+msgstr "Ore di foglio ore a costo zero"

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_coge_statement_form" model="ir.ui.view">
+        <field name="name">cmc.coge.statement.form</field>
+        <field name="model">cmc.coge.statement</field>
+        <field name="arch" type="xml">
+            <form string="General / Analytic Accounting Reconciliation" create="0" delete="0">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="oe_highlight"/>
+                    <button name="action_export_xlsx" type="object" string="Export" invisible="not line_ids"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list default_order="section, sequence" decoration-bf="code in ('CTRL', 'K')"
+                              decoration-danger="code == 'CTRL' and amount != 0">
+                            <field name="section" column_invisible="True"/>
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="res_model" column_invisible="True"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="reason"/>
+                            <field name="amount"/>
+                            <button name="action_open_lines" type="object" string="Open lines" icon="fa-search"
+                                    invisible="not res_model"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_coge_statement" model="ir.actions.act_window">
+        <field name="name">General / Analytic Accounting Reconciliation</field>
+        <field name="res_model">cmc.coge.statement</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_cmc_coge_statement"
+              name="General / Analytic Accounting Reconciliation"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_coge_statement"
+              sequence="20"/>
+</odoo>

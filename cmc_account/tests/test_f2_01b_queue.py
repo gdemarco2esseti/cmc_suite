@@ -13,7 +13,7 @@ CONTRACT (docs/plans/2026-12-21-fase2-01-lotto-B.md §4.3, §4.5)
   reason (AC-08); else a ``cmc.manual.classification`` with ``forced_destination=True`` and the suite rebuilt.
 - ``cmc.manual.classification``: ``reason``, ``forced_destination``, ``active``, ``cancelled_by_id``,
   ``cancelled_on``; ``action_cancel()`` (Analyst) keeps the history.
-- Period close: the «Unclassified» blocking check = |sum amount| of the queue items of the month (DL-034).
+- Period close: the QC-02 blocking check = |sum amount| of the queue items of the month (DL-034).
 
 Numbers: FS-0106 AC-07..10 - bill 2026/1187, 1,500.00 on 66.99 (not mapped) posted on 23/10/2026; the Analyst opens
 the queue on 01/11/2026 (age 9 days); forcing on SG «Quota associativa di categoria».
@@ -179,7 +179,7 @@ class TestF201bQueue(F201bCommon):
             period.with_user(self.controller).action_close()
         message = str(caught.exception)
         self.assertIn("The period cannot be closed: 1 blocking check(s) not passed", message)
-        self.assertIn("Unclassified", message)
+        self.assertIn("QC-02", message)
         self.assertIn("1,500.00", message)
         self.assertEqual(period.state, "open")
 

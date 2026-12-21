@@ -6,3 +6,4 @@ from . import test_acc_fs0107
 from . import test_ts008_drilldown_rights
 from . import test_f2_01b_employee_rule
 from . import test_f2_01b_employee_rule_privacy
+from . import test_f2_01i_labour_statement

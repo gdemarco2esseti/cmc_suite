@@ -251,12 +251,12 @@ class TestF201fCloseGuards(F201bCommon):
 
     def test_dl093_rn033_queue_threshold_still_blocks(self):
         # DL-093 / DL-063: a month in balance with 1,500.00 in the queue and a threshold of 1,000.00 is still refused by the
-        # queue check («Unclassified»); with the threshold raised it closes
+        # queue check (QC-02); with the threshold raised it closes
         self._mix()
         self._close(OCT, threshold=0)
         period = self._period(NOV)
         self.company.sudo().cmc_unclassified_threshold = 1000.00
-        with self.assertRaisesRegex(UserError, "Unclassified"):
+        with self.assertRaisesRegex(UserError, "QC-02"):
             period.with_user(self.controller).action_close()
         self.assertEqual(period.state, "open", "November stays open")
         self.company.sudo().cmc_unclassified_threshold = 1500.00
@@ -274,8 +274,7 @@ class TestF201fCloseGuards(F201bCommon):
     # ---- 5. migration fold -----------------------------------------------------------------------------------------
 
     def test_dl093_migrations_folded(self):
-        # DL-093: 19.0.1.11.0 and 19.0.1.12.0 were never released: one migration 19.0.1.11.0, the module back to 19.0.1.11.0
-        self.assertEqual(get_manifest("cmc_account")["version"], "19.0.1.11.0", "manifest version")
+        # DL-093: 19.0.1.11.0 and 19.0.1.12.0 were never released: one migration 19.0.1.11.0; lot C1 (DL-107) then adds 19.0.1.12.0
+        self.assertEqual(get_manifest("cmc_account")["version"], "19.0.1.12.0", "manifest version")
         migrations = set(os.listdir(os.path.join(MODULE_DIR, "migrations")))
         self.assertIn("19.0.1.11.0", migrations, "the folded migration")
-        self.assertNotIn("19.0.1.12.0", migrations, "the 19.0.1.12.0 migration is folded into 19.0.1.11.0")

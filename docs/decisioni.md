@@ -1021,3 +1021,121 @@ Esempio:
   meno.
 · Perché: sono scrittori fuori dal disegno. Non sono una terza toppa sullo stesso meccanismo, e la regola 10
   riguarda gli specchi della coda.
+
+## Lotto B2 — competenza mensile (RF-INT-006, AC-14) e ponte cespiti (RF-INT-008, AC-05)
+
+Avvio del 21/12, risposta di Giulia «Sì, parti con B2», sotto il mandato di autonomia.
+
+**DL-094 — Perimetro B2: competenza mensile e ponte cespiti Enterprise; il ponte OCA si dichiara.** Il lotto
+copre RF-INT-006 (AC-14) e RF-INT-008 (AC-05) con `account_asset` Enterprise, come da DL-040.
+`account_asset_management` OCA 19.0 esiste nel workspace (`oca/account-financial-tools`), ma non sta
+nell'`addons_path` della suite. Esclude `account_asset` e chiede `report_xlsx_helper`: per provarlo serve un
+secondo db. Il ponte OCA, stimato in mezza giornata con il suo db di prova, va nelle domande aperte.
+· Scartata: i due ponti insieme. Raddoppia la prova per un solo cliente di oggi, che usa Enterprise.
+· Perché: la suite ha già un ponte Enterprise (`cmc_timesheet_grid`), quindi lo schema è già usato.
+
+**DL-095 — Competenza mensile: due date sulla riga contabile, quote uguali, solo analitica (conferma DL-042).**
+- **Campi.** `account.move.line.cmc_accrual_date_from` e `cmc_accrual_date_to`, nella scheda «Controllo di
+  gestione» della riga e come colonne facoltative (nascoste) delle righe di fattura.
+- **Mesi.** Sono i mesi di calendario toccati dall'intervallo (01/11/2026-31/10/2027 = 12). La quota è uguale per
+  ogni mese, senza pesare i giorni, e il resto dell'arrotondamento va sull'ultimo mese (FS-0106 §11).
+- **Quali righe si spalmano.** Le righe analitiche classificate: la distribuzione del core, le regole e le
+  forzature. La voce di coda e l'esclusione restano intere nel mese di riferimento, perché si spalma solo ciò che
+  ha una destinazione.
+- **Date delle quote.** La prima quota è alla data di riferimento della riga (`_cmc_reference_months`), le altre al
+  primo giorno del loro mese. Le quote dei mesi che vengono prima del mese di riferimento (mesi chiusi, o
+  competenza iniziata prima della registrazione) si sommano nel mese di riferimento (FS-0106 §7.2: «primo periodo
+  aperto con competenza»).
+- **Il mese che riceve la quota.** Un mese successivo la mostra quando i report lo leggono, perché la riga è
+  datata lì. AC-14 «all'apertura di dicembre» è un filtro di date.
+- **Vincoli.** Le date vanno messe entrambe o nessuna, e `al` non può precedere `dal`.
+· Scartata: pesare le quote sui giorni. La spec dice «parti uguali sui mesi».
+· Perché: tutti i motori leggono la data della riga analitica (DL-042).
+
+**DL-096 — Competenza della suite e risconti Enterprise si escludono.** Una riga con `deferred_start_date`
+Enterprise rifiuta le date di competenza della suite, e il contrario vale lo stesso. Il messaggio dice di usare
+una sola delle due. Il controllo c'è solo se il campo Enterprise esiste.
+· Scartata: ignorare in silenzio le date della suite (prima idea di DL-042). L'utente le vedrebbe salvate
+  senza nessun effetto.
+· Perché: le scritture di risconto di Enterprise spalmano già la contabilità generale. Spalmare anche
+  l'analitica raddoppierebbe l'effetto.
+
+**DL-097 — AC-15 ha la quinta componente «Rinviati per competenza», viva e fotografata.**
+- **Campo.** Nuovo `account.analytic.line.cmc_reference_date`, memorizzato: la data di riferimento della riga
+  contabile. Le righe senza competenza lo lasciano vuoto.
+- **Calcolo.** Una quota datata in un mese diverso da quello di riferimento vale +importo nel mese di riferimento
+  (la quota rinviata) e −importo nel mese della quota (la quota che arriva). Sono due letture raggruppate, quindi
+  il numero di query non cresce con i mesi.
+- **Fotografia.** `cmc.gl.month.balance` riceve `deferred`, `deferred_baseline` e `deferred_carried`. Si leggono e
+  si fotografano come le altre componenti.
+- **Totali.** Dai lettori, `deferred` e `difference = gl − classificato − sostituito − esclusi − coda − rinviati`.
+- **Numeri di AC-14.** La finestra di novembre dà rinviati 5.500. Quella di dicembre dà −500, e la finestra
+  novembre-dicembre 5.000, cioè «i rinviati scendono a 5.000».
+- **Versione.** Il modulo resta a 19.0.1.11.0, che non è mai stata rilasciata (DL-093). Le colonne nuove nascono
+  a 0 con il `-u`, il valore giusto, perché prima di B2 non c'era competenza. Non serve migrazione.
+· Scartata: leggere il classificato per mese di riferimento invece che per data. I report mensili non vedrebbero
+  la quota di novembre.
+· Perché: la conservazione per mese contabile resta vera, e il rinvio diventa un numero, non una differenza.
+
+**DL-098 — Ponte `cmc_account_asset` (auto_install su `cmc_account` + `account_asset`).** Riguarda la riga di
+costo di una scrittura d'ammortamento (`move.asset_id`) di un cespite senza distribuzione analitica. Il suo
+residuo non passa alle regole: va in coda con il motivo «Cespite senza centro» e il dettaglio del nome del
+cespite (AC-05). Un cespite con distribuzione resta AS-IS, perché il core porta la distribuzione sulla scrittura.
+Il modulo nuovo ha la sua guida d'installazione in `cmc_account_asset/doc/` (regola 29).
+· Scartata: un tipo di regola «per cespite». Il core fa già il lavoro (DL-040).
+· Perché: senza il ponte, la quota del cespite senza centro finirebbe in una regola per conto e verrebbe
+  attribuita a indovinare.
+
+**DL-099 — Rischio dichiarato: la competenza della suite e i risconti di fine anno del commercialista.** La
+competenza della suite non scrive contabilità generale (FS-0106 §12). Il caso, con la polizza di AC-14:
+- il commercialista registra il risconto al 31/12 sullo stesso conto di costo (5.000 in avere) e lo storna
+  all'01/01;
+- dicembre riceve +500 dalla suite e −5.000 dal risconto, gennaio +5.000 dallo storno più +500 dalla suite;
+- l'effetto è doppio.
+
+L'OIC 18 decide che il risconto c'è. La norma non decide su quale conto lo registra lo studio, ed è quello che
+serve sapere. Va nelle domande aperte, con la proposta raccomandata: un conto di rettifica dedicato, mappato come
+escluso con motivo «Straordinario / neutrale» (correzione di ronin, RN-036).
+· Scartata: riconoscere da soli le scritture di risconto. Vorrebbe dire attribuire a indovinare (regola 26).
+· Perché: la decisione spetta allo studio del cliente, e il rimedio di configurazione esiste già.
+
+**DL-100 — Precisazioni al contratto B2 (dal test-writer, 21/12).**
+- **Chi scrive le date di competenza.** Il Contabile (`account.group_account_invoice`), come dice US-07. Sui due campi
+  non ci sono `groups=`. La pagina «Controllo di gestione» della riga resta del gruppo CdG; le colonne nelle righe
+  di fattura sono visibili a chi registra fatture. Corregge DL-042, che diceva «gruppo CdG».
+- **Competenza che inizia dopo il mese di riferimento** (gennaio-marzo 2027, registrata il 15/11). Le quote sono
+  datate al primo del loro mese, e novembre non riceve niente: l'intero importo è «rinviato». La data di
+  riferimento vale solo per la quota del mese di riferimento.
+- **Licenza del ponte.** `cmc_account_asset` è OPL-1, come l'altro ponte Enterprise `cmc_timesheet_grid`: funziona
+  solo sopra Enterprise.
+· Scartata: le date solo per il gruppo CdG. Il Contabile, che registra la polizza, non potrebbe indicarne la
+  competenza.
+· Perché: la user story è del Contabile.
+
+**DL-101 — Ronin giro 13 (OBIEZIONE): tre correzioni dentro la consegna (21/12).**
+- **RN-034.** Il caso: un mese successivo che contiene una quota è chiuso, e la riga si riregistra nel mese di
+  riferimento riaperto. Lo storno della quota perdeva `cmc_reference_date`, perché il campo è `copy=False` e lo
+  storno nasce da `copy_data`. Novembre restava a −500 e non si richiudeva. Ora lo storno porta la data di
+  riferimento, con un override di `_cmc_reversal_vals` in `cmc_account`. Il test copre: ott/nov/dic chiusi,
+  novembre riaperto, riregistrazione, novembre e gennaio a 0, e novembre si richiude.
+- **RN-034 bis.** Cambiare le date di competenza di una riga registrata il cui mese di riferimento è chiuso veniva
+  salvato senza effetto. Ora si rifiuta, con il messaggio di DL-028: lo stesso esito che DL-096 scarta.
+- **RN-035.** Il ponte decide sulla riga come è stata registrata, non sul cespite di oggi. Una riga d'ammortamento
+  (`move.asset_id`) manda in coda «Cespite senza centro» tutto il residuo che la sua distribuzione non copre,
+  anche se la distribuzione è parziale. Le regole per conto non lo prendono mai. Dare un centro al cespite dopo
+  la registrazione non sposta le quote già registrate: le chiude l'Analista con una forzatura, che porta motivo e
+  storico.
+- **RN-036.** Correzione del contratto. Le date di competenza si mettono solo dalle colonne facoltative «Competenza
+  dal / al» delle righe della fattura o della scrittura: la riga non ha una scheda «Controllo di gestione»
+  (corregge DL-095 e DL-100). Su un documento registrato si cambiano rimettendolo in bozza, come ogni altro dato
+  della riga nel core. Le etichette e i tre messaggi sono tradotti in `it.po`. Dove si trovano lo dicono il close-out
+  e la nota di rilascio (regola 24).
+- **Dichiarato, nessun RN.** Se un'esclusione si toglie dopo la registrazione, la riga del core resta intera e non
+  viene spalmata. AC-15 torna. La spalmatura arriva con la prossima riregistrazione o riclassificazione della riga.
+· Scartata per RN-034: `copy=True` sul campo. Ogni copia di una riga analitica fatta da altri moduli si porterebbe
+  dietro la data di riferimento.
+· Scartata per RN-035: guardare la distribuzione attuale del cespite. Così si ridecide il passato (I1 di fatto), e
+  la regola attribuisce a indovinare.
+· Perché: è la seconda volta, dopo RN-005, che un attributo della riga analitica si perde nello storno. Ronin non
+  propone ancora la corsia refactor. Se capita una terza volta: un elenco dichiarato dei campi «di contabilità»
+  che ogni motore deve copiare.

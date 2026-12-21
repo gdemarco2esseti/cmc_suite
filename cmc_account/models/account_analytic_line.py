@@ -51,6 +51,11 @@ class AccountAnalyticLine(models.Model):
     cmc_rule_id = fields.Many2one("cmc.classification.rule", string="Rule", copy=False, readonly=True, ondelete="set null")
     cmc_forcing_id = fields.Many2one("cmc.manual.classification", string="Forcing", copy=False, readonly=True, ondelete="set null")
     cmc_exclusion_reason = fields.Selection(selection=EXCLUSION_REASONS, string="Exclusion Reason", copy=False, readonly=True)
+    cmc_reference_date = fields.Date(
+        string="Reference Date", copy=False, readonly=True, index="btree_not_null",
+        help="Reference date of the journal item, written on the monthly quotas of a line with accrual dates (DL-097): a quota dated in "
+        "another month is what the general ledger of the reference month defers.",
+    )
 
     @api.model
     def _cmc_cost_base_domain(self):
@@ -148,7 +153,11 @@ class AccountAnalyticLine(models.Model):
 
     def _cmc_reversal_vals(self, first_open):
         # the reversal of a hand-classified line is hand-classified too: the rules must not rewrite it
-        return {**super()._cmc_reversal_vals(first_open), "cmc_classified_manually": self.cmc_classified_manually}
+        # RN-034: cmc_reference_date is copy=False, so the reversal of a quota would lose the date the deferred reading needs
+        return {
+            **super()._cmc_reversal_vals(first_open),
+            "cmc_classified_manually": self.cmc_classified_manually, "cmc_reference_date": self.cmc_reference_date,
+        }
 
     def _cmc_write_batched(self, vals_by_line):
         """Issue ONE write per distinct vals set instead of one per record.

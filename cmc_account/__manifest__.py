@@ -22,6 +22,7 @@
         "views/cmc_coge_reconciliation_views.xml",
         "views/res_config_settings_views.xml",
         "views/account_analytic_line_views.xml",
+        "views/account_move_views.xml",
         "wizard/cmc_mapping_completeness_wizard_views.xml",
         "wizard/cmc_reclassify_wizard_views.xml",
     ],

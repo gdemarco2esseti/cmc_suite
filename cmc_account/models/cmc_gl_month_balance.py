@@ -8,7 +8,7 @@ from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
 
 PNL_DOMAIN = Domain("account_id.account_type", "in", (*EXPENSE_TYPES, *REVENUE_TYPES))
 # the figures FS-0106 AC-15 is made of, that the close photographs: the ledger and what it is split into (DL-090)
-COMPONENTS = ("photo", "classified", "queue", "excluded")
+COMPONENTS = ("photo", "classified", "queue", "excluded", "deferred")
 BASELINE = {comp: "baseline" if comp == "photo" else f"{comp}_baseline" for comp in COMPONENTS}
 CARRIED = {comp: "carried" if comp == "photo" else f"{comp}_carried" for comp in COMPONENTS}
 COLUMNS = tuple(column for comp in COMPONENTS for column in (comp, BASELINE[comp], CARRIED[comp]))
@@ -49,6 +49,9 @@ class CmcGlMonthBalance(models.Model):
     excluded = fields.Float(digits=(16, 4), default=0.0)
     excluded_baseline = fields.Float(digits=(16, 4), default=0.0)
     excluded_carried = fields.Float(digits=(16, 4), default=0.0)
+    deferred = fields.Float(digits=(16, 4), default=0.0, help="Cost of the month that the accrual moves to other months (negative: the quota that arrives).")
+    deferred_baseline = fields.Float(digits=(16, 4), default=0.0)
+    deferred_carried = fields.Float(digits=(16, 4), default=0.0)
     exclusion_reason = fields.Char(help="Code of the reason of the exclusion that the excluded figures of the row come from.")
 
     _month_account_day_uniq = models.UniqueIndex("(company_id, month, account_id, day)")
@@ -74,6 +77,8 @@ class CmcGlMonthBalance(models.Model):
         queue = company_domain & domain & Domain("date", "<=", high)
         for month, account, day, amount in self._cmc_read_dated(self.env["cmc.unclassified.item"].sudo(), queue, "account_id", month_from, day_from):
             live["queue"][month, account, day, False] += amount
+        for month, account, day, amount in self._cmc_read_deferred(company, domain, month_from, month_to, day_from):
+            live["deferred"][month, account, day, False] += amount
         if excluding := self._cmc_exclusions(company):
             ledger = self.env["account.move.line"]._cmc_live_by_month(
                 company, domain & Domain("account_id", "in", [account.id for account in excluding]), month_from, month_to
@@ -94,6 +99,30 @@ class CmcGlMonthBalance(models.Model):
         for day, account, amount in model._read_group(domain & Domain("date", ">=", daily_from) if daily_from else domain, ["date:day", account_field], ["amount:sum"]):
             rows.append((month_start(day), account, day, amount))
         return rows
+
+    @api.model
+    def _cmc_read_deferred(self, company, domain, month_from, month_to, day_from):
+        """[(month, account, day or None, amount)] of the accrual (DL-097), in ONE read of the quotas whatever their number: +cost at the
+        reference date of a quota dated in another month (what the month defers), -cost at the date of the quota (what arrives)."""
+        high = month_end(month_to)
+        quotas = (
+            Domain("company_id", "=", company.id) & Domain("cmc_reference_date", "!=", False) & Domain("cmc_excluded", "=", False) & GL_ROWS & _on_general_account(domain)
+            & (Domain("date", "<=", high) | Domain("cmc_reference_date", "<=", high))
+        )
+        if month_from:
+            quotas &= Domain("date", ">=", month_from) | Domain("cmc_reference_date", ">=", month_from)
+        rows = []
+        # why sudo: aggregates of the CdG lines, read inside the gate of `_cmc_reader_scope`
+        for day, reference, account, amount in self.env["account.analytic.line"].sudo()._read_group(
+            quotas, ["date:day", "cmc_reference_date:day", "general_account_id"], ["amount:sum"]
+        ):
+            if month_start(day) != month_start(reference):
+                rows += [(month_start(reference), account, reference, -amount), (month_start(day), account, day, amount)]
+        # months before `day_from` are read without the day (DL-081)
+        return [
+            (month, account, None if day_from and month < day_from else day, amount)
+            for month, account, day, amount in rows if (not month_from or month >= month_from) and month <= month_to
+        ]
 
     @api.model
     def _cmc_exclusions(self, company):

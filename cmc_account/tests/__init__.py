@@ -29,3 +29,4 @@ from . import test_f2_01c_photograph
 from . import test_f2_01d_reference_month
 from . import test_f2_01e_full_photograph
 from . import test_f2_01f_close_guards
+from . import test_f2_01g_accrual

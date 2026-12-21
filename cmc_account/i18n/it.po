@@ -1936,3 +1936,101 @@ msgstr "Una voce che non serve più, in un mese chiuso, viene archiviata: la fot
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
 msgid "Archived (closed months)"
 msgstr "Archiviate (mesi chiusi)"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__cmc_accrual_date_from
+msgid "Accrual From"
+msgstr "Competenza dal"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__cmc_accrual_date_to
+msgid "Accrual To"
+msgstr "Competenza al"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.account_view_move_form_inherit
+msgid "Accrual from"
+msgstr "Competenza dal"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.account_view_move_form_inherit
+msgid "Accrual to"
+msgstr "Competenza al"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__deferred
+msgid ""
+"Cost of the month that the accrual moves to other months (negative: the "
+"quota that arrives)."
+msgstr ""
+"Costo del mese che la competenza sposta su altri mesi (negativo: la quota "
+"che arriva)."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__deferred
+msgid "Deferred"
+msgstr "Rinviati per competenza"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__deferred_baseline
+msgid "Deferred Baseline"
+msgstr "Rinviati per competenza (base)"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__deferred_carried
+msgid "Deferred Carried"
+msgstr "Rinviati per competenza (riportati)"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_move_line.py:0
+msgid "Fill in both accrual dates, or none."
+msgstr "Indica entrambe le date di competenza, o nessuna."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_move_line__cmc_accrual_date_from
+msgid ""
+"First day of the period the cost belongs to (DL-095): the analytic lines are "
+"split in equal monthly quotas over the months of the interval. The general "
+"ledger does not change."
+msgstr ""
+"Primo giorno del periodo a cui appartiene il costo: le righe analitiche si "
+"dividono in quote mensili uguali sui mesi dell'intervallo. La contabilità "
+"generale non cambia."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_move_line__cmc_accrual_date_to
+msgid "Last day of the period the cost belongs to."
+msgstr "Ultimo giorno del periodo a cui appartiene il costo."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_reference_date
+msgid "Reference Date"
+msgstr "Data di riferimento"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_analytic_line__cmc_reference_date
+msgid ""
+"Reference date of the journal item, written on the monthly quotas of a line "
+"with accrual dates (DL-097): a quota dated in another month is what the "
+"general ledger of the reference month defers."
+msgstr ""
+"Data di riferimento della riga contabile, scritta sulle quote mensili di una "
+"riga con date di competenza: una quota datata in un altro mese è ciò che la "
+"contabilità generale del mese di riferimento rinvia."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_move_line.py:0
+msgid "The accrual end date cannot precede its start date."
+msgstr "La data di fine competenza non può precedere quella di inizio."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_move_line.py:0
+msgid ""
+"Use either the accrual dates of the Management Control or the deferral "
+"dates, not both."
+msgstr ""
+"Usa le date di competenza del Controllo di gestione oppure le date di "
+"risconto, non entrambe."

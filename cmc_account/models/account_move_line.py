@@ -1,12 +1,12 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, float_compare, float_round, formatLang
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
-from odoo.addons.cmc_base.models.cmc_utils import month_start, spread
+from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, spread
 
 REVENUE_TYPES = ("income", "income_other")
 EXPENSE_TYPES = ("expense", "expense_depreciation", "expense_direct_cost")
@@ -47,6 +47,26 @@ class AccountMoveLine(models.Model):
         "fixed at posting. Written by the engine only; it does not change while its month is closed.",
     )
 
+    cmc_accrual_date_from = fields.Date(
+        string="Accrual From", copy=False,
+        help="First day of the period the cost belongs to (DL-095): the analytic lines are split in equal monthly quotas over the months "
+        "of the interval. The general ledger does not change.",
+    )
+    cmc_accrual_date_to = fields.Date(string="Accrual To", copy=False, help="Last day of the period the cost belongs to.")
+
+    @api.constrains(lambda self: ("cmc_accrual_date_from", "cmc_accrual_date_to", *(
+        fname for fname in ("deferred_start_date", "deferred_end_date") if fname in self._fields
+    )))
+    def _check_cmc_accrual(self):
+        for ml in self:
+            if bool(ml.cmc_accrual_date_from) != bool(ml.cmc_accrual_date_to):
+                raise ValidationError(self.env._("Fill in both accrual dates, or none."))
+            if ml.cmc_accrual_date_to and ml.cmc_accrual_date_to < ml.cmc_accrual_date_from:
+                raise ValidationError(self.env._("The accrual end date cannot precede its start date."))
+            # DL-096: the Enterprise deferral already spreads the ledger, spreading the analytic lines too would double the effect
+            if ml.cmc_accrual_date_from and "deferred_start_date" in ml._fields and (ml.deferred_start_date or ml.deferred_end_date):
+                raise ValidationError(self.env._("Use either the accrual dates of the Management Control or the deferral dates, not both."))
+
     @api.model_create_multi
     def create(self, vals_list):
         self._cmc_check_month_guard(vals_list)
@@ -54,7 +74,27 @@ class AccountMoveLine(models.Model):
 
     def write(self, vals):
         self._cmc_check_month_guard([vals])
-        return super().write(vals)
+        accrual = "cmc_accrual_date_from" in vals or "cmc_accrual_date_to" in vals
+        if accrual:
+            self._cmc_check_accrual_month()
+        res = super().write(vals)
+        if accrual:
+            self._cmc_resync_analytic_lines()
+        return res
+
+    def _cmc_check_accrual_month(self):
+        """RN-034 bis: the quotas of a posted line whose reference month is closed cannot be rebuilt (DL-028): refuse instead of saving without effect."""
+        posted = self.filtered(lambda ml: ml.parent_state == "posted")
+        if posted:
+            months = posted._cmc_reference_months()
+            self.env["cmc.control.period"]._cmc_check_open_many([(ml.company_id.id, False, months[ml.id][0]) for ml in posted])
+
+    def _cmc_resync_analytic_lines(self):
+        """The quotas follow the accrual dates of a posted line, like the core does when its distribution changes; a closed month stays."""
+        lines = self.filtered(lambda ml: ml.parent_state == "posted")._cmc_open_lines().with_context(skip_analytic_sync=True)
+        if lines:
+            lines.analytic_line_ids.unlink()
+            lines._create_analytic_lines()
 
     def _cmc_check_month_guard(self, vals_list):
         # a sentinel object, like the other engine contexts: a value coming from the client never opens the guard
@@ -311,6 +351,10 @@ class AccountMoveLine(models.Model):
             return [(split.destination_id, split.percentage, False, False) for split in rule.split_line_ids]
         return [(rule.destination_id, 100.0, False, False)]
 
+    def _cmc_queue_before_rules(self):
+        """(reason, detail) when the residual of this line must wait in the queue without going through the rules, else None (hook of the bridges)."""
+        return None
+
     def _cmc_line_outcomes(self, mapping, residual, forcing, rules, day):
         self.ensure_one()
         if mapping.outcome == "excluded" and mapping.approved:
@@ -323,6 +367,8 @@ class AccountMoveLine(models.Model):
         elif not mapping or mapping.outcome == "excluded":
             # an exclusion nobody approved yet is an account nobody mapped (DL-036)
             parts = [{"kind": "queue", "reason": "unmapped", "share": residual}]
+        elif queue_reason := self._cmc_queue_before_rules():
+            parts = [{"kind": "queue", "reason": queue_reason[0], "reason_detail": queue_reason[1], "share": residual}]
         else:
             rule = next((candidate for candidate in rules if candidate._matches_move_line(self, day)), None)
             if not rule:
@@ -394,8 +440,34 @@ class AccountMoveLine(models.Model):
             # DL-083: born in the reference month of the line, the date of the line as competence (the shift of DL-008)
             if outcome["date"] != self.date:
                 vals.update({"date": outcome["date"], "cmc_competence_date": self.date})
-            vals_list.append(vals)
+            vals_list.extend(self._cmc_spread(vals, outcome["date"]))
         return vals_list
+
+    def _cmc_spread(self, vals, day):
+        """DL-095: the analytic values `vals` of a line with accrual dates as equal monthly quotas, the rounding remainder on the last month.
+        The quota of the reference month (`day`) keeps `day`, the others are dated on the 1st of their month; the months up to the
+        reference month collapse into it. Every quota carries the reference date (DL-097)."""
+        self.ensure_one()
+        if not self.cmc_accrual_date_from:
+            return [vals]
+        months = month_range(self.cmc_accrual_date_from, self.cmc_accrual_date_to)
+        currency = self.company_currency_id
+        total = vals["amount"]
+        equal = float_round(total / len(months), precision_rounding=currency.rounding)
+        amounts = [equal] * (len(months) - 1) + [float_round(total - equal * (len(months) - 1), precision_rounding=currency.rounding)]
+        reference_month = month_start(day)
+        head = sum(amount for month, amount in zip(months, amounts, strict=True) if month <= reference_month)
+        quotas = [(month, amount) for month, amount in zip(months, amounts, strict=True) if month > reference_month]
+        if months[0] <= reference_month:
+            quotas.insert(0, (day, head))
+        return [
+            {
+                **{key: value for key, value in vals.items() if key != "cmc_competence_date" or quota_day == day},
+                "date": quota_day, "amount": amount, "cmc_reference_date": day,
+                "unit_amount": vals.get("unit_amount", 0.0) * amount / total if total else 0.0,
+            }
+            for quota_day, amount in quotas if not currency.is_zero(amount)
+        ]
 
     def _prepare_analytic_lines(self):
         vals_list = super()._prepare_analytic_lines()
@@ -408,7 +480,11 @@ class AccountMoveLine(models.Model):
         outcomes = self.env.context.get("cmc_gl_outcomes")
         if not isinstance(outcomes, GlOutcomes):
             outcomes = self._cmc_classify_gl(self)
-        return vals_list + self._cmc_suite_line_vals(outcomes.get(self.id, ()))
+        mine = outcomes.get(self.id, ())
+        # an exclusion keeps the line whole (DL-095): only what has a destination is spread
+        if not any(outcome["kind"] == "excluded" for outcome in mine):
+            vals_list = [quota for vals in vals_list for quota in self._cmc_spread(vals, day)]
+        return vals_list + self._cmc_suite_line_vals(mine)
 
     def _create_analytic_lines(self):
         # the lines of an entry being posted (still draft here) get their month before the engine reads it (DL-062)
@@ -543,10 +619,10 @@ class AccountMoveLine(models.Model):
         for (_account, _day, reason), balance in figures["excluded"].items():
             excluded[reason] += balance
         replaced = excluded.pop("replaced", 0.0)
-        gl_total, classified, queue = (sum(figures[comp].values()) for comp in ("photo", "classified", "queue"))
+        gl_total, classified, queue, deferred = (sum(figures[comp].values()) for comp in ("photo", "classified", "queue", "deferred"))
         return {
             "gl_total": gl_total, "classified": classified, "replaced": replaced, "excluded": dict(excluded), "queue": queue,
-            "deferred": 0.0, "difference": gl_total - classified - replaced - sum(excluded.values()) - queue,
+            "deferred": deferred, "difference": gl_total - classified - replaced - sum(excluded.values()) - queue - deferred,
         }
 
     @api.model
@@ -554,7 +630,7 @@ class AccountMoveLine(models.Model):
         """{account: AC-15 difference} of the accounts whose difference is not nil (what `_cmc_classification_totals` adds up)."""
         figures = self.env["cmc.gl.month.balance"]._cmc_window_figures(company, date_from, date_to, Domain("account_id.account_type", "in", EXPENSE_TYPES))
         gaps = defaultdict(float)
-        for sign, comp in ((1, "photo"), (-1, "classified"), (-1, "queue"), (-1, "excluded")):
+        for sign, comp in ((1, "photo"), (-1, "classified"), (-1, "queue"), (-1, "excluded"), (-1, "deferred")):
             for (account, _day, _reason), amount in figures[comp].items():
                 gaps[account] += sign * amount
         return {account.with_company(company): gap for account, gap in gaps.items() if not company.currency_id.is_zero(gap)}
@@ -562,20 +638,22 @@ class AccountMoveLine(models.Model):
     def _cmc_stored_signature(self, suite, items, core):
         """What is stored for this journal item: engine lines, queue items, exclusion."""
         self.ensure_one()
-        parts = [
-            (next((line[fname].id for fname in line._get_plan_fnames() if line[fname]), False), line.cmc_rule_id.id, line.cmc_forcing_id.id, round(-line.amount, 2))
-            for line in suite
-        ]
+        # the quotas of an accrued line add up to what the engine decides for the whole line (DL-095)
+        parts = defaultdict(float)
+        for line in suite:
+            parts[next((line[fname].id for fname in line._get_plan_fnames() if line[fname]), False), line.cmc_rule_id.id, line.cmc_forcing_id.id] -= line.amount
+        parts = [(*key, round(amount, 2)) for key, amount in parts.items()]
         queue = [(item.reason, item.reason_detail or False, round(item.amount, 2)) for item in items]
         excluded = next((line.cmc_exclusion_reason for line in core if line.cmc_excluded), False)
         return {"parts": sorted(parts, key=str), "queue": sorted(queue, key=str), "excluded": excluded}
 
     @api.model
     def _cmc_desired_signature(self, outcomes):
-        parts = [
-            (o["destination_id"], o.get("rule_id", 0), o.get("forcing_id", 0), round(o["amount"], 2))
-            for o in outcomes if o["kind"] in ("rule", "forced")
-        ]
+        parts = defaultdict(float)
+        for o in outcomes:
+            if o["kind"] in ("rule", "forced"):
+                parts[o["destination_id"], o.get("rule_id", 0), o.get("forcing_id", 0)] += o["amount"]
+        parts = [(*key, round(amount, 2)) for key, amount in parts.items()]
         queue = [(o["reason"], o.get("reason_detail") or False, round(o["amount"], 2)) for o in outcomes if o["kind"] == "queue"]
         excluded = next((o["reason"] for o in outcomes if o["kind"] == "excluded"), False)
         return {"parts": sorted(parts, key=str), "queue": sorted(queue, key=str), "excluded": excluded}

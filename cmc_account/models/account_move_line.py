@@ -1,9 +1,10 @@
 from collections import defaultdict
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import SQL, float_compare, float_round, formatLang
+from odoo.tools import SQL, float_compare, float_round, format_date, formatLang
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, spread
@@ -377,7 +378,16 @@ class AccountMoveLine(models.Model):
                 parts = []
                 for destination, share, reason, detail in self._cmc_rule_shares(rule):
                     piece = residual * share / 100.0
-                    if destination:
+                    if destination and destination.cmc_date_to and destination.cmc_date_to < day:
+                        # FS-0103 AC-07: only the engine sees the reference date, so only open months get here (I1)
+                        parts.append({
+                            "kind": "queue", "reason": "closed_center", "share": piece,
+                            "reason_detail": self.env._(
+                                "Center %(code)s closed since %(date)s", code=destination.code or destination.name,
+                                date=format_date(self.env, destination.cmc_date_to + timedelta(days=1)),
+                            ),
+                        })
+                    elif destination:
                         parts.append({"kind": "rule", "share": piece, "destination_id": destination.id, "rule_id": rule.id})
                     else:
                         parts.append({"kind": "queue", "reason": reason, "reason_detail": detail, "share": piece})

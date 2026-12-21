@@ -127,7 +127,7 @@ class CmcClassificationRule(models.Model):
     def _check_destination(self):
         for rule in self:
             for center in rule.destination_id | rule.split_line_ids.destination_id:
-                if center.cmc_child_ids:
+                if center._cmc_is_summary_only():
                     raise ValidationError(self.env._(
                         "Center %(center)s only sums its children and receives no cost: choose a child center.",
                         center=center.display_name,

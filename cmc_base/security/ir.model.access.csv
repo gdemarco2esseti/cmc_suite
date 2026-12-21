@@ -68,3 +68,9 @@ access_cmc_quality_check_user,cmc.quality.check.user,model_cmc_quality_check,cmc
 access_cmc_quality_check_manager,cmc.quality.check.manager,model_cmc_quality_check,cmc_base.group_cmc_manager,1,1,1,0
 access_cmc_quality_check_result_user,cmc.quality.check.result.user,model_cmc_quality_check_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_quality_check_result_manager,cmc.quality.check.result.manager,model_cmc_quality_check_result,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_responsibility_assignment_responsible,cmc.responsibility.assignment.responsible,model_cmc_responsibility_assignment,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_responsibility_assignment_user,cmc.responsibility.assignment.user,model_cmc_responsibility_assignment,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_responsibility_assignment_manager,cmc.responsibility.assignment.manager,model_cmc_responsibility_assignment,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_cost_object_type_responsible,cmc.cost.object.type.responsible,model_cmc_cost_object_type,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_cost_object_type_user,cmc.cost.object.type.user,model_cmc_cost_object_type,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_cost_object_type_manager,cmc.cost.object.type.manager,model_cmc_cost_object_type,cmc_base.group_cmc_manager,1,1,1,1

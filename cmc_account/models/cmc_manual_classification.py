@@ -59,7 +59,7 @@ class CmcManualClassification(models.Model):
     def _cmc_check_destinations(self, centers):
         # DL-053: same rule and message as the classification rule (FS-0106 §11); before the write, nothing is kept
         for center in centers:
-            if center.cmc_child_ids:
+            if center._cmc_is_summary_only():
                 raise ValidationError(self.env._(
                     "Center %(center)s only sums its children and receives no cost: choose a child center.",
                     center=center.display_name,

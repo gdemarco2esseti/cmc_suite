@@ -25,5 +25,6 @@ from . import cmc_rate_holder_mixin
 from . import cmc_rate
 from . import cmc_cost_function
 from . import cmc_responsibility
+from . import cmc_cost_object_type
 from . import cmc_data_check
 from . import cmc_center_cost_report

@@ -8,13 +8,25 @@
             <xpath expr="//group[@name='main']" position="after">
                 <group name="cmc_center" string="Cost Center">
                     <group>
-                        <field name="cmc_center_type"/>
+                        <field name="cmc_center_typology"/>
+                        <field name="cmc_center_level" required="cmc_center_typology"/>
+                        <field name="cmc_cost_destination"
+                               invisible="cmc_center_level != 'final'"
+                               required="cmc_center_level == 'final'"/>
+                        <field name="cmc_output_driver_id"
+                               invisible="cmc_center_typology not in ('productive', 'auxiliary')"
+                               required="cmc_center_typology in ('productive', 'auxiliary')"
+                               options="{'no_quick_create': True}"/>
+                        <field name="cmc_center_type" readonly="cmc_center_typology"/>
                     </group>
                     <group>
                         <field name="cmc_parent_id"
                                domain="[('id', '!=', id)]"
                                options="{'no_quick_create': True}"/>
-                        <field name="cmc_is_period"/>
+                        <field name="cmc_is_grouping"/>
+                        <field name="cmc_date_from"/>
+                        <field name="cmc_date_to"/>
+                        <field name="cmc_is_period" readonly="cmc_center_typology"/>
                     </group>
                     <field name="cmc_attribute_value_ids" widget="many2many_tags" colspan="2"
                            options="{'no_create': True}"/>
@@ -31,8 +43,34 @@
         <field name="inherit_id" ref="analytic.view_account_analytic_account_list"/>
         <field name="arch" type="xml">
             <field name="plan_id" position="after">
-                <field name="cmc_center_type" optional="show"/>
+                <field name="cmc_center_typology" optional="show"/>
+                <field name="cmc_center_level" optional="show"/>
+                <field name="cmc_center_type" optional="hide"/>
+                <field name="cmc_date_to" optional="hide"/>
             </field>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_account_search_cmc" model="ir.ui.view">
+        <field name="name">account.analytic.account.search.cmc</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="after">
+                <separator/>
+                <filter name="cmc_closed" string="Closed"
+                        domain="[('cmc_date_to', '!=', False), ('cmc_date_to', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="cmc_productive" string="Productive" domain="[('cmc_center_typology', '=', 'productive')]"/>
+                <filter name="cmc_auxiliary" string="Auxiliary" domain="[('cmc_center_typology', '=', 'auxiliary')]"/>
+                <filter name="cmc_common" string="Common" domain="[('cmc_center_typology', '=', 'common')]"/>
+                <filter name="cmc_functional" string="Functional" domain="[('cmc_center_typology', '=', 'functional')]"/>
+                <filter name="cmc_mixed" string="Mixed" domain="[('cmc_center_typology', '=', 'mixed')]"/>
+                <filter name="cmc_virtual" string="Virtual" domain="[('cmc_center_typology', '=', 'virtual')]"/>
+            </filter>
+            <filter name="associatedpartner" position="before">
+                <filter name="cmc_group_typology" string="Typology" context="{'group_by': 'cmc_center_typology'}"/>
+            </filter>
         </field>
     </record>
 

@@ -161,8 +161,19 @@ class CmcQualityCheck(models.Model):
     @api.model
     def _cmc_qc_13(self, period):
         Line = self.env["account.analytic.line"].with_context(active_test=False)
+        fnames = Line._get_plan_fnames()
         grouping = Domain.OR(
-            Domain(f"{fname}.active", "=", False) | Domain(f"{fname}.cmc_child_ids", "!=", False) for fname in Line._get_plan_fnames()
+            Domain(f"{fname}.active", "=", False) | Domain(f"{fname}.cmc_child_ids", "!=", False) | Domain(f"{fname}.cmc_is_grouping", "=", True)
+            for fname in fnames
+        )
+        # a line dated after the end date of its center: the centers that end up to this month, grouped by end date (one read)
+        ended = self.env["account.analytic.account"].with_context(active_test=False)._read_group(
+            Domain("company_id", "in", [False, period.company_id.id]) & Domain("cmc_date_to", "!=", False)
+            & Domain("cmc_date_to", "<", month_end(period.date)),
+            ["cmc_date_to:day"], ["id:array_agg"],
+        )
+        grouping |= Domain.OR(
+            Domain(fname, "in", ids) & Domain("date", ">", day) for day, ids in ended for fname in fnames
         )
         domain = (
             Domain("company_id", "=", period.company_id.id) & Domain("date", ">=", period.date)

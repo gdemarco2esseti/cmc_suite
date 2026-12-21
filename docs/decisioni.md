@@ -1253,3 +1253,93 @@ classificati sia tra gli esclusi. C1 lo copre con un test; se il test è rosso, 
   sapere perché non si spengono.
 · Perché: la garanzia di RN-033 (nessuna differenza AC-15 diventa storia senza che qualcuno la veda) non può dipendere da
   una configurazione.
+
+## Lotto E — FS-0102/0103/0104/0107/0108/0109 e i rinvii di C1 (21/12)
+
+Base: passaggio del software-architect (AD-200…AD-210, `docs/adr/2026-12-fase2-01-lotto-E-AD-200-210.md`), letto dal
+codice a 8693be6. Le copie locali non hanno righe di lavorazione, figurativi, funzioni di costo né periodi chiusi: i
+rischi di migrazione sono «popolazione non misurata».
+
+**DL-200 — Il lotto E si divide in otto sotto-lotti, uno per commit.**
+- E1 anagrafica dei centri e responsabilità (FS-0103) · E2 driver, misure, capacità e QC-08 (FS-0104) · E3
+  comportamento e funzione di costo (FS-0102) · E4 consumi di magazzino, riga H completa, QC-04, QC-10 (FS-0108,
+  nuovo modulo `cmc_stock`) · E5 lavorazioni come giroconti a somma zero, L e QC-05 generici (FS-0108) · E6 ore,
+  completamento e resto di QC-09 (FS-0107) · E7 instradamento dei ricavi e QC-06 (FS-0108/0103) · E8 generatore dei
+  figurativi, J e QC-14 (FS-0109).
+- Ordine: E1 → E2 → E3 → E4 → E5 → E6 → E7 → E8.
+· Scartata: un solo commit per il lotto. Sei specifiche e tre moduli ponte in un diff non si rivedono.
+· Perché: ogni sotto-lotto chiude criteri suoi e si prova da solo.
+
+**DL-201 — Il responsabile del centro è il campo del Lotto D.**
+- FS-0103 chiede un responsabile obbligatorio sul centro. Il campo è `account.analytic.account.cmc_manager_id` del
+  Lotto D (AD-157), che alimenta il perimetro. Il Lotto E non lo definisce e non lo rende obbligatorio: lo farà il
+  Lotto D, o il merge.
+- Riservati al Lotto D anche i gruppi `group_cmc_direction`, `group_cmc_accountant`, `group_cmc_project_manager` e i
+  campi di perimetro. La «misura richiesta al responsabile» di FS-0104 resta al Lotto E.
+· Scartata: un campo responsabile del Lotto E. Due campi per la stessa persona divergono.
+· Perché: nota di coordinamento della sessione del Lotto D, 21/12.
+
+**DL-202 — E1: scelte del contratto (test-writer, 21/12).** Contratto in `docs/plans/2026-12-21-lotto-E1-contract.md`.
+- **Tipologia e livello.** Sul centro `cmc_center_typology` (produttivo, ausiliario, comune, funzionale, misto,
+  virtuale), `cmc_center_level` (intermedio, finale), `cmc_cost_destination` (prodotto, periodo),
+  `cmc_output_driver_id`, `cmc_date_from` / `cmc_date_to`, `cmc_is_grouping`. `cmc_center_type` e `cmc_is_period`
+  restano campi calcolati e memorizzati, scrivibili dai nuovi: i circa 38 file che li leggono non cambiano.
+  Corrispondenza: ausiliario → ausiliario/intermedio; intermedio → produttivo/intermedio; finale →
+  produttivo/finale/prodotto; `cmc_is_period` → funzionale/finale/periodo.
+- **La migrazione non scrive driver e non rilancia i vincoli sui centri vecchi.** Un centro migrato resta senza unità
+  di output finché qualcuno non lo modifica.
+- **Il codice è unico solo fra i centri con tipologia**: centri vecchi e commesse ne restano fuori.
+- **Legami senza data → assegnazione dal 01/01/1900, aperta.** Se la migrazione trova un centro legato a due centri
+  di responsabilità, tiene i due legami e scrive un avviso nel log: non sceglie.
+- **Il report di responsabilità legge le assegnazioni datate**: un centro conta solo per le righe dentro
+  l'assegnazione e il periodo.
+- **`cmc_date_from` non è obbligatoria** (le commesse stanno nello stesso modello). Solo `cmc_date_to` muove la coda
+  (`closed_center`, solo nei mesi aperti) e QC-13.
+- **ACL dei due modelli di configurazione nuovi**: utente in sola lettura (1,0,0,0), responsabile completo, come le
+  altre configurazioni di `cmc_base`. Il Lotto D le rimappa al merge.
+- **Fuori da E1**: l'analisi per cliente senza conto analitico per cliente (E7); l'avviso alla chiusura di un centro
+  ancora puntato da regole; il responsabile del centro (DL-201); l'obbligo del centro di responsabilità sul centro;
+  l'allineamento dei nomi fra centro e conto analitico; il rifiuto di una forzatura verso un centro chiuso.
+· Scartata: ACL utente 1,1,0,0 sulle configurazioni. Diverge da tutte le altre configurazioni del modulo.
+· Perché: sono le scelte che i 70 test rossi fissano.
+
+**DL-203 — E1: scostamenti dello sviluppo dal contratto (21/12).**
+- **Nessun savepoint nei `create` dei modelli.** Lo sviluppo ne aveva messo uno nei `create` del centro,
+  dell'assegnazione e del tipo di oggetto di costo, perché `assertRaisesRegex` (a differenza di `assertRaises` di Odoo)
+  non apre un savepoint e i test rileggevano il record rifiutato. Il savepoint passa nei test
+  (`with self.assertRaisesRegex(...), self.env.cr.savepoint():`).
+- **Due regole di record in più sull'assegnazione**: il responsabile legge le sue, l'utente tutte, come le eccezioni di
+  controllabilità. Al merge col Lotto D si possono togliere senza toccare altro.
+- **Messaggio di sovrapposizione**: nomina il centro di responsabilità dell'assegnazione più vecchia.
+- **`cmc_account` resta a 19.0.1.12.0**: il cambiamento è solo codice Python, senza migrazione; il test di DL-093 fissa
+  quella versione.
+- **`closed_center` senza ramo per i mesi chiusi**: i mesi chiusi non si riclassificano (`_cmc_open_lines`) e una riga
+  tardiva prende la data del primo mese aperto; il test di I1 lo conferma.
+· Scartata: savepoint nel codice di produzione per far passare i test. Costa un savepoint a ogni creazione di un conto
+  analitico e cambia il comportamento di chi chiama.
+· Perché: il comportamento voluto è quello di `assertRaises`; il test deve proteggersi da sé.
+
+**DL-204 — Ronin su E1 (OBIEZIONE): RN-100 e RN-101 accolte dentro la consegna (21/12).**
+- **RN-100.** Un centro con tipologia e senza livello non aveva ruolo (`cmc_center_type` vuoto) e usciva in silenzio
+  dalla chiusura, dal mixin delle elaborazioni e dai controlli dei dati. Ora con la tipologia il livello è obbligatorio
+  («Indicate whether the center is intermediate or final.»), anche in vista. I centri migrati hanno sempre un livello.
+- **RN-101.** Il cron dell'insieme corrente girava all'ora dell'installazione: per quasi tutta la giornata le regole di
+  record leggevano le assegnazioni del giorno prima. Ora parte alle 23:05 UTC (00:05 in inverno, 01:05 in estate in
+  Italia). Il rimedio robusto, regole costruite sulle assegnazioni datate, va al merge col Lotto D, che possiede le regole.
+- Scartate da ronin stesso, dopo verifica: andata e ritorno della migrazione, scrittori vecchi sovrascritti dal compute,
+  sovrapposizione dell'assegnazione dal 1900, I1 sui mesi chiusi, `sudo` della guardia di cancellazione.
+· Scartata per RN-101: lasciare l'ora del cron al caso e documentarla. Le regole e il report direbbero cose diverse.
+· Perché: i due difetti si correggono in poche righe e toccano chiusura e accessi.
+
+**DL-205 — E1: esito della prova a schermo (odoo-ux-tester, 21/12).**
+- Prova con un Controller non sviluppatore in italiano: campi del centro, filtri, assegnazioni con sovrapposizione
+  rifiutata, tipi di oggetto di costo, passata ostile (doppio salvataggio, ricarica, utente senza gruppi CdG): i flussi
+  di E1 funzionano.
+- Corretti dentro E1: le voci di `it.po` già tradotte non avevano i riferimenti dei campi nuovi (etichette e valori in
+  inglese a schermo); il tipo di oggetto di costo non aveva un nome a schermo (`display_name` dal tipo); l'etichetta
+  «Centro di responsabilità superiore».
+- **Fuori da E1, al Lotto D** (gruppi): il Controller con il solo gruppo CdG non apre la scheda di nessun centro (errore di
+  accesso sui movimenti contabili, dai contatori fatture del core); un utente con il solo gruppo interno legge la lista
+  dei centri da URL. Preesistenti. Segnalati alla sessione del Lotto D.
+· Scartata: dare a `group_cmc_manager` il gruppo contabile in sola lettura dentro E1. È disegno dei profili, del Lotto D.
+· Perché: un gruppo si cambia in un posto solo.

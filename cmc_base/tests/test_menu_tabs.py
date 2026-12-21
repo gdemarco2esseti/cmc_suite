@@ -241,6 +241,9 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_base.action_cmc_setup_guide",
     "cmc_base.action_cmc_quality_check",  # FS-0110 DL-103: the check catalog sits under Configuration
+    # FS-0103 (lotto E1, DL-202): dated centre assignments and cost object types, manager-only configuration
+    "cmc_base.action_cmc_responsibility_assignment",
+    "cmc_base.action_cmc_cost_object_type",
     "cmc_abc.action_cmc_abc_activity",
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",

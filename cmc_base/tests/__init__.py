@@ -61,3 +61,7 @@ from . import test_f2_01_multicompany
 from . import test_f2_01b_natures
 from . import test_f2_01b_controllability
 from . import test_f2_01i_quality_engine
+from . import test_e1_centers
+from . import test_e1_responsibility
+from . import test_e1_cost_object_type
+from . import test_e1_migration

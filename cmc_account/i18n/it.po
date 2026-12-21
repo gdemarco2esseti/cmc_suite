@@ -155,6 +155,7 @@ msgstr "Direttezza"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__company_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -169,6 +170,7 @@ msgstr ""
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_reconciliation_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
 msgid "Compute"
 msgstr "Calcola"
 
@@ -235,6 +237,9 @@ msgstr "Crea un'elaborazione di riconciliazione"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -250,6 +255,9 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -271,11 +279,13 @@ msgstr "Righe fattura cliente"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__date_from
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__date_from
 msgid "Date From"
 msgstr "Data da"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__date_to
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__date_to
 msgid "Date To"
 msgstr "Data a"
 
@@ -307,6 +317,10 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_res_company__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -426,6 +440,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__id
 #: model:ir.model.fields,field_description:cmc_account.field_res_company__id
 #: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__id
 msgid "ID"
 msgstr "ID"
 
@@ -459,6 +477,9 @@ msgstr "Movimento contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -474,6 +495,9 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -542,6 +566,8 @@ msgstr "Riga contabile"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__name
 msgid "Name"
 msgstr "Nome"
 
@@ -622,6 +648,7 @@ msgstr "Semi-variabile"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__sequence
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__sequence
 msgid "Sequence"
 msgstr "Sequenza"
 
@@ -662,6 +689,7 @@ msgstr ""
 #. module: cmc_account
 #. odoo-python
 #: code:addons/cmc_account/models/cmc_coge_reconciliation.py:0
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
 
@@ -849,6 +877,7 @@ msgstr "Mappatura dei conti"
 #. module: cmc_account
 #. odoo-python
 #: code:addons/cmc_account/wizard/cmc_mapping_completeness_wizard.py:0
+#: code:addons/cmc_account/models/cmc_account_mapping.py:0
 msgid "Account mapping"
 msgstr "Mappatura dei conti"
 
@@ -884,6 +913,8 @@ msgstr "Anzianità"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_mapping_completeness_line__amount
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__amount
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__amount
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__amount
 msgid "Amount"
 msgstr "Importo"
 
@@ -977,6 +1008,7 @@ msgstr "Annullata il"
 #. module: cmc_account
 #. odoo-python
 #: code:addons/cmc_account/models/cmc_classification_rule.py:0
+#: code:addons/cmc_account/models/cmc_manual_classification.py:0
 msgid ""
 "Center %(center)s only sums its children and receives no cost: choose a "
 "child center."
@@ -1067,6 +1099,8 @@ msgstr "Numero di mappature"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__code
+#: code:addons/cmc_account/models/cmc_coge_statement.py:0
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__code
 msgid "Code"
 msgstr "Codice"
 
@@ -1172,12 +1206,14 @@ msgstr "Esclusione da approvare"
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__account_analytic_line__cmc_exclusion_reason__extraordinary
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_account_mapping__exclusion_reason__extraordinary
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__reason__extraordinary
 msgid "Extraordinary / neutral"
 msgstr "Straordinario / neutro"
 
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__account_analytic_line__cmc_exclusion_reason__financial
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_account_mapping__exclusion_reason__financial
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__reason__financial
 msgid "Financial management"
 msgstr "Gestione finanziaria"
 
@@ -1225,6 +1261,7 @@ msgstr "Indica il motivo della forzatura."
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__account_analytic_line__cmc_exclusion_reason__tax
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_account_mapping__exclusion_reason__tax
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__reason__tax
 msgid "Income taxes"
 msgstr "Imposte sul reddito"
 
@@ -1508,6 +1545,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__reason
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__reason
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__reason
 msgid "Reason"
 msgstr "Motivo"
 
@@ -2288,3 +2326,18 @@ msgstr ""
 #: code:addons/cmc_account/models/cmc_quality_check.py:0
 msgid "Unclassified queue within the threshold"
 msgstr "Coda dei non classificati entro la soglia"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_move_line.py:0
+msgid "Center %(code)s closed since %(date)s"
+msgstr "Centro %(code)s chiuso dal %(date)s"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__day
+msgid ""
+"Reference date: the key `_cmc_window_balances` returns; a carried difference"
+" keeps the day of its closed month (DL-079)."
+msgstr ""
+"Data di riferimento: la chiave che restituisce `_cmc_window_balances`; una "
+"differenza riportata conserva il giorno del suo mese chiuso (DL-079)."

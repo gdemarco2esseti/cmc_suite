@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
 
@@ -13,6 +13,32 @@ class AccountAnalyticAccount(models.Model):
     # (no _parent_store, and the suite never queries the CMC hierarchy);
     # _check_cmc_center_cycle below guards the recursion explicitly.
 
+    cmc_center_typology = fields.Selection(
+        selection=[
+            ("productive", "Productive"),
+            ("auxiliary", "Auxiliary"),
+            ("common", "Common"),
+            ("functional", "Functional"),
+            ("mixed", "Mixed"),
+            ("virtual", "Virtual"),
+        ],
+        string="Center Typology",
+        index="btree_not_null",
+    )
+    cmc_center_level = fields.Selection(
+        selection=[("intermediate", "Intermediate"), ("final", "Final")], string="Center Level"
+    )
+    cmc_cost_destination = fields.Selection(
+        selection=[("product", "Product cost"), ("period", "Period cost")], string="Cost Destination"
+    )
+    cmc_output_driver_id = fields.Many2one(
+        "cmc.cost.driver", string="Output Unit", check_company=True, index="btree_not_null"
+    )
+    cmc_date_from = fields.Date(string="Valid From")
+    cmc_date_to = fields.Date(string="Valid To")
+    cmc_is_grouping = fields.Boolean(
+        string="Grouping Center", help="Summary only: the center receives no cost and sums its children."
+    )
     cmc_center_type = fields.Selection(
         selection=[
             ("auxiliary", "Auxiliary"),
@@ -20,6 +46,9 @@ class AccountAnalyticAccount(models.Model):
             ("final", "Final / Common"),
         ],
         string="Cost Center Type",
+        compute="_compute_cmc_center_roles",
+        store=True,
+        readonly=False,
         index=True,
         help="Role of the cost center in the allocation flow: auxiliary and "
         "intermediate centers are closed onto final centers.",
@@ -44,10 +73,87 @@ class AccountAnalyticAccount(models.Model):
     )
     cmc_is_period = fields.Boolean(
         string="Period Cost Center",
+        compute="_compute_cmc_center_roles",
+        store=True,
+        readonly=False,
         help="Commercial/administrative period costs. Excluded from the closing "
         "(ribaltamento) pool; consumed only at the 'complessivo' cost level. "
         "A period center should NOT have a cost center type.",
     )
+
+    @api.depends("cmc_center_typology", "cmc_center_level", "cmc_cost_destination")
+    def _compute_cmc_center_roles(self):
+        for center in self:
+            typology, level, destination = center.cmc_center_typology, center.cmc_center_level, center.cmc_cost_destination
+            # why: old writers set cmc_center_type / cmc_is_period alone, they stay as they are
+            if typology == "auxiliary":
+                center.cmc_center_type, center.cmc_is_period = "auxiliary", False
+            elif level == "intermediate":
+                center.cmc_center_type, center.cmc_is_period = "intermediate", False
+            elif level == "final":
+                is_period = destination == "period"
+                center.cmc_center_type, center.cmc_is_period = (False if is_period else "final"), is_period
+            else:
+                center.cmc_center_type, center.cmc_is_period = center.cmc_center_type, center.cmc_is_period
+
+    @api.constrains("cmc_center_typology", "cmc_center_level", "cmc_cost_destination", "cmc_output_driver_id")
+    def _check_cmc_center_profile(self):
+        for center in self:
+            # why (RN-100): a typed centre without level gets no role and silently drops out of the closing
+            if center.cmc_center_typology and not center.cmc_center_level:
+                raise ValidationError(self.env._("Indicate whether the center is intermediate or final."))
+            if center.cmc_center_level == "final" and not center.cmc_cost_destination:
+                raise ValidationError(
+                    self.env._("Indicate whether the costs of the final center are product costs or period costs.")
+                )
+            if center.cmc_center_typology in ("productive", "auxiliary") and not center.cmc_output_driver_id:
+                raise ValidationError(
+                    self.env._("Indicate the output unit of the center (e.g. direct labour hours, machine hours).")
+                )
+
+    @api.constrains("cmc_date_from", "cmc_date_to")
+    def _check_cmc_center_dates(self):
+        for center in self:
+            if center.cmc_date_from and center.cmc_date_to and center.cmc_date_to < center.cmc_date_from:
+                raise ValidationError(self.env._("The end date of the center cannot be before its start date."))
+
+    @api.constrains("code", "cmc_center_typology", "company_id")
+    def _check_cmc_center_code(self):
+        typed = self.filtered(lambda c: c.code and c.cmc_center_typology)
+        if not typed:
+            return
+        seen = {}
+        for center in typed:
+            key = (center.company_id.id, center.code)
+            if seen.setdefault(key, center) is not center:
+                raise ValidationError(self.env._("The code %(code)s is already used by another center.", code=center.code))
+        others = self.with_context(active_test=False).search_fetch(
+            Domain("code", "in", typed.mapped("code")) & Domain("cmc_center_typology", "!=", False) & Domain("id", "not in", typed.ids),
+            ["code", "company_id"],
+        )
+        taken = {(other.company_id.id, other.code) for other in others}
+        for key, center in seen.items():
+            if key in taken:
+                raise ValidationError(self.env._("The code %(code)s is already used by another center.", code=center.code))
+
+    def _cmc_is_summary_only(self):
+        """A grouping center, flagged or with sub-centers, receives no cost."""
+        self.ensure_one()
+        return self.cmc_is_grouping or bool(self.cmc_child_ids)
+
+    def unlink(self):
+        Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)  # why sudo: the guard sees every user's lines
+        used = set()
+        for fname in Line._get_plan_fnames():
+            used.update(account.id for (account,) in Line._read_group(Domain(fname, "in", self.ids), [fname]))
+        for center in self.filtered(lambda c: c.id in used):
+            raise UserError(
+                self.env._(
+                    "The center %(code)s has movements: set an end date instead of deleting it.",
+                    code=center.code or center.name,
+                )
+            )
+        return super().unlink()
 
     @api.constrains("cmc_is_period", "cmc_center_type")
     def _check_period_no_type(self):

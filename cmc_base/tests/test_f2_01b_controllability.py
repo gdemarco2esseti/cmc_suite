@@ -63,11 +63,17 @@ class TestF201bControllability(F201Mixin, TransactionCase):
             "name": "Produzione", "company_id": cls.company.id, "owner_id": cls.prod_owner.id,
             "center_ids": [(6, 0, cls.mon.ids)],
         })
-        # MON also serves a second responsibility center: an exception of «Produzione» must not leak there (DL-045)
+        # a second responsibility center of the same owner: an exception of «Produzione» must not leak there (DL-045).
+        # FS-0103 AC-08 (lot E1): a cost center belongs to one responsibility center at a date, so «Stabilimento» no
+        # longer shares MON: it gets its own center VER with the same 1,000.00 of consumables
+        cls.ver = Center.create(
+            {"name": "F201 CTL VER", "plan_id": cls.plan.id, "company_id": cls.company.id, "cmc_center_type": "final"}
+        )
         cls.resp_plant = Resp.create({
             "name": "Stabilimento", "company_id": cls.company.id, "owner_id": cls.prod_owner.id,
-            "center_ids": [(6, 0, cls.mon.ids)],
+            "center_ids": [(6, 0, cls.ver.ids)],
         })
+        cls._f201_cost(1000.00, OCT_DAY, center=cls.ver, cmc_cost_element_id=cls.consumables.id)
         cls._f201_cost(10000.00, OCT_DAY, center=cls.sg, cmc_cost_element_id=cls.rent.id)
         cls._f201_cost(1000.00, OCT_DAY, center=cls.mon, cmc_cost_element_id=cls.consumables.id)
         cls._f201_cost(1000.00, OCT_DAY, center=cls.sg, cmc_cost_element_id=cls.consumables.id)
@@ -100,7 +106,7 @@ class TestF201bControllability(F201Mixin, TransactionCase):
         self.assertAlmostEqual(summary["non_controllable_cost"], 0.0, places=2)
 
     def test_ac08_exception_does_not_reach_other_responsibility_centers(self):
-        # FS-0101 AC-08: «per tutti gli altri centri restano non controllabili», even another one on the same MON
+        # FS-0101 AC-08: «per tutti gli altri centri restano non controllabili», even for the same owner
         self._exception(self.resp_prod, self.consumables, controllable=True)
         amm = self._summary(self.resp_amm, self.amm_owner)
         self.assertAlmostEqual(amm["controllable_cost"], 0.0, places=2)

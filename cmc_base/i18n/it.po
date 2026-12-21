@@ -322,6 +322,8 @@ msgstr "Capacità di sopportazione"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__active
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__active
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__active
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__active
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__active
 msgid "Active"
 msgstr "Attivo"
 
@@ -445,6 +447,8 @@ msgstr "Già sostenuto: irrilevante per le decisioni."
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__amount
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__amount
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check__tolerance_type__amount
 msgid "Amount"
 msgstr "Importo"
 
@@ -527,6 +531,8 @@ msgstr "Approvato"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_attribute_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_type_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
 msgid "Archived"
 msgstr "Archiviato"
 
@@ -616,6 +622,8 @@ msgstr "Automatico"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_type__auxiliary
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__auxiliary
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
 msgid "Auxiliary"
 msgstr "Ausiliario"
 
@@ -937,6 +945,8 @@ msgstr "Cruscotto"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute_value__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__code
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__code
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__code
 msgid "Code"
 msgstr "Codice"
 
@@ -989,6 +999,8 @@ msgstr "Impegnato"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_cost_traceability__common
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_traceability__common
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__common
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
 msgid "Common"
 msgstr "Comune"
 
@@ -1027,6 +1039,11 @@ msgstr "Centro di costo comune"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__company_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
 msgid "Company"
 msgstr "Azienda"
 
@@ -1250,6 +1267,8 @@ msgstr "Comportamento del costo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_cmc_consuntivo
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_form_cmc
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__center_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -1674,6 +1693,10 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -1712,6 +1735,10 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -1756,6 +1783,7 @@ msgstr "Tasso di cambio"
 #. odoo-python
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__customer
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__customer
 msgid "Customer"
 msgstr "Cliente"
 
@@ -1932,6 +1960,10 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_product_template__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_company__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_partner__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2365,6 +2397,10 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_product_template__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_company__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_partner__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__id
 msgid "ID"
 msgstr "ID"
 
@@ -2550,6 +2586,10 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -2588,6 +2628,10 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -2665,6 +2709,7 @@ msgstr "Tipo di misura"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__message
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__message
 msgid "Message"
 msgstr "Messaggio"
 
@@ -2706,6 +2751,7 @@ msgstr "Mese"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__name
 msgid "Name"
 msgstr "Nome"
 
@@ -2848,6 +2894,7 @@ msgstr "Note..."
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__object_type
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__object_type
 msgid "Object Type"
 msgstr "Tipo di oggetto"
 
@@ -2950,6 +2997,7 @@ msgstr "Performance"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__period_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_list
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__period_id
 msgid "Period"
 msgstr "Periodo"
 
@@ -3035,6 +3083,7 @@ msgstr "Periodo precedente"
 #: code:addons/cmc_base/models/account_analytic_line.py:0
 #: model:ir.model,name:cmc_base.model_product_template
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__product
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__product
 msgid "Product"
 msgstr "Prodotto"
 
@@ -3073,6 +3122,7 @@ msgstr "Utile"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__project
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__project
 msgid "Project"
 msgstr "Progetto"
 
@@ -3309,6 +3359,7 @@ msgstr "Risorsa"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__res_model
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__res_model
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__res_model
 msgid "Res Model"
 msgstr "Modello della risorsa"
 
@@ -3372,6 +3423,8 @@ msgstr "Contabilità per responsabilità"
 #: model:ir.model,name:cmc_base.model_cmc_responsibility_center
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__responsibility_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__responsibility_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
 msgid "Responsibility Center"
 msgstr "Centro di responsabilità"
 
@@ -3513,6 +3566,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute_value__sequence
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__sequence
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__sequence
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__sequence
 msgid "Sequence"
 msgstr "Sequenza"
 
@@ -3604,6 +3658,7 @@ msgstr "Simulazione"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__source
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__source
 msgid "Source"
 msgstr "Sorgente"
 
@@ -3653,6 +3708,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__state
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__state
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__state
 msgid "State"
 msgstr "Stato"
 
@@ -3955,6 +4011,7 @@ msgstr "Da classificare"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__tolerance
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__tolerance
 msgid "Tolerance"
 msgstr "Tolleranza"
 
@@ -4136,11 +4193,13 @@ msgstr "Utilizzo %"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_from
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_from
 msgid "Valid From"
 msgstr "Valido dal"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_to
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_to
 msgid "Valid To"
 msgstr "Valido al"
 
@@ -4202,6 +4261,10 @@ msgstr "Tipo di versione"
 #. odoo-javascript
 #: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__warning
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check__severity__warning
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__severity__warning
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__state__warning
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
 msgid "Warning"
 msgstr "Avviso"
 
@@ -4542,6 +4605,7 @@ msgstr "Chiudi il periodo"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_control_period_log__action__close
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
 msgid "Closed"
 msgstr "Chiuso"
 
@@ -5151,6 +5215,7 @@ msgstr "Eccezioni di controllabilità"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__core_revenue
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
 msgid "Core revenue"
 msgstr "Ricavi caratteristici"
 
@@ -5290,6 +5355,7 @@ msgstr "Costo di periodo nel costo industriale confermato"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_cost_timing__period
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_cost_destination__period
 msgid "Period cost"
 msgstr "Costo di periodo"
 
@@ -5305,6 +5371,7 @@ msgstr "Costo primo"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_cost_timing__product
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_cost_destination__product
 msgid "Product cost"
 msgstr "Costo di prodotto"
 
@@ -5719,3 +5786,507 @@ msgstr "Tipo di tolleranza"
 #: code:addons/cmc_base/models/cmc_control_period.py:0
 msgid "You are not allowed to run the quality checks of this company."
 msgstr "Non puoi eseguire i controlli di qualità di questa azienda."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__agent
+msgid "Agent"
+msgstr "Agente"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__plan_id
+msgid "Analytic Plan"
+msgstr "Piano analitico"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__source__plan
+msgid "Analytic plan"
+msgstr "Piano analitico"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__area
+msgid "Area"
+msgstr "Zona"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__partner_area
+msgid "Area of the partner"
+msgstr "Zona del partner"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_responsibility_assignment
+msgid "Assign a cost center to a responsibility center"
+msgstr "Assegna un centro di costo a un centro di responsabilità"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
+msgid "Assignments"
+msgstr "Assegnazioni"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__source__attribute
+msgid "Attribute of the line"
+msgstr "Attributo della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__business_line
+msgid "Business line"
+msgstr "Linea di business"
+
+#. module: cmc_base
+#: model:ir.actions.server,name:cmc_base.ir_cron_cmc_responsibility_current_centers_ir_actions_server
+msgid "CMC: refresh current cost centers of the responsibility centers"
+msgstr "CdG: aggiorna i centri di costo correnti dei centri di responsabilità"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_form
+msgid "Center Assignment"
+msgstr "Assegnazione del centro"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_responsibility_assignment
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_responsibility_assignment
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_list
+msgid "Center Assignments"
+msgstr "Assegnazioni dei centri"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_center_level
+msgid "Center Level"
+msgstr "Livello del centro"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_center_typology
+msgid "Center Typology"
+msgstr "Tipologia del centro"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__channel
+msgid "Channel"
+msgstr "Canale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__assignment_ids
+msgid "Cost Center Assignments"
+msgstr "Assegnazioni dei centri di costo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_cost_destination
+msgid "Cost Destination"
+msgstr "Destinazione del costo"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_cost_object_type
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_type_form
+msgid "Cost Object Type"
+msgstr "Tipo di oggetto di costo"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_object_type
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_object_type
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_type_list
+msgid "Cost Object Types"
+msgstr "Tipi di oggetto di costo"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
+msgid "Current"
+msgstr "Correnti"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
+msgid "Current centers"
+msgstr "Centri correnti"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__discretionary
+msgid "Discretionary expense"
+msgstr "Spesa discrezionale"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_responsibility_assignment
+msgid ""
+"Each assignment is valid for a period; a center belongs to one "
+"responsibility center at a time."
+msgstr ""
+"Ogni assegnazione vale per un periodo; un centro appartiene a un solo centro"
+" di responsabilità alla volta."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_level__final
+msgid "Final"
+msgstr "Finale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__date_from
+msgid "From"
+msgstr "Dal"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__functional
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+msgid "Functional"
+msgstr "Funzionale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_is_grouping
+msgid "Grouping Center"
+msgstr "Centro di raggruppamento"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_object_type.py:0
+msgid "Indicate the analytic plan of the cost object type."
+msgstr "Indica il piano analitico del tipo di oggetto di costo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid ""
+"Indicate the output unit of the center (e.g. direct labour hours, machine "
+"hours)."
+msgstr ""
+"Indica l'unità di output del centro (per esempio ore di manodopera diretta, "
+"ore macchina)."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_object_type.py:0
+msgid "Indicate the read rule of the cost object type."
+msgstr "Indica la regola di lettura del tipo di oggetto di costo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid ""
+"Indicate whether the costs of the final center are product costs or period "
+"costs."
+msgstr ""
+"Indica se i costi del centro finale sono costi di prodotto o costi di "
+"periodo."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_level__intermediate
+msgid "Intermediate"
+msgstr "Intermedio"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__job
+msgid "Job"
+msgstr "Commessa"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__mixed
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+msgid "Mixed"
+msgstr "Misto"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.AMM.01"
+msgstr "N.AMM.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.AMM.02"
+msgstr "N.AMM.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.FIG.01"
+msgstr "N.FIG.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.FIG.02"
+msgstr "N.FIG.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.GOD.01"
+msgstr "N.GOD.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.GOD.02"
+msgstr "N.GOD.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.MAT.02"
+msgstr "N.MAT.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.MAT.03"
+msgstr "N.MAT.03"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.MAT.04"
+msgstr "N.MAT.04"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.ONE.01"
+msgstr "N.ONE.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.ONE.02"
+msgstr "N.ONE.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.ONE.03"
+msgstr "N.ONE.03"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.PER.01"
+msgstr "N.PER.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.PER.02"
+msgstr "N.PER.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.PER.03"
+msgstr "N.PER.03"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.RIC.01"
+msgstr "N.RIC.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.RIC.02"
+msgstr "N.RIC.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.RIC.03"
+msgstr "N.RIC.03"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.01"
+msgstr "N.SER.01"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.02"
+msgstr "N.SER.02"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.03"
+msgstr "N.SER.03"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.04"
+msgstr "N.SER.04"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.05"
+msgstr "N.SER.05"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.SER.06"
+msgstr "N.SER.06"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_output_driver_id
+msgid "Output Unit"
+msgstr "Unità di output"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__parent_id
+msgid "Parent"
+msgstr "Superiore"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__partner
+msgid "Partner of the line"
+msgstr "Partner della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__product_category
+msgid "Product category of the line"
+msgstr "Categoria prodotto della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__product_family
+msgid "Product family"
+msgstr "Famiglia di prodotto"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__product
+msgid "Product of the line"
+msgstr "Prodotto della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__production_document
+msgid "Production document of the line"
+msgstr "Documento di produzione della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__production_order
+msgid "Production order"
+msgstr "Ordine di produzione"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__productive
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+msgid "Productive"
+msgstr "Produttivo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__read_rule
+msgid "Read Rule"
+msgstr "Regola di lettura"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_responsibility_assignment
+msgid "Responsibility Center Assignment"
+msgstr "Assegnazione al centro di responsabilità"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__sales_team
+msgid "Sales team of the line"
+msgstr "Team di vendita della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__read_rule__salesperson
+msgid "Salesperson of the line"
+msgstr "Venditore della riga"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__service
+msgid "Service"
+msgstr "Servizio"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__child_ids
+msgid "Sub Responsibility Centers"
+msgstr "Centri di responsabilità subordinati"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_account__cmc_is_grouping
+msgid "Summary only: the center receives no cost and sums its children."
+msgstr "Solo riepilogo: il centro non riceve costi e somma i suoi figli."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_responsibility.py:0
+msgid ""
+"The center %(center)s already belongs to %(responsibility)s in this period."
+msgstr ""
+"Il centro %(center)s appartiene già a %(responsibility)s in questo periodo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid ""
+"The center %(code)s has movements: set an end date instead of deleting it."
+msgstr ""
+"Il centro %(code)s ha movimenti: imposta una data di chiusura invece di "
+"cancellarlo."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_control_period__check_summary
+msgid "The checks not passed as they stood when the period was closed."
+msgstr "I controlli non superati com'erano alla chiusura del periodo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid "The code %(code)s is already used by another center."
+msgstr "Il codice %(code)s è già usato da un altro centro."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_responsibility_center__center_ids
+msgid ""
+"The cost centers assigned today; the dated history is in the assignments."
+msgstr ""
+"I centri di costo assegnati oggi; lo storico per date è nelle assegnazioni."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_cost_object_type_object_type_company_uniq
+msgid "The cost object type is already configured for this company."
+msgstr "Il tipo di oggetto di costo è già configurato per questa azienda."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_responsibility.py:0
+msgid "The end date of the assignment cannot be before its start date."
+msgstr ""
+"La data di fine dell'assegnazione non può precedere la data di inizio."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid "The end date of the center cannot be before its start date."
+msgstr "La data di chiusura del centro non può precedere la data di apertura."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_responsibility.py:0
+msgid "The parent responsibility center creates a cycle in the hierarchy."
+msgstr "Il centro di responsabilità superiore crea un ciclo nella gerarchia."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__date_to
+msgid "To"
+msgstr "Al"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+msgid "Typology"
+msgstr "Tipologia"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_account__cmc_center_typology__virtual
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+msgid "Virtual"
+msgstr "Virtuale"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/account_analytic_account.py:0
+msgid "Indicate whether the center is intermediate or final."
+msgstr "Indica se il centro è intermedio o finale."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__parent_id
+msgid "Parent Responsibility Center"
+msgstr "Centro di responsabilità superiore"

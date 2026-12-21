@@ -107,16 +107,19 @@ class TestResponsibilityCenter(TransactionCase):
         })
 
     def test_responsibility_types(self):
-        # CEN-03: cost / revenue / profit / investment
+        # CEN-03: cost / revenue / profit / investment; FS-0103 §5.2 (lot E1) adds «discretionary expense»
         keys = dict(self.Resp._fields["responsibility_type"].selection)
-        self.assertEqual(set(keys), {"cost", "revenue", "profit", "investment"})
+        self.assertEqual(set(keys), {"cost", "discretionary", "revenue", "profit", "investment"})
 
-    def test_center_mapping_is_many_to_many(self):
-        # CEN-03: N:M mapping between responsibility centers and cost centers
+    def test_center_mapping_one_responsibility_per_date(self):
+        # CEN-03 superseded by FS-0103 AC-08 / AD-210 (lot E1): a responsibility center groups many cost centers, but a
+        # cost center belongs to one responsibility center at a date
         other_resp = self.Resp.create({"name": "WP01 Energy desk", "owner_id": self.env.user.id,
-                                       "center_ids": [(6, 0, (self.dept | self.other).ids)]})
-        self.assertEqual(self.dept.cmc_responsibility_ids, self.plant | other_resp)
+                                       "center_ids": [(6, 0, self.other.ids)]})
+        self.assertEqual(self.dept.cmc_responsibility_ids, self.plant)
         self.assertEqual(self.other.cmc_responsibility_ids, other_resp)
+        with self.assertRaisesRegex(ValidationError, r"already belongs to WP01 Plant in this period"), self.env.cr.savepoint():
+            other_resp.write({"center_ids": [(4, self.dept.id)]})
 
     def test_capital_month_normalised(self):
         # CEN-03: invested capital is typed per month

@@ -9,7 +9,7 @@ class CmcForceClassificationWizard(models.TransientModel):
     item_id = fields.Many2one("cmc.unclassified.item", string="Queue Item")
     move_line_id = fields.Many2one("account.move.line", string="Journal Item", compute="_compute_move_line_id", store=True, readonly=False)
     destination_id = fields.Many2one(
-        "account.analytic.account", string="Destination", required=True, domain="[('cmc_child_ids', '=', False)]",
+        "account.analytic.account", string="Destination", required=True, domain="[('cmc_child_ids', '=', False), ('cmc_is_grouping', '=', False)]",
     )
     element_id = fields.Many2one("cmc.cost.element", string="Nature")
     cmc_behavior = fields.Selection(

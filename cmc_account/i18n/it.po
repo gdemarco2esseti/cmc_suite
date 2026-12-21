@@ -22,6 +22,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_mapping_completeness_line__account_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__account_id
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__account_id
 msgid "Account"
 msgstr "Conto"
 
@@ -152,6 +153,7 @@ msgstr "Direttezza"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_mapping_completeness_wizard__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__company_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -1324,6 +1326,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_mapping_completeness_wizard__date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__date
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__month
 msgid "Month"
 msgstr "Mese"
 
@@ -1815,3 +1818,53 @@ msgstr ""
 "Il mese in cui vive la riga di costo o ricavo per il Consuntivo (DL-062): il "
 "primo mese aperto a partire dal mese della sua data, fissato alla "
 "registrazione. Lo scrive solo il motore; non cambia finché il mese è chiuso."
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_gl_month_balance
+msgid "CdG Photograph of the General Ledger"
+msgstr "Fotografia CdG della contabilità generale"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__day
+msgid "Day"
+msgstr "Giorno"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__photo
+msgid "Photo"
+msgstr "Fotografia"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__baseline
+msgid "Baseline"
+msgstr "Base delle differenze"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__carried
+msgid "Carried"
+msgstr "Differenza riportata"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__month
+msgid "First day of the month the row belongs to."
+msgstr "Primo giorno del mese a cui appartiene la riga."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__day
+msgid "Reference date: the key `_cmc_window_balances` returns."
+msgstr "Data di riferimento: la chiave restituita da `_cmc_window_balances`."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__photo
+msgid "What the closed month shows, written at the close."
+msgstr "Quello che mostra il mese chiuso, scritto alla chiusura."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__baseline
+msgid "Where the differences of the month are counted from: live + carried when it is absorbed."
+msgstr "Da dove si contano le differenze del mese: vivo più differenza riportata, quando viene assorbita."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__carried
+msgid "A difference made fixed on this month when a month is reopened."
+msgstr "Una differenza resa fissa su questo mese quando un mese viene riaperto."

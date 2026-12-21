@@ -690,3 +690,158 @@ durante la chiusura di novembre dà novembre (0, +1.000) e dicembre (200, −1.0
 ridisegno (domanda 1).
 · Scartata: una regola che rifiuta la bozza di una fattura con righe di un mese chiuso.
 · Perché: regola 10, nessuna toppa ulteriore. Rifiutare la bozza bloccherebbe il contabile anche sugli storni legittimi.
+
+**DL-076 — Ridisegno «fotografia salvata alla chiusura» (domanda 1 del Lotto B1, risposta di Giulia del 21/12: «sì, prima
+di B2»).** Il saldo contabile di un mese chiuso non si legge più dal vivo: alla chiusura si salva, per azienda, mese,
+conto e data di riferimento, in un modello nuovo `cmc.gl.month.balance` (righe di sistema, nessuna interfaccia).
+Le righe analitiche (DL-021) e la coda (DL-058) erano già fotografie; adesso lo è anche il saldo.
+- **Invariante.** Un mese chiuso legge la sua fotografia e non cambia più, per qualunque strada passi la contabilità
+  (riregistrazione, annullamento, riga cancellata o ricreata, bozza a cavallo della chiusura, storno). Il mese aperto
+  legge il vivo (`cmc_month`, DL-062) più le differenze dei mesi chiusi che hanno lui come primo mese aperto. Una
+  differenza è il vivo del mese chiuso meno la sua base. La somma di tutti i mesi è sempre il vivo.
+- **Tre numeri per riga.**
+  - `photo`: quello che il mese chiuso mostra, scritto alla chiusura;
+  - `baseline`: da dove si contano le differenze. È uguale a `photo` alla chiusura, poi si aggiorna quando un mese
+    successivo si chiude e assorbe le differenze;
+  - `carried`: una differenza resa fissa su un mese quando un mese si riapre.
+- **Chiusura del mese M.** Il valore è il vivo di M, più `carried` di M, più le differenze dei mesi chiusi che arrivano
+  in M. `photo` e `baseline` prendono quel valore. I mesi chiusi le cui differenze sono entrate in M prendono come
+  `baseline` il loro vivo più `carried`. Da lì le loro differenze nuove vanno al primo mese aperto dopo.
+- **Riapertura del mese M.** Le differenze ancora in sospeso di M, e dei mesi chiusi prima di M che arrivavano nello
+  stesso primo mese aperto, diventano `carried` su quel mese, dove stanno già i loro storni analitici e di coda. M
+  riceve un `carried` che gli fa leggere ancora la sua fotografia, uguale alle righe analitiche staccate che tiene.
+  Dopo, M legge il vivo.
+- **Scelta funzionale: come si classifica una differenza senza riga.** Non si classifica di nuovo. È lo specchio di
+  quello che il mese chiuso teneva per quella riga: gli storni analitici di DL-021 e le voci di coda di DL-058 nascono
+  già nel primo mese aperto. Il saldo del primo mese aperto porta la differenza per conto, con data di riferimento il
+  primo giorno del mese, quindi con la mappatura valida in quel giorno. Esempio di ronin: fattura di novembre chiuso da
+  1.000 annullata a dicembre. Prima era novembre (0, −1.000) e dicembre (0, +1.000). Adesso è novembre (1.000, 0) e
+  dicembre (−1.000, 0): saldo −1.000 e classificato −1.000.
+· Scartata: una voce di coda «differenza di mese chiuso» per l'Analista. Conterebbe due volte quello che lo storno ha
+  già rimesso. Scartata anche un'altra guardia su annullamento e cancellazione: è la nona toppa, regola 10.
+· Perché: è la stessa regola già usata per le righe analitiche e per la coda, estesa al saldo. Una differenza si
+  calcola dal vivo e non da un evento, quindi nessuna strada nuova la aggira.
+
+**DL-077 — Cosa toglie il ridisegno di DL-076.**
+- Via la guardia di DL-070/072/073, con il campo `cmc_draft_numbers`. Una riga di un mese chiuso si riregistra con
+  numeri diversi, e la differenza va al primo mese aperto, con gli storni.
+- Restano DL-069 (la riga tiene `cmc_month` del mese chiuso) e DL-074 (alla bozza si libera `cmc_month` di un mese
+  aperto): sono la regola dei mesi, non toppe, e la fotografia li rende innocui.
+- RN-020 e RN-021 sono chiusi dalla fotografia.
+- RN-018 si riduce. All'installazione e all'aggiornamento si fotografano i mesi già chiusi dal vivo
+  (`post_init_hook` e migrazione 19.0.1.11.0). Resta dichiarato solo lo scarto che c'era già prima dell'installazione
+  fra le righe staccate di `cmc_base` e il saldo.
+· Scartata: tenere la guardia come difesa in più. Rifiuterebbe al contabile una correzione che il disegno ormai assorbe.
+· Perché: meno sentinelle su `account_move_line.py`, che è il punto caldo indicato dalla valutazione CONSOLIDA di ronin.
+
+**DL-078 — Precisazioni allo sviluppo di DL-076 (21/12).**
+1. Alla chiusura `photo` è quello che il mese legge, con le differenze in arrivo. `baseline` è il vivo del mese più
+   `carried`, senza quelle differenze. Con `baseline = photo` la catena (test 7) contava due volte la differenza di
+   novembre a gennaio.
+2. La fotografia si scrive prima del controllo di chiusura, perché `cmc_base.action_close` non ha un punto fra i
+   controlli e la scrittura dello stato. Se il controllo rifiuta, la transazione torna indietro e la fotografia con
+   lei. `cmc_base` resta intatto.
+3. Il lettore legge i periodi chiusi a ogni chiamata, anche dove non c'è niente di chiuso: una query in più, costante,
+   pagata per avere lo stesso costo con 0 o N mesi chiusi. In tutto sono 3 query: periodi, vivo e fotografia.
+4. Una differenza nulla (4 decimali) non crea righe. Il `domain` di `_cmc_window_balances` può filtrare solo su
+   `account_id.*`, perché vale anche sulle righe della fotografia: i chiamanti di oggi lo rispettano.
+5. Il modello non ha interfaccia: i CMC lo leggono, nessuno lo scrive dal client, il motore scrive con `sudo`.
+· Scartata: aggiungere in `cmc_base` un punto dopo i controlli di chiusura. Toccherebbe il modulo base per un
+  ordinamento che il rollback garantisce già.
+· Perché: è il diff più piccolo che rispetta l'invariante.
+
+**DL-079 — La differenza di un mese chiuso si classifica con la mappatura del mese chiuso (ronin RN-022, giro 8).** La
+differenza arriva nel primo mese aperto. Come data di riferimento, che sceglie la mappatura, ha però il primo giorno
+del mese chiuso da cui viene. Il lettore la restituisce con chiave (conto, primo giorno del mese chiuso). Lo stesso vale
+per `carried` alla riapertura. Così la differenza è davvero lo specchio dello storno analitico (DL-021), che tiene la
+classificazione del mese chiuso. Le righe escluse non hanno storno, e l'esclusione si calcola dal saldo con la stessa
+mappatura.
+· Scartata: la mappatura del primo giorno del mese aperto, scelta in DL-076. Un conto escluso dal 01/12 rompeva la
+  quadratura di dicembre di +1.000 (misura di ronin).
+· Scartata anche: la mappatura del giorno esatto di ogni riga. Costa un gruppo per giorno su tutta la storia (RN-024).
+  Lo scarto c'è solo se la mappatura cambia a metà di un mese chiuso che poi riceve una differenza: è dichiarato.
+· Perché: è la regola dello specchio di DL-076 applicata fino in fondo. Non serviva una nuova domanda funzionale.
+
+**DL-080 — Una riga riregistrata prende il primo mese aperto dalla sua data (ronin RN-023, giro 8). Supera DL-069 §2.**
+Alla registrazione `cmc_month` si scrive sempre: è il primo mese aperto a partire dal mese della data, anche per una
+riga che prima viveva in un mese chiuso. Il mese chiuso perde la riga dal vivo, e la differenza (lo storno) arriva al
+primo mese aperto. La riga vive lì: riclassificazione, approvazione delle esclusioni e forzatura la trovano. Una riga
+mai rimessa in bozza resta nel suo mese chiuso (DL-052 caso 5).
+· Scartata: allargare `_cmc_window_lines` e i mesi effettivi alle righe di un mese chiuso che alimenta la finestra
+  (proposta di ronin). Aggiunge un'altra eccezione ai lettori riga per riga.
+· Perché: con la fotografia salvata il mese chiuso non ha più bisogno che la riga resti da lui. Tenerla lì (DL-069) era
+  il modo di fotografarla dal vivo.
+
+**DL-081 — Il costo della lettura non cresce con il numero di righe della storia (ronin RN-024, giro 8).** Le differenze
+dei mesi chiusi si leggono raggruppate per mese e conto, senza giorno, come chiede DL-079. Alla chiusura si scrive la
+`baseline` solo sulle righe dove cambia. Le query restano costanti. Il volume letto cresce con mesi × conti, non con
+i giorni.
+· Scartata: un saldo incrementale tenuto a ogni evento. Gli eventi sono proprio quello che il ridisegno ha tolto.
+· Perché: è la misura di ronin, 23 mesi chiusi con 9.600 gruppi, e lo stesso rimedio serve a DL-079.
+
+**DL-082 — Sviluppo di DL-079/080/081 e una misura corretta (21/12).**
+- Il lettore costa 5 query costanti: periodi, vivo per giorno, vivo per mese, fotografia per giorno, fotografia per
+  mese. I mesi che alimentano soltanto la finestra si leggono per mese e conto.
+- `_cmc_stamp_home_months` non trattiene più le righe nel mese chiuso (DL-080). La riga `carried` ha `day` uguale al
+  primo giorno del mese di provenienza, e conta nel mese di arrivo (DL-079).
+- L'orchestratore ha corretto il test `test_dl081_feeder_read_does_not_grow_with_days`: conta solo le letture di
+  `account_move_line` e di `cmc_gl_month_balance`. Il flush di `_capture_queries` leggeva utenti e partner per il bus,
+  in modo diverso fra i due casi: 5 contro 3 righe che non c'entrano con il lettore.
+· Scartata: accettare il test rosso o togliere l'asserzione.
+· Perché: la misura deve contare il lettore, non il bus.
+
+**DL-083 — Invariante «un mese di riferimento» (ronin RN-025/026, giro 9; regola 10).** RN-025 è la seconda obiezione
+sulla stessa giuntura fra chi scrive e chi legge (RN-019/020/021/023). Non si mette una terza toppa: si scrive
+l'invariante, la tabella dei casi e un tempo massimo.
+- **Invariante.** Riga analitica del motore (regola, forzatura), voce di coda e `cmc_month` di una riga contabile hanno
+  lo stesso mese di riferimento: il mese effettivo di `_cmc_effective_months`. Il motore porta la data di riferimento
+  negli esiti di `_cmc_classify_gl`. Le righe analitiche di regola e forzatura nascono con quella data, e con
+  `cmc_competence_date` uguale alla data della riga quando le due date sono diverse, come lo spostamento di DL-008.
+  È un punto solo: `_cmc_suite_line_vals`. Le righe di ripartizione del contabile nascono solo alla registrazione, e
+  lì lo spostamento di `cmc_base` le porta già nel mese giusto.
+- **Tabella dei casi** (test): evento (registrazione, bozza, annullamento, forzatura, annullamento della forzatura,
+  riclassificazione, approvazione dell'esclusione) × mese della data (aperto, chiuso, riaperto dopo una
+  riregistrazione). In ogni stato: differenza AC-15 = 0 in ogni mese, I3, e nessun mese chiuso si muove.
+- **RN-026.** Alla chiusura i mesi che la alimentano si leggono per mese e conto. Una differenza non nulla si assorbe
+  sommandola alla `baseline` della riga (conto, primo giorno del mese chiuso), senza riscrivere le righe per giorno.
+- **Tempo massimo.** Se il giro 10 di ronin trova un'altra obiezione su questa giuntura, il lavoro si ferma e va
+  dichiarato. Poi si propone la corsia di consolidamento separata: una sola funzione «mese di riferimento» per tutti
+  quelli che scrivono.
+· Scartata: alla riapertura, riportare `cmc_month` delle righe al mese della data. Sposta il vivo sotto la fotografia
+  appena salvata in `carried`.
+· Perché: la data di riferimento la calcola già il motore. Usarla dove nasce la riga analitica chiude la famiglia di
+  obiezioni in un punto, invece che a ogni evento.
+
+**DL-084 — Sviluppo di DL-083: due precisioni prese nello sviluppo (21/12; le controlla il giro 10 di ronin).**
+1. **Assorbimento nelle righe di regola e di forzatura.** Una riga di regola o forzatura assorbe solo quello che tiene
+   un mese chiuso (DL-058 caso 8). Una voce di un mese riaperto, datata prima del mese della riga, resta fotografia: si
+   compensa con la coda dello stesso motivo e con lo storno, ma non con le righe del motore. Il caso RN-025: la riga
+   forzata vale −1.500, dicembre ha lo storno di coda −1.000, novembre tiene la sua voce da 1.000, e i due mesi sono
+   in pari.
+2. **Esiti esclusi.** Una riga esclusa non compensa la coda: la differenza del saldo si legge già come esclusa, e uno
+   storno la conterebbe due volte. Le voci datate prima del mese della riga, di un mese riaperto, si cancellano; quelle
+   di un mese chiuso restano. Lo storno di una voce congelata a `button_draft` prende la data più avanti fra il primo
+   mese aperto dalla data della voce e il mese effettivo della riga.
+· Scartata: la compensazione uniforme di tutte le voci precedenti, come quelle congelate. Rompe RN-025 o DL-058 caso 8.
+· Perché: le due letture fanno quadrare la tabella di DL-083 (21 casi) e i casi 8, 9 e 10 di DL-058.
+
+**DL-085 — Tempo massimo di DL-083 raggiunto: RN-027 dichiarato, il consolidamento diventa una corsia separata (ronin giro 10,
+CONSOLIDA, 21/12).** RN-025 e RN-026 sono chiusi. Le misure di ronin:
+- novembre e dicembre in pari dopo la forzatura e dopo la richiusura;
+- chiudere il 23° mese costa 0,06 s e 33 query, contro 0,50 s e 63.
+
+RN-027 è sulla stessa giuntura. Riga di novembre riregistrata a dicembre, novembre riaperto, esclusione del conto
+approvata **da dicembre**. La voce di coda del 15/11 viene cancellata (DL-084 §2): novembre +1.000, dicembre −1.000. Il
+caso non si ripara annullando l'esclusione. Come dice DL-083, non si mette una toppa.
+- **Dichiarato** nella nota di consegna e nella guida (regola 22). Con un mese riaperto che contiene righe riregistrate
+  in un mese successivo, non si approvano esclusioni che partono dopo quel mese prima di averlo richiuso. Se succede,
+  il Controller vede la differenza nella quadratura del mese. Va corretta prima della chiusura. Per farlo: riaprire,
+  rimettere in bozza e registrare di nuovo la fattura.
+- **Corsia di consolidamento** (da quotare, prima di B2): una sola funzione «mese di riferimento» per ogni oggetto che
+  scrive (riga analitica, voce di coda, `cmc_month`, `carried`). Ogni voce di coda porta il suo mese. Mappata o
+  esclusa si decide per mese della voce, non per riga contabile. La tabella dei casi si allarga con il mese da cui parte
+  l'esclusione o la regola e con l'annullamento dell'evento. Stima dal basso: 1-1,5 giorni.
+· Scartata: una undicesima correzione dentro questa consegna. Lo vieta la regola 10, e lo dice il tempo massimo che
+  DL-083 si era dato.
+· Perché: la fotografia del saldo regge su ogni strada che ronin ha provato in tre giri, cioè 27 stati più la tabella
+  di 21 casi. Resta scoperto un caso stretto, visibile nella quadratura, che chiede tre condizioni insieme.

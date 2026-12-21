@@ -34,6 +34,10 @@ def _in_window(day, month, date_from, date_to):
     return (not date_from or reference >= date_from) and reference <= date_to
 
 
+def _ref_in_window(day, date_from, date_to):
+    return (not date_from or day >= date_from) and day <= date_to
+
+
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
@@ -41,12 +45,6 @@ class AccountMoveLine(models.Model):
         string="Control Month", index=True, copy=False, readonly=True,
         help="The month the cost or revenue line lives in for the Actual (DL-062): the first open month from the month of its date, "
         "fixed at posting. Written by the engine only; it does not change while its month is closed.",
-    )
-
-    cmc_draft_numbers = fields.Json(
-        string="Numbers Before Draft", copy=False, readonly=True,
-        help="Balance, account and company the line had when its entry was reset to draft, kept only while the company has "
-        "closed months: a line of a closed month posts again with these numbers or not at all (DL-070).",
     )
 
     @api.model_create_multi
@@ -175,26 +173,10 @@ class AccountMoveLine(models.Model):
                     first_open[key] = Period._cmc_first_open_date(*key)
                 months[ml.id] = first_open[key]
 
-    def _cmc_numbers(self):
-        """The numbers a closed month is a photograph of (DL-070): balance, account and company of the line."""
-        self.ensure_one()
-        return [round(self.balance, self.company_currency_id.decimal_places), self.account_id.id, self.company_id.id]
-
-    def _cmc_keep_draft_numbers(self):
-        """Remember the numbers of the lines about to go back to draft (DL-070). The analytic lines of a closed month are
-        detached from their journal item (DL-021), so the photograph cannot say which line it was: the line says it.
-        Only companies with closed months pay for it (a write per distinct set of numbers, at the reset)."""
-        # why sudo: the closed-period counter and the account type are CdG data, read for the accountant who resets
-        lines = self.sudo().filtered(
-            lambda ml: ml.cmc_month and ml.company_id.cmc_closed_period_count and ml.account_id.account_type in (*EXPENSE_TYPES, *REVENUE_TYPES)
-        )
-        for numbers, group in lines.grouped(lambda ml: tuple(ml._cmc_numbers())).items():
-            group.write({"cmc_draft_numbers": list(numbers)})
-
     def _cmc_release_open_home_months(self):
         """DL-074 / RN-019: at the reset, a line whose month is still open forgets it, so the posting stamps the first
         open month again; if that month closes while the entry is a draft, the line does not land in the photograph.
-        A line of a closed month keeps it (DL-069) with its numbers (DL-070). One read of the closed months per reset."""
+        A line of a closed month keeps it until the posting stamps it again (DL-080): the photograph (DL-076) absorbs the difference. One read of the closed months per reset."""
         # why sudo: the closed periods are CdG data, read and cleared for the accountant who resets the entry
         tracked = self.sudo().filtered("cmc_month")
         if not tracked:
@@ -202,27 +184,13 @@ class AccountMoveLine(models.Model):
         closed = self.env["cmc.control.period"]._cmc_closed_keys([(ml.company_id.id, False, ml.cmc_month) for ml in tracked])
         released = tracked.filtered(lambda ml: (ml.company_id.id, False, ml.cmc_month) not in closed)
         if released:
-            released.with_context(cmc_home_month=CMC_HOME_MONTH).write({"cmc_month": False, "cmc_draft_numbers": False})
-
-    def _cmc_check_closed_numbers(self, closed):
-        """DL-070: a line of a closed month (`closed` = its keys, read once by the caller) posts again only with the
-        numbers it had before the draft; the message is the guard of DL-028. The numbers are then forgotten."""
-        kept = self.filtered("cmc_draft_numbers")
-        changed = kept.filtered(lambda ml: (ml.company_id.id, False, ml.cmc_month) in closed and ml.cmc_draft_numbers != ml._cmc_numbers())
-        if changed:
-            self.env["cmc.control.period"]._cmc_check_open_many([(ml.company_id.id, False, ml.cmc_month) for ml in changed])
-        kept.write({"cmc_draft_numbers": False})
+            released.with_context(cmc_home_month=CMC_HOME_MONTH).write({"cmc_month": False})
 
     def _cmc_stamp_home_months(self):
-        """Write `cmc_month` on the cost and revenue lines being posted (DL-062/065), in one write per month. A line
-        whose month is already closed keeps it: that month is a photograph, and the line cannot change its numbers (DL-070)."""
+        """Write `cmc_month` on the cost and revenue lines being posted (DL-062/065), in one write per month: the first open month
+        from the month of the date, also for a line that lived in a closed month (DL-080): its difference lands there (DL-076)."""
         # why sudo: the account type and the closed periods are read for an accountant with no right on them
         lines = self.sudo().filtered(lambda ml: ml.account_id.account_type in (*EXPENSE_TYPES, *REVENUE_TYPES))
-        tracked = lines.filtered(lambda ml: ml.cmc_month and ml.company_id.cmc_closed_period_count)
-        if tracked:
-            closed = self.env["cmc.control.period"]._cmc_closed_keys([(ml.company_id.id, False, ml.cmc_month) for ml in tracked])
-            tracked._cmc_check_closed_numbers(closed)
-            lines = lines.filtered(lambda ml: (ml.company_id.id, False, ml.cmc_month) not in closed)
         months = lines._cmc_home_months()
         for month, group in lines.filtered(lambda ml: ml.cmc_month != months[ml.id]).grouped(lambda ml: months[ml.id]).items():
             group.with_context(cmc_home_month=CMC_HOME_MONTH).write({"cmc_month": month})
@@ -262,10 +230,10 @@ class AccountMoveLine(models.Model):
         """{line id: (effective month, reference date)} of the Actual (DL-052/054/058/062): the single answer of queue,
         forcing, rebuild, reclassification and the choice of mapping and rule.
 
-        Invariant (DL-062): a closed month is a photograph. A line lives in its stored `cmc_month`, fixed at posting: the
-        first open month from the month of its date. For whoever WRITES (this function) a late line, whose month
-        closed since, goes on to the first open month: the difference lives there, with its sign. A line of its own
-        closed month stays there (forcing and reclassification refused, DL-052 case 5). The readers of completeness and
+        Invariant (DL-062/076/080): a closed month reads its photograph (`cmc.gl.month.balance`). A line lives in its stored `cmc_month`, written at every
+        posting: the first open month from the month of its date. For whoever WRITES (this function) a late line, whose month
+        closed since, goes on to the first open month: the difference lives there, with its sign. A line never reset, in its own
+        closed month, stays there (forcing and reclassification refused, DL-052 case 5). The readers of completeness and
         totals read `cmc_month` as it is (`_cmc_window_balances`): no walk over the closed months.
         The reference date is the date of the line when it counts in its own month, else the first day of the month."""
         # why sudo: the stored month is read for every user, the guard protects the data of all
@@ -295,18 +263,70 @@ class AccountMoveLine(models.Model):
         return lines.filtered(lambda ml: _in_window(ml.date, ml.cmc_month, date_from, date_to))
 
     @api.model
-    def _cmc_window_balances(self, company, date_from, date_to, domain):
-        """{(account, reference date): balance} of the posted lines of `domain` that live in the window, by their stored
-        month (DL-062): one `_read_group`, whatever the number of closed months."""
-        rows = self._cmc_reader_scope(company)._read_group(
-            self._cmc_window_domain(company, date_from, date_to) & domain, ["account_id", "cmc_month:day", "date:day"], ["balance:sum"]
-        )
+    def _cmc_live_by_month(self, company, domain, month_from, month_to, day_from=None):
+        """{(cmc_month, account, reference date): balance} of the posted lines of `domain`, live: one `_read_group`.
+        The months before `day_from` are read without the day (DL-081): their key is (month, account, None)."""
+        base = Domain([("parent_state", "=", "posted"), ("company_id", "=", company.id), ("cmc_month", "<=", month_to)]) & domain
+        scope = self._cmc_reader_scope(company)
         sums = defaultdict(float)
-        for account, month, day, balance in rows:
-            if _in_window(day, month, date_from, date_to):
-                sums[account, _reference_date(day, month)] += balance
+        daily_from = day_from or month_from
+        if day_from and month_from:
+            # always run, even with nothing to read: the number of queries does not depend on the closed months
+            rows = scope._read_group(
+                base & Domain("cmc_month", ">=", month_from) & Domain("cmc_month", "<", daily_from), ["cmc_month:day", "account_id"], ["balance:sum"]
+            )
+            for month, account, balance in rows:
+                sums[month, account, None] += balance
+        rows = scope._read_group(base & Domain("cmc_month", ">=", daily_from) if daily_from else base, ["cmc_month:day", "account_id", "date:day"], ["balance:sum"])
+        for month, account, day, balance in rows:
+            sums[month, account, _reference_date(day, month)] += balance
         return sums
 
+    @api.model
+    def _cmc_window_balances(self, company, date_from, date_to, domain):
+        """{(account, reference date): balance} of the posted lines of `domain` that live in the window (DL-062/076).
+
+        A closed month reads its photograph; an open month the live plus its carried differences, plus the difference
+        (live + carried - baseline) of every closed month whose first open month it is, keyed at its first day. Five
+        queries whatever the number of closed months and days. `domain` is on `account_id` (it also filters the photograph rows)."""
+        scope = self._cmc_reader_scope(company)
+        first_open = scope.env["cmc.control.period"]._cmc_first_open_months(company)
+        from_month = month_start(date_from) if date_from else None
+        feeders = {closed: month for closed, month in first_open.items() if _ref_in_window(month, date_from, date_to)}
+        low = min([from_month, *feeders]) if from_month else None
+        live = scope._cmc_live_by_month(company, domain, low, date_to, day_from=from_month)
+        photo_domain = Domain("company_id", "=", company.id) & Domain("month", "<=", date_to) & domain
+        values = ["photo:sum", "baseline:sum", "carried:sum"]
+        Balance = scope.env["cmc.gl.month.balance"]
+        photo = Balance._read_group(photo_domain & Domain("month", ">=", from_month) if from_month else photo_domain, ["month:day", "account_id", "day:day"], values)
+        if from_month:
+            # always run (constant queries); the months that only feed the window are read by month and account, without the day (DL-081)
+            feeding = Balance._read_group(photo_domain & Domain("month", ">=", low) & Domain("month", "<", from_month), ["month:day", "account_id"], values)
+            photo += [(month, account, None, *sums_) for month, account, *sums_ in feeding]
+        sums = defaultdict(float)
+        diff = defaultdict(float)
+
+        def counts(month, day):
+            # a carried row keeps the day of the closed month it comes from (DL-079): it counts where it arrives
+            return (not from_month or month >= from_month) and month <= date_to and _ref_in_window(_reference_date(day, month), date_from, date_to)
+
+        for (month, account, day), balance in live.items():
+            if month in feeders:
+                diff[month, account] += balance
+            if month not in first_open and counts(month, day):
+                sums[account, day] += balance
+        for month, account, day, photographed, baseline, carried in photo:
+            if month in feeders:
+                diff[month, account] += carried - baseline
+            if counts(month, day):
+                sums[account, day] += photographed if month in first_open else carried
+        for (closed, account), balance in diff.items():
+            # a difference that is nil is no row: the readers list the accounts that moved. Its key day is the closed month's (DL-079)
+            if not float_is_zero(balance, precision_digits=4):
+                sums[account, closed] += balance
+        return sums
+
+    @api.model
     def _cmc_destination_shares(self):
         """{line id: % already distributed on a plan that holds destinations} (DL-032): one batch for all the lines."""
         distributed = self.filtered("analytic_distribution")
@@ -403,43 +423,56 @@ class AccountMoveLine(models.Model):
             for ml in company_lines:
                 day = months[ml.id][1]
                 mapping = Mapping._cmc_pick(mappings.get(ml.account_id.id, ()), day)
-                outcomes[ml.id] = ml._cmc_line_outcomes(mapping, 100.0 - shares.get(ml.id, 0.0), forcings.get(ml.id), rules, day)
+                # DL-083: the reference date travels with the outcomes; `_cmc_suite_line_vals` is the one that writes it
+                outcomes[ml.id] = [
+                    {**outcome, "date": day}
+                    for outcome in ml._cmc_line_outcomes(mapping, 100.0 - shares.get(ml.id, 0.0), forcings.get(ml.id), rules, day)
+                ]
                 if ml.id in frozen:
                     outcomes[ml.id] = ml._cmc_net_outcomes(outcomes[ml.id], frozen[ml.id])
         return outcomes
 
     def _cmc_frozen_queue(self):
-        """{line id: {(reason, detail): amount}} of the queue items dated in a closed month: the photograph (DL-058)."""
-        # why sudo: the closed-period counter is CdG data, read by whoever posts
-        lines = self.filtered(lambda ml: ml.company_id.sudo().cmc_closed_period_count)
+        """{line id: {(reason, detail, in a closed month): amount}} of the photograph queue items: closed month or before the line's month (DL-058/083)."""
+        # why sudo: the closed-period counter is CdG data, read by whoever posts; a line that lives after its date month had a closed one
+        lines = self.filtered(lambda ml: ml.company_id.sudo().cmc_closed_period_count or (ml.cmc_month and ml.cmc_month > month_start(ml.date)))
         if not lines:
             return {}
         # why sudo: the queue is CdG data; the photograph is read for the poster's lines
         items = self.env["cmc.unclassified.item"].sudo().search([("move_line_id", "in", lines.ids)])
         frozen = defaultdict(lambda: defaultdict(float))
-        for item in items._cmc_split_frozen()[1]:
-            frozen[item.move_line_id.id][item.reason, item.reason_detail or False] += item.amount
+        photograph = items._cmc_split_frozen()[1]
+        closed = photograph._cmc_split_frozen(closed_only=True)[1]
+        for item in photograph:
+            frozen[item.move_line_id.id][item.reason, item.reason_detail or False, item in closed] += item.amount
         return frozen
 
     def _cmc_net_outcomes(self, outcomes, frozen):
         """DL-058: what a closed month already holds in its queue is not placed twice: the open month gets the
-        difference, signed. The photograph of a reason is absorbed by the same reason, then by the engine lines
-        (rule, forcing); what is left reverses as a queue item of the open month."""
+        difference, signed. The photograph of a reason is absorbed by the same reason, then what a closed month holds by
+        the engine lines (rule, forcing); what is left reverses as a queue item of the effective month. An item of a month
+        reopened is no photograph of a closed month: the engine lines do not absorb it (DL-083).
+        An exclusion has no queue: the general ledger difference is read as excluded."""
         self.ensure_one()
+        if any(outcome["kind"] == "excluded" for outcome in outcomes):
+            return outcomes
         left = dict(frozen)
         parts = [dict(outcome) for outcome in outcomes]
         for part in parts:
             if part["kind"] == "queue":
-                part["amount"] -= left.pop((part["reason"], part.get("reason_detail") or False), 0.0)
+                for closed in (True, False):
+                    part["amount"] -= left.pop((part["reason"], part.get("reason_detail") or False, closed), 0.0)
         rest = sum(left.values())
+        absorbable = sum(amount for (_reason, _detail, closed), amount in left.items() if closed)
         for part in parts:
-            if part["kind"] in ("rule", "forced") and rest > 0:
-                taken = min(rest, part["amount"])
+            if part["kind"] in ("rule", "forced") and absorbable > 0:
+                taken = min(absorbable, part["amount"])
                 part["amount"] -= taken
+                absorbable -= taken
                 rest -= taken
         rounding = self.company_currency_id.rounding
         if left and not float_is_zero(rest, precision_rounding=rounding):
-            reason, detail = next(iter(left))
+            reason, detail, _closed = next(iter(left))
             parts.append({"kind": "queue", "reason": reason, "reason_detail": detail, "amount": -rest, "share": 0.0, "element_id": False})
         return [part for part in parts if part["kind"] == "excluded" or not float_is_zero(part["amount"], precision_rounding=rounding)]
 
@@ -456,6 +489,9 @@ class AccountMoveLine(models.Model):
                 "amount": -outcome["amount"], "cmc_origin": outcome["kind"], "cmc_rule_id": outcome.get("rule_id", False),
                 "cmc_forcing_id": outcome.get("forcing_id", False), "cmc_cost_element_id": outcome["element_id"],
             })
+            # DL-083: born in the reference month of the line, the date of the line as competence (the shift of DL-008)
+            if outcome["date"] != self.date:
+                vals.update({"date": outcome["date"], "cmc_competence_date": self.date})
             vals_list.append(vals)
         return vals_list
 
@@ -510,7 +546,9 @@ class AccountMoveLine(models.Model):
         Item = self.env["cmc.unclassified.item"].sudo()
         Period = self.env["cmc.control.period"]
         existing = defaultdict(list)
-        for item in Item.search([("move_line_id", "in", self.ids)])._cmc_split_frozen()[0]:
+        items = Item.search([("move_line_id", "in", self.ids)])
+        excluded = items.filtered(lambda item: any(o["kind"] == "excluded" for o in outcomes.get(item.move_line_id.id, ())))
+        for item in items._cmc_split_frozen()[0] | excluded._cmc_split_frozen(closed_only=True)[0]:
             existing[item.move_line_id.id, item.reason, item.reason_detail or False].append(item)
         months = self._cmc_effective_months()
         # a line of a closed month (nothing traced it yet) books its difference in the first open month

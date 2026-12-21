@@ -45,10 +45,15 @@ class CmcUnclassifiedItem(models.Model):
     def _cmc_default_user(self, company, reason):
         return (company.cmc_queue_accountant_id if reason == "unmapped" else company.cmc_queue_analyst_id).id
 
-    def _cmc_split_frozen(self):
-        """(open items, items of a closed month): the latter are the photograph of that month and never change (DL-058)."""
+    def _cmc_split_frozen(self, closed_only=False):
+        """(open items, photograph items): an item is the photograph when its month is closed or earlier than the effective
+        month of its journal item (DL-058, DL-083): it is never written nor deleted. `closed_only`: the closed months alone
+        (an exclusion covers the open months a reopened line has left behind)."""
+        months = self.move_line_id._cmc_effective_months()
         closed = self.env["cmc.control.period"]._cmc_closed_keys([(item.company_id.id, False, item.date) for item in self])
-        frozen = self.filtered(lambda item: (item.company_id.id, False, month_start(item.date)) in closed)
+        frozen = self.filtered(
+            lambda item: (item.company_id.id, False, month_start(item.date)) in closed or (not closed_only and item.date < months[item.move_line_id.id][0])
+        )
         return self - frozen, frozen
 
     def write(self, vals):

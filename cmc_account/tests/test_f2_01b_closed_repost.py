@@ -1,33 +1,30 @@
-"""DL-070 «riregistrare con numeri diversi una riga di un mese di controllo chiuso si rifiuta» (ronin RN-017).
+"""DL-077 «la guardia di DL-070 sparisce»: a line of a closed control month posts again with other numbers, and the
+difference lands in the first open month (ronin RN-017, redesign DL-076).
 
-CONTRACT (docs/decisioni.md DL-070, with DL-028, DL-066, DL-069)
-- At posting, a cost or revenue journal item whose ``cmc_month`` is closed cannot change balance, account or company
-  with respect to before the draft. The message is the one of DL-028: «The period of <month> is closed for version
-  Actual: ask a Controlling Manager to reopen it.» (the accountant cannot reopen).
-- The same line with the same numbers posts again (DL-066), also with a moved date (DL-069: ``cmc_month`` of a closed
-  month is immutable).
-- The numbers of before are read from the analytic lines of the photograph (DL-021) or from the frozen queue item.
-- With the month reopened by the Controller the different numbers post as usual.
+CONTRACT (docs/decisioni.md DL-076/077, with DL-028, DL-066, DL-069, DL-074)
+- At posting, a cost or revenue journal item whose ``cmc_month`` is closed may change balance or account: no refusal.
+  DL-080 (supersedes DL-069 §2): its home month becomes the first open month from its date; the closed month reads its photograph (``cmc.gl.month.balance``) and
+  does not move; the difference (live - baseline) is read by the first open month, mirrored by the DL-021 analytic
+  reversal and the DL-058 queue reversal born there, so both months are in balance.
+- The same line with the same numbers posts again (DL-066), also with a moved date (DL-069).
+- Reopening a month stays the Controller's (DL-028).
 
 Numbers (ronin probe 5, P4, 21/12): R-030 on 63.10 to AMM, bill of 15/11 for 1,000.00, October and November closed; the
-accountant resets it, sets 1,200.00 and posts: accepted today. November then reads gl 1,200.00, classified 1,000.00,
-difference 200.00 (the closed month moved); December classified 200.00, difference -200.00.
+accountant resets it, sets 1,200.00 and posts: November stays gl 1,000.00, difference 0; December gl 200.00, classified
+200.00, difference 0.
 """
 
 from datetime import date
 
 from odoo import Command
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError
 from odoo.tests.common import tagged
 
 from .f2_01b_common import DEC, NOV, NOV_DAY, NOV_END, OCT, OCT_28, OCT_DAY, OCT_END, F201bCommon
 
 DEC_DAY = date(2026, 12, 10)
 DEC_END = date(2026, 12, 31)
-# DL-028: the accountant (no CdG rights) is told who can reopen
-CLOSED_NOV_ASK = r"The period of November 2026 is closed for version Actual: ask a Controlling Manager to reopen it"
 VOLUME = 2  # invoice lines of the small bill of the query budget; the large one has 5x as many
-
 
 def _rounded(totals):
     """The totals of the classification rounded to the cent."""
@@ -39,7 +36,7 @@ def _rounded(totals):
 
 @tagged("post_install", "-at_install")
 class TestF201bClosedRepost(F201bCommon):
-    """DL-070: a line of a closed control month posts again only with the numbers it had."""
+    """DL-077: a line of a closed control month posts again with any numbers; the difference lands in the first open month."""
 
     def setUp(self):
         super().setUp()
@@ -96,62 +93,52 @@ class TestF201bClosedRepost(F201bCommon):
             accountant_bill.write(write)
         return accountant_bill
 
-    def _assert_post_refused(self, bill):
-        """The accountant posts: refused with the message of DL-028, the bill stays in draft and nothing moves."""
+    def _assert_post_lands_in_december(self, bill, december_gl):
+        """DL-077: the accountant posts; closed November is its photograph, December reads the difference, in balance."""
         november = self._totals(NOV, NOV_END)
+        bill.with_user(self.accountant).action_post()
+        self.assertEqual(bill.state, "posted", "DL-077: no guard on the numbers of a closed month")
+        # DL-080: the reposted line takes the first open month from its date (December), not closed November
+        self.assertEqual(self._gl_lines(bill).filtered("cmc_month").mapped("cmc_month"), [DEC], "DL-080: the first open month")
+        self.assertEqual(self._totals(NOV, NOV_END), november, "closed November is a photograph")
         december = self._totals(DEC, DEC_END)
-        with self.assertRaisesRegex(UserError, CLOSED_NOV_ASK):
-            bill.with_user(self.accountant).action_post()
-        self.assertEqual(bill.state, "draft", "the refused bill stays in draft")
-        self.assertEqual(self._totals(NOV, NOV_END), november, "the refusal moves nothing in closed November")
-        self.assertEqual(self._totals(DEC, DEC_END), december, "the refusal moves nothing in December")
+        self.assertEqual((december["gl_total"], december["difference"]), (december_gl, 0.00), "December: the difference, in balance")
 
-    # ---- DL-070: different numbers are refused -----------------------------------------------------------
+    # ---- DL-077: different numbers post, the difference lands in the first open month ----------------------------
 
-    def test_dl070_repost_with_different_amount_refused(self):
-        # DL-070 / RN-017 (P4): the accountant resets the bill of 15/11 (closed November), raises 1,000.00 to 1,200.00
-        # and posts: refused «ask a Controlling Manager to reopen it»; the bill stays in draft. Back to 1,000.00 it
-        # posts and November is its photograph again: gl 1,000.00, difference 0 (today: posted, November gl 1,200.00
-        # and difference 200.00)
+    def test_dl077_repost_with_different_amount_posts(self):
+        # DL-077 / RN-017 (P4): the accountant resets the bill of 15/11 (closed November), raises 1,000.00 to 1,200.00
+        # and posts: accepted; November stays gl 1,000.00 difference 0, December gl 200.00 difference 0 (today:
+        # refused by the DL-070 guard)
         bill, _november = self._rule_bill_closed()
         november_before = self._totals(NOV, NOV_END)
         self.assertEqual((november_before["gl_total"], november_before["difference"]), (1000.00, 0.00), "precondition")
         self._draft(bill, price=1200.00)
-        self._assert_post_refused(bill)
-        # the accountant puts the number back: the same numbers post (DL-066)
-        bill.with_user(self.accountant).write({
-            "invoice_line_ids": [Command.update(bill.invoice_line_ids.id, {"price_unit": 1000.00})],
-        })
-        bill.with_user(self.accountant).action_post()
-        self.assertEqual(bill.state, "posted")
-        november = self._totals(NOV, NOV_END)
-        self.assertEqual(november, november_before, "closed November is a photograph")
-        self.assertEqual((november["gl_total"], november["difference"]), (1000.00, 0.00))
+        self._assert_post_lands_in_december(bill, 200.00)
+        self.assertEqual(self._totals(DEC, DEC_END)["classified"], 200.00, "reversal -1,000 + new 1,200")
 
-    def test_dl070_repost_redated_with_different_amount_refused(self):
-        # DL-070 / RN-017 (Q2): the same bill moved to 10/12 and raised to 1,500.00: its home month stays closed
-        # November (DL-069), so the different balance is refused (today: posted, November gl 1,500.00)
+    def test_dl077_repost_redated_with_different_amount_posts(self):
+        # DL-077 / RN-017 (Q2): the same bill moved to 10/12 and raised to 1,500.00: its home month becomes December
+        # (DL-080), the photograph does not move and December reads +500 in balance
         bill, _november = self._rule_bill_closed()
         self._draft(bill, price=1500.00, day=DEC_DAY)
-        self._assert_post_refused(bill)
+        self._assert_post_lands_in_december(bill, 500.00)
 
-    def test_dl070_repost_with_different_account_refused(self):
-        # DL-070 / RN-017: the same amount moved from 63.10 to 63.11 (another mapped cost account): the account of a
-        # line of closed November changes, refused (today: posted, 63.10 leaves the photograph of November)
+    def test_dl077_repost_with_different_account_posts(self):
+        # DL-077 / RN-017: the same amount moved from 63.10 to 63.11 (another mapped cost account): posted; December
+        # reads -1,000 on 63.10 and +1,000 on 63.11, total 0, in balance
         self._map(self.acc_consulting_tax, self.n_con)
         bill, _november = self._rule_bill_closed()
         self._draft(bill, account=self.acc_consulting_tax)
-        self._assert_post_refused(bill)
+        self._assert_post_lands_in_december(bill, 0.00)
 
-    def test_dl070_repost_late_line_with_different_amount_refused(self):
-        # DL-070 / RN-017: the late line of 28/10 whose item is frozen in closed November is reset and raised to
-        # 1,200.00: the numbers of before are those of the frozen item, refused (today: posted)
+    def test_dl077_repost_late_line_with_different_amount_posts(self):
+        # DL-077 / RN-017: the late line of 28/10 whose item is frozen in closed November is reset and raised to
+        # 1,200.00: posted; the frozen item of November stays, December reads +200 in balance
         bill = self._late_bill_closed()
         self._draft(bill, price=1200.00)
-        self._assert_post_refused(bill)
-        # DL-073: the reset already reversed the frozen item in December (DL-058 case 10), and the refused posting
-        # does not undo it: the frozen item of November is untouched and the draft line nets to zero
-        self.assertEqual(sorted(self._items(bill)), [(NOV, 1000.00), (DEC, -1000.00)], "the frozen item is untouched")
+        self._assert_post_lands_in_december(bill, 200.00)
+        self.assertIn((NOV, 1000.00), self._items(bill), "the frozen item of November is untouched")
 
     # ---- DL-070 + DL-066/069: the same numbers post again ----------------------------------------------------
 
@@ -164,7 +151,8 @@ class TestF201bClosedRepost(F201bCommon):
         bill.with_user(self.accountant).action_post()
         self.assertEqual(bill.state, "posted")
         line = self._gl_lines(bill, self.acc_consulting)
-        self.assertEqual((line.date, line.cmc_month, line.balance), (DEC_DAY, NOV, 1000.00), "DL-069: the home month stays")
+        # DL-080: the home month is the first open month from the new date
+        self.assertEqual((line.date, line.cmc_month, line.balance), (DEC_DAY, DEC, 1000.00), "DL-080: the first open month")
         self.assertEqual(self._totals(NOV, NOV_END), november_before, "closed November is a photograph")
         self.assertEqual(self._totals(DEC, DEC_END)["difference"], 0.00, "December in balance")
 
@@ -176,10 +164,11 @@ class TestF201bClosedRepost(F201bCommon):
         self._draft(bill)
         bill.with_user(self.accountant).action_post()
         self.assertEqual(bill.state, "posted")
-        self.assertEqual(self._gl_lines(bill, self.acc_consulting).cmc_month, NOV, "the late line keeps its home month")
+        # DL-080: reposted, the late line takes the first open month (December)
+        self.assertEqual(self._gl_lines(bill, self.acc_consulting).cmc_month, DEC, "DL-080: the first open month")
         self.assertEqual(self._totals(NOV, NOV_END), november_before, "closed November is a photograph")
 
-    # ---- DL-070 + DL-028: reopened, the different numbers pass --------------------------------------------
+    # ---- DL-028: reopened, November reads the live -------------------------------------------------------
 
     def test_dl070_repost_with_different_amount_after_reopen_posts(self):
         # DL-070 + DL-028: the Controller reopens November, then the accountant's 1,200.00 posts; November reads the new
@@ -194,20 +183,20 @@ class TestF201bClosedRepost(F201bCommon):
         totals = self._totals(NOV, NOV_END)
         self.assertEqual((totals["gl_total"], totals["difference"]), (1200.00, 0.00), "reopened November in balance")
 
-    def test_dl070_only_the_reopened_month_lets_numbers_change(self):
-        # DL-070: the accountant cannot reopen November himself (DL-028 guard is the Controller's); after his failed
-        # attempt the different amount is still refused
+    def test_dl077_accountant_cannot_reopen_but_posts(self):
+        # DL-028 + DL-077: the accountant still cannot reopen November; he does not need to: the different amount posts
+        # and lands in December
         bill, november = self._rule_bill_closed()
         with self.assertRaises(AccessError):
             november.with_user(self.accountant).action_reopen("F2B tentativo del contabile")
         self.assertEqual(november.state, "closed", "precondition: still closed")
         self._draft(bill, price=1200.00)
-        self._assert_post_refused(bill)
+        self._assert_post_lands_in_december(bill, 200.00)
 
-    # ---- DL-070 cost of access: the guard loops on the lines of the document ---------------------------------
+    # ---- DL-077 cost of access: reposting in a closed month loops on the lines of the document ----------------
 
-    def test_dl070_guard_queries_do_not_grow_with_lines(self):
-        # DL-070 cost of access: the check runs on every line of a reposted document (a loop on lines whose number the
+    def test_dl077_repost_queries_do_not_grow_with_lines(self):
+        # DL-077 cost of access (ex DL-070 guard): the closed-month reading at posting runs on every line of a reposted document (a loop on lines whose number the
         # data decides). Reposting with the same numbers already grows with the lines in core (taxes, analytic
         # distribution), so the budget is relative: going from 2 to 10 lines costs the same number of extra queries
         # with November closed as with November open (the reading of the photograph is set-based, no per-line query)

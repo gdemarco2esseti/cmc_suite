@@ -13,3 +13,4 @@ from . import cmc_cockpit
 from . import cmc_center_cost_report
 from . import res_company
 from . import cmc_control_period
+from . import cmc_gl_month_balance

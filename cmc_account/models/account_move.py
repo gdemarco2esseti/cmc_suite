@@ -19,13 +19,14 @@ class AccountMove(models.Model):
             total = reversals[item.move_line_id, item.reason, item.reason_detail or False]
             total[0] += item.amount
             total[1] = max(item.date, total[1] or item.date)
+        # DL-083: the reversal lives in the effective month of the line, never before it
+        months = frozen.move_line_id._cmc_effective_months()
         Item.create([
             {
                 "move_line_id": ml.id, "reason": reason, "reason_detail": detail, "amount": -amount,
-                "date": Period._cmc_first_open_date(ml.company_id, day), "user_id": Item._cmc_default_user(ml.company_id, reason),
+                "date": max(Period._cmc_first_open_date(ml.company_id, day), months[ml.id][0]), "user_id": Item._cmc_default_user(ml.company_id, reason),
             }
             for (ml, reason, detail), (amount, day) in reversals.items() if amount
         ])
-        self.line_ids._cmc_keep_draft_numbers()
         self.line_ids._cmc_release_open_home_months()
         return super().button_draft()

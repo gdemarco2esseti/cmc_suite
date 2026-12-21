@@ -326,7 +326,7 @@ class TestF201SnapshotMeasures(F201Mixin, TransactionCase):
         cls._f201_cost(INPUT, OCT_DAY)
         # the spec's step 3 (cascade on m2): the floor area of MON in October
         cls.measure = cls.env["cmc.measure.quantity"].with_user(cls.analyst).create({
-            "driver_id": cls.driver.id, "center_id": cls.center.id, "company_id": cls.company.id, "date": OCT, "quantity": M2,
+            "driver_id": cls.driver.id, "center_id": cls.center.id, "company_id": cls.company.id, "date": OCT, "quantity": M2, "note": "Floor plan",
         })
 
     def _refresh(self, run):
@@ -370,7 +370,7 @@ class TestF201SnapshotMeasures(F201Mixin, TransactionCase):
             {"name": "F201 Measures WELD", "plan_id": self.plan.id, "cmc_center_type": "final", "company_id": self.company.id}
         )
         self.env["cmc.measure.quantity"].with_user(self.analyst).create({
-            "driver_id": self.driver.id, "center_id": other.id, "company_id": self.company.id, "date": OCT, "quantity": 200.0,
+            "driver_id": self.driver.id, "center_id": other.id, "company_id": self.company.id, "date": OCT, "quantity": 200.0, "note": "Floor plan",
         })
         self._refresh(run)
         self.assertTrue(run.cmc_measures_changed)
@@ -386,7 +386,7 @@ class TestF201SnapshotMeasures(F201Mixin, TransactionCase):
         # DL-022: only the span of the run is photographed
         run = self._f201_closing()
         self.env["cmc.measure.quantity"].with_user(self.analyst).create({
-            "driver_id": self.driver.id, "center_id": self.center.id, "company_id": self.company.id, "date": NOV_DAY, "quantity": 99.0,
+            "driver_id": self.driver.id, "center_id": self.center.id, "company_id": self.company.id, "date": NOV_DAY, "quantity": 99.0, "note": "Floor plan",
         })
         self._refresh(run)
         self.assertFalse(run.cmc_measures_changed)

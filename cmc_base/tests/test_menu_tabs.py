@@ -235,6 +235,9 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # changed on purpose: AD-134 (lot L3) adds the labour rate and labour transfer runs for CMC users
     "cmc_hr_timesheet.action_cmc_labour_rate",
     "cmc_hr_timesheet.action_cmc_labour_transfer",
+    # FS-0104 (lotto E2, DL-207): measure import wizard and missing-measures list under Cost Base
+    "cmc_base.action_cmc_measure_import",
+    "cmc_base.action_cmc_measure_missing",
 }
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.

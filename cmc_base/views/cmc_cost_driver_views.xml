@@ -10,6 +10,8 @@
                 <field name="uom_id"/>
                 <field name="measure_kind" optional="show"/>
                 <field name="source" optional="show"/>
+                <field name="period_behavior" optional="show"/>
+                <field name="responsible_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -34,6 +36,8 @@
                             <field name="source"/>
                             <field name="feeder_key" invisible="source != 'feeder'"
                                    required="source == 'feeder'"/>
+                            <field name="period_behavior"/>
+                            <field name="responsible_id"/>
                             <field name="assignment"/>
                             <field name="allocation_criterion" invisible="assignment == 'traced'"/>
                         </group>
@@ -42,10 +46,23 @@
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>
+                    <group string="Used as">
+                        <group>
+                            <field name="use_location"/>
+                            <field name="use_allocation_base"/>
+                            <field name="use_resource_driver"/>
+                        </group>
+                        <group>
+                            <field name="use_activity_driver"/>
+                            <field name="use_center_output"/>
+                            <field name="use_volume_driver"/>
+                        </group>
+                    </group>
                     <field name="rationale" placeholder="Why is this a reasonable allocation base?"
                            invisible="assignment == 'traced'"/>
                     <field name="note" placeholder="Notes..."/>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

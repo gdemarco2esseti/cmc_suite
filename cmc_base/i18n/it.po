@@ -617,6 +617,7 @@ msgstr "Attributi"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__step_order__auto
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__automatic
 msgid "Automatic"
 msgstr "Automatico"
 
@@ -698,6 +699,7 @@ msgstr "Contabilizzato su"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__budget
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__reference_level__budget
 msgid "Budget"
 msgstr "Budget"
 
@@ -776,6 +778,7 @@ msgstr "CMC: aggiorna gli alimentatori delle misure"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cockpit.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
 msgid "Capacity"
 msgstr "Capacità"
 
@@ -892,6 +895,7 @@ msgstr "Tipo di controllo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_evaluate_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
 msgid "Close"
 msgstr "Chiudi"
 
@@ -1044,6 +1048,8 @@ msgstr "Centro di costo comune"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__company_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -1396,6 +1402,7 @@ msgstr "Costo iniziale variabile"
 #. module: cmc_base
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_root
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_line_form_cmc
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
 msgid "Cost Management"
 msgstr "Controllo di gestione"
 
@@ -1697,6 +1704,8 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -1739,6 +1748,8 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -1964,6 +1975,9 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2401,6 +2415,9 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__id
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -2590,6 +2607,8 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -2632,6 +2651,8 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -2671,6 +2692,9 @@ msgstr "Manodopera diretta (MOD)"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__source__manual
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__method__manual
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__practical_method__manual
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__manual
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 msgid "Manual"
 msgstr "Manuale"
 
@@ -2699,6 +2723,7 @@ msgstr "Quantità delle misure"
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_measure_quantity
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_form
 msgid "Measure Quantity"
 msgstr "Quantità della misura"
 
@@ -2735,6 +2760,7 @@ msgstr "Il modello %s non può avere attributi."
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_rate_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__date
 msgid "Month"
 msgstr "Mese"
 
@@ -2884,6 +2910,7 @@ msgstr "Non legato al periodo"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__note
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__note
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__note
 msgid "Note"
 msgstr "Nota"
 
@@ -2932,6 +2959,7 @@ msgstr "Ordine in cui il metodo a cascata chiude i centri."
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__origin_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__origin_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_rate_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__origin
 msgid "Origin"
 msgstr "Origine"
 
@@ -3020,6 +3048,7 @@ msgstr "Chiusura periodo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__version_id
 msgid "Plan Version"
 msgstr "Versione di piano"
 
@@ -3451,6 +3480,7 @@ msgstr "Tipo di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__owner_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__owner_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__responsible_id
 msgid "Responsible"
 msgstr "Responsabile"
 
@@ -4763,6 +4793,8 @@ msgstr "Indica il motivo della riapertura."
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period__log_ids
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_form
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__history_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_form
 msgid "History"
 msgstr "Storico"
 
@@ -5042,6 +5074,7 @@ msgstr "Usa Chiudi o Riapri per cambiare lo stato di un periodo."
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__user_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__user_id
 msgid "User"
 msgstr "Utente"
 
@@ -6290,3 +6323,792 @@ msgstr "Indica se il centro è intermedio o finale."
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__parent_id
 msgid "Parent Responsibility Center"
 msgstr "Centro di responsabilità superiore"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"%(center)s: the actual capacity (%(actual)s) exceeds the practical one "
+"(%(practical)s): review the practical capacity estimate."
+msgstr ""
+"%(center)s: la capacità effettiva (%(actual)s) supera quella pratica "
+"(%(practical)s): rivedi la stima della capacità pratica."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "%(count)s manual measure(s) of %(month)s missing or carried forward"
+msgstr "%(count)s misure manuali di %(month)s mancanti o riportate"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__practical_percent
+msgid "100 - downtime when the downtime is set, else the company percentage."
+msgstr ""
+"100 − fermi quando i fermi sono indicati, altrimenti la percentuale "
+"dell'azienda."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid ""
+"A measure of %(driver)s for %(entity)s in %(month)s already exists: change "
+"it."
+msgstr ""
+"Esiste già una misura di %(driver)s per %(entity)s in %(month)s: modificala."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_needaction
+msgid "Action Needed"
+msgstr "Azione richiesta"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_ids
+msgid "Activities"
+msgstr "Attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Decorazione eccezione attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_state
+msgid "Activity State"
+msgstr "Stato attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icona tipo attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_activity_driver
+msgid "Activity driver"
+msgstr "Driver di attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_allocation_base
+msgid "Allocation base of a method"
+msgstr "Base di ripartizione di un metodo"
+
+#. module: cmc_base
+#: model:cmc.cost.driver,name:cmc_base.cmc_driver_asset_value
+msgid "Asset value"
+msgstr "Valore dei cespiti"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_attachment_count
+msgid "Attachment Count"
+msgstr "Numero allegati"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__author_id
+msgid "Author"
+msgstr "Autore"
+
+#. module: cmc_base
+#: model:ir.actions.server,name:cmc_base.ir_cron_cmc_measure_reminders_ir_actions_server
+msgid "CMC: carry forward and remind the manual measures"
+msgstr "CdG: riporta e ricorda le misure manuali"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+msgid ""
+"CSV file (UTF-8, comma) with the header "
+"driver_code,center_code,quantity,note."
+msgstr ""
+"File CSV (UTF-8, virgola) con l'intestazione "
+"driver_code,center_code,quantity,note."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__capacity_unused_practical
+msgid "Capacity Unused Practical"
+msgstr "Capacità pratica inutilizzata"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__capacity_warning
+msgid "Capacity Warning"
+msgstr "Avviso capacità"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__carried_forward
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
+msgid "Carried forward"
+msgstr "Riportata"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_measure_carry_forward
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_measure_carry_forward
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Carry Measures Forward"
+msgstr "Riporta le misure"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_center_output
+msgid "Center output"
+msgstr "Output del centro"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Change of the headcount of a center since the last review that asks for a "
+"review of the model."
+msgstr ""
+"Variazione dell'organico di un centro dall'ultima revisione che chiede di "
+"rivedere il modello."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_model_review_threshold
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_model_review_threshold
+msgid ""
+"Change of the headcount of a center, since the last review, that asks for a "
+"review of the model."
+msgstr ""
+"Variazione dell'organico di un centro, dall'ultima revisione, che chiede di "
+"rivedere il modello."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__changed_on
+msgid "Changed On"
+msgstr "Modificata il"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_capacity_form
+msgid "Collect Actual"
+msgstr "Raccogli l'effettiva"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid "Confirm or update the measures of %(month)s by %(deadline)s"
+msgstr "Conferma o aggiorna le misure di %(month)s entro il %(deadline)s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__confirmed_run_warning
+msgid "Confirmed Run Warning"
+msgstr "Avviso elaborazione confermata"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_measure_quantity__used_by_register_ids
+msgid "Confirmed runs whose input snapshot holds this measure."
+msgstr ""
+"Elaborazioni confermate la cui fotografia degli input contiene questa "
+"misura."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Driver Measures"
+msgstr "Misure dei driver"
+
+#. module: cmc_base
+#: model:cmc.cost.driver,name:cmc_base.cmc_driver_kwh
+msgid "Electricity (kWh)"
+msgstr "Energia elettrica (kWh)"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_measure_import__version_id
+msgid "Empty = the Actual."
+msgstr "Vuoto = l'Actual."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__entered_on
+msgid "Entered On"
+msgstr "Inserita il"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__file
+msgid "File"
+msgstr "File"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__source__import
+msgid "File import"
+msgstr "Importazione da file"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__filename
+msgid "Filename"
+msgstr "Nome file"
+
+#. module: cmc_base
+#: model:cmc.cost.driver,name:cmc_base.cmc_driver_floor_area
+msgid "Floor area (m2)"
+msgstr "Superficie (m²)"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__period_behavior__flow
+msgid "Flow"
+msgstr "Flusso"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__period_behavior
+msgid ""
+"Flow: the measure of a span is the sum of its months. Stock: it is the value"
+" of the last month."
+msgstr ""
+"Flusso: la misura di un intervallo è la somma dei suoi mesi. Stock: è il "
+"valore dell'ultimo mese."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_follower_ids
+msgid "Followers"
+msgstr "Follower"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Follower (partner)"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icona Font Awesome, per esempio fa-tasks"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__has_message
+msgid "Has Message"
+msgstr "Ha messaggi"
+
+#. module: cmc_base
+#: model:cmc.cost.driver,name:cmc_base.cmc_driver_headcount
+msgid "Headcount"
+msgstr "Organico"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__practical_method
+msgid ""
+"How the practical capacity is proposed: a share of the theoretical one, the "
+"highest month of the last year, or typed."
+msgstr ""
+"Come si propone la capacità pratica: una quota di quella teorica, il mese "
+"più alto dell'ultimo anno, o inserita a mano."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_exception_icon
+msgid "Icon"
+msgstr "Icona"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icona per indicare un'attività in eccezione."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+msgid "Import"
+msgstr "Importazione"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_measure_import
+#: model:ir.model,name:cmc_base.model_cmc_measure_import
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_import
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+msgid "Import Measures"
+msgstr "Importa misure"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__imported
+msgid "Imported"
+msgstr "Importate"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__imported_count
+msgid "Imported Count"
+msgstr "Numero importate"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid "Indicate the source of the data (e.g. floor plan, meter reading)."
+msgstr ""
+"Indica la fonte del dato (per esempio planimetria, lettura del contatore)."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_driver.py:0
+msgid ""
+"Indicate whether the activity driver is a transaction, duration or intensity"
+" driver."
+msgstr ""
+"Indica se il driver di attività è di transazione, di durata o di intensità."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_is_follower
+msgid "Is Follower"
+msgstr "È follower"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_model_review_date
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_model_review_date
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Last Model Review"
+msgstr "Ultima revisione del modello"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_location
+msgid "Location parameter"
+msgstr "Parametro di ubicazione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__log
+msgid "Log"
+msgstr "Registro"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "Manual measures missing or carried forward"
+msgstr "Misure manuali mancanti o riportate"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__measure_id
+msgid "Measure"
+msgstr "Misura"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_measure_quantity_history
+msgid "Measure Quantity History"
+msgstr "Storico della misura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_measure_due_workday
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_measure_due_workday
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Measures Due Working Day"
+msgstr "Giorno lavorativo di scadenza delle misure"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_has_error
+msgid "Message Delivery error"
+msgstr "Errore di consegna messaggio"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_ids
+msgid "Messages"
+msgstr "Messaggi"
+
+#. module: cmc_base
+#: model:ir.actions.server,name:cmc_base.action_cmc_measure_missing
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_missing
+msgid "Missing Measures"
+msgstr "Misure mancanti"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Model Review"
+msgstr "Revisione del modello"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_peak_months
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_peak_months
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Months before the period read to find the peak month."
+msgstr "Mesi prima del periodo letti per trovare il mese di picco."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Scadenza mia attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Scadenza prossima attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_summary
+msgid "Next Activity Summary"
+msgstr "Riepilogo prossima attività"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_type_id
+msgid "Next Activity Type"
+msgstr "Tipo prossima attività"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__reference_level__normal
+msgid "Normal"
+msgstr "Normale"
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_capacity_analysis_levels_bounded
+msgid "Normal and budget capacity cannot be negative; downtime is 0-100%."
+msgstr ""
+"La capacità normale e quella di budget non possono essere negative; i fermi "
+"vanno da 0 a 100%."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Numero di azioni"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_has_error_counter
+msgid "Number of errors"
+msgstr "Numero di errori"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Numero di messaggi che richiedono un'azione"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Numero di messaggi con errore di consegna"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_peak_months
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_peak_months
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Peak Months"
+msgstr "Mesi per il picco"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__practical_method__peak
+msgid "Peak month"
+msgstr "Mese di picco"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "Peak month %(month)s: confirm it had no overtime nor abnormal delays."
+msgstr ""
+"Mese di picco %(month)s: conferma che non ha avuto straordinari né ritardi "
+"anomali."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__practical_method__percent
+msgid "Percent of theoretical"
+msgstr "Percentuale della teorica"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__period_behavior
+msgid "Period Behavior"
+msgstr "Comportamento nel periodo"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__reference_level__practical
+msgid "Practical"
+msgstr "Pratica"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__practical_percent
+msgid "Practical %"
+msgstr "Pratica %"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_practical_capacity_percent
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_practical_capacity_percent
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Practical Capacity %"
+msgstr "Capacità pratica %"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__practical_method
+msgid "Practical Method"
+msgstr "Metodo della capacità pratica"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__practical_peak_month
+msgid "Practical Peak Month"
+msgstr "Mese di picco della capacità pratica"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__practical_peak_warning
+msgid "Practical Peak Warning"
+msgstr "Avviso sul mese di picco"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_measure_carry_forward
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_measure_carry_forward
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Propose the manual measures of the previous month when nobody typed them."
+msgstr ""
+"Proponi le misure manuali del mese precedente quando nessuno le ha inserite."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__quantity_after
+msgid "Quantity After"
+msgstr "Quantità dopo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__quantity_before
+msgid "Quantity Before"
+msgstr "Quantità prima"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__rating_ids
+msgid "Ratings"
+msgstr "Valutazioni"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__reference_level
+msgid "Reference Level"
+msgstr "Livello di riferimento"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__rejected_count
+msgid "Rejected Count"
+msgstr "Numero scartate"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_resource_driver
+msgid "Resource driver"
+msgstr "Driver di risorsa"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__activity_user_id
+msgid "Responsible User"
+msgstr "Utente responsabile"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_model_review_threshold
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_model_review_threshold
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Review Threshold %"
+msgstr "Soglia di revisione %"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_control_period.py:0
+msgid ""
+"Review the model: the headcount of %(center)s changed by %(percent)s%% since"
+" the last review"
+msgstr ""
+"Rivedi il modello: l'organico di %(center)s è cambiato del %(percent)s%% "
+"dall'ultima revisione"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "Row %(row)s: center '%(code)s' not found"
+msgstr "Riga %(row)s: centro '%(code)s' non trovato"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "Row %(row)s: driver '%(code)s' not found"
+msgstr "Riga %(row)s: driver '%(code)s' non trovato"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "Row %(row)s: the measure is already in a previous row of the file"
+msgstr "Riga %(row)s: la misura è già in una riga precedente del file"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid ""
+"Row %(row)s: the measure of %(driver)s for %(entity)s in %(month)s is "
+"collected automatically"
+msgstr ""
+"Riga %(row)s: la misura di %(driver)s per %(entity)s in %(month)s è raccolta"
+" automaticamente"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "Row %(row)s: the quantity is not a number"
+msgstr "Riga %(row)s: la quantità non è un numero"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "Row %(row)s: the quantity of a measure cannot be negative"
+msgstr "Riga %(row)s: la quantità di una misura non può essere negativa"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_practical_capacity_percent
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_practical_capacity_percent
+msgid ""
+"Share of the theoretical capacity proposed as practical (Turney uses 75)."
+msgstr "Quota della capacità teorica proposta come pratica (Turney usa 75)."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Share of the theoretical capacity proposed as practical."
+msgstr "Quota della capacità teorica proposta come pratica."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_measure_quantity__note
+msgid "Source of the data (e.g. floor plan, meter reading)."
+msgstr "Fonte del dato (per esempio planimetria, lettura del contatore)."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Stato basato sulle attività\n"
+"Scaduta: la data di scadenza è passata\n"
+"Oggi: l'attività è di oggi\n"
+"Pianificata: attività future."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_driver__period_behavior__stock
+msgid "Stock"
+msgstr "Stock"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid "The actual capacity was read from the measures."
+msgstr "La capacità effettiva è stata letta dalle misure."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The budget capacity (%(value)s) cannot exceed the theoretical one "
+"(%(theoretical)s)."
+msgstr ""
+"La capacità di budget (%(value)s) non può superare quella teorica "
+"(%(theoretical)s)."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_capacity_analysis__reference_level
+msgid "The capacity the coefficients downstream are divided by."
+msgstr "La capacità per cui si dividono i coefficienti a valle."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "The file is not a UTF-8 text file."
+msgstr "Il file non è un file di testo UTF-8."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "The first line of the file must be: %s"
+msgstr "La prima riga del file deve essere: %s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid ""
+"The measure is collected automatically: correct the source document or "
+"convert the measure to manual with a note."
+msgstr ""
+"La misura è raccolta automaticamente: correggi il documento di origine o "
+"converti la misura in manuale con una nota."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid ""
+"The measure is used by the confirmed run %(runs)s: the run does not change; "
+"to use the new value reset it to draft and compute it again."
+msgstr ""
+"La misura è usata dall'elaborazione confermata %(runs)s: l'elaborazione non "
+"cambia; per usare il nuovo valore riportala in bozza e ricalcolala."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The normal capacity (%(value)s) cannot exceed the theoretical one "
+"(%(theoretical)s)."
+msgstr ""
+"La capacità normale (%(value)s) non può superare quella teorica "
+"(%(theoretical)s)."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_capacity.py:0
+msgid ""
+"The practical capacity (%(value)s) cannot exceed the theoretical one "
+"(%(theoretical)s)."
+msgstr ""
+"La capacità pratica (%(value)s) non può superare quella teorica "
+"(%(theoretical)s)."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid "The quantity of a measure cannot be negative."
+msgstr "La quantità di una misura non può essere negativa."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__reference_level__theoretical
+msgid "Theoretical"
+msgstr "Teorica"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Tipo di attività in eccezione sul record."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_driver_form
+msgid "Used as"
+msgstr "Usato come"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__used_by_register_ids
+msgid "Used by Confirmed Runs"
+msgstr "Usata da elaborazioni confermate"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_form
+msgid "Used by runs"
+msgstr "Usata dalle elaborazioni"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_volume_driver
+msgid "Volume driver"
+msgstr "Driver di volume"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__responsible_id
+msgid "Who is asked to confirm the measures each month."
+msgstr "Chi deve confermare le misure ogni mese."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_measure_quantity__author_id
+msgid "Who last set the value."
+msgstr "Chi ha impostato il valore per ultimo."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_measure_due_workday
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_measure_due_workday
+msgid ""
+"Working day (Mon-Fri) of the following month by which the manual measures "
+"are confirmed."
+msgstr ""
+"Giorno lavorativo (lun-ven) del mese successivo entro cui si confermano le "
+"misure manuali."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Working day of the following month by which the manual measures are "
+"confirmed."
+msgstr ""
+"Giorno lavorativo del mese successivo entro cui si confermano le misure "
+"manuali."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_form
+msgid "e.g. floor plan, meter reading"
+msgstr "per esempio planimetria, lettura del contatore"

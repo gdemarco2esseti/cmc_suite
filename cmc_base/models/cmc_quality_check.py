@@ -60,6 +60,7 @@ class CmcQualityCheck(models.Model):
         """{code: {name, severity, locked, sequence}}: the registry, extended by the module that owns the data."""
         _ = self.env._
         return {
+            "QC-08": {"name": _("Manual measures missing or carried forward"), "severity": "warning", "locked": False, "sequence": 80},
             "QC-11": {"name": _("Actual capacity above practical capacity"), "severity": "warning", "locked": False, "sequence": 110},
             "QC-12": {"name": _("Cost centers without capacity of the period"), "severity": "warning", "locked": False, "sequence": 120},
             "QC-13": {"name": _("Lines on closed or grouping centers"), "severity": "blocking", "locked": True, "sequence": 130},
@@ -132,6 +133,20 @@ class CmcQualityCheck(models.Model):
         return vals_list
 
     # ---- the checks of cmc_base ---------------------------------------------------------------------
+
+    @api.model
+    def _cmc_qc_08(self, period):
+        Measure = self.env["cmc.measure.quantity"]
+        carried = Measure.search([
+            ("company_id", "=", period.company_id.id), ("version_id", "=", False), ("date", "=", period.date), ("origin", "=", "carried_forward"),
+        ])
+        missing = Measure._cmc_missing_measures(period.company_id, period.date)
+        domain = Domain("id", "in", (carried | missing).ids)
+        count = len(carried) + len(missing)
+        message = self.env._(
+            "%(count)s manual measure(s) of %(month)s missing or carried forward", count=count, month=month_label(self.env, period.date),
+        )
+        return {"failed": bool(count), "count": count, "message": message, "res_model": "cmc.measure.quantity", "domain": domain}
 
     @api.model
     def _cmc_qc_11(self, period):

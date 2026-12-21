@@ -154,7 +154,8 @@ class TestCb4ChargebackRelocation(ProfitCase):
         for month, qty, cost in HISTORY:
             self._cost(center, cost, day=date(2028, month, 10))
             self.env["cmc.measure.quantity"].create({"driver_id": self.hours.id, "date": date(2028, month, 1),
-                                                     "center_id": center.id, "quantity": qty, "company_id": self.company.id})
+                                                     "center_id": center.id, "quantity": qty, "company_id": self.company.id,
+                                                     "note": "Meter reading"})
         for month, _qty, _cost in HISTORY:
             last_day = calendar.monthrange(2028, month)[1]
             self._charge(provider=center, date_from=date(2028, month, 1), date_to=date(2028, month, last_day), receivers=((self.z, 1.0),))

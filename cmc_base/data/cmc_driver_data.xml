@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- FS-0104 §6: the manual drivers every installation needs -->
+        <record id="cmc_driver_floor_area" model="cmc.cost.driver">
+            <field name="name">Floor area (m2)</field>
+            <field name="code">FLOOR_AREA</field>
+            <field name="company_id" eval="False"/>
+            <field name="source">manual</field>
+            <field name="period_behavior">stock</field>
+            <field name="use_location" eval="True"/>
+            <field name="use_allocation_base" eval="True"/>
+        </record>
+        <record id="cmc_driver_headcount" model="cmc.cost.driver">
+            <field name="name">Headcount</field>
+            <field name="code">HEADCOUNT</field>
+            <field name="company_id" eval="False"/>
+            <field name="source">manual</field>
+            <field name="period_behavior">stock</field>
+            <field name="use_allocation_base" eval="True"/>
+        </record>
+        <record id="cmc_driver_kwh" model="cmc.cost.driver">
+            <field name="name">Electricity (kWh)</field>
+            <field name="code">KWH</field>
+            <field name="company_id" eval="False"/>
+            <field name="source">manual</field>
+            <field name="period_behavior">flow</field>
+            <field name="use_allocation_base" eval="True"/>
+            <field name="use_resource_driver" eval="True"/>
+        </record>
+        <record id="cmc_driver_asset_value" model="cmc.cost.driver">
+            <field name="name">Asset value</field>
+            <field name="code">ASSET_VALUE</field>
+            <field name="company_id" eval="False"/>
+            <field name="source">manual</field>
+            <field name="period_behavior">stock</field>
+            <field name="use_allocation_base" eval="True"/>
+        </record>
+    </data>
+</odoo>

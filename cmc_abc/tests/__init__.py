@@ -25,3 +25,4 @@ from . import test_fix_course_c1
 from . import test_fix_course_c1_dashboard
 from . import test_run_output_contract
 from . import test_rn003_multi_center
+from . import test_e2_abc_grain

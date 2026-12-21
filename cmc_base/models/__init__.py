@@ -21,6 +21,7 @@ from . import cmc_cockpit
 from . import cmc_reclass_mixin
 from . import cmc_plan_version
 from . import cmc_measure_quantity
+from . import cmc_measure_import
 from . import cmc_rate_holder_mixin
 from . import cmc_rate
 from . import cmc_cost_function
@@ -28,3 +29,4 @@ from . import cmc_responsibility
 from . import cmc_cost_object_type
 from . import cmc_data_check
 from . import cmc_center_cost_report
+from . import res_config_settings

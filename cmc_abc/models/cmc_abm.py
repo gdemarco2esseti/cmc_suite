@@ -21,6 +21,10 @@ class CmcMeasureQuantity(models.Model):
         help="Grain of an activity performance measure (volume, cycle time, defects).",
     )
 
+    @api.model
+    def _cmc_grain_fields(self):
+        return [*super()._cmc_grain_fields(), "activity_id"]
+
 
 class CmcAbcActivityMeasure(models.Model):
     _name = "cmc.abc.activity.measure"

@@ -166,7 +166,7 @@ class TestF201Periods(F201Mixin, TransactionCase):
     def _measure(self, day, version=False, user=None, quantity=10.0):
         return self.env["cmc.measure.quantity"].with_user(user or self.analyst).create({
             "driver_id": self.driver.id, "date": day, "company_id": self.company.id,
-            "version_id": version.id if version else False, "quantity": quantity,
+            "version_id": version.id if version else False, "quantity": quantity, "note": "Floor plan",
         })
 
     def test_measure_of_closed_month_frozen(self):

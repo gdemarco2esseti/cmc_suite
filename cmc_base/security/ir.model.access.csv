@@ -74,3 +74,7 @@ access_cmc_responsibility_assignment_manager,cmc.responsibility.assignment.manag
 access_cmc_cost_object_type_responsible,cmc.cost.object.type.responsible,model_cmc_cost_object_type,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_cost_object_type_user,cmc.cost.object.type.user,model_cmc_cost_object_type,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_cost_object_type_manager,cmc.cost.object.type.manager,model_cmc_cost_object_type,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_measure_quantity_history_user,cmc.measure.quantity.history.user,model_cmc_measure_quantity_history,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_measure_quantity_history_manager,cmc.measure.quantity.history.manager,model_cmc_measure_quantity_history,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_measure_import_user,cmc.measure.import.user,model_cmc_measure_import,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_measure_import_manager,cmc.measure.import.manager,model_cmc_measure_import,cmc_base.group_cmc_manager,1,1,1,1

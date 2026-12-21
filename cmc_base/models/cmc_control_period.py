@@ -106,6 +106,35 @@ class CmcControlPeriod(models.Model):
 
     def _cmc_before_close(self):
         """Hook: what the modules that own the data do after the checks passed and before the state changes."""
+        self._cmc_review_model()
+
+    def _cmc_review_model(self):
+        """AC-12: ask for a review of the model when the headcount of a center moved beyond the threshold since the last review.
+        It never blocks the close."""
+        self.ensure_one()
+        company, headcount = self.company_id, self.env.ref("cmc_base.cmc_driver_headcount", raise_if_not_found=False)
+        if not (company.cmc_model_review_date and headcount):
+            return
+        base_month = month_start(company.cmc_model_review_date)
+        if base_month == self.date:
+            return
+        rows = self.env["cmc.measure.quantity"]._read_group(
+            Domain("company_id", "=", company.id) & Domain("version_id", "=", False) & Domain("driver_id", "=", headcount.id)
+            & Domain("date", "in", [base_month, self.date]),
+            ["center_id", "date:month"], ["quantity:sum"],
+        )
+        quantities = {(center, fields.Date.to_date(month)): quantity for center, month, quantity in rows}
+        changes = {
+            center: abs(quantity - quantities[(center, base_month)]) / quantities[(center, base_month)] * 100
+            for (center, month), quantity in quantities.items() if month == self.date and quantities.get((center, base_month))
+        }
+        headcount._cmc_schedule_reminders([
+            (headcount, self.env.user, self.env._(
+                "Review the model: the headcount of %(center)s changed by %(percent)s%% since the last review",
+                center=center.code or center.name, percent=round(percent),
+            ), fields.Date.context_today(self))
+            for center, percent in changes.items() if percent > company.cmc_model_review_threshold
+        ])
 
     def _cmc_evaluate_checks(self):
         """Evaluate the checks of the Actual period and store the results; returns them."""

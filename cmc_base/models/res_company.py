@@ -7,3 +7,17 @@ class ResCompany(models.Model):
     cmc_closed_period_count = fields.Integer(
         readonly=True, copy=False, help="Closed control periods of the company: lets the period guards skip the lookup when it is 0.",
     )
+    cmc_measure_carry_forward = fields.Boolean(
+        string="Carry Measures Forward", help="Propose the manual measures of the previous month when nobody typed them.",
+    )
+    cmc_measure_due_workday = fields.Integer(
+        string="Measures Due Working Day", default=5, help="Working day (Mon-Fri) of the following month by which the manual measures are confirmed.",
+    )
+    cmc_practical_capacity_percent = fields.Float(
+        string="Practical Capacity %", default=80.0, help="Share of the theoretical capacity proposed as practical (Turney uses 75).",
+    )
+    cmc_peak_months = fields.Integer(string="Peak Months", default=12, help="Months before the period read to find the peak month.")
+    cmc_model_review_date = fields.Date(string="Last Model Review")
+    cmc_model_review_threshold = fields.Float(
+        string="Review Threshold %", default=10.0, help="Change of the headcount of a center, since the last review, that asks for a review of the model.",
+    )

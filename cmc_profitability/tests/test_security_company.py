@@ -103,7 +103,7 @@ class TestSecurityCompany(ProfitCase):
         units = self._driver("WP09BU", "transaction", kind="statistical", company=company)
         obj = env_b["cmc.cost.object"]._cmc_ensure_objects(self.p1, company=company)
         env_b["cmc.measure.quantity"].create({"driver_id": units.id, "date": date(2027, 3, 15), "company_id": company.id,
-                                              "cost_object_id": obj.id, "quantity": 12.0})
+                                              "cost_object_id": obj.id, "quantity": 12.0, "note": "Count"})
         Act = env_b["cmc.abc.activity"]
         process = Act.create({"name": "WP09 B make", "code": "WP09BP", "node_type": "process", "company_id": company.id})
         mach = Act.create({"name": "WP09 B machines", "code": "WP09BM", "node_type": "activity", "parent_id": process.id,

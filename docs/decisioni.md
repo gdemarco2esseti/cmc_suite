@@ -1343,3 +1343,59 @@ rischi di migrazione sono «popolazione non misurata».
   dei centri da URL. Preesistenti. Segnalati alla sessione del Lotto D.
 · Scartata: dare a `group_cmc_manager` il gruppo contabile in sola lettura dentro E1. È disegno dei profili, del Lotto D.
 · Perché: un gruppo si cambia in un posto solo.
+
+**DL-206 — E2: scelte del contratto (test-writer, 21/12).** Contratto in `docs/plans/2026-12-21-lotto-E2-contract.md`.
+- **Le regole dell'inserimento a mano** (nota obbligatoria, quantità ≥ 0, una misura per chiave, misure automatiche
+  non modificabili) valgono solo sull'Actual e solo per scritture non `su`. Unicità controllata in Python, senza indice:
+  i doppioni storici non sono misurati.
+- **Lo storico delle misure sta in un modello suo** (`cmc.measure.quantity.history`), non nel tracciamento della chat:
+  la tabella dei fatti è voluminosa e i raccoglitori scrivono a lotti.
+- **I raccoglitori aggiornano per chiave** (AD-209). Una misura manuale sulla stessa chiave vince: il raccoglitore non
+  la sovrascrive e non la duplica. Le chiavi sparite si cancellano ancora.
+- **Usi ammessi del driver**: sei caselle. Il responsabile del driver non è obbligatorio (driver storici).
+- **Il riporto delle misure mancanti è facoltativo** (flag dell'azienda, spento): nulla cambia sui db esistenti. Il
+  promemoria parte sempre: un'attività per driver × responsabile, sul driver.
+- **Chi riceve il promemoria**: il responsabile del driver; poi `cmc_manager_id` del centro, se il campo esiste (Lotto
+  D, DL-201); poi il titolare del centro di responsabilità alla data (assegnazioni di E1).
+- **Capacità pratica**: calcolata e memorizzata ma modificabile; percentuale pratica = 100 − fermi, così il calcolo
+  di oggi non cambia. La migrazione mette le analisi esistenti a «manuale». La capacità effettiva si legge dalle misure
+  quando non è data, o con «Raccogli».
+- **Messaggio di AC-11** senza unità, col nome del centro. **Import** solo CSV, righe numerate da 1.
+- **Scadenza del promemoria**: il quinto giorno lavorativo del mese dopo. L'esempio della spec dice 07/11/2026, che è
+  un sabato: si usa 06/11.
+- **Fuori da E2**: lo stimolo «prodotti nuovi oltre il 10 % dei ricavi» (E7); i diritti di scrittura del responsabile
+  sulle misure dei suoi centri (Lotto D); il comportamento «stock» dentro le fotografie delle elaborazioni; il livello
+  di riferimento nei coefficienti a valle (doc 02); l'import xlsx; la stretta delle ACL delle capacità.
+· Scartata: storico con `mail.thread` sulla misura. Un messaggio per riga a ogni raccolta riempie la chat e il db.
+· Perché: sono le scelte che gli 81 test rossi fissano.
+
+**DL-207 — E2: scostamenti dello sviluppo dal contratto (21/12).**
+- **La migrazione 19.0.1.15.0 è un pre-migrate** e toglie i due CHECK SQL della capacità (pratica ≤ teorica, livelli
+  limitati): il CHECK scattava all'inserimento, prima del messaggio di AC-09. Il vincolo «livelli ≥ 0» resta in SQL, le
+  regole «≤ teorica» passano in Python con i messaggi della spec.
+- **I raccoglitori aggiornano le quantità con un solo `UPDATE … FROM (VALUES …)` parametrico** e scrivono lo storico in
+  un lotto. Salta gli agganci di `write()` (guardia dei periodi e delle elaborazioni): tocca solo misure automatiche
+  Actual di mesi non congelati, e nessun campo memorizzato dipende dalla quantità. Senza, il test del numero di query
+  di `cmc_kpi` fallisce (una scrittura ORM per valore distinto).
+- **Import**: messaggi in più per quantità non numerica e misura già presente in una riga precedente; controllo
+  dell'intestazione; una nota vuota nel file non cancella la nota esistente.
+- **Picco**: a parità vince il mese più recente. **Slot con più misure non automatiche**: il raccoglitore non tocca nulla.
+- **Test esistenti aggiornati** per la nota obbligatoria: `test_measure_quantity`, `test_f2_01_periods`,
+  `test_f2_01_confirm_snapshot` (cmc_base) e `test_cb4_chargeback_relocation`, `test_security_company`
+  (cmc_profitability). Il test E2 del numero di query filtra per azienda (residui di misure di altri test sul db).
+- **Aperto per il Lotto D**: il gruppo Responsabile non legge i driver, quindi non apre l'attività di promemoria che
+  gli arriva. Decisione sui gruppi.
+· Scartata: aggiornare le misure con un `write()` per valore. Il costo cresce con i valori distinti e il cruscotto KPI
+  ne ha già fissato il limite.
+· Perché: il comportamento resta quello del contratto e il numero di query resta costante.
+
+**DL-208 — E2: obiezioni di ronin RN-102 e RN-103 accolte (21/12).**
+- **RN-102**: la chiave della misura (azienda, driver, mese, centro, oggetto) era scritta a mano in cinque punti e
+  ignorava `activity_id`, che `cmc_abc` aggiunge alla grana. Due attività sullo stesso driver e giorno venivano rifiutate
+  a un utente non amministratore, il riporto perdeva l'attività e QC-08 non vedeva la misura mancante di un'attività.
+  Rimedio: un solo aggancio per i campi della grana, esteso da `cmc_abc`; test con utente reale.
+- **RN-103**: la percentuale pratica e i mesi di picco dell'azienda stavano nei `depends` della capacità: cambiarli in
+  Impostazioni riscriveva tutte le analisi, mesi chiusi compresi, e cancellava la % scritta a mano (I1). Rimedio: il
+  parametro aziendale è il default alla creazione, non un innesco del ricalcolo.
+· Scartata: rimandare al consolidamento. I due difetti toccano l'invariante I1 e la grana ABC già in uso.
+· Perché: il rimedio è piccolo e sta nel perimetro di E2.

@@ -65,3 +65,11 @@ from . import test_e1_centers
 from . import test_e1_responsibility
 from . import test_e1_cost_object_type
 from . import test_e1_migration
+from . import test_e2_drivers
+from . import test_e2_measures
+from . import test_e2_feeders
+from . import test_e2_import
+from . import test_e2_carry_forward
+from . import test_e2_capacity
+from . import test_e2_model_review
+from . import test_e2_migration

@@ -137,7 +137,8 @@ class TestMeasureQuantity(TransactionCase):
     def test_user_enters_manual_fact(self):
         # AD-107/AD-115: a controlling user types actual quantities
         fact = self.Fact.with_user(self.user).create(
-            {"driver_id": self.manual_driver.id, "date": date(2026, 1, 1), "quantity": 7.0, "center_id": self.center_a.id}
+            {"driver_id": self.manual_driver.id, "date": date(2026, 1, 1), "quantity": 7.0, "center_id": self.center_a.id,
+             "note": "Meter reading"}
         )
         fact.write({"quantity": 8.0})
         self.assertEqual(fact.quantity, 8.0)

@@ -23,5 +23,16 @@
             <field name="interval_number">1</field>
             <field name="interval_type">days</field>
         </record>
+
+        <record id="ir_cron_cmc_measure_reminders" model="ir.cron">
+            <field name="name">CMC: carry forward and remind the manual measures</field>
+            <field name="model_id" ref="model_cmc_measure_quantity"/>
+            <field name="state">code</field>
+            <field name="code">model._cmc_cron_measure_reminders()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="nextcall" eval="DateTime.now().strftime('%Y-%m-%d 04:30:00')"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
     </data>
 </odoo>

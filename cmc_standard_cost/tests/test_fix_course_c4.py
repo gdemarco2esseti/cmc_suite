@@ -149,7 +149,7 @@ class TestFixCourseC4Standard(StdCase):
         self.env["cmc.cost.function"].create({
             "name": "STD fn Z", "company_id": self.company.id, "center_id": self.z.id, "driver_id": self.hours.id,
             "behavior": "semi_variable", "fixed_amount": 0.0, "variable_rate": 2.0,
-        })
+        }).action_approve()  # FS-0102 (lotto E3)
         self.env["cmc.measure.quantity"].create({
             "driver_id": self.hours.id, "center_id": self.z.id, "date": P_FROM, "quantity": 10.0, "company_id": self.company.id,
         })

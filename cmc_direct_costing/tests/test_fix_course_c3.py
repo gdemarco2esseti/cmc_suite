@@ -139,7 +139,7 @@ class TestFixC3CvrSemiVariable(TransactionCase):
         self.env["cmc.cost.function"].create({
             "name": "C3 semi fn", "center_id": self.center.id, "driver_id": self.driver.id,
             "behavior": "semi_variable", "variable_rate": 2.0,
-        })
+        }).action_approve()  # FS-0102 (lotto E3)
         self.assertEqual(self._analysis().fixed_cost, 1300.0)
 
     def test_m21_semi_variable_without_function_is_fixed_with_warning(self):
@@ -153,7 +153,7 @@ class TestFixC3CvrSemiVariable(TransactionCase):
         self.env["cmc.cost.function"].create({
             "name": "C3 semi fn", "center_id": self.center.id, "driver_id": self.driver.id,
             "behavior": "semi_variable", "variable_rate": 2.0,
-        })
+        }).action_approve()  # FS-0102 (lotto E3)
         AL = self.env["account.analytic.line"]
         for month in range(2, 13):
             self.env["cmc.measure.quantity"].create({

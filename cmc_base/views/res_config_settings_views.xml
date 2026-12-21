@@ -36,6 +36,16 @@
                             <field name="cmc_model_review_threshold"/>
                         </setting>
                     </block>
+                    <block title="Cost Functions" name="cmc_cost_function_setting_container">
+                        <setting id="cmc_cost_function_min_months_setting" string="Minimum Months"
+                                 help="Months with cost and measure needed to estimate a cost function.">
+                            <field name="cmc_cost_function_min_months"/>
+                        </setting>
+                        <setting id="cmc_cost_function_r2_threshold_setting" string="R2 Threshold"
+                                 help="Below it an estimated cost function is proposed with a warning.">
+                            <field name="cmc_cost_function_r2_threshold"/>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

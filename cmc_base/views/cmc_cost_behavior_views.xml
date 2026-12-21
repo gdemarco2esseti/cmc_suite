@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cmc_cost_behavior_view_list" model="ir.ui.view">
+        <field name="name">cmc.cost.behavior.list</field>
+        <field name="model">cmc.cost.behavior</field>
+        <field name="arch" type="xml">
+            <list string="Cost Behaviors">
+                <field name="element_id"/>
+                <field name="center_id"/>
+                <field name="behavior"/>
+                <field name="driver_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_cost_behavior_view_form" model="ir.ui.view">
+        <field name="name">cmc.cost.behavior.form</field>
+        <field name="model">cmc.cost.behavior</field>
+        <field name="arch" type="xml">
+            <form string="Cost Behavior">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="element_id"/>
+                            <field name="center_id"/>
+                            <field name="behavior"/>
+                            <field name="driver_id" required="behavior in ('variable', 'semi_variable', 'step')"
+                                   invisible="behavior == 'fixed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="True"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="step_width" invisible="behavior != 'step'" required="behavior == 'step'"/>
+                            <field name="step_cost" invisible="behavior != 'step'" required="behavior == 'step'"/>
+                            <field name="function_id"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_cost_behavior_view_search" model="ir.ui.view">
+        <field name="name">cmc.cost.behavior.search</field>
+        <field name="model">cmc.cost.behavior</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="element_id"/>
+                <field name="center_id"/>
+                <field name="driver_id"/>
+                <group name="groupby">
+                    <filter name="g_behavior" string="Behavior" context="{'group_by': 'behavior'}"/>
+                    <filter name="g_element" string="Nature" context="{'group_by': 'element_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_cost_behavior" model="ir.actions.act_window">
+        <field name="name">Cost Behaviors</field>
+        <field name="res_model">cmc.cost.behavior</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Declare how a cost nature behaves</p>
+            <p>Tell whether the cost of a nature, for a center or for all of them, is fixed, variable, semi-variable or stepped.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_cost_behavior"
+              name="Cost Behaviors"
+              parent="menu_cmc_cfg_master"
+              action="action_cmc_cost_behavior"
+              sequence="45"
+              groups="cmc_base.group_cmc_manager"/>
+</odoo>

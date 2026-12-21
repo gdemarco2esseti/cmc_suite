@@ -18,7 +18,7 @@ CLASSIFICATION_FIELDS = ("cmc_behavior", "cmc_directness", "cmc_cost_element_id"
 # the center is NOT here: changing it moves the accounting allocation
 CMC_CLASSIFICATION_FIELDS = {*CLASSIFICATION_FIELDS, "cmc_classified_manually"}
 # what the classification engine writes: the user fields plus the bridge owner
-CMC_ENGINE_FIELDS = {*CMC_CLASSIFICATION_FIELDS, "cmc_bridge_source"}
+CMC_ENGINE_FIELDS = {*CMC_CLASSIFICATION_FIELDS, "cmc_bridge_source", "cmc_behavior_from_declaration"}
 # value a bridge-filled field goes back to when the bridge withdraws it
 # ('indirect' is the fill-only "unset" of the engine)
 ENGINE_FIELDS = {"cmc_origin", "cmc_rule_id", "cmc_forcing_id", "cmc_exclusion_reason"}
@@ -41,6 +41,12 @@ class AccountAnalyticLine(models.Model):
         help="Operational-bridge profile that classified the line and the "
         "fields it filled ('key:field,field'). When the line stops matching "
         "it, those fields are withdrawn.",
+    )
+
+    cmc_behavior_from_declaration = fields.Boolean(
+        string="Behavior from Declaration", copy=False, readonly=True, index="btree_not_null",
+        help="The behavior was filled by the cost behavior declared for the nature (not by a rule, a bridge or a hand): "
+        "correcting or deleting the declaration refreshes it while the month is open.",
     )
 
     cmc_origin = fields.Selection(
@@ -180,7 +186,7 @@ class AccountAnalyticLine(models.Model):
     def create(self, vals_list):
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
         self._cmc_check_engine_vals(vals_list)
-        if not (auto or self.env.su) and any("cmc_bridge_source" in vals for vals in vals_list):
+        if not (auto or self.env.su) and any({"cmc_bridge_source", "cmc_behavior_from_declaration"} & vals.keys() for vals in vals_list):
             raise AccessError(self.env._("The bridge that classified a line is recorded by the system only."))
         lines = super().create(vals_list)
         # a classification provided explicitly at create time = manual
@@ -230,7 +236,7 @@ class AccountAnalyticLine(models.Model):
         if self._cmc_classification_gate(vals):
             return True
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
-        if "cmc_bridge_source" in vals and not (auto or self.env.su):
+        if {"cmc_bridge_source", "cmc_behavior_from_declaration"} & vals.keys() and not (auto or self.env.su):
             raise AccessError(self.env._("The bridge that classified a line is recorded by the system only."))
         # "remove manual" is a true reset to what the rules say
         reset = not auto and "cmc_classified_manually" in vals and not vals["cmc_classified_manually"]
@@ -240,10 +246,12 @@ class AccountAnalyticLine(models.Model):
         # several write() calls in a loop.
         if reset:
             # 'indirect' is the fill-only sentinel of the engine
-            vals = dict(vals, cmc_cost_element_id=False, cmc_behavior=False, cmc_directness="indirect", cmc_bridge_source=False)
+            vals = dict(vals, cmc_cost_element_id=False, cmc_behavior=False, cmc_directness="indirect", cmc_bridge_source=False, cmc_behavior_from_declaration=False)
         elif manual:
             # a hand classification is no longer the bridge's to withdraw
-            vals = dict(vals, cmc_classified_manually=vals.get("cmc_classified_manually", True), cmc_bridge_source=False)
+            vals = dict(
+                vals, cmc_classified_manually=vals.get("cmc_classified_manually", True), cmc_bridge_source=False, cmc_behavior_from_declaration=False,
+            )
         res = super().write(vals)
         if not auto:
             if vals.keys() & CMC_CLASSIFICATION_FIELDS:
@@ -377,6 +385,7 @@ class AccountAnalyticLine(models.Model):
         # DL-054: the mapping of the reference date of the journal item (a late line: its effective month)
         reference = lines.move_line_id._cmc_reference_months()
         vals_by_line = []
+        pending = []
         for line in lines:
             center = line.cmc_center_id  # non-stored compute: read once per line
             source = manual_by_key.get((line.move_line_id.id, center.id))
@@ -388,6 +397,7 @@ class AccountAnalyticLine(models.Model):
                         "cmc_cost_element_id": source.cmc_cost_element_id.id,
                         "cmc_classified_manually": True,
                         "cmc_bridge_source": False,
+                        "cmc_behavior_from_declaration": False,
                     }))
                 continue
             if line.cmc_classified_manually:
@@ -397,6 +407,7 @@ class AccountAnalyticLine(models.Model):
                 "cmc_directness": line.cmc_directness or False,
                 "cmc_cost_element_id": line.cmc_cost_element_id.id,
                 "cmc_bridge_source": line.cmc_bridge_source or False,
+                "cmc_behavior_from_declaration": line.cmc_behavior_from_declaration,
             }
             new = dict(current)
             profile = next((p for p in profiles if getattr(line, p["match"])()), None)
@@ -420,9 +431,8 @@ class AccountAnalyticLine(models.Model):
             company = line.company_id or self.env.company
             # the nature is the mapping valid at the date of the journal item, and it prevails on the lines born from
             # one; the lines without a journal item keep what they have (fill-only)
-            mapping = Mapping._cmc_pick(
-                mappings_by_company[company.id].get(line.general_account_id.id, ()), reference[line.move_line_id.id][1] if line.move_line_id else line.date
-            )
+            day = reference[line.move_line_id.id][1] if line.move_line_id else line.date
+            mapping = Mapping._cmc_pick(mappings_by_company[company.id].get(line.general_account_id.id, ()), day)
             mapped_element = mapping.element_id.id if mapping.outcome == "mapped" else False
             if mapped_element and (line.move_line_id or not new["cmc_cost_element_id"]):
                 new["cmc_cost_element_id"] = mapped_element
@@ -433,6 +443,19 @@ class AccountAnalyticLine(models.Model):
             if rule:
                 self._cmc_fill(new, rule.cmc_behavior, rule.cmc_directness, rule.cmc_cost_element_id.id)
             self._cmc_fill(new, False, directness_of.get(new["cmc_cost_element_id"]), False)
+            pending.append((line, company, center, day, current, new))
+        # the behavior of the nature fills what nobody decided (FS-0102, AD-208): ONE lookup per company for the whole batch
+        wanted = defaultdict(set)
+        for _line, company, center, day, _current, new in pending:
+            if new["cmc_cost_element_id"] and not new["cmc_behavior"]:
+                wanted[company].add((new["cmc_cost_element_id"], center.id, day))
+        # why sudo: the behaviors are CdG configuration read by whoever posts a cost line
+        found = {key: behavior for company, keys in wanted.items() for key, behavior in self.env["cmc.cost.behavior"].sudo()._cmc_behaviors_for(company, keys).items()}
+        for line, _company, center, day, current, new in pending:
+            behavior = found.get((new["cmc_cost_element_id"], center.id, day)) if not new["cmc_behavior"] else None
+            if behavior:
+                new["cmc_behavior"] = behavior._cmc_line_behavior()
+                new["cmc_behavior_from_declaration"] = True
             vals = {fname: value for fname, value in new.items() if value != current[fname]}
             if vals:
                 vals_by_line.append((line.id, vals))

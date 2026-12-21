@@ -34,3 +34,4 @@ from . import test_f2_01h_statement
 from . import test_f2_01i_quality_checks
 from . import test_f2_01j_ronin14
 from . import test_e1_closed_center
+from . import test_e3_behavior_engine

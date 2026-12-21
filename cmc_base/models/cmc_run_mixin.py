@@ -177,6 +177,7 @@ class CmcRunMixin(models.AbstractModel):
         for run in self:
             # the sentinel opens the result rows to the engine only
             engine = run.with_context(cmc_run_state=CMC_RUN_STATE)
+            run._cmc_take_assumptions()  # a failed earlier attempt leaves nothing behind
             for fname in self._cmc_result_fields:
                 # why sudo: rows left on a draft run by a pre-AD-001 reset
                 # (nothing else can write them now) must not be certified
@@ -432,6 +433,18 @@ class CmcRunMixin(models.AbstractModel):
             parts.append(self.env._("Capacity basis: %s", label))
         return "; ".join(parts)
 
+    def _cmc_add_assumptions(self, lines):
+        """Lines the engine declares while computing (cost functions used, months out of range), deduplicated, order kept."""
+        self.ensure_one()
+        # why the cursor cache: the register is written after the Compute, which runs on another environment; the cursor
+        # lives as long as the cursor is open and survives a rollback: the pop at the start of each compute is what discards a leftover
+        bucket = self.env.cr.cache.setdefault("cmc_run_assumptions", {}).setdefault((self._name, self.id), [])
+        bucket.extend(line for line in dict.fromkeys(lines) if line not in bucket)
+
+    def _cmc_take_assumptions(self):
+        self.ensure_one()
+        return self.env.cr.cache.get("cmc_run_assumptions", {}).pop((self._name, self.id), [])
+
     def _cmc_registers(self):
         return self.env["cmc.run.register"].with_context(cmc_run_state=CMC_RUN_STATE).sudo().search(
             [("res_model", "=", self._name), ("res_id", "in", self.ids)]
@@ -456,7 +469,7 @@ class CmcRunMixin(models.AbstractModel):
                 "confirmed_on": run.cmc_confirmed_on,
             }
             if computed:
-                vals.update(computed_by_id=self.env.uid, computed_on=fields.Datetime.now(), assumptions=run._cmc_declared_assumptions())
+                vals.update(computed_by_id=self.env.uid, computed_on=fields.Datetime.now(), assumptions="\n".join([run._cmc_declared_assumptions(), *run._cmc_take_assumptions()]))
             if not run.cmc_confirmed:
                 vals["reopen_note"] = False
             row = rows.get(run.id)

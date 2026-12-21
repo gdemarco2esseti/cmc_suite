@@ -70,11 +70,13 @@ class TestBudgetForecastSplit(CmcBudgetCase):
 
     @classmethod
     def _function(cls, center, element, driver, fixed=0.0, rate=0.0, behavior="semi_variable"):
-        return cls.Function.create({
+        function = cls.Function.create({
             "name": f"BUD fn {center.name} {element.code if element else '*'}", "company_id": cls.company.id,
             "center_id": center.id, "element_id": element.id if element else False, "driver_id": driver.id,
             "behavior": behavior, "fixed_amount": fixed, "variable_rate": rate,
         })
+        function.action_approve()  # FS-0102 (lotto E3)
+        return function
 
     def _forecast(self, budget=None):
         return (budget or self.budget).with_user(self.manager)._cmc_rolling_forecast(d(2, 28)).sudo()

@@ -16,3 +16,4 @@ from . import cmc_control_period
 from . import cmc_gl_month_balance
 from . import cmc_quality_check
 from . import cmc_coge_statement
+from . import cmc_cost_behavior

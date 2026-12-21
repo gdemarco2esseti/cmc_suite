@@ -181,13 +181,14 @@ class CmcCvrAnalysis(models.Model):
                 warning = self._semi_variable_fixed_share(recs.center_id, date_from, date_to, company)[1]
                 derived_warnings.update(dict.fromkeys(recs.ids, warning))
         centers = self.center_id
-        functions = defaultdict(lambda: self.env["cmc.cost.function"])
-        for function in self.env["cmc.cost.function"].search([("center_id", "in", centers.ids)]) if centers else ():
-            functions[(function.center_id.id, function.company_id.id)] |= function
+        Function = self.env["cmc.cost.function"]
+        functions = Function.search(Function._cmc_feeding_domain() & Domain("center_id", "in", centers.ids)) if centers else Function
+        today = fields.Date.context_today(self)
         for rec in self:
+            day = rec.date_to or today
             warnings = [
                 warning
-                for function in functions[(rec.center_id.id, rec.company_id.id)]
+                for function in functions.filtered(lambda fn: fn.center_id == rec.center_id and fn.company_id == rec.company_id and fn._cmc_valid_on(day))
                 for qty in (rec.volume, rec.bep_qty) if qty
                 for warning in [function._cmc_range_warning(qty)] if warning
             ] if rec.center_id else []

@@ -76,7 +76,8 @@ class CmcAbcRun(models.Model):
                 unassigned += Line._cmc_cost_read_group(scope & Domain("cmc_activity_id", "=", False) & stamped)[0][0]
         semi = [(center, element, month, cost) for center, element, behavior, month, cost in groups if behavior == "semi_variable"]
         # why sudo: the cost functions of the run company are engine input, whoever presses Compute
-        split = self.env["cmc.cost.function"].sudo()._cmc_split_semi_variable(semi, self.company_id) if semi else {"split": {}, "warning": False}
+        split = self.env["cmc.cost.function"].sudo()._cmc_split_semi_variable(semi, self.company_id) if semi else {"split": {}, "warning": False, "assumptions": []}
+        self._cmc_add_assumptions(split["assumptions"])
         pools = defaultdict(_pair)
         for center, element, behavior, month, cost in groups:
             covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]

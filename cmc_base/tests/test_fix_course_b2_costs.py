@@ -73,10 +73,12 @@ class _B2CostCommon(TransactionCase):
 
     @classmethod
     def _function(cls, center, behavior="semi_variable", **kw):
-        return cls.env["cmc.cost.function"].with_company(cls.company).create({
+        function = cls.env["cmc.cost.function"].with_company(cls.company).create({
             "name": "B2 fn %s" % center.name, "company_id": cls.company.id, "center_id": center.id,
             "driver_id": cls.driver.id, "behavior": behavior, **kw,
         })
+        function.action_approve()  # FS-0102 (lotto E3)
+        return function
 
 
 @tagged("post_install", "-at_install")
@@ -272,7 +274,7 @@ class TestFixCourseB2SemiVariable(_B2CostCommon):
             {"name": "B2 vol fn %02d" % i, "company_id": self.company.id, "center_id": center.id,
              "driver_id": self.driver.id, "fixed_amount": 10.0, "variable_rate": 1.0}
             for i, center in enumerate(centers[:40])
-        ])
+        ]).action_approve()  # FS-0102 (lotto E3)
         self.env["cmc.measure.quantity"].with_company(self.company).create([
             {"driver_id": self.driver.id, "center_id": center.id, "date": MARCH, "quantity": 5.0, "company_id": self.company.id}
             for center in centers

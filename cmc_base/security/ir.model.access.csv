@@ -30,10 +30,14 @@ access_cmc_cost_object_user,cmc.cost.object.user,model_cmc_cost_object,cmc_base.
 access_cmc_cost_object_manager,cmc.cost.object.manager,model_cmc_cost_object,cmc_base.group_cmc_manager,1,1,1,0
 access_cmc_run_usage_user,cmc.run.usage.user,model_cmc_run_usage,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_run_usage_manager,cmc.run.usage.manager,model_cmc_run_usage,cmc_base.group_cmc_manager,1,0,0,0
-access_cmc_cost_function_user,cmc.cost.function.user,model_cmc_cost_function,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_cost_function_user,cmc.cost.function.user,model_cmc_cost_function,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_cost_function_manager,cmc.cost.function.manager,model_cmc_cost_function,cmc_base.group_cmc_manager,1,1,1,1
-access_cmc_cost_function_step_user,cmc.cost.function.step.user,model_cmc_cost_function_step,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_cost_function_step_user,cmc.cost.function.step.user,model_cmc_cost_function_step,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_cost_function_step_manager,cmc.cost.function.step.manager,model_cmc_cost_function_step,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_cost_function_observation_user,cmc.cost.function.observation.user,model_cmc_cost_function_observation,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_cost_function_observation_manager,cmc.cost.function.observation.manager,model_cmc_cost_function_observation,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_cost_behavior_user,cmc.cost.behavior.user,model_cmc_cost_behavior,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_cost_behavior_manager,cmc.cost.behavior.manager,model_cmc_cost_behavior,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_responsibility_center_responsible,cmc.responsibility.center.responsible,model_cmc_responsibility_center,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_responsibility_center_user,cmc.responsibility.center.user,model_cmc_responsibility_center,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_responsibility_center_manager,cmc.responsibility.center.manager,model_cmc_responsibility_center,cmc_base.group_cmc_manager,1,1,1,1

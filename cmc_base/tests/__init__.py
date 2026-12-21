@@ -73,3 +73,7 @@ from . import test_e2_carry_forward
 from . import test_e2_capacity
 from . import test_e2_model_review
 from . import test_e2_migration
+from . import test_e3_behavior
+from . import test_e3_estimate
+from . import test_e3_lifecycle
+from . import test_e3_migration

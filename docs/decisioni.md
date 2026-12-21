@@ -1399,3 +1399,42 @@ rischi di migrazione sono «popolazione non misurata».
   parametro aziendale è il default alla creazione, non un innesco del ricalcolo.
 · Scartata: rimandare al consolidamento. I due difetti toccano l'invariante I1 e la grana ABC già in uso.
 · Perché: il rimedio è piccolo e sta nel perimetro di E2.
+
+**DL-209 — E3: scelte del contratto e scostamenti dello sviluppo (22/12).**
+- **Comportamento a gradini** = fisso sulla riga analitica; la selezione della riga resta a tre valori.
+- **Il comportamento riempie la riga solo se nessuno l'ha già classificata** (regola, ponte o scelta manuale vincono).
+  Creare o cambiare un comportamento riclassifica le righe dei mesi aperti che non ne hanno uno; i mesi chiusi restano
+  com'erano (I1). L'aggancio sta in `cmc_account`, perché `cmc_base` non vede il motore di classificazione.
+- **Funzione di costo**: nasce proposta e non alimenta nulla finché il Controller non l'approva; approvata non si
+  modifica, neanche dal Controller; una funzione sostituita serve ancora le date vecchie (AC-11). Un'elaborazione usa la
+  funzione valida il primo giorno di ogni mese. L'Analista crea e stima (ACL 1,1,1,0) ma non approva; numero, stato e
+  approvazione li scrive solo il codice.
+- **Migrazione 19.0.1.16.0**: le funzioni esistenti diventano approvate e valide dal 01/01/1900, così i consumatori di
+  oggi non cambiano. Se due funzioni coprono lo stesso centro e natura, la prima resta approvata e le altre tornano
+  bozza, con un avviso nel log.
+- **Stime**: v con 6 decimali; R² sempre da OLS, mostrato accanto al metodo alto-basso; messaggi senza valuta.
+- **Numerazione** delle funzioni globale, come quella delle elaborazioni. `cmc_account` resta 19.0.1.12.0 anche se il
+  codice cambia (stesso motivo di DL-203: un test fissa le migrazioni piegate).
+- **Nessun savepoint nella `create` del comportamento** (DL-203): il test avvolge le asserzioni.
+- Fuori da E3: le ipotesi della funzione passate ai run di budget, costo standard e CVR (solo ABC le riceve); i
+  comportamenti precaricati (§6); il CVR che legge anche funzioni bozza o sostituite per gli avvisi di intervallo.
+· Scartata: funzioni nuove subito operative, come prima. Un valore stimato andava nei run senza che nessuno l'avesse
+  validato, contro FS-0102 §3.
+· Perché: è il flusso della spec, e la migrazione tiene fermi i dati esistenti.
+
+**DL-210 — E3: obiezioni di ronin RN-104…RN-106 accolte (22/12).**
+- **RN-104**: la data di fine di una funzione approvata si poteva scrivere da RPC, e una funzione approvata o
+  sostituita si poteva cancellare. Così si interrompeva l'alimentazione, oppure due funzioni approvate valevano nella
+  stessa data. Rimedio: `valid_to` fra i campi che scrive solo il sistema; una funzione non bozza non si cancella.
+- **RN-105**: correggere o cancellare un comportamento non toccava le righe dei mesi aperti che aveva già riempito.
+  Rimedio: la riga ricorda che il comportamento viene da una dichiarazione. Su modifica e cancellazione quelle righe dei
+  mesi aperti si svuotano e si riclassificano. Regole, ponti e scelte manuali non si toccano; i mesi chiusi restano
+  com'erano (I1).
+- **RN-106**: l'approvazione accettava una validità dentro un mese chiuso, e le letture vive (CVR in consuntivo,
+  actual del budget) ricalcolavano i mesi chiusi. Rimedio: la validità deve partire in un mese aperto.
+- **Semplificazione**: una sola funzione sceglie la funzione valida (prima quella del centro, poi la generica), usata
+  dalla ripartizione, dal costo a una data e dal comportamento. Il CVR la usa anche per gli avvisi di intervallo, così
+  non legge più funzioni proposte o sostituite. Corretto il commento sulla cache delle ipotesi, che non si svuota al
+  rollback.
+· Scartata: lasciare RN-105 come limite noto. Un errore di dichiarazione si correggeva solo riga per riga.
+· Perché: le tre falle toccano l'invariante che E3 dichiara (una sola funzione approvata per data, immutabile) e I1.

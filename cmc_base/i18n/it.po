@@ -514,6 +514,7 @@ msgstr "Valutazione"
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
 msgid "Approve"
 msgstr "Approva"
 
@@ -522,6 +523,8 @@ msgstr "Approva"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__status__approved
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__state__approved
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
 msgid "Approved"
 msgstr "Approvato"
 
@@ -648,6 +651,8 @@ msgstr "Pre ribaltamento"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__behavior
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__behavior
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_search
 msgid "Behavior"
 msgstr "Comportamento"
 
@@ -1050,6 +1055,8 @@ msgstr "Centro di costo comune"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -1211,6 +1218,7 @@ msgstr "Copiato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__amount
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_nature_type__cost
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__cost
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__cost
 msgid "Cost"
 msgstr "Costo"
 
@@ -1259,6 +1267,8 @@ msgstr "Base di costo"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_behavior
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__behavior
+#: model:ir.model,name:cmc_base.model_cmc_cost_behavior
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_form
 msgid "Cost Behavior"
 msgstr "Comportamento del costo"
 
@@ -1275,6 +1285,7 @@ msgstr "Comportamento del costo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -1386,6 +1397,7 @@ msgstr "Scaglione della funzione di costo"
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_function
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_function
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
 msgid "Cost Functions"
 msgstr "Funzioni di costo"
 
@@ -1706,6 +1718,8 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -1750,6 +1764,8 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -1782,6 +1798,8 @@ msgstr "Critico"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -1978,6 +1996,8 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2245,6 +2265,7 @@ msgstr "Primo giorno del mese."
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__fixed
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_rate__component__fixed
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_capacity_list
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_behavior__behavior__fixed
 msgid "Fixed"
 msgstr "Fisso"
 
@@ -2311,6 +2332,7 @@ msgstr "Costo pieno"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__function_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__function_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__function_id
 msgid "Function"
 msgstr "Funzione"
 
@@ -2418,6 +2440,8 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__id
 msgid "ID"
 msgstr "ID"
 
@@ -2609,6 +2633,8 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -2653,6 +2679,8 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -2761,6 +2789,7 @@ msgstr "Il modello %s non può avere attributi."
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_rate_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__month
 msgid "Month"
 msgstr "Mese"
 
@@ -2911,6 +2940,9 @@ msgstr "Non legato al periodo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__note
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__note
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__note
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__note
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__note
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_form
 msgid "Note"
 msgstr "Nota"
 
@@ -2960,6 +2992,7 @@ msgstr "Ordine in cui il metodo a cascata chiude i centri."
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__origin_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_rate_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__origin
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__origin
 msgid "Origin"
 msgstr "Origine"
 
@@ -3181,6 +3214,7 @@ msgstr "T%(quarter)s %(year)s"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__quantity
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__quantity
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__quantity
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__quantity
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -3581,6 +3615,7 @@ msgstr "Canale di vendita"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_behavior__semi_variable
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__semi_variable
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_behavior__behavior__semi_variable
 msgid "Semi-variable"
 msgstr "Semi-variabile"
 
@@ -3739,6 +3774,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__state
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__state
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__state
 msgid "State"
 msgstr "Stato"
 
@@ -3752,6 +3788,7 @@ msgstr "Misura statistica"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
 msgid "Status"
 msgstr "Stato"
 
@@ -3763,6 +3800,7 @@ msgstr "Stato per area"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__step
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_behavior__behavior__step
 msgid "Step"
 msgstr "Scaglione"
 
@@ -4224,12 +4262,16 @@ msgstr "Utilizzo %"
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_from
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__date_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__valid_from
 msgid "Valid From"
 msgstr "Valido dal"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__date_to
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__date_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__valid_to
 msgid "Valid To"
 msgstr "Valido al"
 
@@ -4268,6 +4310,7 @@ msgstr "Valori"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_allocation__behavior__variable
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__behavior__variable
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_rate__component__variable
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_behavior__behavior__variable
 msgid "Variable"
 msgstr "Variabile"
 
@@ -4854,6 +4897,7 @@ msgstr "Non ancora calcolata"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__number
 msgid "Number"
 msgstr "Numero"
 
@@ -4996,6 +5040,8 @@ msgstr "Totale fotografato"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__status__superseded
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form_revision
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__state__superseded
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
 msgid "Superseded"
 msgstr "Superata"
 
@@ -5351,6 +5397,8 @@ msgstr "Materie"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__element_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__element_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_search
 msgid "Nature"
 msgstr "Natura"
 
@@ -7112,3 +7160,346 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_form
 msgid "e.g. floor plan, meter reading"
 msgstr "per esempio planimetria, lettura del contatore"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_behavior.py:0
+msgid "%(nature)s already has a cost behavior for %(center)s in this period."
+msgstr ""
+"%(nature)s ha già un comportamento di costo per %(center)s in questo "
+"periodo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"%(nature)s — %(center)s: %(quantity)s %(unit)s are outside the relevant "
+"range %(low)s-%(high)s of the cost function %(number)s: the result is not "
+"reliable."
+msgstr ""
+"%(nature)s — %(center)s: %(quantity)s %(unit)s sono fuori dall'intervallo "
+"rilevante %(low)s-%(high)s della funzione di costo %(number)s: il risultato "
+"non è affidabile."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"%(number)s is approved: propose a new cost function instead of changing it."
+msgstr ""
+"%(number)s è approvata: proponi una nuova funzione di costo invece di "
+"modificarla."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "%(number)s must start after %(previous)s, valid from %(date)s."
+msgstr "%(number)s deve iniziare dopo %(previous)s, valida dal %(date)s."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__approved_by_id
+msgid "Approved By"
+msgstr "Approvata da"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__function_id
+msgid "Approved Cost Function"
+msgstr "Funzione di costo approvata"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__approved_on
+msgid "Approved On"
+msgstr "Approvata il"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"At least %(minimum)s months with cost and measure are needed to estimate a "
+"cost function (available: %(count)s)."
+msgstr ""
+"Per stimare una funzione di costo servono almeno %(minimum)s mesi con costo "
+"e misura (disponibili: %(count)s)."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_cost_function_r2_threshold
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_cost_function_r2_threshold
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Below it an estimated cost function is proposed with a warning."
+msgstr ""
+"Sotto questa soglia la funzione di costo stimata è proposta con un avviso."
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_cost_behavior
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_cost_behavior
+#: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_list
+msgid "Cost Behaviors"
+msgstr "Comportamenti dei costi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_cost_function_min_months
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_cost_function_min_months
+msgid "Cost Function Minimum Months"
+msgstr "Mesi minimi per la funzione di costo"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_cost_function_observation
+msgid "Cost Function Observation Month"
+msgstr "Mese di osservazione della funzione di costo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_cost_function_r2_threshold
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_cost_function_r2_threshold
+msgid "Cost Function R2 Threshold"
+msgstr "Soglia R2 della funzione di costo"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"Cost function %(number)s (%(nature)s — %(center)s): K %(fixed)s, v %(rate)s,"
+" range %(low)s-%(high)s"
+msgstr ""
+"Funzione di costo %(number)s (%(nature)s — %(center)s): K %(fixed)s, v "
+"%(rate)s, intervallo %(low)s-%(high)s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__step_cost
+msgid "Cost per Step"
+msgstr "Costo per gradino"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_cost_behavior
+msgid "Declare how a cost nature behaves"
+msgstr "Dichiara come si comporta una natura di costo"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_behavior__center_id
+msgid "Empty = every cost center."
+msgstr "Vuoto = tutti i centri di costo."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_function__valid_from
+msgid "Empty = since ever."
+msgstr "Vuoto = da sempre."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_function__valid_to
+msgid "Empty = still open."
+msgstr "Vuoto = ancora aperto."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__origin__manual
+msgid "Entered by hand"
+msgstr "Inserita a mano"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__origin__estimated
+msgid "Estimated"
+msgstr "Stimata"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_behavior.py:0
+msgid "For a step cost indicate the step width and the cost per step."
+msgstr ""
+"Per un costo a gradini indica l'ampiezza del gradino e il costo per gradino."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__included
+msgid "Included"
+msgstr "Incluso"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_behavior.py:0
+msgid "Indicate the volume driver with respect to which the cost varies."
+msgstr "Indica il driver di volume rispetto al quale il costo varia."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "Indicate why the month is excluded."
+msgstr "Indica perché il mese è escluso."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
+msgid "Load Observations"
+msgstr "Carica le osservazioni"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Minimum Months"
+msgstr "Mesi minimi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__point_count
+msgid "Months Used"
+msgstr "Mesi usati"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_cost_function_min_months
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_cost_function_min_months
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Months with cost and measure needed to estimate a cost function."
+msgstr "Mesi con costo e misura necessari per stimare una funzione di costo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "No approved cost function of %(nature)s for %(center)s on %(date)s."
+msgstr ""
+"Nessuna funzione di costo approvata di %(nature)s per %(center)s al "
+"%(date)s."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__observation_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
+msgid "Observation Months"
+msgstr "Mesi di osservazione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__data_range_max
+msgid "Observed Maximum"
+msgstr "Massimo osservato"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__data_range_min
+msgid "Observed Minimum"
+msgstr "Minimo osservato"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "Only a proposed cost function can be approved."
+msgstr "Si può approvare solo una funzione di costo proposta."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "Only the Controller can approve a cost function."
+msgstr "Solo il Controller può approvare una funzione di costo."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__alt_fixed_amount
+msgid "Other Method: K"
+msgstr "Altro metodo: K"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__alt_variable_rate
+msgid "Other Method: v"
+msgstr "Altro metodo: v"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_function__state__draft
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
+msgid "Proposed"
+msgstr "Proposta"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "R2 Threshold"
+msgstr "Soglia R2"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__r2_warning
+msgid "R2 Warning"
+msgstr "Avviso R2"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__step_width
+msgid "Step Width"
+msgstr "Ampiezza del gradino"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_cost_behavior
+msgid ""
+"Tell whether the cost of a nature, for a center or for all of them, is "
+"fixed, variable, semi-variable or stepped."
+msgstr ""
+"Indica se il costo di una natura, per un centro o per tutti, è fisso, "
+"variabile, semivariabile o a gradini."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_cost_function_number_unique
+msgid "The cost function number must be unique per company."
+msgstr "Il numero della funzione di costo deve essere unico per azienda."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The driver explains only %(percent)s of the cost variation: check the driver"
+" or the abnormal months before approving."
+msgstr ""
+"Il driver spiega solo il %(percent)s della variazione del costo: controlla "
+"il driver o i mesi anomali prima di approvare."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The driver measure does not vary in the chosen months: cost and volume "
+"cannot be separated."
+msgstr ""
+"La misura del driver non varia nei mesi scelti: costo e volume non si "
+"possono separare."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_behavior.py:0
+msgid "The end date of the cost behavior cannot be before its start date."
+msgstr ""
+"La data di fine del comportamento di costo non può essere prima della data "
+"di inizio."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The estimate gives a negative variable cost (%(rate)s per unit): the driver "
+"is not plausible for this cost."
+msgstr ""
+"La stima dà un costo variabile negativo (%(rate)s per unità): il driver non "
+"è plausibile per questo costo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The number, state and approval of a cost function are set by the system "
+"only."
+msgstr ""
+"Numero, stato e approvazione di una funzione di costo li imposta solo il "
+"sistema."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The relevant range cannot exceed the observed volumes (%(low)s-%(high)s)."
+msgstr ""
+"L'intervallo rilevante non può superare i volumi osservati "
+"(%(low)s-%(high)s)."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
+msgid "Validity"
+msgstr "Validità"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__driver_id
+msgid "Volume Driver"
+msgstr "Driver di volume"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_behavior.py:0
+msgid "all centers"
+msgstr "tutti i centri"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid "all natures"
+msgstr "tutte le nature"

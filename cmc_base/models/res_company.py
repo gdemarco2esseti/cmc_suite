@@ -21,3 +21,9 @@ class ResCompany(models.Model):
     cmc_model_review_threshold = fields.Float(
         string="Review Threshold %", default=10.0, help="Change of the headcount of a center, since the last review, that asks for a review of the model.",
     )
+    cmc_cost_function_min_months = fields.Integer(
+        string="Cost Function Minimum Months", default=6, help="Months with cost and measure needed to estimate a cost function.",
+    )
+    cmc_cost_function_r2_threshold = fields.Float(
+        string="Cost Function R2 Threshold", default=0.70, help="Below it an estimated cost function is proposed with a warning.",
+    )

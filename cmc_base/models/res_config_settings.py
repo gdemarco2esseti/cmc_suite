@@ -10,3 +10,5 @@ class ResConfigSettings(models.TransientModel):
     cmc_peak_months = fields.Integer(related="company_id.cmc_peak_months", readonly=False)
     cmc_model_review_date = fields.Date(related="company_id.cmc_model_review_date", readonly=False)
     cmc_model_review_threshold = fields.Float(related="company_id.cmc_model_review_threshold", readonly=False)
+    cmc_cost_function_min_months = fields.Integer(related="company_id.cmc_cost_function_min_months", readonly=False)
+    cmc_cost_function_r2_threshold = fields.Float(related="company_id.cmc_cost_function_r2_threshold", readonly=False)

@@ -102,6 +102,7 @@ ANCESTOR = {
     "cmc_base.menu_cmc_config": [
         "cmc_base.menu_cmc_cost_driver",
         "cmc_base.menu_cmc_cost_function",
+        "cmc_base.menu_cmc_cost_behavior",  # FS-0102 (lotto E3)
         "cmc_base.menu_cmc_cost_element",
         "cmc_base.menu_cmc_cost_object",
         "cmc_base.menu_cmc_attribute",
@@ -257,6 +258,7 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_base.action_cmc_cost_driver",
     "cmc_base.action_cmc_cost_element",
     "cmc_base.action_cmc_cost_function",
+    "cmc_base.action_cmc_cost_behavior",  # FS-0102 (lotto E3)
     "cmc_base.action_cmc_cost_object",
     "cmc_budget.action_cmc_budget_seasonality",
     "cmc_fin_analysis.action_cmc_fin_mapping_rule",

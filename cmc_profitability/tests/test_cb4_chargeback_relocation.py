@@ -164,6 +164,7 @@ class TestCb4ChargebackRelocation(ProfitCase):
             "driver_id": self.hours.id, "behavior": "semi_variable", "method": "high_low",
             "date_from": date(2028, 1, 1), "date_to": date(2028, 6, 30),
         })
+        self.company.cmc_cost_function_min_months = 2  # FS-0102 (lotto E3): the history has 5 months
         fn.action_estimate()
         self.assertAlmostEqual(fn.variable_rate, 5.0)
         self.assertAlmostEqual(fn.fixed_amount, 500.0)

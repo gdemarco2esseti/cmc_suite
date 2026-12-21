@@ -11,6 +11,10 @@ CONTRACT (docs/decisioni.md DL-058, DL-059)
 - ``button_draft`` deletes the items of the open months only; for the closed months point 2 applies.
 - DL-059: ``_cmc_completeness`` and ``_cmc_classification_totals`` give the same result with or without closed months
   (single path, or a shortcut proven equivalent by a test).
+- DL-090 (supersedes points 1, 2 and 5 for the queue): the close photographs every component of AC-15; a queue item
+  always lives in the reference month of its line; a stale item of a closed month is archived (``active = False``),
+  never deleted nor mirrored: the difference of the queue reaches the first open month through the photograph. The
+  tests assert the totals per component, I1/I2/I3, the active items and the archived ones, no more the mirror items.
 
 Numbers (ronin RN-009/010 probe): October closed (threshold 0), bill of 28/10 for 1,000.00 on 66.99 (mapped on
 N.OND.01, no rule) distributed 60% on C-101 -> 600.00 core line and a 400.00 queue item on 01/11; November closed with
@@ -107,7 +111,9 @@ class TestF201bClosedQueue(F201bCommon):
         bill = self._residue_in_closed_november()
         november_before = _rounded(self._totals(NOV, NOV_END))
         self._redistribute(bill, 50)
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, 100.00)])
+        # DL-090: the whole residue (500.00) lives in December, the stale 400.00 of closed November is archived
+        self.assertEqual(self._items(bill), [(DEC, 500.00)])  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)])  # DL-090
         self.assertEqual(_rounded(self._totals(NOV, NOV_END)), november_before, "closed November is a photograph")
         december = _rounded(self._totals(DEC, DEC_END))
         self.assertEqual(december["queue"], 100.00)
@@ -124,9 +130,12 @@ class TestF201bClosedQueue(F201bCommon):
         self.env["cmc.force.classification.wizard"].with_user(self.analyst).create({
             "item_id": december_item.id, "destination_id": self.sg.id, "reason": "Differenza su chiusura di novembre",
         }).action_apply()
-        self.assertEqual(self._items(bill), [(NOV, 400.00)])
+        self.assertEqual(self._items(bill), [])  # DL-090: nothing waits any more
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)])  # DL-090
         december = _rounded(self._totals(DEC, DEC_END))
-        self.assertEqual(december["queue"], 0.00)
+        # DL-090: December classifies the 500.00 residue (core 600 -> 500 and forced 500: +400) and its queue reads the
+        # difference of the November photograph (0 - 400.00)
+        self.assertEqual((december["gl_total"], december["classified"], december["queue"]), (0.00, 400.00, -400.00))  # DL-090
         self.assertEqual(december["difference"], 0.00)
         self.assertEqual(_rounded(self._totals(NOV, NOV_END)), november_before)
 
@@ -138,8 +147,8 @@ class TestF201bClosedQueue(F201bCommon):
         bill = self._residue_in_closed_november()
         november_before = _rounded(self._totals(NOV, NOV_END))
         self._redistribute(bill, 100)
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)])
-        self.assertEqual(sum(amount for _month, amount in self._items(bill)), 0.00, "no residue left")
+        self.assertEqual(self._items(bill), [], "no residue left")  # DL-090: no mirror item
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)])  # DL-090
         self.assertEqual(_rounded(self._totals(NOV, NOV_END)), november_before, "closed November is a photograph")
         december = _rounded(self._totals(DEC, DEC_END))
         self.assertEqual(december["queue"], -400.00)
@@ -153,8 +162,10 @@ class TestF201bClosedQueue(F201bCommon):
         bill = self._residue_in_closed_november()
         november_queue = _rounded(self._totals(NOV, NOV_END))["queue"]
         bill.with_user(self.accountant).button_draft()
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)])
+        self.assertEqual(self._items(bill), [])  # DL-090: no reversal item
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)])  # DL-090
         self.assertEqual(_rounded(self._totals(NOV, NOV_END))["queue"], november_queue, "the November queue is a photograph")
+        self.assertEqual(_rounded(self._totals(DEC, DEC_END))["queue"], -400.00, "DL-090: the difference of the photograph")  # DL-090
 
     def test_dl058_case10_november_items_not_writable(self):
         # DL-058 point 1: an item dated in a closed month is not modified nor deleted any more, even by the engine
@@ -166,6 +177,7 @@ class TestF201bClosedQueue(F201bCommon):
         item = item.exists()
         self.assertTrue(item, "the November item still exists")
         self.assertEqual((item.id, item.date, item.amount), before)
+        self.assertFalse(item.active, "DL-090: the stale item of closed November is archived, not deleted")  # DL-090
 
     # ---- DL-059: one path for completeness and totals -----------------------------------------------
 

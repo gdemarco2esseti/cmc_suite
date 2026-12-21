@@ -845,3 +845,179 @@ caso non si ripara annullando l'esclusione. Come dice DL-083, non si mette una t
   DL-083 si era dato.
 · Perché: la fotografia del saldo regge su ogni strada che ronin ha provato in tre giri, cioè 27 stati più la tabella
   di 21 casi. Resta scoperto un caso stretto, visibile nella quadratura, che chiede tre condizioni insieme.
+
+**DL-086 — Consolidamento «un mese di riferimento» (RN-027; risposta di Giulia del 21/12: «sì, prima di B2»).** Chiude la
+famiglia di obiezioni sulla giuntura fra chi scrive e chi legge (RN-019…027) con due regole sole, in un posto solo.
+1. **Mese di riferimento di una riga contabile.** Lo calcola una sola funzione, `_cmc_reference_months`: il mese
+   effettivo (DL-062/080) e la data di riferimento. La usano tutti quelli che scrivono:
+   - il timbro di `cmc_month`;
+   - le righe del motore (DL-083);
+   - la coda (sync e storni a `button_draft`);
+   - la riclassificazione e l'approvazione.
+
+   Le funzioni di oggi (`_cmc_effective_months`, `_cmc_home_months`, `_cmc_skip_closed`, il primo mese aperto
+   calcolato in `_cmc_sync_queue` e in `button_draft`) diventano chiamate a quella.
+2. **Una voce di coda appartiene al suo mese.** Una voce datata prima del mese di riferimento della sua riga è
+   fotografia del suo mese. La regola si decide con la mappatura alla data della voce, non con l'esito della riga
+   contabile:
+   - **mappatura alla data della voce non esclusa:** la voce resta; nel mese di riferimento nasce il suo specchio
+     (compensazione di DL-058, storno). Vale anche quando la riga oggi è esclusa: la differenza del saldo si legge con
+     la mappatura del mese della voce (DL-079), quindi non è esclusa;
+   - **mappatura alla data della voce esclusa e approvata:** se il mese della voce è aperto, la voce si toglie, perché
+     il saldo di quel mese è letto come escluso. Se è chiuso, la voce resta: l'approvazione su un mese chiuso è già
+     rifiutata. In tutti e due i casi non c'è specchio.
+
+   Le due eccezioni di DL-084 §2 («un esito escluso salta la compensazione» e «le voci di un mese riaperto si
+   cancellano») cadono.
+- **Tabella dei casi allargata** (test). Assi:
+  - lo stato del mese della data (aperto, chiuso, riaperto dopo una riregistrazione);
+  - l'evento (registrazione, bozza, annullamento, forzatura, annullamento della forzatura, riclassificazione,
+    approvazione);
+  - il mese da cui parte l'esclusione o la regola: il mese della data, oppure il mese dopo;
+  - l'annullamento dell'evento: esclusione tolta, forzatura annullata.
+
+  In ogni stato: AC-15 = 0 in ogni mese, I3, e nessun mese chiuso che si muove.
+· Scartata: correggere solo DL-084 §2. Sarebbe l'undicesima toppa sulla stessa giuntura.
+· Perché: le obiezioni nascevano tutte da chi scrive con un'idea sua del mese. Una funzione e una regola per voce
+  tolgono la causa.
+
+**DL-087 — Precisioni a DL-086 dai test (21/12).**
+1. **Una voce tolta da un'esclusione la ricrea la ricostruzione della riga.** Il caso: la mappatura alla data della
+   voce esclusa, e il mese della voce è aperto. Quando l'esclusione si toglie, la riclassificazione o l'annullamento
+   ricostruisce la voce del mese aperto come specchio della differenza di quel mese: stessa chiave di DL-079, data al
+   primo giorno del mese. Così il mese torna in pari senza ricordare la voce cancellata.
+2. **La prova della funzione unica è leggera.** Il test controlla che la registrazione passi da `_cmc_reference_months`.
+   Le altre strade (sync, bozza, riclassificazione, approvazione) le controlla la revisione del codice: nessun calcolo
+   del mese fuori da quella funzione. Ronin lo verifica con `grep`.
+3. **Da guardare nello sviluppo (x4).** Riregistrazione a 1.200 sotto esclusione su novembre riaperto: novembre legge
+   2.200. I3 torna, ma il numero va spiegato o corretto.
+· Scartata: ricordare la voce cancellata con un campo, per rimetterla uguale.
+· Perché: la ricostruzione dal mese della voce è la stessa regola di DL-086. Un campo sarebbe un altro stato da tenere
+  allineato.
+
+**DL-088 — Sviluppo di DL-086/087 (21/12).**
+- `_cmc_reference_months` è l'unico calcolo del mese di una riga, set-based: una query per azienda con mesi chiusi,
+  nessuna senza. Ha due modi:
+  - `restamp`, per il timbro di `cmc_month`;
+  - `open_only`, per la sync della coda.
+
+  `_cmc_effective_months` è diventato un involucro. `_cmc_home_months` e `_cmc_skip_closed` sono tolti. `button_draft`
+  e `_cmc_sync_queue` non calcolano più il primo mese aperto da soli.
+- Le voci di coda si classificano con la mappatura alla loro data (`_cmc_excluded`, `_cmc_mirrored`).
+- DL-087 §1 è fatto con `_cmc_restore_gaps`. Guarda solo conti e mesi aperti con `carried` diverso da zero: una query
+  se non ce ne sono. Nel mese ricrea come voce di coda la parte del saldo che nessuna voce, nessuna riga analitica e
+  nessun esito del motore copre. La voce è datata al primo giorno del mese. Se più righe stanno sullo stesso conto, va
+  a quella con l'id più basso.
+- DL-087 §3, spiegazione: novembre legge 2.200 per costruzione di DL-076. È 1.200 di vivo più 1.000 di `carried`
+  rimasti dalla riapertura, mentre dicembre ha −1.000. Il totale è il vivo, 1.200. Era rotto solo l'annullamento, che
+  adesso si ricostruisce.
+- L'orchestratore ha corretto un test che si contraddiceva: l'elenco atteso non era in ordine di data.
+· Scartata: ricordare la voce cancellata.
+· Perché: è la regola di DL-087. Ronin giudica se il riempimento del vuoto è una regola o una toppa.
+
+**DL-089 — Ronin giro 11 (OBIEZIONE): il consolidamento chiude RN-027, ma la giuntura resta aperta. Si ferma la
+modalità (regola 10) e si propone il ridisegno a Giulia (21/12).**
+- **Chiuso, con i numeri:** RN-027, nelle varianti x1–x4 e y1–y2. La funzione unica `_cmc_reference_months` è
+  fatta. Ci sono 360 test di `cmc_account` e le tabelle da 21 e da 36 casi.
+- **RN-028, residuo già presente su a803abd.** Si riregistra in un mese riaperto una fattura che vive oltre quel mese.
+  Risultato: novembre +1.000, dicembre −1.000, finché qualcuno non riclassifica.
+- **RN-029.** `_cmc_restore_gaps` (DL-088) è un tappo sul residuo, non una regola. Toglie ad AC-15 anche le
+  differenze vere: una riga analitica di ripartizione cambiata a mano diventa una voce di coda su un'altra fattura.
+- **RN-030, già presente.** Accorciare la data di fine di un'esclusione approvata toglie l'approvazione anche ai
+  mesi chiusi che copre, e la fotografia del mese chiuso cambia (I1).
+- **Cosa c'è sotto.** Il saldo è una fotografia (DL-076). Classificato, esclusi e coda invece si tengono in pari con
+  specchi scritti evento per evento (DL-058, 083, 086): ogni strada nuova ne chiede uno. Undici giri di ronin
+  e nove obiezioni sulla stessa giuntura lo confermano.
+- **Proposta (domanda 1 a Giulia).** Fotografare alla chiusura anche classificato, esclusi e coda per azienda, mese e
+  conto, come diceva la prima proposta di DL-074. Un mese chiuso legge tutti e quattro dalla fotografia. Il primo mese
+  aperto legge il vivo più le differenze di ognuno dei quattro. AC-15 torna per costruzione, e gli specchi della coda
+  (DL-058/083/086) e `_cmc_restore_gaps` si tolgono. Stima dal basso: circa 1 giorno, con la stessa tabella dei casi.
+  - Alternativa: tenere il codice di oggi, togliere `_cmc_restore_gaps` perché nasconde le differenze, e dichiarare
+    RN-028 e i casi di annullamento x2/x4.
+· Scartata: correggere `_cmc_restore_gaps` e chiamarlo anche alla registrazione, come proponeva ronin (0,5-1 giorno).
+  Sarebbe il dodicesimo intervento sulla stessa giuntura.
+· Perché: regola 10, alla seconda obiezione sullo stesso punto. La causa è che la fotografia c'è per un solo
+  componente su quattro.
+· Ambiente di test: il contatore degli id delle aziende sul db `cmc_f2_01` era salito oltre 10.000 a forza di giri, e
+  82 classi di test della contabilità non partivano più. È stato riportato a 3, le aziende vere. La copia con lo
+  stesso valore riproduce l'errore: non è il codice. La causa nel core non è stata indagata.
+
+**DL-090 — Fotografia completa alla chiusura (risposta di Giulia del 21/12: «sì, fotografia completa»). Supera gli specchi
+di DL-058/083/086/087/088.**
+- **La fotografia.** Alla chiusura di un mese Actual, `cmc.gl.month.balance` salva per azienda, mese, conto e data di
+  riferimento tutte le componenti di AC-15: saldo (`photo`), classificato, coda, escluso, con il motivo
+  dell'esclusione (sostituito compreso). Le componenti hanno ognuna la sua `baseline` e il suo `carried`.
+- **Lettura.** `_cmc_classification_totals`, la completezza e il lettore del saldo seguono la stessa regola:
+  - un mese chiuso legge la sua fotografia;
+  - un mese aperto legge il vivo, più per ogni componente la differenza (vivo − `baseline` + `carried`) dei mesi
+    chiusi che arrivano in lui.
+  - AC-15 torna per costruzione in ogni mese, perché ogni componente porta con sé la sua differenza.
+- **Il motore torna semplice: tutto è vivo.** Una voce di coda sta sempre nel mese di riferimento della sua riga
+  (DL-086 §1). Quando non serve più:
+  - in un mese aperto si cancella, come oggi;
+  - in un mese chiuso si archivia (`active = False`): la fotografia la ricorda, il vivo no, e la differenza va al
+    primo mese aperto.
+
+  Si tolgono la compensazione delle voci congelate (`_cmc_frozen_queue`, `_cmc_net_outcomes`), gli storni di coda a
+  `button_draft`, `_cmc_restore_gaps` e la regola per voce di DL-086 §2. Le righe analitiche restano quelle di
+  `cmc_base` (DL-021: staccate e stornate), e sono coerenti con la fotografia.
+- **RN-030.** Spostare solo la data di fine di un'esclusione approvata non toglie l'approvazione. Una modifica che
+  cambia l'esito su un mese chiuso si rifiuta, con il messaggio di DL-028. Il mese chiuso, comunque, legge la sua
+  fotografia.
+- **Tabella dei casi.** È la stessa (21 + 36 casi), più RN-028: riregistrazione di una fattura in un mese riaperto,
+  allo stesso prezzo, a un prezzo nuovo e forzata. I test controllano I1, I2, I3 e i totali per componente. Non
+  controllano più l'elenco delle voci.
+· Scartata: tenere gli specchi della coda, che chiedono un intervento per ogni strada (9 obiezioni in 11 giri).
+  Scartata anche: cancellare le voci dei mesi chiusi, perché si perderebbe il dettaglio di quello che il mese
+  conteneva.
+· Perché: è la prima proposta di DL-074 completa. Il disegno lo decide la fotografia, non gli eventi.
+
+**DL-091 — Precisione a DL-090 dai test (21/12).** In un mese riaperto, un'esclusione approvata da quel mese vale sul
+vivo. Le componenti fissate alla riapertura (`carried`) restano quelle della fotografia.
+
+Esempio:
+- La fattura B è di novembre, ma vive a dicembre.
+- Novembre viene riaperto, e il conto viene escluso da novembre.
+- Novembre resta (saldo 1.000, coda 1.000, escluso 0). È la sua fotografia, e la riga che la portava è a dicembre.
+- Dicembre ha saldo 500, escluso 1.500, coda −1.000, differenza 0.
+
+· Scartata: applicare la mappatura di oggi anche ai `carried`. Così un mese riaperto cambierebbe per la sola
+  configurazione, che è proprio il difetto di RN-030.
+· Perché: il `carried` è la storia fissata alla riapertura. La mappatura cambia solo quello che è vivo.
+
+**DL-092 — Sviluppo di DL-090/091 (21/12).**
+- **RN-030.** Se si sposta solo la data di fine di un'esclusione approvata che copre un mese chiuso, l'approvazione
+  resta. Se l'esclusione non copre mesi chiusi, l'approvazione cade come prima (DL-057 W4, l'Analista la riapprova).
+  Una modifica che cambia l'esito su un mese chiuso si rifiuta (DL-028).
+- **Motivo dell'esclusione.** È un attributo della riga di fotografia, non entra nella chiave. Il caso limite: in
+  un mese riaperto la mappatura cambia motivo mentre ci sono insieme un `carried` e un escluso vivo. La ripartizione
+  per motivo può spostarsi alla chiusura dopo, mentre il totale e AC-15 restano giusti.
+- **Migrazione 19.0.1.12.0.** Completa le componenti dei mesi già chiusi, partendo dal vivo; il saldo salvato non si
+  tocca.
+- **Coda.** Le voci superate di un mese chiuso sono archiviate. L'Analista le trova con il filtro «Archiviate (mesi
+  chiusi)».
+- **Forzatura.** Il wizard aperto da una riga senza voci rifiuta se il mese salvato della riga è chiuso (DL-068).
+· Scartata: tenere sempre l'approvazione quando si sposta la data di fine. Romperebbe la regola W4 di sicurezza
+  (DL-057), che vale per le esclusioni su mesi aperti.
+· Perché: si protegge solo il mese chiuso, che è l'unico a cui serve.
+
+**DL-093 — Ronin giro 12 (OBIEZIONE, il ridisegno regge): tre guard dentro questa consegna, nessuno specchio nuovo (21/12).**
+- **RN-031.** Se un'esclusione copre un mese chiuso, archiviarla, toglierle l'approvazione o riportarla a «proposta» si
+  rifiuta, con lo stesso messaggio di DL-028. Il guard di DL-028 vale ora anche per `active`, `state` e i campi
+  di approvazione.
+- **RN-032.** Le righe di distribuzione analitica del core nascono alla data di riferimento della riga contabile,
+  come quelle del motore (DL-083): `_prepare_analytic_lines` passa da `_cmc_reference_months` per la data e per la
+  competenza.
+- **RN-033.** La chiusura di un mese Actual si rifiuta se AC-15 non torna (differenza ≠ 0 al centesimo). Il messaggio
+  dà i conti e gli importi e dice cosa fare: riclassificare il mese, oppure correggere la riga analitica. È il
+  pavimento di tutta la famiglia di difetti: una differenza non diventa mai storia senza che qualcuno lo veda.
+- **Migrazioni.** Le 19.0.1.11.0 e 19.0.1.12.0 non sono mai state rilasciate (`main` è alla 1.6.1). Si fondono in una
+  sola 19.0.1.11.0, che fotografa tutte le componenti, e il modulo torna a 19.0.1.11.0. Va fatto prima del merge,
+  perché una migrazione rilasciata resta per sempre.
+- **Semplificazione.** Il rimando `_cmc_effective_months` si toglie, e chi lo chiama usa `_cmc_reference_months`.
+· Scartata per RN-033: un avviso che non blocca la chiusura. La fotografia renderebbe la differenza storia, mentre
+  DL-063 blocca già la chiusura per la soglia della coda.
+· Scartata per RN-031: salvare l'esclusione sulle righe. È un nuovo componente da tenere in pari, e il guard costa
+  meno.
+· Perché: sono scrittori fuori dal disegno. Non sono una terza toppa sullo stesso meccanismo, e la regola 10
+  riguarda gli specchi della coda.

@@ -5,7 +5,8 @@ CONTRACT (docs/decisioni.md DL-076/077, with DL-028, DL-066, DL-069, DL-074)
 - At posting, a cost or revenue journal item whose ``cmc_month`` is closed may change balance or account: no refusal.
   DL-080 (supersedes DL-069 §2): its home month becomes the first open month from its date; the closed month reads its photograph (``cmc.gl.month.balance``) and
   does not move; the difference (live - baseline) is read by the first open month, mirrored by the DL-021 analytic
-  reversal and the DL-058 queue reversal born there, so both months are in balance.
+  reversal; DL-090: the queue is photographed too, so its difference reaches the first open month through the photograph
+  (no queue reversal item; the stale item of the closed month is archived), and both months are in balance.
 - The same line with the same numbers posts again (DL-066), also with a moved date (DL-069).
 - Reopening a month stays the Controller's (DL-028).
 
@@ -134,11 +135,14 @@ class TestF201bClosedRepost(F201bCommon):
 
     def test_dl077_repost_late_line_with_different_amount_posts(self):
         # DL-077 / RN-017: the late line of 28/10 whose item is frozen in closed November is reset and raised to
-        # 1,200.00: posted; the frozen item of November stays, December reads +200 in balance
+        # 1,200.00: posted; DL-090: the item of November is archived (the photograph remembers it), the line waits in
+        # December for 1,200.00, and December reads gl +200 and queue +200 (1,200 - 1,000), in balance
         bill = self._late_bill_closed()
         self._draft(bill, price=1200.00)
         self._assert_post_lands_in_december(bill, 200.00)
-        self.assertIn((NOV, 1000.00), self._items(bill), "the frozen item of November is untouched")
+        self.assertEqual(self._items(bill), [(DEC, 1200.00)], "DL-090: the active item lives in December")  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 1000.00)], "DL-090: the item of November is archived")  # DL-090
+        self.assertEqual(self._totals(DEC, DEC_END)["queue"], 200.00, "DL-090: live 1,200 - photograph 1,000")  # DL-090
 
     # ---- DL-070 + DL-066/069: the same numbers post again ----------------------------------------------------
 

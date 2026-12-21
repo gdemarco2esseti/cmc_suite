@@ -194,6 +194,13 @@ class F201bCommon(AccountTestInvoicingCommon):
             return Item.search([("company_id", "=", self.company.id)])
         return Item.search([("move_line_id", "in", moves.sudo().line_ids.ids)])
 
+    def _archived(self, moves):
+        """DL-090: [(month, amount)] of the archived queue items of `moves` (stale items of a closed month)."""
+        # why sudo: the items are checked as they are stored, archived ones included
+        Item = self.env["cmc.unclassified.item"].sudo().with_context(active_test=False)
+        items = Item.search([("move_line_id", "in", moves.sudo().line_ids.ids), ("active", "=", False)])
+        return sorted((item.date.replace(day=1), round(item.amount, 2)) for item in items)
+
     def _period(self, month=OCT, company=None):
         return self.env["cmc.control.period"].create({"company_id": (company or self.company).id, "date": month})
 

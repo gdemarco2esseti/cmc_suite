@@ -5,7 +5,7 @@ CONTRACT (docs/decisioni.md DL-062, DL-063)
 - DL-062: ``account.move.line.cmc_month`` (Date, first day of the month, indexed) is written by the engine when the
   line is posted: the first month open for the Actual of the company from the month of its date. Profit and loss
   lines only (cost and revenue); a balance sheet line has no home month. It never changes while its month is closed;
-  it is computed again only when the entry goes back to draft and is posted again. ``_cmc_effective_months`` reads
+  it is computed again only when the entry goes back to draft and is posted again. ``_cmc_reference_months`` reads
   it; completeness, totals and the reclassification diff are a ``_read_group`` on ``cmc_month``: no walk back over
   the closed months, one view of the month (DL-061 superseded).
 - Scenarios that stay green: A (late line without traces: closing November does not move it to December); B
@@ -78,10 +78,13 @@ class TestF201bHomeMonth(F201bCommon):
         return bill
 
     def _case9(self):
-        """DL-058 case 9: distribution brought to 100% after the close of November -> -400.00 item in December."""
+        """DL-058 case 9: distribution brought to 100% after the close of November. DL-090: no -400.00 item any more, the
+        stale item of November is archived and December reads queue -400.00 from the photograph."""
         bill = self._residue_in_closed_november()
         self._redistribute(bill, self.acc_other, 100)
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)], "precondition: DL-058 case 9")
+        self.assertEqual(self._items(bill), [], "precondition: DL-090, no mirror item")  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)], "precondition: DL-090, archived")  # DL-090
+        self.assertEqual(round(self._totals(DEC, DEC_END)["queue"], 2), -400.00, "precondition: DL-090")  # DL-090
         return bill
 
     # ---- DL-062: the field is written at posting -------------------------------------------------------
@@ -243,16 +246,13 @@ class TestF201bHomeMonth(F201bCommon):
         self.assertEqual(self._close(DEC, threshold=0).state, "closed")
 
     def test_dl063_forcing_a_negative_item_refused(self):
-        # DL-063: the forcing of a negative item is refused with a message that explains it; the queue is untouched
+        # DL-063 + DL-090: the negative difference of December is no item any more (it is read from the photograph):
+        # nothing to force in the queue; December is in balance and the journal item has no forced line
         bill = self._case9()
-        item = self._queue(bill).filtered(lambda i: i.date >= DEC)
-        self.assertEqual(len(item), 1, "precondition: one difference item in December")
-        wizard = self.env["cmc.force.classification.wizard"].with_user(self.analyst).create({
-            "item_id": item.id, "destination_id": self.sg.id, "reason": "Chiudo dicembre",
-        })
-        with self.assertRaises(UserError):
-            wizard.action_apply()
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)])
+        self.assertFalse(self._queue(bill).filtered(lambda i: i.date >= DEC), "DL-090: no negative item to force")  # DL-090
+        december = _rounded(self._totals(DEC, DEC_END))
+        self.assertEqual((december["queue"], december["difference"]), (-400.00, 0.00))  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)])  # DL-090
         self.assertFalse(self._suite(bill), "no forced line on the journal item")
 
     def test_dl063_scenario2_negative_item_does_not_offset_another_line(self):

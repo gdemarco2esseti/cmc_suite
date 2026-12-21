@@ -2,13 +2,25 @@
 
 CONTRACT (docs/decisioni.md DL-083, with DL-008, DL-021, DL-058, DL-068, DL-076, DL-079, DL-080, DL-081)
 - The analytic lines of the engine (rule, forcing), the queue items and ``cmc_month`` of a journal item share ONE reference
-  month: the effective month of ``_cmc_effective_months``. ``_cmc_classify_gl`` carries the reference date in its outcomes;
+  month: the effective month of ``_cmc_reference_months``. ``_cmc_classify_gl`` carries the reference date in its outcomes;
   ``_cmc_suite_line_vals`` (the single point) gives the rule and forcing lines that date, and ``cmc_competence_date`` = the
   date of the journal item when the two differ (the DL-008 shift).
 - Case table: event x state of the month of the date; in every state FS-0106 AC-15 difference 0 in every month, I3, and no
   closed month moves.
 - RN-026: at the close, the closed months feeding the closed one are read by month and account; a non-zero difference is
   absorbed by adding it to the baseline of the row (account, first day of the closed month), never rewriting the day rows.
+
+DL-086 (consolidation, RN-027): one function ``account.move.line._cmc_reference_months`` = {line id: (effective month,
+reference date)} used by every writer; a queue item belongs to its month: it is kept (and mirrored in the reference month
+of its line) when the mapping AT THE DATE OF THE ITEM is not excluded, removed without mirror when that mapping is an
+approved exclusion and the month of the item is open. The case table grows with the start month of the exclusion / rule
+(the month of the date or the next one) and with the undo of the event (exclusion removed, forcing cancelled).
+
+DL-090 (supersedes the queue mirrors of DL-058/083/086/087/088): the close photographs every component of AC-15 (gl,
+classified, queue, excluded); a queue item lives in the reference month of its line; a stale item of a closed month is
+archived. A carried component is fixed at the reopen: a reopened month reads its photograph plus its live. The tests
+assert the totals per component and I1/I2/I3; where an item list still says something, the active items (reference month)
+and the archived ones (closed month).
 
 Invariants (as in test_f2_01c_photograph): (I1) a closed month never moves; (I2) AC-15 difference 0; (I3) the sum of all
 months is the live general ledger.
@@ -41,6 +53,11 @@ POST, DRAFT, CANCEL, FORCE, UNFORCE, RECLASSIFY, APPROVE = (
 )
 # DL-068 / DL-007: forcing (and cancelling a forcing) on an item of a closed month is refused by design
 REFUSED = {(CLOSED, FORCE), (CLOSED, UNFORCE)}
+# DL-086 case table: the start month of the exclusion / rule, relative to the month of the date (November)
+DATE_MONTH, NEXT_MONTH = NOV, DEC
+# the events that take a start month, and the events that can be undone (exclusion removed, forcing cancelled)
+STARTED = (RECLASSIFY, APPROVE)
+UNDOABLE = (FORCE, APPROVE)
 
 
 @tagged("post_install", "-at_install")
@@ -275,3 +292,185 @@ class TestF201dReferenceMonth(F201bCommon):
             ten, one,
             "10 days of closed November cost the close of December what 1 day costs: read by month and account, absorbed on (account, 01/11)",
         )
+
+    # ---- 4. DL-086: consolidation «one reference month» (RN-027) --------------------------------------------------
+
+    def _mappings(self):
+        # why sudo: the mappings of 63.10 are looked up as they are stored
+        return self.env["cmc.account.mapping"].sudo().search(
+            [("company_id", "=", self.company.id), ("account_id", "=", self.acc_consulting.id)], order="date_from",
+        )
+
+    def _reclassify(self, start):
+        self.env["account.move.line"].with_user(self.controller)._cmc_reclassify_apply(self.company, start, month_end(JAN_27))
+
+    def _unexclude(self, start):
+        """Undo the exclusion of 63.10 from `start`: the exclusion is removed, the mapping restored, reclassified from `start`."""
+        old, exclusion = self._mappings()
+        self.assertEqual(exclusion.outcome, "excluded", "precondition: the exclusion follows the mapping")
+        exclusion.with_user(self.controller).unlink()
+        old.with_user(self.controller).date_to = False
+        self._reclassify(start)
+
+    def _assert_balanced(self, msg):
+        self.assertEqual(
+            {month: self._month_figures(month)[-1] for month in CHECKED}, dict.fromkeys(CHECKED, 0.00),
+            "I2 (%s): AC-15 difference 0 in every month" % msg,
+        )
+        self._assert_i3()
+
+    def test_dl086_rn027_exclusion_from_next_month_keeps_the_item_of_the_reopened_month(self):
+        # DL-086 rule 2 / RN-027 (ronin x3): B of 15/11 for 1,000 in the queue, November closed; reposted at 1,500 (lives in
+        # December, DL-080); November reopened; the Controller approves the exclusion of 63.10 FROM DECEMBER. The mapping at
+        # the date of the item (15/11) is not excluded: the November item for 1,000 stays and its mirror (-1,000) is born in
+        # December. November: queue 1,000, difference 0; December: gl 500 = excluded 1,500 + queue -1,000, difference 0.
+        # Today: November +1,000, December -1,000 (DL-084 §2 deletes the item). Re-closing November photographs a month in
+        # balance
+        bill, november, _start = self._state(REOPENED)
+        self._exclude_from(DEC).with_user(self.controller).action_approve()
+        # DL-090: B lives in December and is excluded there: no active item; the 15/11 item, stale since the repost in
+        # closed November, is archived; the -1,000 of December is the queue difference of the photograph, not an item
+        self.assertFalse(self._queue(bill), "DL-090: no active item, no mirror")  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 1000.00)], "DL-090: the 15/11 item is archived")  # DL-090
+        self.assertEqual(self._month_figures(NOV), (1000.00, 0.00, 1000.00, 0.00, 0.00), "November: the 15/11 item for 1,000 stays")
+        self.assertEqual(self._month_figures(DEC), (500.00, 0.00, -1000.00, 1500.00, 0.00), "December: excluded 1,500 + queue reversal -1,000")
+        self._assert_balanced("exclusion from December approved")
+        november.with_user(self.controller).action_close()
+        self.assertEqual(november.state, "closed", "precondition")
+        self.assertEqual(self._gl_diff(NOV), (1000.00, 0.00), "the new photograph of November is in balance")
+        self._assert_balanced("November closed again")
+
+    def test_dl086_exclusion_removed_on_reopened_month_loses_nothing(self):
+        # DL-086 rule 2 (ronin x2 / y2): reopened November, the exclusion of 63.10 approved from November (x2) or December
+        # (y2), then removed and the mapping restored, reclassified with November open: both months back in balance and
+        # nothing lost (November queue 1,000, December queue 500, as before the exclusion). Today: +1,000 / -1,000
+        for start in (NOV, DEC):
+            with self.subTest(start=start), self._isolated():
+                bill, november, _start = self._state(REOPENED)
+                before = self._snapshot()
+                self._exclude_from(start).with_user(self.controller).action_approve()
+                self._assert_balanced("exclusion approved")
+                self._unexclude(NOV)
+                self.assertEqual(self._snapshot(), before, "nothing lost: the figures of before the exclusion")
+                self.assertEqual(
+                    sorted((item.date.replace(day=1), round(item.amount, 2)) for item in self._queue(bill)), [(DEC, 1500.00)],
+                    "DL-090: the whole bill waits again in its reference month (December)",
+                )  # DL-090
+                self._assert_balanced("exclusion removed")
+                november.with_user(self.controller).action_close()
+                self.assertEqual(self._gl_diff(NOV), (1000.00, 0.00), "the new photograph of November is in balance")
+                self._assert_balanced("November closed again")
+
+    def test_dl086_repost_under_exclusion_then_undo(self):
+        # DL-086 (ronin x4): reopened November, 63.10 excluded from November (approved), B reset and reposted at 1,200 while
+        # November is open (it lives in November again, DL-080). Then the event is undone - the exclusion removed (today
+        # November +1,000, December -1,000) or the bill cancelled: every month in balance, I3
+        for undo in ("exclusion removed", "bill cancelled"):
+            with self.subTest(undo=undo), self._isolated():
+                bill, _november, _start = self._state(REOPENED)
+                self._exclude_from(NOV).with_user(self.controller).action_approve()
+                self._draft(bill, price=1200.00).action_post()
+                self.assertEqual(self._gl_lines(bill, self.acc_consulting).cmc_month, NOV, "precondition: DL-080, November is open")
+                self._assert_balanced("reposted under the exclusion")
+                if undo == "exclusion removed":
+                    self._unexclude(NOV)
+                else:
+                    self._cancel(bill)
+                self._assert_balanced(undo)
+
+    def test_dl086_exclusion_from_item_month_removes_the_item_without_mirror(self):
+        # DL-086 rule 2, second bullet, read with DL-090: reopened November, the exclusion of 63.10 approved FROM NOVEMBER.
+        # B lives in December (reposted): it is excluded there for 1,500 and its December item is removed. November has no
+        # live line: it reads its photograph, carried at the reopen per component (gl 1,000, queue 1,000); December reads
+        # gl 500 = excluded 1,500 + queue -1,000 (the queue difference of the photograph); both months in balance
+        bill, november, _start = self._state(REOPENED)
+        self._exclude_from(NOV).with_user(self.controller).action_approve()
+        self.assertFalse(self._queue(bill), "no active item: B is excluded in December")
+        self.assertEqual(self._archived(bill), [(NOV, 1000.00)], "DL-090: the 15/11 item is archived")  # DL-090
+        self.assertEqual(self._month_figures(NOV), (1000.00, 0.00, 1000.00, 0.00, 0.00), "DL-090: November reads its carried photograph")  # DL-090
+        self.assertEqual(self._month_figures(DEC), (500.00, 0.00, -1000.00, 1500.00, 0.00), "DL-090: December, excluded 1,500 + queue -1,000")  # DL-090
+        self._assert_balanced("exclusion from November approved")
+        november.with_user(self.controller).action_close()
+        self.assertEqual(self._gl_diff(NOV), (1000.00, 0.00), "the new photograph of November is in balance")
+        self._assert_balanced("November closed again")
+
+    def _refused_dl086(self, state, event, start):
+        """DL-068 / DL-007 (forcing on a closed month) and AC-10 (an exclusion cannot start in a closed month)."""
+        return (state, event) in REFUSED or (state == CLOSED and event == APPROVE and start == DATE_MONTH)
+
+    def _undo(self, event, bill, start):
+        if event == FORCE:
+            self._forcing(bill).with_user(self.analyst).action_cancel()
+        elif event == APPROVE:
+            self._unexclude(start)
+
+    def test_dl086_case_table(self):
+        """DL-086 case table: state x event x start month x undo (36 combinations, one subTest each).
+
+        - state: open, closed, reopened (as in ``test_dl083_case_table``);
+        - event: post, reset to draft, cancel, force, cancel forcing, reclassify apply, exclusion approval;
+        - start month (reclassify apply, exclusion approval only): the month of the date (November) or the next one
+          (December); the other events start from the first open month;
+        - undo (force, exclusion approval only): none, or the forcing cancelled by the Analyst / the exclusion removed (the
+          mapping restored, reclassified from the start month).
+
+        3 x (post, draft, cancel, cancel forcing) = 12; 3 x force x 2 undo = 6; 3 x reclassify x 2 start = 6;
+        3 x approval x 2 start x 2 undo = 12. Refused by design (the refusal is asserted, nothing moves):
+          - closed x force (both undo values): DL-068;
+          - closed x cancel forcing: DL-007;
+          - closed x exclusion approval from November (both undo values): AC-10, the exclusion cannot start in a closed
+            month (the mapping of November cannot end inside it).
+        Closed x reclassify from November is accepted: a rule may start in a closed month, the reclassification only
+        touches the open months (B, never reset, stays in its closed November).
+        In every accepted state: AC-15 difference 0 October..January, I3, the months closed before the event keep their
+        figures; after an undo, the figures of before the event (nothing lost).
+        """
+        for state in (OPEN, CLOSED, REOPENED):
+            for event in (POST, DRAFT, CANCEL, FORCE, UNFORCE, RECLASSIFY, APPROVE):
+                for start_axis in ((DATE_MONTH, NEXT_MONTH) if event in STARTED else (None,)):
+                    for undo in ((False, True) if event in UNDOABLE else (False,)):
+                        with self.subTest(state=state, event=event, start=start_axis, undo=undo), self._isolated():
+                            bill, _november, first_open = self._state(state, forced=event == UNFORCE)
+                            start = start_axis or first_open
+                            closed = [month for month in CHECKED if month < first_open]
+                            before = self._snapshot()
+                            if self._refused_dl086(state, event, start):
+                                with self.assertRaises(UserError):
+                                    self._event(event, bill, start)
+                                self.assertEqual(self._snapshot(), before, "a refused event changes nothing")
+                                continue
+                            self._event(event, bill, start)
+                            after = self._snapshot()
+                            for month in closed:
+                                self.assertEqual(after[month], before[month], "I1: closed %s does not move" % month)
+                            self._assert_balanced("after the event")
+                            if undo:
+                                self._undo(event, bill, start)
+                                undone = self._snapshot()
+                                for month in closed:
+                                    self.assertEqual(undone[month], before[month], "I1: closed %s does not move" % month)
+                                self._assert_balanced("after the undo")
+                                self.assertEqual(undone, before, "the undo gives back the figures of before the event")
+
+    # ---- 5. DL-086 rule 1: one function --------------------------------------------------------------------------
+
+    def test_dl086_reference_months_is_the_single_function(self):
+        # DL-086 rule 1: `_cmc_reference_months` returns {line id: (effective month, reference date)}, and the posting
+        # stamps `cmc_month` through it (DL-093: the `_cmc_effective_months` wrapper is gone, see test_f2_01f)
+        MoveLine = self.env["account.move.line"]
+        self.assertTrue(hasattr(MoveLine, "_cmc_reference_months"), "DL-086: account.move.line._cmc_reference_months exists")
+        bill, _november, _start = self._state(REOPENED)
+        other = self._bill(self.acc_consulting, 200.00, day=date(2026, 11, 20))
+        lines = self._gl_lines(bill | other, self.acc_consulting)
+        self.assertEqual(set(lines._cmc_reference_months()), set(lines.ids), "one answer per fixture line")  # DL-093
+        Lines = type(MoveLine)
+        original = Lines._cmc_reference_months
+        calls = []
+
+        def spy(records, *args, **kwargs):
+            calls.append(records.ids)
+            return original(records, *args, **kwargs)
+
+        with patch.object(Lines, "_cmc_reference_months", spy):
+            self._bill(self.acc_consulting, 300.00, day=date(2026, 11, 25))
+        self.assertTrue(calls, "DL-086: the posting (stamp of cmc_month, engine, queue) asks _cmc_reference_months")

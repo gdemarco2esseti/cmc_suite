@@ -1,7 +1,9 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, models
+from odoo.exceptions import UserError
 from odoo.fields import Domain
+from odoo.tools import formatLang
 
 from odoo.addons.cmc_base.models.cmc_utils import month_end
 
@@ -27,9 +29,29 @@ class CmcControlPeriod(models.Model):
         self._cmc_check_manager()
         actual = self.filtered(lambda p: p.state == "open" and not p.version_id).sorted("date")
         for period in actual:
+            # before the photograph: its own new rows would read as differences
+            period._cmc_check_balanced()
             self.env["cmc.gl.month.balance"]._cmc_take_photo(period)
             super(CmcControlPeriod, period).action_close()
         return super(CmcControlPeriod, self - actual).action_close() if self - actual else True
+
+    def _cmc_check_balanced(self):
+        """RN-033 (DL-093): a difference of AC-15 never becomes history without somebody seeing it."""
+        self.ensure_one()
+        Line = self.env["account.move.line"]
+        # why sudo: a certified figure must not depend on who presses Close
+        company, last = self.company_id.sudo(), month_end(self.date)
+        if company.currency_id.is_zero(Line.sudo()._cmc_classification_totals(company, self.date, last)["difference"]):
+            return
+        currency = company.currency_id
+        listing = "; ".join(
+            "%s: %s" % (account.code, formatLang(self.env, gap, currency_obj=currency))
+            for account, gap in Line.sudo()._cmc_classification_gaps(company, self.date, last).items()
+        )
+        raise UserError(self.env._(
+            "The period cannot be closed: the general ledger and its classification do not match (%(accounts)s). "
+            "Reclassify the month or correct the analytic line.", accounts=listing,
+        ))
 
     def action_reopen(self, reason):
         self._cmc_check_manager()

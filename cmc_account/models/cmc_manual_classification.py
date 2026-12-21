@@ -51,7 +51,7 @@ class CmcManualClassification(models.Model):
     @api.model
     def _cmc_period_keys(self, move_lines):
         """(company, version, effective month) of these journal items (DL-052)."""
-        months = move_lines._cmc_effective_months()
+        months = move_lines._cmc_reference_months()
         # why sudo: the guard protects the data of every user
         return [(ml.company_id.id, False, months[ml.id][0]) for ml in move_lines.sudo()]
 

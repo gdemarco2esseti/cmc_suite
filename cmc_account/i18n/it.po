@@ -40,6 +40,7 @@ msgstr "Integrazione contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_account_mapping__active
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__active
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__active
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__active
 msgid "Active"
 msgstr "Attivo"
 
@@ -1141,6 +1142,7 @@ msgstr "Ogni costo è classificato"
 
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_account_mapping__outcome__excluded
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__excluded
 msgid "Excluded"
 msgstr "Escluso"
 
@@ -1158,6 +1160,7 @@ msgstr "Esclusione"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_exclusion_reason
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_account_mapping__exclusion_reason
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__exclusion_reason
 msgid "Exclusion Reason"
 msgstr "Motivo dell'esclusione"
 
@@ -1394,6 +1397,16 @@ msgstr "Solo un Controller può applicare una riclassificazione."
 #: code:addons/cmc_account/models/cmc_account_mapping.py:0
 msgid "Only a Controller can approve an exclusion."
 msgstr "Solo un Controller può approvare un'esclusione."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid ""
+"The period cannot be closed: the general ledger and its classification do "
+"not match (%(accounts)s). Reclassify the month or correct the analytic line."
+msgstr ""
+"Il periodo non si può chiudere: il libro mastro e la sua classificazione non "
+"tornano (%(accounts)s). Riclassifica il mese o correggi la riga analitica."
 
 #. module: cmc_account
 #. odoo-python
@@ -1868,3 +1881,58 @@ msgstr "Da dove si contano le differenze del mese: vivo più differenza riportat
 #: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__carried
 msgid "A difference made fixed on this month when a month is reopened."
 msgstr "Una differenza resa fissa su questo mese quando un mese viene riaperto."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__classified
+msgid "Classified"
+msgstr "Classificato"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__classified_baseline
+msgid "Classified Baseline"
+msgstr "Base delle differenze: classificato"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__classified_carried
+msgid "Classified Carried"
+msgstr "Differenza riportata: classificato"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__queue
+msgid "Queue"
+msgstr "Coda"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__queue_baseline
+msgid "Queue Baseline"
+msgstr "Base delle differenze: coda"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__queue_carried
+msgid "Queue Carried"
+msgstr "Differenza riportata: coda"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__excluded_baseline
+msgid "Excluded Baseline"
+msgstr "Base delle differenze: escluso"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__excluded_carried
+msgid "Excluded Carried"
+msgstr "Differenza riportata: escluso"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_gl_month_balance__exclusion_reason
+msgid "Code of the reason of the exclusion that the excluded figures of the row come from."
+msgstr "Codice del motivo dell'esclusione da cui vengono le cifre escluse della riga."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_unclassified_item__active
+msgid "An item that is not needed any more, in a closed month, is archived: the photograph remembers it."
+msgstr "Una voce che non serve più, in un mese chiuso, viene archiviata: la fotografia la ricorda."
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
+msgid "Archived (closed months)"
+msgstr "Archiviate (mesi chiusi)"

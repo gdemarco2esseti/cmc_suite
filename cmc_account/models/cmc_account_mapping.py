@@ -142,11 +142,16 @@ class CmcAccountMapping(models.Model):
             date=format_date(self.env, Period._cmc_first_open_date(company, month)),
         ))
 
+    @staticmethod
+    def _cmc_regresses(vals):
+        """RN-031: archiving, setting back to «proposed» or removing the approval takes the exclusion away from its closed months."""
+        return vals.get("active") is False or vals.get("state") == "proposed" or vals.get("approved") is False
+
     def _cmc_check_open_interval(self, vals=None):
         """The data of a closed month does not change (DL-007): the interval a mapping covers must be open; when only
         the end date moves, the months between the old and the new end."""
         Period = self.env["cmc.control.period"]
-        only_end = vals is not None and not (GUARDED_FIELDS - {"date_to"}) & vals.keys()
+        only_end = vals is not None and not ((GUARDED_FIELDS - {"date_to"}) & vals.keys() or self._cmc_regresses(vals))
         new_end = fields.Date.to_date(vals.get("date_to")) or FAR if only_end else None
         # why sudo: the guard judges the mapping whoever the user can see
         for mapping in self.sudo().filtered(lambda m: m.company_id.cmc_closed_period_count):
@@ -194,19 +199,32 @@ class CmcAccountMapping(models.Model):
 
     def write(self, vals):
         self._cmc_check_approval(vals)
-        if GUARDED_FIELDS & vals.keys():
+        reset, keep = {}, self.browse()
+        if GUARDED_FIELDS & vals.keys() or self._cmc_regresses(vals):
             self._cmc_check_open_interval(vals)
             if vals.get("date_from"):
                 self._cmc_check_closed([(mapping.company_id, fields.Date.to_date(vals["date_from"])) for mapping in self])
             if not APPROVAL_FIELDS & vals.keys() and (vals.keys() & {"account_id", "outcome", "exclusion_reason", "date_from", "date_to"}):
                 # an approval is of this exclusion: a changed exclusion must be approved again
-                vals = {**vals, "approved": False, "approved_by_id": False, "approved_on": False}
+                reset = {"approved": False, "approved_by_id": False, "approved_on": False}
+                if not vals.keys() & {"account_id", "outcome", "exclusion_reason", "date_from"}:
+                    # RN-030: moving only the end of an exclusion that covers a closed month keeps its approval: losing it would
+                    # change the outcome of that month (a closed month is never changed, DL-028)
+                    keep = self.filtered(lambda mapping: mapping.approved and mapping._cmc_covers_closed_month())
         companies = self.company_id
-        res = super().write(vals)
+        res = True
+        for records, values in ((self - keep, {**vals, **reset}), (keep, vals)):
+            if records:
+                res = super(CmcAccountMapping, records).write(values)
         if vals.keys() & {"company_id", "state", "active"}:
             companies |= self.company_id
             self._cmc_sync_count(companies)
         return res
+
+    def _cmc_covers_closed_month(self):
+        self.ensure_one()
+        # why sudo: the closed periods are CdG data, read for whoever edits the mapping
+        return bool(self.env["cmc.control.period"].sudo()._cmc_closed_months(self.company_id, self.date_from, self.date_to or FAR))
 
     def unlink(self):
         self._cmc_check_open_interval()

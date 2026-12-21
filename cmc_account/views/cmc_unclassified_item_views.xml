@@ -43,6 +43,8 @@
                 <separator/>
                 <filter name="unmapped" string="Account not mapped" domain="[('reason', '=', 'unmapped')]"/>
                 <filter name="no_rule" string="No rule" domain="[('reason', '=', 'no_rule')]"/>
+                <separator/>
+                <filter name="archived" string="Archived (closed months)" domain="[('active', '=', False)]"/>
                 <group name="groupby">
                     <filter name="g_reason" string="Reason" context="{'group_by': 'reason'}"/>
                     <filter name="g_user" string="Assigned to" context="{'group_by': 'user_id'}"/>

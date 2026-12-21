@@ -33,6 +33,7 @@ class CmcUnclassifiedItem(models.Model):
     age = fields.Integer(compute="_compute_age", help="Days since the date of the item.")
     is_old = fields.Boolean(compute="_compute_age")
     user_id = fields.Many2one("res.users", string="Assigned to", index="btree_not_null")
+    active = fields.Boolean(default=True, help="An item that is not needed any more, in a closed month, is archived: the photograph remembers it.")
 
     @api.depends("date", "company_id.cmc_queue_old_days")
     def _compute_age(self):
@@ -45,16 +46,17 @@ class CmcUnclassifiedItem(models.Model):
     def _cmc_default_user(self, company, reason):
         return (company.cmc_queue_accountant_id if reason == "unmapped" else company.cmc_queue_analyst_id).id
 
-    def _cmc_split_frozen(self, closed_only=False):
-        """(open items, photograph items): an item is the photograph when its month is closed or earlier than the effective
-        month of its journal item (DL-058, DL-083): it is never written nor deleted. `closed_only`: the closed months alone
-        (an exclusion covers the open months a reopened line has left behind)."""
-        months = self.move_line_id._cmc_effective_months()
+    def _cmc_in_closed_month(self):
+        """The items dated in a closed Actual month."""
         closed = self.env["cmc.control.period"]._cmc_closed_keys([(item.company_id.id, False, item.date) for item in self])
-        frozen = self.filtered(
-            lambda item: (item.company_id.id, False, month_start(item.date)) in closed or (not closed_only and item.date < months[item.move_line_id.id][0])
-        )
-        return self - frozen, frozen
+        return self.filtered(lambda item: (item.company_id.id, False, month_start(item.date)) in closed)
+
+    def _cmc_retire(self):
+        """DL-090: items that are not needed any more go: deleted in an open month, archived in a closed one (its photograph remembers
+        them). Called with sudo by the engine."""
+        archived = self._cmc_in_closed_month()
+        archived.write({"active": False})
+        (self - archived).unlink()
 
     def write(self, vals):
         # the queue is written by the engine (sudo) only; the user assigns

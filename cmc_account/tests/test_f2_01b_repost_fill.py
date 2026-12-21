@@ -38,7 +38,6 @@ from .f2_01b_common import DEC, NOV, NOV_DAY, NOV_END, OCT, OCT_28, OCT_DAY, OCT
 DEC_DAY = date(2026, 12, 10)
 DEC_END = date(2026, 12, 31)
 CLOSED_NOV = r"The period of November 2026 is closed for version Actual"
-NEGATIVE_ITEM = r"negative item"
 VOLUME = 5  # lines per month in the small fixture of the query budget; the large one has 5x as many
 
 
@@ -342,14 +341,19 @@ class TestF201bRepostFill(F201bCommon):
         self.assertFalse(self._suite(bill), "no forced line on the journal item")
 
     def test_dl068_forcing_a_negative_item_from_the_journal_item_refused(self):
-        # DL-068 + DL-063: DL-058 case 9 (400.00 in closed November, -400.00 in December); the wizard opened from the
-        # journal item, without an item: the open item of the line is the negative one, refused as DL-063 says
+        # DL-068 + DL-063: DL-058 case 9 (400.00 in closed November, distribution brought to 100%); the wizard opened from
+        # the journal item, without an item. DL-090: the line has no open item (the -400.00 mirror is gone, the November
+        # item archived), so the forcing is refused and the queue does not change
         self._map(self.acc_other, self.n_ond)
         self._close(OCT, threshold=0)
         bill = self._bill(self.acc_other, 1000.00, day=OCT_28, distribution=[(self.c101, 60)])
         self._close(NOV, threshold=500.00)
         self._gl_lines(bill, self.acc_other).with_user(self.accountant).write({"analytic_distribution": {str(self.c101.id): 100}})
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)], "precondition: DL-058 case 9")
-        self._assert_refused(NEGATIVE_ITEM, move_line_id=self._gl_lines(bill, self.acc_other).id)
+        # DL-090: no -400.00 item any more; the stale item of November is archived
+        self.assertEqual(self._items(bill), [], "precondition: DL-090, no mirror item")  # DL-090
+        self.assertEqual(self._archived(bill), [(NOV, 400.00)], "precondition: DL-090, archived")  # DL-090
+        # DL-090: the line still lives in closed November and has nothing in the queue: the forcing is refused
+        with self.assertRaises(UserError):  # DL-090
+            self._force(move_line_id=self._gl_lines(bill, self.acc_other).id)
         self.assertFalse(self._manual(bill, forced_destination=True, active=True), "no active forcing")
-        self.assertEqual(self._items(bill), [(NOV, 400.00), (DEC, -400.00)], "the queue is untouched")
+        self.assertEqual((self._items(bill), self._archived(bill)), ([], [(NOV, 400.00)]), "the queue is untouched")  # DL-090

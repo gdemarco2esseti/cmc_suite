@@ -27,3 +27,5 @@ from . import test_f2_01b_repost_fill
 from . import test_f2_01b_closed_repost
 from . import test_f2_01c_photograph
 from . import test_f2_01d_reference_month
+from . import test_f2_01e_full_photograph
+from . import test_f2_01f_close_guards

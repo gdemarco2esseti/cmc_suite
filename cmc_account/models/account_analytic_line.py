@@ -366,7 +366,7 @@ class AccountAnalyticLine(models.Model):
             ))
         }
         # DL-054: the mapping of the reference date of the journal item (a late line: its effective month)
-        reference = lines.move_line_id._cmc_effective_months()
+        reference = lines.move_line_id._cmc_reference_months()
         vals_by_line = []
         for line in lines:
             center = line.cmc_center_id  # non-stored compute: read once per line

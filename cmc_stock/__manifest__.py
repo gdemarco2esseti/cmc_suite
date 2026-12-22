@@ -1,0 +1,21 @@
+{
+    "name": "CMC - Stock Bridge",
+    "version": "19.0.1.0.0",
+    "category": "Accounting/Accounting",
+    "summary": "Stock consumptions, scraps and inventory differences as cost management lines",
+    "author": "Giulia De Marco",
+    "license": "LGPL-3",
+    "depends": ["cmc_account", "stock_account"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/stock_picking_type_data.xml",
+        "views/cmc_operational_anomaly_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/product_category_views.xml",
+        "views/stock_picking_views.xml",
+        "views/account_analytic_line_views.xml",
+    ],
+    "installable": True,
+    "application": False,
+    "auto_install": False,
+}

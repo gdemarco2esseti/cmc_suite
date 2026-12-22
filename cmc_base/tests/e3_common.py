@@ -30,7 +30,8 @@ JUN26 = date(2026, 6, 1)
 NOV26 = date(2026, 11, 1)
 OCT26_DAY = date(2026, 10, 15)
 NOV26_DAY = date(2026, 11, 15)
-NUMBER = re.compile(r"^FC-\d{4}-\d{3}$")
+# why 3 or more digits: the sequence is global and never rolled back, so a database that ran the suite many times passes 999
+NUMBER = re.compile(r"^FC-\d{4}-\d{3,}$")
 
 # exact messages of the contract
 M_DRIVER = "Indicate the volume driver with respect to which the cost varies."

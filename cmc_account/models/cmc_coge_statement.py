@@ -143,12 +143,37 @@ class CmcCogeStatement(models.TransientModel):
         return dict(self.env["cmc.account.mapping"]._fields["exclusion_reason"]._description_selection(self.env)).get(reason, reason)
 
     @api.model
+    def _cmc_merged_contributions(self, company, date_from, date_to):
+        """AD-201: the contributions of the bridges that share a code become one row: amounts summed, domains OR-ed."""
+        merged = {}
+        for row in self._cmc_statement_contributions(company, date_from, date_to):
+            if row["code"] in merged:
+                merged[row["code"]]["amount"] += row["amount"]
+                merged[row["code"]]["domains"].append(Domain(row["domain"]))
+            else:
+                merged[row["code"]] = {**row, "domains": [Domain(row["domain"])]}
+        return [
+            {**{key: value for key, value in row.items() if key != "domains"}, "domain": Domain.OR(row["domains"])}
+            for row in merged.values()
+        ]
+
+    @api.model
+    def _cmc_consumption_gap(self, company, date_from, date_to):
+        """{"C", "H", "I"} of the statement (cost section) without building its rows: QC-04 reads the same figures."""
+        by_type = Domain("account_id.account_type", "in", EXPENSE_TYPES)
+        figures = self.env["cmc.gl.month.balance"]._cmc_window_figures(company, date_from, date_to, by_type)
+        replaced = sum(amount for (_account, _day, reason), amount in figures["excluded"].items() if reason == "replaced")
+        consumed = sum(row["amount"] for row in self._cmc_merged_contributions(company, date_from, date_to) if row["code"] == "H")
+        round_ = company.currency_id.round
+        return {"C": round_(replaced), "H": round_(consumed), "I": round_(round_(replaced) - round_(consumed))}
+
+    @api.model
     def _cmc_analytic_rows(self, company, date_from, date_to, rows):
         """J, OTHER, I, K and the rows of the bridges (H, L): the analytic lines that have no general account."""
         _ = self.env._
         # why sudo: aggregates of the analytic lines, read inside the gate of the ledger readers
         Analytic = self.env["account.analytic.line"].sudo()
-        extra = self._cmc_statement_contributions(company, date_from, date_to)
+        extra = self._cmc_merged_contributions(company, date_from, date_to)
         window = Domain("company_id", "=", company.id) & Domain("date", ">=", month_start(date_from)) & Domain("date", "<=", date_to)
         figurative = window & Domain("general_account_id", "=", False) & Domain("cmc_excluded", "=", False) & Domain("cmc_cost_element_id.cmc_kind", "=", "figurative")
         other = (

@@ -21,6 +21,7 @@
         "data/cmc_unclassified_data.xml",
         "views/cmc_coge_reconciliation_views.xml",
         "views/cmc_coge_statement_views.xml",
+        "views/cmc_operational_anomaly_views.xml",
         "views/res_config_settings_views.xml",
         "views/account_analytic_line_views.xml",
         "views/account_move_views.xml",

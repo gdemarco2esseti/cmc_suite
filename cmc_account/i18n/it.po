@@ -41,6 +41,8 @@ msgstr "Integrazione contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__active
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__active
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__active
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__active
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
 msgid "Active"
 msgstr "Attivo"
 
@@ -156,6 +158,7 @@ msgstr "Direttezza"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__company_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -182,6 +185,7 @@ msgstr "Calcolato"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_force_classification_wizard__cmc_behavior
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_manual_classification__cmc_behavior
+#: model:ir.model,name:cmc_account.model_cmc_cost_behavior
 msgid "Cost Behavior"
 msgstr "Comportamento del costo"
 
@@ -240,6 +244,7 @@ msgstr "Crea un'elaborazione di riconciliazione"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -258,6 +263,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -269,6 +275,7 @@ msgstr "Creato il"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_preview_line__currency_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__currency_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__currency_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -321,6 +328,8 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -444,6 +453,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__id
 msgid "ID"
 msgstr "ID"
 
@@ -480,6 +491,7 @@ msgstr "Movimento contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -498,6 +510,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -915,6 +928,7 @@ msgstr "Anzianità"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__amount
 #: code:addons/cmc_account/models/cmc_coge_statement.py:0
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__amount
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__amount
 msgid "Amount"
 msgstr "Importo"
 
@@ -1131,6 +1145,7 @@ msgstr "Crea una regola"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__date
 msgid "Date"
 msgstr "Data"
 
@@ -1367,6 +1382,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__date
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__month
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
 msgid "Month"
 msgstr "Mese"
 
@@ -1485,6 +1501,7 @@ msgstr "Anteprima eseguita"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__product_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__product_id
 msgid "Product"
 msgstr "Prodotto"
 
@@ -2264,6 +2281,7 @@ msgstr "Sostituiti da fonti operative"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__res_model
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__res_model
 msgid "Res Model"
 msgstr "Modello"
 
@@ -2341,3 +2359,136 @@ msgid ""
 msgstr ""
 "Data di riferimento: la chiave che restituisce `_cmc_window_balances`; una "
 "differenza riportata conserva il giorno del suo mese chiuso (DL-079)."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"%(count)s anomaly(ies) of the operational sources in %(month)s for "
+"%(amount)s"
+msgstr "%(count)s anomalie delle fonti operative in %(month)s per %(amount)s"
+
+#. module: cmc_account
+#: model:ir.actions.act_window,name:cmc_account.action_cmc_operational_anomaly
+#: model:ir.ui.menu,name:cmc_account.menu_cmc_operational_anomaly
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_list
+msgid "Anomalies of the Operational Sources"
+msgstr "Anomalie delle fonti operative"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Anomalies of the operational sources"
+msgstr "Anomalie delle fonti operative"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_form
+msgid "Anomaly of the Operational Sources"
+msgstr "Anomalia delle fonti operative"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_behavior_from_declaration
+msgid "Behavior from Declaration"
+msgstr "Comportamento da dichiarazione"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Difference between purchases + inventory change and consumptions"
+msgstr "Differenza fra acquisti + variazione delle rimanenze e consumi"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"Difference of %(amount)s between purchases + inventory change and "
+"consumptions: is the inventory change of the month posted?"
+msgstr ""
+"Differenza di %(amount)s fra acquisti + variazione delle rimanenze e "
+"consumi: la variazione delle rimanenze del mese è registrata?"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__kind
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__name
+msgid "Message"
+msgstr "Messaggio"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_operational_anomaly__kind__missing_center
+msgid "Missing cost center"
+msgstr "Centro di costo mancante"
+
+#. module: cmc_account
+#: model_terms:ir.actions.act_window,help:cmc_account.action_cmc_operational_anomaly
+msgid "No anomaly"
+msgstr "Nessuna anomalia"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_form
+msgid "Open Source Document"
+msgstr "Apri il documento d'origine"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_operational_anomaly
+msgid "Operational Source Anomaly"
+msgstr "Anomalia delle fonti operative"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__quantity
+msgid "Quantity"
+msgstr "Quantità"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__res_id
+msgid "Res"
+msgstr "Documento"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
+msgid "Solved"
+msgstr "Risolta"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"Stock consumptions higher than purchases + inventory change by %(amount)s"
+msgstr ""
+"Consumi di magazzino superiori ad acquisti + variazione delle rimanenze di "
+"%(amount)s"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_analytic_line__cmc_behavior_from_declaration
+msgid ""
+"The behavior was filled by the cost behavior declared for the nature (not by"
+" a rule, a bridge or a hand): correcting or deleting the declaration "
+"refreshes it while the month is open."
+msgstr ""
+"Il comportamento viene dal comportamento di costo dichiarato per la natura "
+"(non da una regola, un ponte o una scelta manuale): correggere o cancellare "
+"la dichiarazione lo aggiorna finché il mese è aperto."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_operational_anomaly__kind
+msgid "The bridges that produce anomalies add their kind."
+msgstr "I ponti che producono anomalie aggiungono il loro tipo."
+
+#. module: cmc_account
+#: model_terms:ir.actions.act_window,help:cmc_account.action_cmc_operational_anomaly
+msgid ""
+"What the operational sources could not book (zero cost, missing center) "
+"waits here. Archive an anomaly once solved."
+msgstr ""
+"Qui aspetta quello che le fonti operative non hanno potuto registrare (costo"
+" zero, centro mancante). Archivia un'anomalia quando è risolta."
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_operational_anomaly__kind__zero_cost
+msgid "Zero cost"
+msgstr "Costo zero"

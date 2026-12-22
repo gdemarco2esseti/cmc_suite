@@ -18,7 +18,12 @@ class CmcQualityCheck(models.Model):
             "QC-01": {"name": _("Classification matches the general ledger"), "severity": "blocking", "locked": True, "sequence": 10},
             "QC-02": {"name": _("Unclassified queue within the threshold"), "severity": "blocking", "locked": False, "sequence": 20},
             "QC-03": {"name": _("Exclusions to approve"), "severity": "blocking", "locked": False, "sequence": 30},
+            "QC-04": {
+                "name": _("Difference between purchases + inventory change and consumptions"), "severity": "warning",
+                "locked": False, "sequence": 40, "tolerance": 1.0, "tolerance_type": "percent",
+            },
             "QC-07": {"name": _("Forced lines without nature"), "severity": "warning", "locked": False, "sequence": 70},
+            "QC-10": {"name": _("Anomalies of the operational sources"), "severity": "warning", "locked": False, "sequence": 100},
             "QC-15": {"name": _("Draft documents in the period"), "severity": "warning", "locked": False, "sequence": 150},
             "QC-16": {"name": _("Revenue without product"), "severity": "warning", "locked": False, "sequence": 160},
         }
@@ -78,6 +83,24 @@ class CmcQualityCheck(models.Model):
         return {"amount": amount, "count": len(pending), "message": message, "res_model": "cmc.account.mapping", "domain": domain}
 
     @api.model
+    def _cmc_qc_04(self, period):
+        company = period.company_id
+        gap = self.env["cmc.coge.statement"]._cmc_consumption_gap(company, period.date, month_end(period.date))
+        difference = gap["I"]
+        if company.currency_id.is_zero(difference):
+            return {"amount": 0.0}
+        amount = money(self.env, company, abs(difference))
+        if difference < 0:
+            message = self.env._("Stock consumptions higher than purchases + inventory change by %(amount)s", amount=amount)
+        else:
+            message = self.env._(
+                "Difference of %(amount)s between purchases + inventory change and consumptions: is the inventory change of the month posted?",
+                amount=amount,
+            )
+        # the tolerance is a percent of the consumptions (row H); the message stays also when it passes
+        return {"amount": difference, "base": gap["H"], "message": message}
+
+    @api.model
     def _cmc_qc_07(self, period):
         domain = (
             Domain("company_id", "=", period.company_id.id) & Domain("date", ">=", period.date)
@@ -90,6 +113,23 @@ class CmcQualityCheck(models.Model):
             "%(count)s forced line(s) without nature for %(amount)s", count=count, amount=money(self.env, period.company_id, amount)
         )
         return {"amount": amount, "count": count, "message": message, "res_model": "account.analytic.line", "domain": domain}
+
+    @api.model
+    def _cmc_qc_10(self, period):
+        company = period.company_id
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("date", ">=", period.date) & Domain("date", "<=", month_end(period.date))
+            & Domain("active", "=", True)
+        )
+        ((count, total),) = self.env["cmc.operational.anomaly"]._read_group(domain, [], ["__count", "amount:sum"])
+        message = self.env._(
+            "%(count)s anomaly(ies) of the operational sources in %(month)s for %(amount)s",
+            count=count, month=month_label(self.env, period.date), amount=money(self.env, company, total or 0.0),
+        )
+        return {
+            "failed": bool(count), "amount": total or 0.0, "count": count, "message": message,
+            "res_model": "cmc.operational.anomaly", "domain": domain,
+        }
 
     @api.model
     def _cmc_qc_15(self, period):

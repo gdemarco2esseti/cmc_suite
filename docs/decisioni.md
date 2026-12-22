@@ -1438,3 +1438,42 @@ rischi di migrazione sono «popolazione non misurata».
   rollback.
 · Scartata: lasciare RN-105 come limite noto. Un errore di dichiarazione si correggeva solo riga per riga.
 · Perché: le tre falle toccano l'invariante che E3 dichiara (una sola funzione approvata per data, immutabile) e I1.
+
+**DL-211 — E4: consumi di magazzino, riga H, QC-04 e QC-10 (22/12).**
+- **Nuovo modulo `cmc_stock`** (AD-200), dipende da `cmc_account` e `stock_account`. La natura di consumo sta sulla
+  categoria prodotto (per azienda) e la scrive solo il Controller: senza natura nessuna riga e nessuna anomalia. Le
+  rettifiche d'inventario e gli scarti usano la natura d'inventario dell'azienda.
+- **Commessa** = conto analitico sul prelievo (`cmc_job_id`), senza dipendere da `project`. Centro e commessa passano
+  ai resi.
+- **Costo zero**: nessuna riga, solo un'anomalia. Le anomalie stanno in un archivio unico `cmc.operational.anomaly` in
+  `cmc_account`, letto da QC-10; E5 aggiunge il suo tipo. L'utente CdG le legge e le archivia come risolte.
+- **QC-04** dentro la tolleranza (1% del consumo, base H) = superato con messaggio. Riga H unica per codice anche con
+  più contributi (AD-201).
+- **Data della riga**: `force_period_date` del core se c'è, altrimenti la data del movimento nel fuso dell'utente.
+- **Righe del core** (`project_stock_account`) adottate, non duplicate: il collegamento al movimento si mette alla
+  nascita, così una riga di un mese chiuso si sposta al primo mese aperto invece di bloccare il magazziniere (AD-206).
+- **Scostamenti**: vincolo d'azienda esplicito sul prelievo (il prelievo non ha `_check_company_auto`); righe create
+  senza dipendente per non pagare una ricerca per riga quando `hr_timesheet` è installato.
+- QC-04 e QC-10 entrano nel catalogo di un'azienda esistente alla prima valutazione di un periodo.
+· Scartata: dipendere da `project` per la commessa. Il cliente che non usa i progetti non avrebbe potuto usare il
+  modulo.
+· Perché: è la scelta del contratto, e tiene il modulo leggero.
+
+**DL-212 — E4: obiezioni di ronin RN-107…RN-109 accolte (22/12).**
+- **RN-107**: una riga del core stimata in un mese poi chiuso veniva riscritta alla convalida, e la guardia del
+  periodo bloccava il magazziniere (contro AD-206). Rimedio in `cmc_stock`: una riga di magazzino di un mese chiuso non
+  si riscrive né si cancella; la differenza entra come riga nuova nel primo mese aperto. La riga H conta solo i consumi
+  registrati (`cmc_stock_source` valorizzato), non le stime del core.
+- **RN-108**: una quantità corretta dopo la convalida, o un movimento aggiunto a un trasferimento già fatto, non
+  arrivavano alle righe del ponte. Rimedio: il ponte si riallinea anche su quei percorsi, sempre con una riga di
+  differenza, mai riscrivendo.
+- **RN-109**: (a) un prelievo per centro verso un'ubicazione interna chiedeva il centro e poi non registrava niente: il
+  tipo con «prelievo per centro» deve avere una destinazione non valorizzata in magazzino; il tipo «Prelievo interno per
+  centro» della spec è precaricato. (b) L'anomalia «centro mancante» porta l'importo del movimento e un'azione
+  «Registra di nuovo» che, dopo la correzione della configurazione, registra il consumo e archivia l'anomalia.
+- **Fuori da E4, proposta aperta**: una sola politica in `cmc_base` per le righe di sistema nei mesi chiusi (mai
+  riscrivere, sempre una differenza nel primo mese aperto). Oggi ogni ponte la risolve da sé: RN-004/RN-006,
+  `cmc_mrp` b16c9f3 e ora RN-107. Va quotata come lavoro a parte.
+· Scartata: lasciare RN-108 come limite noto. H resterebbe sbagliata senza segnale, e QC-04 la darebbe per buona
+  dentro la tolleranza.
+· Perché: AD-206 è ciò che E4 certifica, e H è la base di QC-04.

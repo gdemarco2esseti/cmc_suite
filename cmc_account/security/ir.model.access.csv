@@ -24,3 +24,5 @@ access_cmc_reclassify_preview_line_manager,cmc.reclassify.preview.line.manager,m
 access_cmc_gl_month_balance_user,cmc.gl.month.balance.user,model_cmc_gl_month_balance,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_coge_statement_user,cmc.coge.statement.user,model_cmc_coge_statement,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_coge_statement_line_user,cmc.coge.statement.line.user,model_cmc_coge_statement_line,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_operational_anomaly_user,cmc.operational.anomaly.user,model_cmc_operational_anomaly,cmc_base.group_cmc_user,1,1,0,0
+access_cmc_operational_anomaly_manager,cmc.operational.anomaly.manager,model_cmc_operational_anomaly,cmc_base.group_cmc_manager,1,1,1,1

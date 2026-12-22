@@ -1,0 +1,38 @@
+<odoo>
+    <record id="account_analytic_line_view_list_stock" model="ir.ui.view">
+        <field name="name">account.analytic.line.view.list.stock</field>
+        <field name="model">account.analytic.line</field>
+        <field name="arch" type="xml">
+            <list string="Stock Consumptions" create="false" edit="false">
+                <field name="date"/>
+                <field name="cmc_stock_source"/>
+                <field name="cmc_stock_move_id"/>
+                <field name="account_id"/>
+                <field name="cmc_cost_element_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="cmc_cost_amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_stock_consumption" model="ir.actions.act_window">
+        <field name="name">Stock Consumptions</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('cmc_stock_move_id', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('account_analytic_line_view_list_stock')}), (0, 0, {'view_mode': 'form', 'view_id': ref('cmc_base.view_cmc_cost_entry_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No stock consumption</p>
+            <p>Picks, deliveries, scraps and inventory adjustments booked by the stock bridge appear here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_stock_consumption"
+              name="Stock Consumptions"
+              parent="cmc_base.menu_cmc_sec_base"
+              action="action_cmc_stock_consumption"
+              sequence="25"
+              groups="cmc_base.group_cmc_user"/>
+</odoo>

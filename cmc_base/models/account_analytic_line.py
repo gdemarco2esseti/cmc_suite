@@ -433,15 +433,21 @@ class AccountAnalyticLine(models.Model):
         closed = self.env["cmc.control.period"]._cmc_closed_keys(self._cmc_period_keys())
         return self.filtered(lambda line: (line.company_id.id, False, line.date.replace(day=1)) not in closed)
 
+    @api.model
+    def _cmc_operational_link_fields(self):
+        # why a hook: the bridges of the operational sources (warehouse, production) add the field that links their lines
+        return ()
+
     def _cmc_shift_late_lines(self):
-        """A line of a closed month with a journal item moves to the first open month, its original date kept
-        as competence (DL-008); without a journal item it is refused (DL-007)."""
+        """A line of a closed month with a journal item or an operational source moves to the first open month, its
+        original date kept as competence (DL-008, AD-206); without either it is refused (DL-007)."""
         Period = self.env["cmc.control.period"]
         closed = Period._cmc_closed_keys(self._cmc_period_keys())
         if not closed:
             return
         late = self.filtered(lambda line: (line.company_id.id, False, line.date.replace(day=1)) in closed)
-        manual = late.filtered(lambda line: not line.move_line_id)
+        links = self._cmc_operational_link_fields()
+        manual = late.filtered(lambda line: not line.move_line_id and not any(line[fname] for fname in links))
         if manual:
             Period._cmc_check_open_many(manual._cmc_period_keys())
         first_open = {}

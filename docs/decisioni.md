@@ -1401,3 +1401,46 @@ accesso alla contabilità (`cmc_account`).
 · Scartata: dare ai profili CdG la lettura della contabilità. Allargherebbe a tutta la contabilità ciò che il perimetro
   restringe.
 · Perché: regola 18, è un difetto vero; si corregge dentro D1 perché D1 rende la scheda raggiungibile ai profili nuovi.
+
+**DL-124 — Lotto D2: nature di gruppo, infragruppo, regole dei report sul perimetro (22/12).**
+- **Nature di gruppo (AC-11).** Catalogo `cmc.group.nature` (codice, nome, classe economica) comune a tutte le aziende;
+  lo crea il Controller, Analista e Direzione lo leggono, il Responsabile no. Impostazione per azienda («Nature di
+  gruppo», spenta di default). Con l'impostazione accesa una natura dell'azienda senza collegamento si rifiuta al
+  salvataggio («Collega la natura a una natura di gruppo»); quelle già presenti non si toccano finché non si salvano.
+  Il report per natura di gruppo è la tabella pivot delle righe analitiche raggruppata per la natura di gruppo,
+  sulle aziende aperte dall'utente.
+  · Scartata: impedire di accendere l'impostazione se esistono nature senza collegamento. La specifica mette il blocco
+    sul salvataggio della natura, e il Controller deve poter accendere e poi collegare.
+- **Piano di partenza con le nature di gruppo accese**: si rifiuta con «Carica il piano di partenza prima di attivare
+  le nature di gruppo». Il piano crea nature senza collegamento, che il blocco rifiuterebbe una per una.
+- **Infragruppo (AC-13).** Una riga analitica è infragruppo quando il partner commerciale della riga è il partner di
+  un'altra azienda del database; la controparte è quell'azienda. È un fatto del partner: segue il ricontabilizzo e il
+  cambio di partner, resta con la classificazione manuale. Campo memorizzato e calcolato: l'aggiornamento marca anche
+  le righe di prima. La marcatura vale anche se chi registra non ha accesso all'azienda controparte.
+  · Scartata: solo le aziende sotto la stessa capogruppo. Nel database stanno le aziende del gruppo; una capogruppo
+    non è sempre configurata.
+- **Regole dei report (rinvio da DL-119).** Le 5 regole del Responsabile su report dei centri, righe e confronti di
+  budget, KPI e valori dei KPI accettano anche i centri del perimetro di D1. Centro di responsabilità, capitale ed
+  eccezioni restano del solo proprietario. Le righe senza centro (budget e KPI d'area) restano del proprietario del
+  centro di responsabilità. Le regole erano 8 basate sul proprietario, non 14 (il conto comprendeva le regole «tutto»).
+· Perché: sono le letture raccomandate dal test-writer sulla specifica (§7, §8.2, §11).
+
+**DL-125 — D2: il proprietario di un centro padre vede anche la riga propria del sottocentro (22/12).**
+Con le regole dei report sul perimetro (DL-124), il proprietario di un centro di responsabilità che contiene un centro
+padre vede del sottocentro anche la riga del report a livello del sottocentro, oltre a quella sommata nel padre. È la
+conseguenza dei sottocentri nel perimetro (impostazione dell'azienda, accesa di default). Il test WP01 si aggiorna.
+· Scartata: restringere la regola del report alle sole righe sommate nel padre. Avrebbe due perimetri diversi per righe
+  analitiche e report.
+· Perché: un solo perimetro; chi non vuole i sottocentri spegne l'impostazione dell'azienda.
+
+**DL-126 — Ronin giro 16 su D2 (22/12).**
+- **RN-042**: il codice della natura di gruppo è univoco. Due «G.PER» darebbero due righe nel consolidato senza errori.
+- **RN-043**: una natura si collega solo a una natura di gruppo della stessa classe economica (se la natura ha la
+  classe). Altrimenti il consolidato per classe non torna con la somma dei report delle aziende.
+  · Scartata: ammettere mappature fra classi diverse. Nessun requisito le chiede.
+- **RN-044**: l'infragruppo riconosce il partner dell'azienda, non i suoi doppioni (un fornitore «Beta Servizi Srl»
+  registrato prima di creare l'azienda Beta resta esterno). Come lo standard inter-company di Odoo. Non si cerca per
+  partita IVA nel calcolo: lo si dichiara nel close-out e nella nota per il cliente, con la correzione (usare il
+  partner dell'azienda nelle fatture fra aziende del gruppo).
+  · Scartata ora: un controllo nel quadro dei controlli dei dati che elenchi i doppioni. Utile, ma è un lavoro a sé
+    (domanda aperta).

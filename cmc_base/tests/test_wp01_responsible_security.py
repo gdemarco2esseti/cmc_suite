@@ -91,7 +91,11 @@ class TestResponsibleSecurity(TransactionCase):
                               "cmc_parent_id": self.mine.id, "company_id": self.company.id})
         self.AL.create({"name": "sub cost", "account_id": sub.id, "amount": -40.0, "date": date(2031, 3, 12)})
         rows = self.Report.with_user(self.responsible).search([("center_id", "=", sub.id)])
-        self.assertRecordValues(rows, [{"center_id": sub.id, "rollup_center_id": self.mine.id, "depth": 1, "cost": 40.0}])
+        rolled_up = rows.filtered(lambda row: row.depth == 1)
+        self.assertRecordValues(rolled_up, [{"center_id": sub.id, "rollup_center_id": self.mine.id, "depth": 1, "cost": 40.0}])
+        # DL-125: the sub-center is in his perimeter (company setting on by default), so its own row is visible too
+        own = rows - rolled_up
+        self.assertRecordValues(own, [{"center_id": sub.id, "rollup_center_id": sub.id, "depth": 0, "cost": 40.0}])
         self.assertFalse(self.Report.with_user(self.other_responsible).search([("center_id", "=", sub.id)]))
 
     def test_cmc_user_sees_everything(self):

@@ -16,6 +16,7 @@ class IrRule(models.Model):
             "cmc_base.cmc_analytic_line_perimeter_rule": "center",
             "cmc_base.cmc_analytic_account_perimeter_rule": "center",
             "cmc_base.cmc_measure_quantity_perimeter_rule": "center",
+            "cmc_base.cmc_center_cost_report_responsible_rule": "center",
         }
 
     def _make_access_error(self, operation, records):

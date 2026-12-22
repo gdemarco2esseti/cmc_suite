@@ -67,3 +67,6 @@ class CmcBudgetLine(models.Model):
             version = line.version_id
             if not month_start(version.date_from) <= line.date <= version.date_to:
                 raise ValidationError(self.env._("A budget line must fall inside the span of its version."))
+
+    def _cmc_perimeter_center(self):
+        return self.center_id

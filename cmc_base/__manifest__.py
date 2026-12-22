@@ -1,6 +1,6 @@
 {
     "name": "CMC - Cost Management & Controlling (Base)",
-    "version": "19.0.1.14.0",
+    "version": "19.0.1.15.0",
     "category": "Accounting/Accounting",
     "summary": "Fondamenta del controllo di gestione: tassonomia dei costi e oggetto di costo",
     "author": "Giulia De Marco",
@@ -38,6 +38,7 @@
         "views/cmc_closing_views.xml",
         "views/cmc_capacity_views.xml",
         "views/cmc_reporting_views.xml",
+        "views/cmc_group_nature_views.xml",
         "views/report_consuntivo.xml",
         "report/report_reclass.xml",
     ],

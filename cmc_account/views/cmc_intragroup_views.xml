@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_cost_entry_search_intragroup" model="ir.ui.view">
+        <field name="name">cmc.cost.entry.search.intragroup</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_search"/>
+        <field name="arch" type="xml">
+            <filter name="cmc_to_classify" position="after">
+                <filter name="cmc_intragroup" string="Intragroup" domain="[('cmc_intragroup', '=', True)]"/>
+            </filter>
+            <group name="cmc_groupby" position="inside">
+                <filter name="g_cmc_counterpart" string="Counterpart Company" context="{'group_by': 'cmc_counterpart_company_id'}"/>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_line_tree_cmc_intragroup" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.cmc.intragroup</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="cmc_intragroup" optional="hide"/>
+                <field name="cmc_counterpart_company_id" optional="hide" groups="base.group_multi_company"/>
+            </field>
+        </field>
+    </record>
+</odoo>

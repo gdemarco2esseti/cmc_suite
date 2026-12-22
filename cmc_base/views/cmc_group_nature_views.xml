@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_group_nature_list" model="ir.ui.view">
+        <field name="name">cmc.group.nature.list</field>
+        <field name="model">cmc.group.nature</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cmc_economic_class"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_group_nature_form" model="ir.ui.view">
+        <field name="name">cmc.group.nature.form</field>
+        <field name="model">cmc.group.nature</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="cmc_economic_class"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_group_nature_search" model="ir.ui.view">
+        <field name="name">cmc.group.nature.search</field>
+        <field name="model">cmc.group.nature</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" string="Group Nature"/>
+                <group name="groupby">
+                    <filter name="g_class" string="Economic Class" context="{'group_by': 'cmc_economic_class'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_group_nature" model="ir.actions.act_window">
+        <field name="name">Group Natures</field>
+        <field name="res_model">cmc.group.nature</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_cmc_group_nature"
+              name="Group Natures"
+              parent="menu_cmc_cfg_master"
+              action="action_cmc_group_nature"
+              sequence="15"
+              groups="cmc_base.group_cmc_manager"/>
+
+    <record id="view_cmc_cost_element_list_group_nature" model="ir.ui.view">
+        <field name="name">cmc.cost.element.list.group.nature</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_element_list"/>
+        <field name="arch" type="xml">
+            <field name="cmc_economic_class" position="after">
+                <field name="cmc_group_nature_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cmc_cost_element_view_form_group_nature" model="ir.ui.view">
+        <field name="name">cmc.cost.element.view.form.group.nature</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="inherit_id" ref="cmc_base.cmc_cost_element_view_form"/>
+        <field name="arch" type="xml">
+            <field name="cmc_economic_class" position="after">
+                <field name="cmc_group_nature_id" options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_cost_entry_search_group_nature" model="ir.ui.view">
+        <field name="name">cmc.cost.entry.search.group.nature</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_search"/>
+        <field name="arch" type="xml">
+            <filter name="cmc_to_classify" position="after">
+                <group name="cmc_groupby">
+                    <filter name="g_cmc_group_nature" string="Group Nature" context="{'group_by': 'cmc_group_nature_id'}"/>
+                </group>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_line_tree_cmc_group_nature" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.cmc.group.nature</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="cmc_group_nature_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

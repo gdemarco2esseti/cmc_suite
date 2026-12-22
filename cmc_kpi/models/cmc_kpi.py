@@ -167,3 +167,6 @@ class CmcKpi(models.Model):
                 raise ValidationError(self.env._("%(code)s needs: %(fields)s", code=kpi.code, fields=", ".join(missing)))
             if kpi.source_type == "formula" and (error := test_python_expr(expr=kpi.formula.strip(), mode="eval")):
                 raise ValidationError(self.env._("%(code)s: invalid formula: %(error)s", code=kpi.code, error=error))
+
+    def _cmc_perimeter_center(self):
+        return self.center_id

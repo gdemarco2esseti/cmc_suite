@@ -57,6 +57,29 @@ class AccountAnalyticLine(models.Model):
         "another month is what the general ledger of the reference month defers.",
     )
 
+    cmc_intragroup = fields.Boolean(
+        string="Intragroup", compute="_compute_cmc_intragroup", store=True,
+        help="The partner of the line is another company of the database: the line is eliminated in the consolidated reports.",
+    )
+    cmc_counterpart_company_id = fields.Many2one(
+        "res.company", string="Counterpart Company", compute="_compute_cmc_intragroup", store=True, index="btree_not_null",
+        ondelete="set null",
+    )
+
+    @api.depends("partner_id.commercial_partner_id", "company_id")
+    def _compute_cmc_intragroup(self):
+        # why sudo: the poster may have no access to the counterpart company; one read for the whole recordset
+        companies = {}
+        if self.partner_id:
+            companies = {
+                company["partner_id"][0]: company["id"]
+                for company in self.env["res.company"].sudo().with_context(active_test=False).search_read([], ["partner_id"])
+            }
+        for line in self:
+            counterpart = companies.get(line.partner_id.commercial_partner_id.id)
+            line.cmc_counterpart_company_id = counterpart if counterpart != line.company_id.id else False
+            line.cmc_intragroup = bool(line.cmc_counterpart_company_id)
+
     @api.model
     def _cmc_cost_base_domain(self):
         # an income-account line is never cost, whatever behavior a rule or a user gave it (E3); for the others

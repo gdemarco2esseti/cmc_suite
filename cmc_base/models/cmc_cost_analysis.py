@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools.misc import format_amount
 
@@ -8,6 +8,14 @@ from .cmc_starter_plan import STARTER_PLAN
 CONFIGURATIONS = ("cmc_in_prime_cost", "cmc_in_industrial_cost", "cmc_in_full_cost", "cmc_in_economic_cost")
 # what a write must re-normalize: the kind and type decide which configurations a nature can have
 NORMALIZING_FIELDS = {"cmc_kind", "cmc_nature_type", "cmc_cost_timing", *CONFIGURATIONS}
+
+
+ECONOMIC_CLASSES = [
+    ("materials", "Materials"), ("personnel", "Personnel"), ("services", "Services"),
+    ("third_party_assets", "Use of third-party assets"), ("depreciation", "Depreciation"),
+    ("other_charges", "Other charges"), ("figurative", "Figurative"),
+    ("core_revenue", "Core revenue"), ("other_revenue", "Other revenue"),
+]
 
 
 class CmcCostElement(models.Model):
@@ -39,14 +47,10 @@ class CmcCostElement(models.Model):
     cmc_nature_type = fields.Selection(
         selection=[("cost", "Cost"), ("revenue", "Revenue")], string="Nature Type", required=True, default="cost",
     )
-    cmc_economic_class = fields.Selection(
-        selection=[
-            ("materials", "Materials"), ("personnel", "Personnel"), ("services", "Services"),
-            ("third_party_assets", "Use of third-party assets"), ("depreciation", "Depreciation"),
-            ("other_charges", "Other charges"), ("figurative", "Figurative"),
-            ("core_revenue", "Core revenue"), ("other_revenue", "Other revenue"),
-        ],
-        string="Economic Class",
+    cmc_economic_class = fields.Selection(selection=ECONOMIC_CLASSES, string="Economic Class")
+    cmc_group_nature_id = fields.Many2one(
+        "cmc.group.nature", string="Group Nature", ondelete="restrict", index="btree_not_null",
+        help="Nature shared by the companies of the group; required when the company uses group natures.",
     )
     cmc_default_directness = fields.Selection(
         selection=[("direct", "Direct"), ("indirect", "Indirect")], string="Default Imputation",
@@ -118,8 +122,7 @@ class CmcCostElement(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        default_company = self.env.company.id
-        self._cmc_check_codes_free([(vals.get("code"), vals["company_id"] if "company_id" in vals else default_company) for vals in vals_list])
+        self._cmc_check_codes_free([(vals.get("code"), vals["company_id"] if "company_id" in vals else self.env.company.id) for vals in vals_list])
         vals_list = [
             self._cmc_normalized_vals(vals, vals.get("cmc_kind", "real"), vals.get("cmc_nature_type", "cost")) for vals in vals_list
         ]
@@ -145,6 +148,17 @@ class CmcCostElement(models.Model):
         if any(nature.parent_id.parent_id or (nature.parent_id and nature.child_ids) for nature in self):
             raise ValidationError(self.env._("A sub-nature can only hang from a first-level nature."))
 
+    @api.constrains("name", "code", "company_id", "cmc_economic_class", "cmc_group_nature_id")
+    def _check_cmc_group_nature(self):
+        if any(nature.company_id.cmc_group_natures and not nature.cmc_group_nature_id for nature in self):
+            raise ValidationError(self.env._("Link the nature to a group nature"))
+        if any(
+            nature.cmc_group_nature_id and nature.cmc_economic_class
+            and nature.cmc_group_nature_id.cmc_economic_class != nature.cmc_economic_class
+            for nature in self
+        ):
+            raise ValidationError(self.env._("The group nature must have the same economic class as the nature"))
+
     @api.constrains("cmc_cost_timing", "cmc_in_industrial_cost", "cmc_industrial_period_confirmed")
     def _check_period_industrial(self):
         if any(
@@ -161,6 +175,8 @@ class CmcCostElement(models.Model):
         if not self.env.user.has_group("cmc_base.group_cmc_manager"):
             raise AccessError(self.env._("Only a Controller can load the starter nature plan."))
         company = self.env.company
+        if company.cmc_group_natures:
+            raise UserError(self.env._("Load the starter plan before activating group natures"))
         existing = {
             nature.code: nature
             for nature in self.with_context(active_test=False).search([("company_id", "=", company.id), ("code", "in", [row[0] for row in STARTER_PLAN])])

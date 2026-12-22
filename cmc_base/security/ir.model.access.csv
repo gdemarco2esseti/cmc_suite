@@ -77,6 +77,8 @@ access_cmc_center_service_direction,cmc.center.service.direction,model_cmc_cente
 access_cmc_closing_run_direction,cmc.closing.run.direction,model_cmc_closing_run,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_closing_line_direction,cmc.closing.line.direction,model_cmc_closing_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_capacity_direction,cmc.capacity.analysis.direction,model_cmc_capacity_analysis,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_group_nature_manager,cmc.group.nature.manager,model_cmc_group_nature,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_group_nature_direction,cmc.group.nature.direction,model_cmc_group_nature,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_cost_element_direction,cmc.cost.element.direction,model_cmc_cost_element,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_cost_analysis_direction,cmc.cost.analysis.line.direction,model_cmc_cost_analysis_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_plan_version_assumption_direction,cmc.plan.version.assumption.direction,model_cmc_plan_version_assumption,cmc_base.group_cmc_direction,1,0,0,0

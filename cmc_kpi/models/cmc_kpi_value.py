@@ -47,6 +47,10 @@ class CmcKpiValue(models.Model):
             rec.value_display = format_figure(self.env, rec.value, percent, fraction, digits=4)
             rec.target_display = format_figure(self.env, rec.target, percent, fraction, digits=4)
 
+    def _cmc_perimeter_center(self):
+        return self.kpi_id.center_id
+
+
 
 class CmcKpiScorecardResult(models.Model):
     _name = "cmc.kpi.scorecard.result"

@@ -13,6 +13,10 @@ class ResCompany(models.Model):
         help="The manager of a cost center also sees its sub-centers.",
     )
 
+    cmc_group_natures = fields.Boolean(
+        string="Group Natures", help="Every nature of the company must be linked to a group nature shared by the companies.",
+    )
+
     def write(self, vals):
         res = super().write(vals)
         if "cmc_perimeter_subcenters" in vals:

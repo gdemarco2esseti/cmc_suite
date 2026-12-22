@@ -69,6 +69,9 @@ class CmcCenterCostReport(models.Model):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(SQL("CREATE VIEW %s AS (%s)", SQL.identifier(self._table), self._query()))
 
+    def _cmc_perimeter_center(self):
+        return self.rollup_center_id
+
     def action_open_lines(self):
         self.ensure_one()
         return self.center_id.action_cmc_drilldown(self.date, month_end(self.date))

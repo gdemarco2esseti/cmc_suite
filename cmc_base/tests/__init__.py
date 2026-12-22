@@ -64,3 +64,6 @@ from . import test_f2_01i_quality_engine
 from . import test_f2_01k_profiles
 from . import test_f2_01k_perimeter
 from . import test_f2_01k_ronin15
+from . import test_f2_01l_group_natures
+from . import test_f2_01l_owner_rules
+from . import test_f2_01l_ronin16

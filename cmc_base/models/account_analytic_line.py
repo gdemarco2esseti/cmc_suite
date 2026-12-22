@@ -53,6 +53,9 @@ class AccountAnalyticLine(models.Model):
         help="Behavior of the cost with respect to the cost driver, within the "
         "relevant range.",
     )
+    cmc_group_nature_id = fields.Many2one(
+        related="cmc_cost_element_id.cmc_group_nature_id", string="Group Nature", store=True, index="btree_not_null",
+    )
     cmc_driver_id = fields.Many2one(
         "cmc.cost.driver", string="Cost Driver", check_company=True
     )

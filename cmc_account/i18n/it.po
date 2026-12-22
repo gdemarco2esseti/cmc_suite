@@ -2300,3 +2300,20 @@ msgstr "Contabile controllo di gestione"
 #: code:addons/cmc_account/models/cmc_classification_rule.py:0
 msgid "The center belongs to another company"
 msgstr "Il centro appartiene a un'altra azienda"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_counterpart_company_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_cost_entry_search_intragroup
+msgid "Counterpart Company"
+msgstr "Azienda controparte"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_intragroup
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_cost_entry_search_intragroup
+msgid "Intragroup"
+msgstr "Infragruppo"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_analytic_line__cmc_intragroup
+msgid "The partner of the line is another company of the database: the line is eliminated in the consolidated reports."
+msgstr "Il partner della riga è un'altra azienda del database: la riga si elimina nei report consolidati."

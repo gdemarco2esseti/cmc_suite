@@ -9,6 +9,10 @@
                 <page name="cmc_perimeter" string="Cost Management">
                     <group>
                         <field name="cmc_perimeter_subcenters"/>
+                        <field name="cmc_group_natures"/>
+                        <div class="text-muted" colspan="2" invisible="not cmc_group_natures">
+                            Every cost and revenue nature must be linked to a group nature.
+                        </div>
                     </group>
                 </page>
             </xpath>

@@ -70,7 +70,7 @@
             <field name="name">CMC budget line: own responsibility</field>
             <field name="model_id" ref="model_cmc_budget_line"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">['|', ('center_id.cmc_responsibility_ids.owner_id', '=', user.id), ('responsibility_id.owner_id', '=', user.id)]</field>
+            <field name="domain_force">['|', '|', ('center_id.cmc_responsibility_ids.owner_id', '=', user.id), ('responsibility_id.owner_id', '=', user.id), ('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
         </record>
 
         <record id="cmc_budget_line_user_rule" model="ir.rule">
@@ -84,7 +84,7 @@
             <field name="name">CMC budget vs actual: own responsibility</field>
             <field name="model_id" ref="model_cmc_budget_bva"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('center_id.cmc_responsibility_ids.owner_id', '=', user.id)]</field>
+            <field name="domain_force">['|', ('center_id.cmc_responsibility_ids.owner_id', '=', user.id), ('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
         </record>
 
         <record id="cmc_budget_bva_user_rule" model="ir.rule">

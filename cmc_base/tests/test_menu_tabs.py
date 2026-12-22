@@ -241,6 +241,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_base.action_cmc_setup_guide",
     "cmc_base.action_cmc_quality_check",  # FS-0110 DL-103: the check catalog sits under Configuration
+    "cmc_base.action_cmc_group_nature",  # FS-0111 DL-124: the group nature catalog sits under Configuration
     "cmc_abc.action_cmc_abc_activity",
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",

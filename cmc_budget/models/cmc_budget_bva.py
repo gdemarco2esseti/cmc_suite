@@ -161,3 +161,6 @@ class CmcBudgetBva(models.Model):
             """,
             columns=columns,
         )
+
+    def _cmc_perimeter_center(self):
+        return self.center_id

@@ -13,3 +13,4 @@ from . import test_fix_course_c7
 from . import test_run_output_contract
 from . import test_acc_fs0803
 from . import test_rn_l5
+from . import test_f2_01l_owner_rules

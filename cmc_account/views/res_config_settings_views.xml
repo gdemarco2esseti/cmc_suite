@@ -28,6 +28,10 @@
                             </div>
                         </div>
                     </setting>
+                    <setting id="cmc_labour_source_setting" company_dependent="1"
+                             help="Where the hours of direct labour come from: one source per company, so the same hours are never valued twice.">
+                        <field name="cmc_labour_source"/>
+                    </setting>
                 </block>
             </xpath>
         </field>

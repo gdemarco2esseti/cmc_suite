@@ -52,7 +52,7 @@ class CmcCogeStatement(models.TransientModel):
 
     @api.model
     def _cmc_statement_contributions(self, company, date_from, date_to):
-        """[row values] the bridges add (H, L): {section, code, name, amount, sequence, res_model, domain}."""
+        """[row values] the bridges add (H): {section, code, name, amount, sequence, res_model, domain}."""
         return []
 
     def action_compute(self):
@@ -169,20 +169,23 @@ class CmcCogeStatement(models.TransientModel):
 
     @api.model
     def _cmc_analytic_rows(self, company, date_from, date_to, rows):
-        """J, OTHER, I, K and the rows of the bridges (H, L): the analytic lines that have no general account."""
+        """J, OTHER, I, K, L and the rows of the bridges (H): the analytic lines that have no general account."""
         _ = self.env._
         # why sudo: aggregates of the analytic lines, read inside the gate of the ledger readers
         Analytic = self.env["account.analytic.line"].sudo()
         extra = self._cmc_merged_contributions(company, date_from, date_to)
         window = Domain("company_id", "=", company.id) & Domain("date", ">=", month_start(date_from)) & Domain("date", "<=", date_to)
         figurative = window & Domain("general_account_id", "=", False) & Domain("cmc_excluded", "=", False) & Domain("cmc_cost_element_id.cmc_kind", "=", "figurative")
+        # AD-202/AD-203: row L is built here from the one transfer predicate, whatever the bridges
+        legs = window & Domain(Analytic._cmc_transfer_leg_domain())
         other = (
             window & Domain("general_account_id", "=", False) & Domain("cmc_is_relocation", "=", False)
-            & Domain(Analytic._cmc_cost_base_domain()) & ~figurative
+            & Domain(Analytic._cmc_cost_base_domain()) & ~figurative & ~legs
         )
         for row in extra:
             if row["res_model"] == "account.analytic.line":
                 other &= ~Domain(row["domain"])
+        ((transfers,),) = Analytic._read_group(legs, [], ["amount:sum"])
         costs = {}
         for code, domain in (("J", figurative), ("OTHER", other)):
             ((amount,),) = Analytic._read_group(domain, [], ["amount:sum"])
@@ -192,6 +195,10 @@ class CmcCogeStatement(models.TransientModel):
         base = {"section": "cost", "res_model": "account.analytic.line"}
         return [
             *[{"section": "cost", **row} for row in extra],
+            {
+                **base, "code": "L", "sequence": 120, "name": _("Internal transfers (informative)"),
+                "amount": company.currency_id.round(-(transfers or 0.0)), "domain": legs,
+            },
             {**base, "code": "I", "sequence": 90, "name": _("Difference C - H"), "amount": cost["C"] - claimed, "res_model": False},
             {**base, "code": "J", "sequence": 100, "name": _("Figurative costs (analytic only)"), "amount": costs["J"], "domain": figurative},
             {**base, "code": "OTHER", "sequence": 105, "name": _("Other analytic lines without accounting"), "amount": costs["OTHER"], "domain": other},

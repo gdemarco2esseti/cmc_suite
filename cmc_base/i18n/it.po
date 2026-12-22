@@ -7503,3 +7503,13 @@ msgstr "tutti i centri"
 #: code:addons/cmc_base/models/cmc_cost_function.py:0
 msgid "all natures"
 msgstr "tutte le nature"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_function.py:0
+msgid ""
+"The number, state, approval and end date of a cost function are set by the "
+"system only."
+msgstr ""
+"Numero, stato, approvazione e data di fine di una funzione di costo li "
+"imposta solo il sistema."

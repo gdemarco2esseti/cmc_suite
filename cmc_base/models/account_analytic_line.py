@@ -207,10 +207,15 @@ class AccountAnalyticLine(models.Model):
         )
 
     @api.model
-    def _cmc_capacity_excluded_domain(self):
-        # why: the capacity pools read the cost GROSS. A module that writes internal labour-transfer legs
-        # (cmc_hr_timesheet, lot L3) returns here the domain matching them, so they never enter the pool
+    def _cmc_transfer_leg_domain(self):
+        # why a hook (AD-203): each bridge that posts zero-sum transfer legs (labour, work orders) ORs its link field here;
+        # QC-05, row L and the capacity pools read this one predicate
         return Domain.FALSE
+
+    @api.model
+    def _cmc_capacity_excluded_domain(self):
+        # why: the capacity pools read the cost GROSS, so the transfer legs never enter the pool
+        return self._cmc_transfer_leg_domain()
 
     @api.model
     def _cmc_revenue_excluded_domain(self):

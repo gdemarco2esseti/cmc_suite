@@ -1,8 +1,10 @@
 """RN-004 / RN-006 (DL-028): a production user whose work order rewrites the analytic line of a closed month is
-refused, and the message tells them who can reopen the month (the core writes those lines in sudo)."""
+refused, and the message tells them who can reopen the month (the core writes those lines in sudo).
+
+FS-0108 (lotto E5) RN-111: the shop floor is never refused: the closed line is not rewritten, the difference is a line of the
+first open month (AD-206)."""
 
 from odoo import Command
-from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 
@@ -40,7 +42,11 @@ class TestF201ClosedPeriodMrp(TransactionCase):
         (period or Period.create({"company_id": company.id, "date": month})).action_close()
 
     def test_rn006_operator_is_sent_to_the_controller(self):
+        # FS-0108 (lotto E5) RN-111: no error any more; no pair on this work centre, so the closed line is kept as it was
         self.assertEqual(len(self.line), 1, "precondition: the work order wrote one analytic line")
-        with self.assertRaisesRegex(UserError, "ask a Controlling Manager to reopen it"):
-            self.workorder.with_user(self.operator).duration = 90
-            self.env.flush_all()
+        self.workorder.with_user(self.operator).duration = 90
+        self.env.flush_all()
+        self.assertAlmostEqual(self.line.amount, -100.0, places=2)
+        added = self.workorder.sudo().wc_analytic_account_line_ids - self.line
+        self.assertAlmostEqual(sum(added.mapped("amount")), -50.0, places=2)
+        self.assertGreater(added.date, self.line.date)

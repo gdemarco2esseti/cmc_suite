@@ -22,6 +22,7 @@ class CmcQualityCheck(models.Model):
                 "name": _("Difference between purchases + inventory change and consumptions"), "severity": "warning",
                 "locked": False, "sequence": 40, "tolerance": 1.0, "tolerance_type": "percent",
             },
+            "QC-05": {"name": _("Labour and processing transfers sum to zero"), "severity": "blocking", "locked": True, "sequence": 50},
             "QC-07": {"name": _("Forced lines without nature"), "severity": "warning", "locked": False, "sequence": 70},
             "QC-10": {"name": _("Anomalies of the operational sources"), "severity": "warning", "locked": False, "sequence": 100},
             "QC-15": {"name": _("Draft documents in the period"), "severity": "warning", "locked": False, "sequence": 150},
@@ -99,6 +100,22 @@ class CmcQualityCheck(models.Model):
             )
         # the tolerance is a percent of the consumptions (row H); the message stays also when it passes
         return {"amount": difference, "base": gap["H"], "message": message}
+
+    @api.model
+    def _cmc_qc_05(self, period):
+        # AD-203: the legs of every bridge, through the one transfer predicate
+        company = period.company_id
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("date", ">=", period.date) & Domain("date", "<=", month_end(period.date))
+            & Domain(self.env["account.analytic.line"]._cmc_transfer_leg_domain())
+        )
+        ((total,),) = self.env["account.analytic.line"]._read_group(domain, [], ["amount:sum"])
+        amount = company.currency_id.round(-(total or 0.0))
+        message = self.env._(
+            "The internal transfers of %(month)s do not sum to zero: %(amount)s",
+            month=month_label(self.env, period.date), amount=money(self.env, company, amount),
+        )
+        return {"amount": amount, "message": message, "res_model": "account.analytic.line", "domain": domain}
 
     @api.model
     def _cmc_qc_07(self, period):

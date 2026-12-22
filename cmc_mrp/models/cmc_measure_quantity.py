@@ -17,7 +17,12 @@ class CmcMeasureQuantity(models.Model):
             "driver": "cmc_mrp.cmc_measure_produced_qty",
             "object_field": "product_id",
         }
+        absorbed = self.env.ref("cmc_mrp.cmc_element_absorbed_processing", raise_if_not_found=False)
         return super()._cmc_feeder_profiles() + [
+            # the counter legs of the work orders: the hours of the work center in the month (FS-0104, AC-02)
+            {"key": "mrp_machine_hours", "model": "account.analytic.line", "driver": "cmc_mrp.cmc_measure_machine_hours",
+             "domain": [("cmc_workorder_id", "!=", False), ("cmc_cost_element_id", "=", absorbed.id if absorbed else 0)],
+             "date_field": "date", "quantity": "unit_amount", "center_field": "account_id", "object_field": False, "sign": 1},
             # why center required: MOs without CMC center are outside CMC product costing, on cost (MP, MOD) and quantity alike
             # finished moves of the order, byproducts excluded; why scrap_id: core 19 stamps production_id on the
             # scrap move of a finished product, a scrapped unit is not a second produced one (it feeds mrp_scrap_qty)

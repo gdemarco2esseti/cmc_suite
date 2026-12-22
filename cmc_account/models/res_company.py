@@ -30,6 +30,11 @@ class ResCompany(models.Model):
         "res.users", string="Queue Assignee (analyst)", check_company=True,
         help="Default assignee of the other queue items.",
     )
+    cmc_labour_source = fields.Selection(
+        selection=[("timesheet", "Timesheets"), ("operator", "Production operators")], string="Labour Hours Source",
+        required=True, default="timesheet",
+        help="Where the hours of direct labour come from: one source per company, so the same hours are never valued twice.",
+    )
 
 
 class ResConfigSettings(models.TransientModel):
@@ -42,3 +47,4 @@ class ResConfigSettings(models.TransientModel):
     cmc_queue_old_days = fields.Integer(related="company_id.cmc_queue_old_days", readonly=False)
     cmc_queue_accountant_id = fields.Many2one(related="company_id.cmc_queue_accountant_id", readonly=False)
     cmc_queue_analyst_id = fields.Many2one(related="company_id.cmc_queue_analyst_id", readonly=False)
+    cmc_labour_source = fields.Selection(related="company_id.cmc_labour_source", readonly=False)

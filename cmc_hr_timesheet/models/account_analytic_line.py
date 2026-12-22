@@ -99,8 +99,8 @@ class AccountAnalyticLine(models.Model):
         return super()._cmc_cost_base_domain() + [("project_id", "=", False)]
 
     @api.model
-    def _cmc_capacity_excluded_domain(self):
-        return Domain(super()._cmc_capacity_excluded_domain()) | self._cmc_labour_transfer_domain()
+    def _cmc_transfer_leg_domain(self):
+        return Domain(super()._cmc_transfer_leg_domain()) | self._cmc_labour_transfer_domain()
 
     @api.model
     def _cmc_revenue_excluded_domain(self):

@@ -77,3 +77,4 @@ from . import test_e3_behavior
 from . import test_e3_estimate
 from . import test_e3_lifecycle
 from . import test_e3_migration
+from . import test_e5_transfer_predicate

@@ -36,3 +36,4 @@ from . import test_f2_01j_ronin14
 from . import test_e1_closed_center
 from . import test_e3_behavior_engine
 from . import test_e4_qc_statement
+from . import test_e5_qc05_row_l

@@ -1,11 +1,11 @@
 """Lot C1 in cmc_hr_timesheet: row L of the statement, QC-05 and QC-09 (FS-0110 §5.1 row L, §5.2; DL-102, DL-103, DL-104).
 
-CONTRACT (names proposed by the lot C1 brief)
-- ``cmc.coge.statement._cmc_statement_contributions(company, date_from, date_to)`` is extended here with the row L (section
-  'cost', code 'L'): the labour transfers of the window (``cmc.labour.transfer.posted_line_ids``), informative, sum 0.00; it
-  opens the legs. The legs are claimed by L, so they never fall in the row OTHER.
-- ``cmc.quality.check`` gets QC-05 (sum of the labour transfers of the period != 0, blocking, locked) and QC-09 (timesheet hours
-  at zero cost in the period, warning, amount = hours).
+CONTRACT (FS-0108, lotto E5: row L and QC-05 are built by cmc_account from the one transfer predicate, AD-202/AD-203; the labour
+transfer only adds its legs to the predicate)
+- row L (section 'cost', code 'L'): the transfer legs of the window (here ``cmc.labour.transfer.posted_line_ids``), informative,
+  sum 0.00; it opens the legs. The legs are claimed by L, so they never fall in the row OTHER.
+- QC-05 (sum of the transfer legs of the period != 0, blocking, locked; message "The internal transfers of ...") and, from this
+  module, QC-09 (timesheet hours at zero cost in the period, warning, amount = hours).
 
 A far month (March 2031) keeps the demo timesheets of the main company out of the figures (as in test_timesheet_mod).
 """

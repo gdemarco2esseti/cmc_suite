@@ -61,7 +61,9 @@ class MrpProduction(models.Model):
 
     def _post_inventory(self, cancel_backorder=False):
         res = super()._post_inventory(cancel_backorder=cancel_backorder)
-        self.filtered(lambda mo: mo.state == "done")._cmc_create_material_lines()
+        done = self.filtered(lambda mo: mo.state == "done")
+        done._cmc_create_material_lines()
+        done.workorder_ids._cmc_sync_processing_pair(at_done=True)
         return res
 
     def _post_labour(self):

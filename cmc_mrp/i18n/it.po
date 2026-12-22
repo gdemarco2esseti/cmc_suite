@@ -23,6 +23,7 @@ msgstr "Movimento di consumo CMC"
 
 #. module: cmc_mrp
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_production__cmc_center_id
+#: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workcenter__cmc_center_id
 msgid "CMC Cost Center"
 msgstr "Centro di costo CMC"
 
@@ -71,6 +72,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_unbuild__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_stock_move__display_name
+#: model:ir.model.fields,field_description:cmc_mrp.field_cmc_coge_statement__display_name
+#: model:ir.model.fields,field_description:cmc_mrp.field_cmc_operational_anomaly__display_name
+#: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workcenter__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -88,6 +92,9 @@ msgstr "Escluso dalla base di costo"
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_unbuild__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workorder__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_stock_move__id
+#: model:ir.model.fields,field_description:cmc_mrp.field_cmc_coge_statement__id
+#: model:ir.model.fields,field_description:cmc_mrp.field_cmc_operational_anomaly__id
+#: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workcenter__id
 msgid "ID"
 msgstr "ID"
 
@@ -188,3 +195,96 @@ msgstr "Consumi da fonti operative"
 #: model:ir.model,name:cmc_mrp.model_cmc_coge_statement
 msgid "General / Analytic Accounting Reconciliation"
 msgstr "Riconciliazione contabilità generale / analitica"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__cmc_workorder_id
+msgid "CMC Work Order"
+msgstr "Ordine di lavoro CdG"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__cmc_wc_workorder_ids
+msgid "Core Work Orders"
+msgstr "Ordini di lavoro del core"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_mrp_workcenter__cmc_center_id
+msgid ""
+"Cost center relieved by the work orders run on this work center: hours x "
+"hourly cost are transferred from the manufacturing order to it. Without it "
+"nothing is transferred and the work order is reported."
+msgstr ""
+"Centro di costo scaricato dagli ordini di lavoro eseguiti su questo centro "
+"di lavoro: ore x costo orario vengono trasferite dall'ordine di produzione a"
+" questo centro. Senza, non si trasferisce niente e l'ordine di lavoro viene "
+"segnalato."
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workorder__cmc_has_pair
+msgid "Has CMC Pair"
+msgstr "Con coppia CdG"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_cmc_operational_anomaly__kind
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: cmc_mrp
+#: model:cmc.cost.element,name:cmc_mrp.cmc_element_absorbed_processing
+msgid "Lavorazioni assorbite"
+msgstr "Lavorazioni assorbite"
+
+#. module: cmc_mrp
+#: model:cmc.cost.element,name:cmc_mrp.cmc_element_internal_processing
+msgid "Lavorazioni interne (ore macchina)"
+msgstr "Lavorazioni interne (ore macchina)"
+
+#. module: cmc_mrp
+#: model:cmc.cost.driver,name:cmc_mrp.cmc_measure_machine_hours
+msgid "Machine hours"
+msgstr "Ore macchina"
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_cmc_operational_anomaly
+msgid "Operational Source Anomaly"
+msgstr "Anomalia delle fonti operative"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_cmc_operational_anomaly__kind
+msgid "The bridges that produce anomalies add their kind."
+msgstr "I collegamenti che producono anomalie aggiungono il loro tipo."
+
+#. module: cmc_mrp
+#. odoo-python
+#: code:addons/cmc_mrp/models/mrp_workorder.py:0
+msgid ""
+"The work center %(workcenter)s has no cost center: %(hours)s hours not "
+"transferred"
+msgstr ""
+"Il centro di lavoro %(workcenter)s non ha centro di costo: %(hours)s ore non"
+" trasferite"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_mrp_workorder__cmc_has_pair
+msgid ""
+"The work centre and the manufacturing order have a CdG cost center: the "
+"processing is transferred by a pair."
+msgstr ""
+"Il centro di lavoro e l'ordine di produzione hanno un centro di costo CdG: "
+"la lavorazione è trasferita da una coppia di righe."
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_mrp_workcenter
+msgid "Work Center"
+msgstr "Centro di lavoro"
+
+#. module: cmc_mrp
+#: model:ir.model.fields.selection,name:cmc_mrp.selection__cmc_operational_anomaly__kind__missing_workcenter_center
+msgid "Work center without cost center"
+msgstr "Centro di lavoro senza centro di costo"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_account_analytic_line__cmc_workorder_id
+msgid "Work order whose processing this system leg transfers (FS-0108)."
+msgstr ""
+"Ordine di lavoro di cui questa riga di sistema trasferisce la lavorazione "
+"(FS-0108)."

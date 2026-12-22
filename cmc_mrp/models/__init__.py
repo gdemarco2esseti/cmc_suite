@@ -5,5 +5,7 @@ from . import account_move_line
 from . import mrp_production
 from . import mrp_unbuild
 from . import mrp_workorder
+from . import mrp_workcenter
+from . import cmc_operational_anomaly
 from . import cmc_measure_quantity
 from . import cmc_coge_statement

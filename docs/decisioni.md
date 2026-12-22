@@ -1477,3 +1477,49 @@ rischi di migrazione sono «popolazione non misurata».
 · Scartata: lasciare RN-108 come limite noto. H resterebbe sbagliata senza segnale, e QC-04 la darebbe per buona
   dentro la tolleranza.
 · Perché: AD-206 è ciò che E4 certifica, e H è la base di QC-04.
+
+**DL-213 — E5: coppia degli ordini di lavoro e righe del core (22/12).**
+- **La riga del core di un centro di lavoro esce dalla base di costo solo quando la coppia la sostituisce**, cioè
+  quando il centro di lavoro e l'ordine di produzione hanno entrambi un centro CdG (campo memorizzato
+  `cmc_has_pair` sull'ordine di lavoro: senza centro sull'ordine la coppia non nasce, e la riga non deve sparire). Senza centro CdG la riga del core resta nella base di costo come prima, e
+  si apre l'anomalia «centro di lavoro senza centro di costo». Così il costo standard di processo e i calcoli di oggi non
+  perdono il costo di conversione, e una riga resta in un solo posto.
+- La coppia va sul centro dell'ordine di produzione e sul centro del centro di lavoro (gamba di storno con
+  comportamento fisso); legata con `cmc_workorder_id`, scritta con la sentinella delle elaborazioni. Un ordine senza
+  centro CdG non produce niente.
+- La guardia del mese chiuso non vale per le righe del core dei centri di lavoro: il core le riscrive alla modifica
+  della durata e le cancella all'annullamento.
+- QC-05 e la riga L passano in `cmc_account` e leggono un predicato unico delle gambe di trasferimento
+  (`_cmc_transfer_leg_domain`), esteso da `cmc_hr_timesheet` e da `cmc_mrp` (AD-203).
+- La fonte delle ore di lavoro (fogli ore / operatori di produzione) è un'impostazione dell'azienda; la valorizzazione
+  degli operatori è fuori, è solo enterprise.
+- **Test fragili trovati**: `cmc_base` test_cost_analysis e `cmc_full_costing` leggono i costi del mese corrente
+  dell'azienda principale e cadono se il db ha consumi veri di oggi (lo ha mostrato una prova a schermo della guida di
+  `cmc_stock`). Dati della prova tolti dalla copia; i test restano da isolare, lavoro a parte.
+· Scartata: togliere sempre la riga del core dalla base di costo (prima versione). Venti test del costo di processo
+  perdevano 30.000 di conversione: è la stessa perdita che avrebbe un cliente con centri di lavoro non configurati.
+· Perché: nessun cambio per chi non configura il centro CdG sul centro di lavoro (regola 22).
+
+**DL-214 — E5: l'Analista legge l'ordine di lavoro dell'anomalia (22/12).**
+- Lettura (solo lettura) a `cmc_base.group_cmc_user` su `mrp.workorder`, `mrp.production`, `mrp.workcenter`: il
+  pulsante «Apri il documento d'origine» di un'anomalia «centro di lavoro senza centro di costo» porta all'ordine di
+  lavoro, e chi lavora la coda deve poterlo aprire (come per i trasferimenti in E4, RN-109). Test che agisce come
+  Analista: `test_ac03_anomaly_opens_the_work_order`.
+- Il centro CdG sul centro di lavoro lo scrive il Controller (`group_cmc_manager`, scrittura su `mrp.workcenter`).
+· Scartata: lasciare il collegamento ai soli utenti di Produzione; l'Analista riceverebbe un errore di accesso sul
+  pulsante che la coda gli indica.
+
+**DL-215 — E5: la coppia di un ordine di lavoro si decide una volta, non segue i centri di oggi (RN-110, RN-111; 22/12).**
+- `cmc_has_pair` non è più calcolato dai centri: lo scrive solo la sincronizzazione quando registra la coppia. Togliere
+  o mettere un centro dopo non cambia cosa conta nei mesi passati (I1).
+- Ordine di lavoro chiuso senza coppia (centro mancante): la riga del core resta nella base di costo per sempre, anche
+  se il centro viene messo dopo; l'anomalia resta in coda e si archivia a mano. Nessuna coppia tardiva.
+- Ordine di lavoro con coppia e centro tolto dopo: la variazione di durata va sugli stessi centri delle gambe già
+  registrate, in delta (AD-206). Nessun doppio conteggio.
+- Riga del core senza coppia in un mese chiuso (durata cambiata dopo): vale la regola di E4 (RN-107). La riga chiusa
+  non si riscrive, e la differenza va al primo mese aperto. La guardia del mese chiuso si salta solo per le righe del
+  core con coppia, che sono fuori dalla base di costo.
+· Scartata: flag calcolato dai centri (prima versione DL-213): sposta i mesi chiusi senza scrivere una riga.
+· Scartata: rifiutare il cambio di centro su un centro di lavoro con ordini passati; blocca la configurazione per un
+  caso che si gestisce con la regola sopra.
+· Rafforza la proposta di DL-212 (regola unica in `cmc_base` per le righe di sistema nei mesi chiusi): fuori da E5.

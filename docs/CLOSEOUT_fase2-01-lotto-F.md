@@ -41,11 +41,18 @@ che escono da «Consumi di magazzino» e le distinte condivise.
 - Regressione completa sul codice unito (`71b0ffc`): **4707 test, 0 rossi**.
 - Ronin, due giri: RN-144…149, sei obiezioni, tutte accolte (DL-239, DL-241).
 - Aggiornamento vero su una copia con Vendite già installato: `cmc_sale` si installa da solo e riempie il canale su 38 righe su 38.
+- Aggiornamento vero da una versione precedente (cmc_account 19.0.1.12.0) con `-u account_edi_ubl_cii,cmc_base`: righe, importi per
+  mese e centro, misure e stato dei periodi **identici** prima e dopo.
 - I due casi che quella copia saltava, ferie rifiutate in un mese chiuso e piano dei conti italiano, girano su una copia con i moduli
   installati: 28/28 nelle loro classi.
 - RN-147, corretto dopo la regressione (una riga in `cmc_sale`): modulo intero 33/33. La suite completa non è stata ripetuta dopo.
 - @@BROWSER@@
 - Non girati: ruff e pre-commit (non installati su questa macchina).
+
+## Video (regola 28)
+In `video-guide/cmc/out/`, fuori dal repository, voce di catalogo «Rossana», girati su `248ae8e`:
+- `t05_canali_consumi_chiusura.mp4` (2:51): canale, consumi, costi per configurazione, copia alla chiusura.
+- `t04_ore_ricavi_figurativi.mp4` (5:19): le funzioni del Lotto E.
 
 ## Criteri non coperti, dichiarati
 - **FS-0110 AC-07 e righe A, B, C, F, QC-01, QC-06, QC-15, QC-16:** Analista e Controller aprono i movimenti contabili solo se hanno

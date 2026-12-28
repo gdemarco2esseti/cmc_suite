@@ -148,9 +148,14 @@ Eseguire con un utente magazziniere (o con il Controller) sul database di prova.
    ![Trasferimento con centro di costo](img/04-trasferimento-con-centro.png)
 3. Premere **Valida**. Il trasferimento passa a «Completato».
 4. **Controllo di gestione → Rilevazione costi → Base di costo → Consumi di magazzino**: deve comparire una riga con
-   fonte «Prelievo», centro (nella colonna del suo piano analitico, per esempio «Progetto» o «Reparti»; nella prova «Design ufficio» è in «Progetto»), natura e costo pari al valore del movimento (nella prova: 2 pezzi a 600 = 1.200,00).
+   fonte «Prelievo», centro (nella colonna del suo piano analitico, per esempio «Progetto» o «Reparti»; nella prova «Direzione & Staff» è in «Project»), natura e costo pari al valore del movimento (nella prova: 2 pezzi a 600 = 1.200,00).
 
    ![Consumi di magazzino](img/05-consumi-di-magazzino.png)
+
+   Le righe senza fonte, nella stessa schermata, sono i materiali degli ordini di produzione. I prelievi fatti per una
+   commessa si leggono anche in **Rilevazione costi → Consumi per commessa**, con il totale di ogni commessa:
+
+   ![Consumi per commessa](img/08-consumi-per-commessa.png)
 5. Ripetere con un prodotto a **costo zero**. La convalida riesce, ma in «Consumi di magazzino» non compare nessuna
    riga. Aprire **Controllo di gestione → Rilevazione costi → Qualità dei dati → Anomalie delle fonti operative**: c'è
    un'anomalia di tipo «Costo zero» con quantità e importo.

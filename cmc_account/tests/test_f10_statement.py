@@ -12,8 +12,11 @@ leaves it open:
 - a span of several months has both months in the name, a part of a month has its month.
 """
 
+import base64
+import io
 from datetime import date
 
+import openpyxl
 from freezegun import freeze_time
 
 from odoo import Command
@@ -306,6 +309,13 @@ class TestF10StatementFile(F3Common):
         ):
             with self.subTest(name=name, date_to=date_to):
                 self.assertEqual(self._export(date_from, date_to).name, name)
+
+    def test_amount_column_is_wide_enough(self):
+        """Excel shows #### for an amount wider than its column: the fourth holds "-999.999.999,00"."""
+        book = openpyxl.load_workbook(io.BytesIO(base64.b64decode(self._export(OCT, OCT_END).datas)))
+        widths = [column.width for column in book.worksheets[0].column_dimensions.values() if column.min <= 4 <= column.max]
+        self.assertTrue(widths, "column D keeps the default width")
+        self.assertGreaterEqual(widths[0], 16)
 
     def test_name_keeps_the_dots_of_the_company(self):
         """Point 4: the dots inside the name stay, with or without a final one."""

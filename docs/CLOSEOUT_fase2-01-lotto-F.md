@@ -38,15 +38,21 @@ Popolazione dei clienti **non misurata**: prima del rilascio, contare su una cop
 che escono da «Consumi di magazzino» e le distinte condivise.
 
 ## Verifiche
-- Regressione completa sul codice unito (`71b0ffc`): **4707 test, 0 rossi**.
+- Regressione completa sul codice finale (`248ae8e`): **4714 test, 1 rosso, 0 errori**. Il rosso è il tour del cruscotto, e la causa è
+  la copia di prova: nel suo filestore mancano i file degli asset, tra cui la libreria dei grafici. Con gli asset rigenerati, sullo
+  stesso codice, il tour passa (1/1).
 - Ronin, due giri: RN-144…149, sei obiezioni, tutte accolte (DL-239, DL-241).
 - Aggiornamento vero su una copia con Vendite già installato: `cmc_sale` si installa da solo e riempie il canale su 38 righe su 38.
 - Aggiornamento vero da una versione precedente (cmc_account 19.0.1.12.0) con `-u account_edi_ubl_cii,cmc_base`: righe, importi per
   mese e centro, misure e stato dei periodi **identici** prima e dopo.
 - I due casi che quella copia saltava, ferie rifiutate in un mese chiuso e piano dei conti italiano, girano su una copia con i moduli
   installati: 28/28 nelle loro classi.
-- RN-147, corretto dopo la regressione (una riga in `cmc_sale`): modulo intero 33/33. La suite completa non è stata ripetuta dopo.
-- @@BROWSER@@
+- Dopo la regressione è cambiata una sola riga di codice, la larghezza della colonna Importo nell'Excel: 50 test sul prospetto, 0 rossi. La suite
+  completa non è stata ripetuta. Il file non è stato aperto in Excel.
+- Prova nel browser, in italiano, con Controller, contabile e utente interno: due giri. Il primo ha trovato 3 punti su 10 da
+  correggere (DL-240). Nel secondo 7 punti su 8 passano; l'ottavo è il limite delle traduzioni, qui sotto. Corretta anche la
+  larghezza della colonna Importo nell'Excel, che troncava le cifre lunghe.
+- Non provati a schermo: il controllo QC-06 con diritti di contabilità e un'importazione di misure andata a buon fine.
 - Non girati: ruff e pre-commit (non installati su questa macchina).
 
 ## Video (regola 28)
@@ -66,9 +72,15 @@ In `video-guide/cmc/out/`, fuori dal repository, voce di catalogo «Rossana», g
   delle prime due ore del mese può contare nel mese prima, o in tutti e due.
 - Due chiusure dello stesso mese nello stesso minuto danno due file con lo stesso nome.
 - Richiudere un mese con una quota diversa di nuovi prodotti apre una seconda attività.
-- «Importa» (misure) resta «Importazione» sui database già in uso, finché non si aggiornano le traduzioni con `--i18n-overwrite`.
+- **Etichette italiane sui database già in uso:** l'aggiornamento non sostituisce le traduzioni esistenti. Restano per esempio
+  «Importazione», «Numero importate», «Numero scartate». Si aggiornano aggiungendo `--i18n-overwrite` al comando di rilascio, che
+  riscrive però anche le traduzioni cambiate a mano dal cliente.
+- Un materiale di produzione, in «Consumi di magazzino», non dice da quale ordine arriva.
+- A 1440 punti di larghezza «Ricavi e quantità» taglia alcune intestazioni: le colonne facoltative si possono nascondere.
 - Tabelle «what-if» del pareggio con i numeri in formato inglese; codici «OTHER» e «CTRL» a vista nel prospetto.
 - Proposta di pulizia, senza effetti per gli utenti: i due riempimenti massivi dei ricavi hanno la stessa struttura (ronin).
+
+Domande aperte di tutta l'area: `DOMANDE-APERTE_area01.md`.
 
 ## Chi deve agire dopo
 1. **Giulia:** OK al push; poi unione nel ramo principale.

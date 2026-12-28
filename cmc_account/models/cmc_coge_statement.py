@@ -271,6 +271,7 @@ class CmcCogeStatement(models.TransientModel):
             sheet.write(index, 2, line.name)
             sheet.write_number(index, 3, line.amount, number)
         sheet.set_column(0, 2, 28)
+        sheet.set_column(3, 3, 18)  # why: a narrower amount column shows ####
         book.close()
         return output.getvalue()
 

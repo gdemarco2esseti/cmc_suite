@@ -7,3 +7,12 @@ from . import test_ts008_drilldown_rights
 from . import test_f2_01b_employee_rule
 from . import test_f2_01b_employee_rule_privacy
 from . import test_f2_01i_labour_statement
+from . import test_e6_available_hours
+from . import test_e6_late_hours
+from . import test_e6_project_scope
+from . import test_e6_qc09
+from . import test_e6_rate_proposal
+from . import test_e6_statement_other
+from . import test_e6_transfer_messages
+from . import test_e6_dl216
+from . import test_e6_dl217

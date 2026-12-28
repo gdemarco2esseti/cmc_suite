@@ -1,10 +1,19 @@
+import logging
 from collections import defaultdict
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.tools import float_compare
 
-from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, month_end, spread
+from odoo.addons.cmc_base.models.cmc_quality_check import month_label
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
+from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, month_end, month_range, spread
+
+from .cmc_hours import format_hours
+
+_logger = logging.getLogger(__name__)
 
 MOD_XMLID = "cmc_base.cmc_element_mod"
 ABSORBED_XMLID = "cmc_hr_timesheet.cmc_element_absorbed_labour"
@@ -23,10 +32,11 @@ class CmcLabourTransfer(models.Model):
     date_to = fields.Date(required=True)
     compute_warning = fields.Text(readonly=True, copy=False, help="What the last computation could not transfer cleanly.")
     posted_line_ids = fields.One2many("account.analytic.line", "cmc_labour_transfer_id", string="Posted Lines")
+    read_ids = fields.One2many("cmc.labour.transfer.read", "transfer_id", string="Hours Read")
 
     _cmc_input_fields = ("company_id", "date_from", "date_to")
     _cmc_output_fields = ("compute_warning",)
-    _cmc_result_fields = ("posted_line_ids",)
+    _cmc_result_fields = ("posted_line_ids", "read_ids")
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):
@@ -37,9 +47,15 @@ class CmcLabourTransfer(models.Model):
 
     def _cmc_compute(self):
         self.ensure_one()
+        if self.company_id.cmc_labour_source == "operator":
+            raise UserError(self.env._(
+                "The labour hours of %(company)s come from the production operators: choose Timesheets as the source to transfer "
+                "the timesheet hours",
+                company=self.company_id.display_name,
+            ))
         self._cmc_check_period()
         warnings = []
-        costs, hours = self._cmc_job_costs(warnings)
+        costs, hours, line_ids = self._cmc_job_costs(warnings)
         vals_list = self._cmc_job_leg_vals(costs) if costs else []
         # the counter legs relieve exactly what the job legs charged
         relief = defaultdict(float)
@@ -47,6 +63,9 @@ class CmcLabourTransfer(models.Model):
             relief[center, month] += cost
         vals_list += self._cmc_counter_leg_vals(relief, hours, warnings)
         self.env["account.analytic.line"].create(vals_list)
+        # why sudo: the reads are engine rows, no user creates them
+        lines = self.env["account.analytic.line"].sudo().browse(line_ids)
+        self.env["cmc.labour.transfer.read"].sudo().create([self._cmc_read_vals(line) for line in lines])
         self.write({"compute_warning": "\n".join(warnings) or False})
 
     def _cmc_check_closing(self):
@@ -86,26 +105,17 @@ class CmcLabourTransfer(models.Model):
             ))
 
     def _cmc_job_costs(self, warnings):
-        """({(project, center, month): cost (positive)}, {(center, month): hours}) of the hours on the jobs, read in one aggregate."""
+        """({(project, center, month): cost (positive)}, {(center, month): hours}, ids of the lines read), in one aggregate."""
         company = self.company_id
         # why sudo + active_test: the figure must not depend on the timesheets the user sees nor on archived records
         Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)
-        rows = Line._read_group(
-            Domain([
-                ("company_id", "=", company.id), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
-                ("project_id.cmc_timesheet_usage", "=", "job"), ("employee_id", "!=", False),
-            ]),
-            ["project_id", "employee_id", "employee_id.cmc_center_id", "date:month"], ["unit_amount:sum", "amount:sum"],
-        )
-        rows = [(project, employee, center, fields.Date.to_date(month), hours, amount) for project, employee, center, month, hours, amount in rows]
-        orphan = defaultdict(float)
-        for _project, employee, center, _month, hours, _amount in rows:
-            if not center:
-                orphan[employee] += hours
-        if orphan:
+        job_domain = Line._cmc_transfer_window_domain(self) & Line._cmc_labour_timesheet_domain(company)
+        rows = self._cmc_job_rows(Line, job_domain)
+        if company.cmc_labour_project_scope == "job_plan" and not Line._cmc_job_plan(company):
+            warnings.append(self.env._("Set the analytic plan of the cost object type Job: no project generates direct labour"))
+        for employee in self.env["hr.employee"].union(*(employee for _project, employee, center, *_rest in rows if not center)):
             warnings.append(self.env._(
-                "Timesheet hours on jobs of employees without a cost center are not transferred: %s.",
-                ", ".join(self.env._("%(employee)s %(hours)s h", employee=e.display_name, hours=h) for e, h in orphan.items()),
+                "The employee %(employee)s has no cost center: their hours cannot be taken off any center", employee=employee.display_name,
             ))
         no_account = self.env["project.project"].union(*(project for project, *_rest in rows if not project.account_id))
         if no_account:
@@ -113,27 +123,124 @@ class CmcLabourTransfer(models.Model):
                 "Jobs without an analytic account receive no labour: %s.", ", ".join(no_account.mapped("display_name")),
             ))
         rows = [row for row in rows if row[2] and row[0].account_id]
-        rates = self._cmc_approved_rates([(row[0], row[2], row[3], row[4], row[5]) for row in rows]) if company.cmc_labour_rate_mode == "center" else {}
-        rounding = company.currency_id
-        costs = defaultdict(float)
+        by_center_rate = company.cmc_labour_rate_mode == "center"
+        rates = self._cmc_approved_rates([(row[0], row[2], row[3]) for row in rows]) if by_center_rate else {}
+        costs, valued, unvalued = self._cmc_value_rows(rows, rates if by_center_rate else None)
         zero = defaultdict(float)
-        for project, employee, center, month, hours, amount in rows:
-            cost = hours * rates[center.id, month] if rates else -amount
-            costs[project, center, month] += cost
-            if not rounding.round(cost) and hours:
+        for _project, employee, _center, _month, hours, *_rest in unvalued:
+            if hours:
                 zero[employee] += hours
-        if zero:
+        if by_center_rate and zero:
             warnings.append(self.env._(
                 "Timesheet hours valued at zero are not transferred: %s.",
                 ", ".join(self.env._("%(employee)s %(hours)s h", employee=e.display_name, hours=h) for e, h in zero.items()),
             ))
-        costs = {key: rounding.round(cost) for key, cost in costs.items()}
-        costs = {key: cost for key, cost in costs.items() if cost}
+        elif not by_center_rate:
+            # why a read of its own: a line without cost inside a valued group would otherwise go unreported
+            for employee, project, hours in Line._read_group(
+                job_domain & Domain("amount", "=", 0.0) & Domain("unit_amount", "!=", 0.0), ["employee_id", "project_id"], ["unit_amount:sum"],
+            ):
+                warnings.append(self.env._(
+                    "The employee %(employee)s has no hourly cost: %(hours)s hours on %(job)s not valued",
+                    employee=employee.display_name, hours=format_hours(self.env, hours), job=project.name,
+                ))
+        for employee, month, logged, available, excess in self.env["hr.employee"]._cmc_excess_hours(company, self.date_from, self.date_to):
+            warnings.append(self.env._(
+                "%(employee)s: %(hours)s hours logged in %(month)s against %(available)s available (+%(excess)s)",
+                employee=employee.display_name, month=month_label(self.env, month), hours=format_hours(self.env, logged),
+                available=format_hours(self.env, available), excess=format_hours(self.env, excess),
+            ))
         hours = defaultdict(float)
-        for project, _employee, center, month, qty, _amount in rows:
-            if (project, center, month) in costs:
-                hours[center, month] += qty
-        return costs, hours
+        line_ids = []
+        for _project, _employee, center, month, qty, _amount, ids in valued:
+            hours[center, month] += qty
+            line_ids += ids
+        return costs, hours, line_ids
+
+    @api.model
+    def _cmc_job_rows(self, Line, domain):
+        """[(project, employee, center, month, hours, amount, line ids)] of the job hours in `domain`."""
+        rows = Line._read_group(
+            domain, ["project_id", "employee_id", "employee_id.cmc_center_id", "date:month"], ["unit_amount:sum", "amount:sum", "id:array_agg"],
+        )
+        return [(project, employee, center, fields.Date.to_date(month), *totals) for project, employee, center, month, *totals in rows]
+
+    def _cmc_value_rows(self, rows, rates):
+        """(costs by (project, center, month), rows whose hours are transferred, rows at zero cost). `rates`: {(center id,
+        month): hourly rate}, None with the employee method. The one rule of what a transfer reads."""
+        currency = self.company_id.currency_id
+        costs = defaultdict(float)
+        valued, unvalued = [], []
+        for row in rows:
+            project, _employee, center, month, hours, amount, _ids = row
+            cost = hours * rates[center.id, month] if rates is not None else -amount
+            costs[project, center, month] += cost
+            (valued if currency.round(cost) else unvalued).append(row)
+        costs = {key: currency.round(cost) for key, cost in costs.items()}
+        costs = {key: cost for key, cost in costs.items() if cost}
+        return costs, [row for row in valued if (row[0], row[2], row[3]) in costs], unvalued
+
+    def _cmc_read_vals(self, line):
+        return {
+            "transfer_id": self.id, "line_id": line.id, "company_id": self.company_id.id, "date": line.date.replace(day=1),
+            "hours": line.unit_amount, "project_id": line.project_id.id, "employee_id": line.employee_id.id,
+        }
+
+    @api.model
+    def _cmc_rebuild_reads(self):
+        """Reads of the transfers computed before they were recorded, from the job timesheets of their months that existed
+        when they were computed. Transfers that already have reads are left alone."""
+        # why sudo + active_test: migration of engine rows, whatever the rules and the archived records
+        runs = self.sudo().search([("state", "=", "done"), ("posted_line_ids", "!=", False), ("read_ids", "=", False)])
+        Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)
+        computed = {row.res_id: row.computed_on for row in runs._cmc_registers()}
+        vals_list = []
+        for company, company_runs in runs.grouped("company_id").items():
+            windows = []
+            for run in company_runs:
+                # why one second more: computed_on has no microseconds, create_date does
+                until = computed.get(run.id) or max(run.posted_line_ids.mapped("create_date"))
+                windows.append(Line._cmc_transfer_window_domain(run) & Domain("create_date", "<", until + timedelta(seconds=1)))
+            rows = self._cmc_job_rows(Line, Line._cmc_labour_timesheet_domain(company) & Domain.OR(windows))
+            rows = [row for row in rows if row[2] and row[0].account_id]
+            rates = None
+            if company.cmc_labour_rate_mode == "center":
+                # why no error on a rate gone missing: the transfer was computed, its hours decide
+                rates = defaultdict(lambda: 1.0, {
+                    (rate.center_id.id, rate.date): rate.hourly_rate
+                    for rate in self.env["cmc.labour.rate"].sudo().search([("company_id", "=", company.id)])
+                })
+            by_month = {month: run for run in company_runs for month in month_range(run.date_from, run.date_to)}
+            valued = company_runs[:1]._cmc_value_rows(rows, rates)[1]
+            lines = Line.browse([line_id for row in valued for line_id in row[-1]])
+            lines.fetch(["date", "unit_amount", "project_id", "employee_id"])
+            vals_list += [by_month[line.date.replace(day=1)]._cmc_read_vals(line) for line in lines]
+        # why the sentinel: the reads are result rows of a computed run
+        self.env["cmc.labour.transfer.read"].with_context(cmc_run_state=CMC_RUN_STATE).sudo().create(vals_list)
+        for run in runs:
+            read, posted = sum(run.read_ids.mapped("hours")), sum(run.posted_line_ids.mapped("unit_amount"))
+            if not float_compare(read, posted, precision_digits=2):
+                continue
+            _logger.warning(
+                "Labour transfer %s (id %s): %.2f hours rebuilt from the timesheets, %.2f on its posted lines.",
+                run.name, run.id, read, posted,
+            )
+            message = self.env._(
+                "Hours rebuilt at the upgrade: %(read)s, against %(posted)s posted. Check the timesheets of these months.",
+                read=format_hours(self.env, read), posted=format_hours(self.env, posted),
+            )
+            warnings = (run.compute_warning or "").splitlines()
+            if message not in warnings:
+                # why the sentinel: an output of the computed run
+                run.with_context(cmc_run_state=CMC_RUN_STATE).compute_warning = "\n".join([*warnings, message])
+
+    def action_reset_to_draft(self):
+        # why sudo: the hours read are engine rows; a line left in a closed month is read by no one from now on
+        # why browse the ids: the prefetch of read_ids.line_id dies with the reads, one query per line
+        lines = self.env["account.analytic.line"].sudo().browse(self.sudo().read_ids.line_id.ids)
+        res = super().action_reset_to_draft()
+        lines._cmc_core_timesheets()._cmc_mark_late_hours()
+        return res
 
     def _cmc_approved_rates(self, rows):
         centers = self.env["account.analytic.account"].union(*(row[1] for row in rows))
@@ -143,12 +250,12 @@ class CmcLabourTransfer(models.Model):
         ])
         by_key = {(rate.center_id.id, rate.date): rate for rate in rates}
         approved = {}
-        for _project, center, month, _hours, _amount in rows:
+        for _project, center, month in rows:
             rate = by_key.get((center.id, month))
             if not rate or rate.state != "approved":
                 raise UserError(self.env._(
-                    "The labour rate of %(center)s for %(month)s is missing or not approved.",
-                    center=center.display_name, month=month.strftime("%Y-%m"),
+                    "The approved labour rate of %(center)s for %(month)s is missing",
+                    center=center.code or center.display_name, month=month_label(self.env, month),
                 ))
             approved[center.id, month] = rate.hourly_rate
         return approved

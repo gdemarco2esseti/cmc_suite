@@ -443,6 +443,10 @@ class AccountAnalyticLine(models.Model):
         # why a hook: the bridges of the operational sources (warehouse, production) add the field that links their lines
         return ()
 
+    def _cmc_period_unlink_keys(self):
+        """The (company, version, date) a deletion needs open: a hook for the sources that keep less."""
+        return self._cmc_period_keys()
+
     def _cmc_shift_late_lines(self):
         """A line of a closed month with a journal item or an operational source moves to the first open month, its
         original date kept as competence (DL-008, AD-206); without either it is refused (DL-007)."""
@@ -582,7 +586,7 @@ class AccountAnalyticLine(models.Model):
     def unlink(self):
         self._cmc_check_relocation_lock()
         rest = self._cmc_reverse_closed_lines()
-        self.env["cmc.control.period"]._cmc_check_open_many(rest._cmc_period_keys())
+        self.env["cmc.control.period"]._cmc_check_open_many(rest._cmc_period_unlink_keys())
         rows = rest._cmc_capacity_rows()
         res = super(AccountAnalyticLine, rest).unlink()
         rest._cmc_touch_capacity(rows)

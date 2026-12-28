@@ -134,6 +134,8 @@ class TestF201iLabourStatement(TransactionCase):
     def test_qc09_zero_cost_hours(self):
         # FS-0110 §5.2 QC-09 (C1 part: hours at zero cost): 3 hours of an employee without hourly cost: warning, 3 hours
         free = self.env["hr.employee"].create({"name": "F2I Senza costo", "hourly_cost": 0.0, "company_id": self.company.id})
+        # FS-0107 (lotto E6): QC-09 also counts the hours of employees without a cost center; only the zero cost is read here
+        free.cmc_center_id = self.home
         project = self.env["project.project"].create({"name": "F2I Reparto", "account_id": self.home.id, "company_id": self.company.id})
         self.AL.create({"name": "work", "project_id": project.id, "employee_id": free.id, "unit_amount": 3.0, "date": DAY})
         result = self._result(self._period(), "QC-09")

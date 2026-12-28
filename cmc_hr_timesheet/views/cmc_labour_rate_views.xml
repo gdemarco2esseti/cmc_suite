@@ -1,14 +1,47 @@
 <odoo>
+    <record id="view_cmc_labour_rate_propose_form" model="ir.ui.view">
+        <field name="name">cmc.labour.rate.propose.form</field>
+        <field name="model">cmc.labour.rate.propose</field>
+        <field name="arch" type="xml">
+            <form string="Propose Labour Rates">
+                <div class="alert alert-warning" role="alert" invisible="not warning">
+                    <field name="warning" class="mb-0"/>
+                </div>
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="month"/>
+                </group>
+                <footer>
+                    <button name="action_propose" type="object" string="Propose" class="btn-primary"
+                            groups="cmc_base.group_cmc_user"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_labour_rate_propose" model="ir.actions.act_window">
+        <field name="name">Propose Labour Rates</field>
+        <field name="res_model">cmc.labour.rate.propose</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
     <record id="view_cmc_labour_rate_list" model="ir.ui.view">
         <field name="name">cmc.labour.rate.list</field>
         <field name="model">cmc.labour.rate</field>
         <field name="arch" type="xml">
             <list string="Labour Rates">
+                <header>
+                    <button name="%(action_cmc_labour_rate_propose)d" type="action" string="Propose Labour Rates"
+                            display="always" groups="cmc_base.group_cmc_user"/>
+                </header>
                 <field name="date"/>
                 <field name="center_id"/>
                 <field name="personnel_cost"/>
                 <field name="practical_hours"/>
                 <field name="hourly_rate"/>
+                <field name="version_id" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -32,6 +65,7 @@
                             <field name="center_id" readonly="state == 'approved'"/>
                             <field name="date" readonly="state == 'approved'"/>
                             <field name="company_id" readonly="state == 'approved'" groups="base.group_multi_company"/>
+                            <field name="version_id"/>
                         </group>
                         <group>
                             <field name="personnel_cost" readonly="state == 'approved'"/>

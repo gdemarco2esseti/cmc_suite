@@ -33,7 +33,8 @@ class ResCompany(models.Model):
     cmc_labour_source = fields.Selection(
         selection=[("timesheet", "Timesheets"), ("operator", "Production operators")], string="Labour Hours Source",
         required=True, default="timesheet",
-        help="Where the hours of direct labour come from: one source per company, so the same hours are never valued twice.",
+        help="Where the hours of direct labour come from: one source per company, so the same hours are never valued twice. "
+        "The times of the production operators are not valued yet.",
     )
 
 

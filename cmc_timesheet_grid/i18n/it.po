@@ -23,10 +23,50 @@ msgstr "Riga analitica"
 
 #. module: cmc_timesheet_grid
 #: model:ir.model.fields,field_description:cmc_timesheet_grid.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_cmc_labour_transfer__display_name
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: cmc_timesheet_grid
 #: model:ir.model.fields,field_description:cmc_timesheet_grid.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_cmc_labour_transfer__id
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
+
+#. module: cmc_timesheet_grid
+#. odoo-python
+#: code:addons/cmc_timesheet_grid/models/cmc_labour_transfer.py:0
+msgid "%(hours)s hours of %(month)s not yet validated"
+msgstr "%(hours)s ore di %(month)s non ancora convalidate"
+
+#. module: cmc_timesheet_grid
+#: model:ir.model,name:cmc_timesheet_grid.model_res_company
+msgid "Companies"
+msgstr "Aziende"
+
+#. module: cmc_timesheet_grid
+#: model:ir.model,name:cmc_timesheet_grid.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: cmc_timesheet_grid
+#: model:ir.model,name:cmc_timesheet_grid.model_cmc_labour_transfer
+msgid "Labour Transfer from Timesheets"
+msgstr "Trasferimento manodopera dai fogli ore"
+
+#. module: cmc_timesheet_grid
+#: model:ir.model.fields,help:cmc_timesheet_grid.field_res_company__cmc_labour_validated_only
+#: model:ir.model.fields,help:cmc_timesheet_grid.field_res_config_settings__cmc_labour_validated_only
+#: model_terms:ir.ui.view,arch_db:cmc_timesheet_grid.res_config_settings_view_form_cmc_timesheet_grid
+msgid "The labour transfer reads the validated timesheets only."
+msgstr "Il trasferimento della manodopera legge solo i fogli ore convalidati."
+
+#. module: cmc_timesheet_grid
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_company__cmc_labour_validated_only
+#: model:ir.model.fields,field_description:cmc_timesheet_grid.field_res_config_settings__cmc_labour_validated_only
+msgid "Validated Hours Only"
+msgstr "Solo ore convalidate"

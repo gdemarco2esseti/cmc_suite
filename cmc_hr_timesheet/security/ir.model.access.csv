@@ -3,3 +3,6 @@ access_cmc_labour_rate_user,cmc.labour.rate.user,model_cmc_labour_rate,cmc_base.
 access_cmc_labour_rate_manager,cmc.labour.rate.manager,model_cmc_labour_rate,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_labour_transfer_user,cmc.labour.transfer.user,model_cmc_labour_transfer,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_labour_transfer_manager,cmc.labour.transfer.manager,model_cmc_labour_transfer,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_labour_transfer_read_user,cmc.labour.transfer.read.user,model_cmc_labour_transfer_read,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_labour_transfer_read_manager,cmc.labour.transfer.read.manager,model_cmc_labour_transfer_read,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_labour_rate_propose_user,cmc.labour.rate.propose.user,model_cmc_labour_rate_propose,cmc_base.group_cmc_user,1,1,1,1

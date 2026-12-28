@@ -2537,3 +2537,16 @@ msgid ""
 msgstr ""
 "Da dove arrivano le ore di manodopera diretta: una sola fonte per azienda, "
 "così le stesse ore non si valorizzano due volte."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_res_company__cmc_labour_source
+#: model:ir.model.fields,help:cmc_account.field_res_config_settings__cmc_labour_source
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account
+msgid ""
+"Where the hours of direct labour come from: one source per company, so the "
+"same hours are never valued twice. The times of the production operators are"
+" not valued yet."
+msgstr ""
+"Da dove arrivano le ore di manodopera diretta: una sola fonte per azienda, "
+"così le stesse ore non si valorizzano due volte. I tempi degli operatori di "
+"produzione non sono ancora valorizzati."

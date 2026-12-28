@@ -1523,3 +1523,55 @@ rischi di migrazione sono «popolazione non misurata».
 · Scartata: rifiutare il cambio di centro su un centro di lavoro con ordini passati; blocca la configurazione per un
   caso che si gestisce con la regola sopra.
 · Rafforza la proposta di DL-212 (regola unica in `cmc_base` per le righe di sistema nei mesi chiusi): fuori da E5.
+
+**DL-216 — E6: scelte sulle ore dei fogli ore (28/12).**
+- **Ore spostate da un mese chiuso a uno aperto: non si trasferiscono una seconda volta.** La riga resta segnata
+  (`cmc_after_close_month`) e ricorda il mese da cui viene (`cmc_late_origin_month`). Il trasferimento del mese M legge
+  una riga segnata solo se M è il suo mese d'origine: vale anche se la riga va in un mese aperto precedente a quello
+  chiuso. QC-09 la riporta. Una riga tardiva rimasta nel suo mese rientra se il mese viene riaperto e ricalcolato. Chi vuole contarle in un mese aperto
+  registra lì ore nuove. · Scartata: togliere il segno allo spostamento, le stesse ore entrerebbero due volte.
+- **Cancellare ore di un mese chiuso resta rifiutato**: sparirebbero senza traccia nel controllo. Si portano a 0, e la
+  riga resta segnata. · Scartata: ammettere la cancellazione, come per creazione e modifica.
+- **Fonte delle ore = operatori di produzione: il trasferimento dei fogli ore si rifiuta con un messaggio.** Una sola
+  fonte per azienda (FS-0108 §11). La valorizzazione degli operatori non c'è (DL-213): lo dice l'aiuto
+  dell'impostazione. · Scartata: trasferire comunque, l'impostazione non avrebbe effetto.
+- **Centro senza costo del personale: nessuna tariffa proposta, con avviso.** · Scartata: proporre 0, che approvata
+  farebbe valere zero le ore del centro.
+- **Proposta delle tariffe: una procedura guidata con il mese** (predefinito il primo mese aperto), dall'elenco delle
+  tariffe. Il contratto non nominava nessuna azione per l'utente.
+- **Il lettore del Budget sta in `cmc_hr_timesheet`**, che ora dipende da `cmc_budget` (nessun ciclo): chi installa i
+  fogli ore CdG installa anche il Budget.
+- **QC-09 conta una riga in ogni categoria che la riguarda** (senza centro e a costo zero = due volte nel totale delle
+  ore anomale): ogni categoria chiede una correzione sua, come da contratto §5.
+
+**DL-217 — E6: il trasferimento registra quali ore ha letto (RN-113, RN-114, RN-115; 28/12).** Sostituisce i primi due
+punti di DL-216. Terza obiezione sullo stesso meccanismo: niente altra toppa, si cambia disegno (regola 10).
+- **Invariante:** ogni riga di ore è letta da un solo trasferimento eseguito, e ogni differenza fra le ore di oggi e
+  quelle lette si vede in QC-09.
+- **Come:** una tabella propria, `cmc.labour.transfer.read` (esecuzione, riga, mese, ore, progetto, dipendente), scritta
+  al calcolo e tolta all'annullamento. Il trasferimento di un mese legge le righe datate in quel mese che nessun altro
+  trasferimento eseguito ha letto. `cmc_late_origin_month` sparisce; `cmc_after_close_month` resta e dice solo quale mese
+  aperto riporta la modifica.
+- **Tabella dei casi:** ora sbagliata di mese e corretta; riga letta e poi spostata; spostata e mese riaperto; 8 → 4;
+  8 → 0; ore convalidate dopo la chiusura; ore registrate fra calcolo e chiusura; attività passata a un altro progetto;
+  mese riaperto e ricalcolato.
+- **Cancellazione:** rifiutata solo se la riga è stata letta da un trasferimento; le altre (ferie rifiutate, ore
+  interne, ore tardive mai lette) si cancellano come in un mese aperto.
+- **Installazioni esistenti:** la migrazione ricostruisce le letture dei trasferimenti già eseguiti dai fogli ore del
+  mese (nei mesi chiusi nessuno poteva cambiarli, prima di E6).
+· Scartata: segnare le righe con il mese d'origine (DL-216): deduce ciò che il trasferimento ha letto, e sbaglia nei due
+  sensi.
+· Scartata: scrivere la lettura sulla riga del foglio ore: ogni calcolo riscriverebbe i record dei dipendenti.
+
+**DL-218 — E6: seconda lettura di ronin (RN-116, RN-117, RN-118; 28/12).** Tutte accolte, il disegno di DL-217 resta.
+- **Migrazione (RN-117):** una riga creata dopo il calcolo del trasferimento non risulta letta; il filtro sul costo zero
+  si applica al gruppo dipendente × commessa, come nel calcolo; se le ore ricostruite non tornano con quelle registrate,
+  lo scarto si scrive negli avvisi del trasferimento, dove il Controller lo vede. Prima del rilascio: contare sulla copia
+  di ogni cliente i trasferimenti con scarto.
+- **Righe che perdono la lettura (RN-116):** all'annullamento di un trasferimento, le righe rimaste in un mese chiuso si
+  segnano sul primo mese aperto. Una riga passata a un'altra azienda la riporta l'azienda che l'ha trasferita.
+- **Impostazioni cambiate dopo la chiusura** (perimetro, uso del progetto, solo convalidate): non spostano né segnalano i
+  mesi chiusi (I1). È voluto: «ogni differenza» di DL-217 vale per le modifiche alle ore, non alle impostazioni.
+- **Testi (RN-118):** «registrate, modificate o convalidate dopo la chiusura» al posto di «registrate dopo la chiusura»
+  (il contratto §5 cambia: la frase era falsa per le ore solo convalidate); «ora X sulle commesse»; ore che cambiano
+  insieme quantità e commessa si riportano come passate ad altra commessa.

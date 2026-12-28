@@ -37,3 +37,8 @@ from . import test_e1_closed_center
 from . import test_e3_behavior_engine
 from . import test_e4_qc_statement
 from . import test_e5_qc05_row_l
+from . import test_e7_revenue_routing
+from . import test_e7_qc06_statement
+from . import test_e7_revenue_analysis
+from . import test_e7_hand_edits
+from . import test_e7_lessons

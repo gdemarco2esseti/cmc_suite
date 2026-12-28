@@ -14,6 +14,16 @@
                              help="Classify the cost lines of the general ledger when they are posted. Switch off to classify them later with the reclassification.">
                         <field name="cmc_classify_on_post"/>
                     </setting>
+                    <setting id="cmc_revenue_routing_setting" company_dependent="1"
+                             help="At posting, the share of a revenue that nobody distributed is routed to the revenue center. Entries already posted are routed by the reclassification of their open month.">
+                        <field name="cmc_revenue_routing"/>
+                        <div class="content-group mt16" invisible="not cmc_revenue_routing">
+                            <div class="row mt8">
+                                <label for="cmc_revenue_center_id" class="col-lg-4 o_light_label"/>
+                                <field name="cmc_revenue_center_id" required="cmc_revenue_routing"/>
+                            </div>
+                        </div>
+                    </setting>
                     <setting id="cmc_queue_setting" company_dependent="1"
                              help="Queue items older than this number of days are flagged as old. Assignees receive the new items by default.">
                         <field name="cmc_queue_old_days"/>

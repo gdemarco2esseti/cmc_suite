@@ -117,14 +117,15 @@ class CmcQualityCheck(models.Model):
             if not method:
                 continue
             outcome = method(period)
-            failed = outcome.get("failed")
+            applicable = outcome.get("applicable", True)
+            failed = outcome.get("failed") if applicable else False
             if failed is None:
                 tolerance = 0.0 if check.locked else check.tolerance
                 limit = tolerance * (outcome.get("base", 0.0) / 100.0 if check.tolerance_type == "percent" else 1.0)
                 failed = float_compare(abs(outcome["amount"]), limit, precision_digits=2) > 0
             vals_list.append({
                 "period_id": period.id, "check_id": check.id, "code": check.code, "severity": check.severity,
-                "state": (check.severity if failed else "passed"), "amount": outcome.get("amount", 0.0),
+                "state": (check.severity if failed else "passed") if applicable else "not_applicable", "amount": outcome.get("amount", 0.0),
                 "count": outcome.get("count", 0), "message": outcome.get("message") or False,
                 "res_model": outcome.get("res_model") or False,
                 "domain": domain_literal(outcome["domain"]) if outcome.get("domain") is not None else False,
@@ -215,7 +216,10 @@ class CmcQualityCheckResult(models.Model):
     check_id = fields.Many2one("cmc.quality.check", ondelete="cascade", index=True)
     code = fields.Char(required=True)
     severity = fields.Selection(selection=SEVERITIES, help="The severity the check had when it was evaluated.")
-    state = fields.Selection(selection=[("passed", "Passed"), ("warning", "Warning"), ("blocking", "Blocking")], required=True)
+    state = fields.Selection(
+        selection=[("passed", "Passed"), ("warning", "Warning"), ("blocking", "Blocking"), ("not_applicable", "Not applicable")],
+        required=True,
+    )
     amount = fields.Float(digits=(16, 2))
     count = fields.Integer()
     message = fields.Char()

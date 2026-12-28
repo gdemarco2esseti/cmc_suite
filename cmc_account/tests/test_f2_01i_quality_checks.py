@@ -25,7 +25,7 @@ from .f2_01b_common import NOV, OCT, OCT_DAY, F201bCommon
 
 NO_LIMIT = 1e9
 OCT_23 = date(2026, 10, 23)
-ACCOUNT_CODES = {"QC-01", "QC-02", "QC-03", "QC-07", "QC-15", "QC-16"}
+ACCOUNT_CODES = {"QC-01", "QC-02", "QC-03", "QC-06", "QC-07", "QC-15", "QC-16"}  # FS-0108 (lotto E7)
 
 
 @tagged("post_install", "-at_install")
@@ -91,11 +91,12 @@ class TestF201iQualityChecks(F201bCommon):
             {check.code: (check.severity, check.locked) for check in checks},
             {
                 "QC-01": ("blocking", True), "QC-02": ("blocking", False), "QC-03": ("blocking", False),
+                "QC-06": ("blocking", False),  # FS-0108 (lotto E7)
                 "QC-07": ("warning", False), "QC-15": ("warning", False), "QC-16": ("warning", False),
             },
             "codes, default severity, locked",
         )
-        self.assertNotIn("QC-06", self._codes(), "DL-102: QC-06 is not in C1")
+        self.assertIn("QC-06", self._codes(), "DL-102: QC-06 enters with the revenue routing")  # FS-0108 (lotto E7)
 
     def _codes(self):
         Check = self.env["cmc.quality.check"].sudo()

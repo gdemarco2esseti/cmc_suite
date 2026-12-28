@@ -2,7 +2,8 @@ import logging
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_PERIODS_CHECKED
 
@@ -22,6 +23,11 @@ CMC_ENGINE_FIELDS = {*CMC_CLASSIFICATION_FIELDS, "cmc_bridge_source", "cmc_behav
 # value a bridge-filled field goes back to when the bridge withdraws it
 # ('indirect' is the fill-only "unset" of the engine)
 ENGINE_FIELDS = {"cmc_origin", "cmc_rule_id", "cmc_forcing_id", "cmc_exclusion_reason"}
+ENGINE_ORIGINS = ("rule", "forced", "revenue")
+
+
+class SplitOrigins(dict):
+    """{line id: origin before the split} in the context while the core splits lines; never taken from the client."""
 BRIDGE_UNSET = {"cmc_behavior": False, "cmc_directness": "indirect", "cmc_cost_element_id": False}
 
 
@@ -50,13 +56,16 @@ class AccountAnalyticLine(models.Model):
     )
 
     cmc_origin = fields.Selection(
-        selection=[("distribution", "Line distribution"), ("rule", "Rule"), ("forced", "Forcing"), ("excluded", "Exclusion")],
+        selection=[("distribution", "Line distribution"), ("rule", "Rule"), ("forced", "Forcing"), ("excluded", "Exclusion"), ("revenue", "Revenue routing")],
         string="Origin", copy=False, readonly=True, index="btree_not_null",
         help="Who decided the destination of the line: the distribution of the journal item, a rule, a forcing, or an exclusion.",
     )
     cmc_rule_id = fields.Many2one("cmc.classification.rule", string="Rule", copy=False, readonly=True, ondelete="set null")
     cmc_forcing_id = fields.Many2one("cmc.manual.classification", string="Forcing", copy=False, readonly=True, ondelete="set null")
     cmc_exclusion_reason = fields.Selection(selection=EXCLUSION_REASONS, string="Exclusion Reason", copy=False, readonly=True)
+    cmc_salesperson_id = fields.Many2one("res.users", string="Salesperson", index="btree_not_null", readonly=True)
+    cmc_state_id = fields.Many2one("res.country.state", string="Customer State", readonly=True)
+    cmc_country_id = fields.Many2one("res.country", string="Customer Country", readonly=True)
     cmc_reference_date = fields.Date(
         string="Reference Date", copy=False, readonly=True, index="btree_not_null",
         help="Reference date of the journal item, written on the monthly quotas of a line with accrual dates (DL-097): a quota dated in "
@@ -75,6 +84,34 @@ class AccountAnalyticLine(models.Model):
             ("general_account_id", "!=", False),
             "&", ("general_account_id", "=", False), ("amount", "<", 0),
         ]
+
+    @api.model
+    def _cmc_revenue_by_object(self, company, date_from, date_to, object_type):
+        """FS-0103 AC-11: {record: (amount, quantity)} of the revenue analytic lines of the window, grouped by the attribute of
+        the line that `object_type` reads; no analytic account per customer. The lines without that attribute are under the
+        empty record, so the total stays the one of the revenues."""
+        self.env["account.move.line"]._cmc_reader_scope(company)
+        fnames = {
+            "partner": "partner_id", "salesperson": "cmc_salesperson_id", "partner_area": "cmc_state_id",
+            "product": "product_id", "product_category": "product_id",
+        }
+        rule = object_type.read_rule
+        if object_type.source != "attribute" or rule not in fnames:
+            raise UserError(self.env._("The revenues cannot be read by %s.", object_type.display_name))
+        domain = (
+            Domain("company_id", "=", company.id) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+            & Domain("general_account_id.account_type", "in", REVENUE_TYPES) & Domain("cmc_excluded", "=", False)
+        )
+        # why sudo: aggregates of the CdG lines, inside the gate above
+        rows = self.sudo()._read_group(domain, [fnames[rule]], ["amount:sum", "unit_amount:sum"])
+        totals = {}
+        for record, amount, quantity in rows:
+            if rule == "product_category":
+                record = record.categ_id
+            key = self.env[record._name].browse(record.id)
+            previous = totals.get(key, (0.0, 0.0))
+            totals[key] = (previous[0] + amount, previous[1] + quantity)
+        return totals
 
     @api.model
     def _cmc_unclassified_action(self):
@@ -103,6 +140,7 @@ class AccountAnalyticLine(models.Model):
         if (
             not self.env.su
             and not isinstance(self.env.context.get("cmc_gl_outcomes"), GlOutcomes)
+            and not isinstance(self.env.context.get("cmc_split"), SplitOrigins)
             and any(ENGINE_FIELDS & vals.keys() for vals in vals_list)
         ):
             raise AccessError(self.env._("The origin of a cost line is recorded by the system only."))
@@ -235,6 +273,7 @@ class AccountAnalyticLine(models.Model):
         self._cmc_check_engine_vals([vals])
         if self._cmc_classification_gate(vals):
             return True
+        self._cmc_adopt_hand_edit(vals)
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
         if {"cmc_bridge_source", "cmc_behavior_from_declaration"} & vals.keys() and not (auto or self.env.su):
             raise AccessError(self.env._("The bridge that classified a line is recorded by the system only."))
@@ -263,6 +302,49 @@ class AccountAnalyticLine(models.Model):
                     lambda line: not line.cmc_classified_manually
                 )._cmc_auto_classify()
         return res
+
+    def _cmc_adopt_hand_edit(self, vals):
+        """DL-221: an engine line whose amount or destination a person writes is theirs from now on, that line only. Before the
+        write: the core rebuilds the distribution of the journal item inside it."""
+        context = self.env.context
+        if context.get("skip_analytic_sync") or context.get("cmc_auto_classify") is CMC_AUTO or not vals.keys() & {"amount", *self._get_plan_fnames()}:
+            return
+        # why sudo: the origin is written by the system only, whoever edits the line
+        engine = self.sudo().filtered(lambda line: line.move_line_id and line.cmc_origin in ENGINE_ORIGINS)
+        # RN-126: a cost left on no center and no job stays of the engine, the reclassification puts it back; a revenue is
+        # distributed on any plan (DL-219)
+        engine = engine.filtered(lambda line: line.cmc_origin == "revenue" or line._cmc_holds_destination(vals))
+        if engine:
+            engine.with_context(skip_analytic_sync=True, cmc_manual_entry=False).write(
+                {"cmc_origin": "distribution", "cmc_rule_id": False, "cmc_forcing_id": False},
+            )
+
+    def _cmc_holds_destination(self, vals):
+        """Whether the line, with `vals` written on it, is on an account of a destination plan (DL-032)."""
+        self.ensure_one()
+        ids = [account_id for fname in self._get_plan_fnames() if (account_id := vals.get(fname, self[fname].id))]
+        # why sudo: see `_cmc_destination_plans`
+        plans = {account.root_plan_id.id for account in self.env["account.analytic.account"].sudo().browse(ids)}
+        return bool(plans & self.env["account.move.line"]._cmc_destination_plans(plans))
+
+    def _inverse_analytic_distribution(self):
+        # RN-125: the split of a line in Analytic Items copies it; only there the pieces take over what `copy` leaves out
+        # why sudo: the origin is read for whoever splits the line
+        origins = SplitOrigins((line.id, line.cmc_origin) for line in self.sudo())
+        return super(AccountAnalyticLine, self.with_context(cmc_split=origins))._inverse_analytic_distribution()
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default)
+        origins = self.env.context.get("cmc_split")
+        if isinstance(origins, SplitOrigins):
+            for line, vals in zip(self, vals_list, strict=True):
+                vals["cmc_reference_date"] = line.cmc_reference_date
+                if line.move_line_id:
+                    # DL-221: the new piece is hand decided, unless it is a cost left without destination (RN-126)
+                    origin = origins.get(line.id)
+                    stays = origin in ENGINE_ORIGINS and origin != "revenue" and not line._cmc_holds_destination(vals)
+                    vals["cmc_origin"] = origin if stays else "distribution"
+        return vals_list
 
     # ------------------------------------------------------------------
     # manual override persistence (survives draft / re-post)

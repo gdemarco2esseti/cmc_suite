@@ -7513,3 +7513,8 @@ msgid ""
 msgstr ""
 "Numero, stato, approvazione e data di fine di una funzione di costo li "
 "imposta solo il sistema."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__state__not_applicable
+msgid "Not applicable"
+msgstr "Non applicabile"

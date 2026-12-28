@@ -74,12 +74,13 @@ action = model.action_generate_year(year, year + 1)
                         <page name="quality_checks" string="Quality checks">
                             <field name="quality_result_ids" readonly="1">
                                 <list decoration-danger="state == 'blocking'" decoration-warning="state == 'warning'"
-                                      decoration-success="state == 'passed'">
+                                      decoration-success="state == 'passed'" decoration-muted="state == 'not_applicable'">
                                     <field name="code"/>
                                     <field name="check_id"/>
                                     <field name="severity"/>
                                     <field name="state" widget="badge" decoration-danger="state == 'blocking'"
-                                           decoration-warning="state == 'warning'" decoration-success="state == 'passed'"/>
+                                           decoration-warning="state == 'warning'" decoration-success="state == 'passed'"
+                                           decoration-muted="state == 'not_applicable'"/>
                                     <field name="amount"/>
                                     <field name="count"/>
                                     <field name="message"/>

@@ -23,6 +23,7 @@ class CmcQualityCheck(models.Model):
                 "locked": False, "sequence": 40, "tolerance": 1.0, "tolerance_type": "percent",
             },
             "QC-05": {"name": _("Labour and processing transfers sum to zero"), "severity": "blocking", "locked": True, "sequence": 50},
+            "QC-06": {"name": _("Analytic revenues match the general ledger"), "severity": "blocking", "locked": False, "sequence": 60},
             "QC-07": {"name": _("Forced lines without nature"), "severity": "warning", "locked": False, "sequence": 70},
             "QC-10": {"name": _("Anomalies of the operational sources"), "severity": "warning", "locked": False, "sequence": 100},
             "QC-15": {"name": _("Draft documents in the period"), "severity": "warning", "locked": False, "sequence": 150},
@@ -116,6 +117,36 @@ class CmcQualityCheck(models.Model):
             month=month_label(self.env, period.date), amount=money(self.env, company, amount),
         )
         return {"amount": amount, "message": message, "res_model": "account.analytic.line", "domain": domain}
+
+    @api.model
+    def _cmc_qc_06(self, period):
+        company, last = period.company_id, month_end(period.date)
+        if not company.cmc_revenue_routing:
+            message = self.env._("Revenue routing is off: the analytic revenues are not compared with the general ledger")
+            return {"applicable": False, "amount": 0.0, "message": message}
+        # DL-220: the check answers for the items of the month; what closed months bring is reported, never blocking
+        Line = self.env["account.move.line"]
+        gaps = Line._cmc_revenue_gaps(company, period.date, last)
+        net = sum(gaps.values())
+        rest = company.currency_id.round(Line._cmc_revenue_totals(company, period.date, last)["difference"] - net)
+        # a missing and a doubled revenue must not cancel out
+        gross = sum(abs(gap) for gap in gaps.values())
+        amount = company.currency_id.round(net if company.currency_id.is_zero(gross - abs(net)) else gross)
+        messages = []
+        if not company.currency_id.is_zero(amount):
+            messages.append(self.env._(
+                "The analytic revenues of %(month)s differ from the general ledger by %(amount)s",
+                month=month_label(self.env, period.date), amount=money(self.env, company, amount),
+            ))
+        if not company.currency_id.is_zero(rest):
+            messages.append(self.env._(
+                "%(amount)s do not come from the entries of this month (closed months, or lines without a journal item) and are not compared",
+                amount=money(self.env, company, rest),
+            ))
+        outcome = {"amount": amount, "message": ". ".join(messages)}
+        if gaps:
+            outcome.update(res_model="account.move.line", domain=Domain("id", "in", [item.id for item in gaps]))
+        return outcome
 
     @api.model
     def _cmc_qc_07(self, period):

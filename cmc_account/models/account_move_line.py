@@ -15,10 +15,14 @@ EXPENSE_TYPES = ("expense", "expense_depreciation", "expense_direct_cost")
 # (always plain JSON) never opens a guard
 CMC_POSTING = object()
 CMC_HOME_MONTH = object()
+# DL-221: the analytic lines a person decided (distributed, also when flagged out by an exclusion, or written by hand)
+HUMAN_ORIGINS = (False, "distribution", "excluded")
 
 
 class GlOutcomes(dict):
     """{line id: [outcome]} that travels in the context while the engine writes."""
+
+    dims = {}  # {line id: dimensions of the revenue items}, replaced (never mutated) by the engine
 
 
 class GlMemo(dict):
@@ -99,7 +103,7 @@ class AccountMoveLine(models.Model):
 
     def _cmc_check_month_guard(self, vals_list):
         # a sentinel object, like the other engine contexts: a value coming from the client never opens the guard
-        if self.env.context.get("cmc_home_month") is not CMC_HOME_MONTH and any("cmc_month" in vals for vals in vals_list):
+        if self.env.context.get("cmc_home_month") is not CMC_HOME_MONTH and any(vals.keys() & {"cmc_month", "cmc_route_center_id", "cmc_route_frozen"} for vals in vals_list):
             raise AccessError(self.env._("The control month of a journal item is written by the posting only."))
 
     @api.model
@@ -206,6 +210,9 @@ class AccountMoveLine(models.Model):
         released = tracked.filtered(lambda ml: (ml.company_id.id, False, ml.cmc_month) not in closed)
         if released:
             released.with_context(cmc_home_month=CMC_HOME_MONTH).write({"cmc_month": False})
+        # AD-205 / I1: a revenue of a closed month posted again keeps the routing it had
+        if frozen := (tracked - released)._cmc_revenue_items().filtered(lambda ml: not ml.cmc_route_frozen):
+            frozen.with_context(cmc_home_month=CMC_HOME_MONTH).write({"cmc_route_frozen": True})
 
     def _cmc_stamp_home_months(self):
         """Write `cmc_month` on the cost and revenue lines being posted (DL-062/065), in one write per month: the first open month
@@ -317,6 +324,21 @@ class AccountMoveLine(models.Model):
         return {(account, day): balance for (account, day, _reason), balance in photo.items()}
 
     @api.model
+    def _cmc_destination_plans(self, plan_ids):
+        """The destination plans (DL-032): those of `plan_ids` that hold a center, and the plan of the jobs."""
+        # why sudo: the plans are read for an accountant who cannot read the analytic configuration
+        centers = self.env["account.analytic.account"].sudo()._read_group(
+            Domain("root_plan_id", "in", list(set(plan_ids)))
+            & (Domain("cmc_center_type", "!=", False) | Domain("cmc_is_period", "=", True)),
+            ["root_plan_id"],
+        )
+        plans = {plan.id for (plan,) in centers}
+        projects = self.env.ref("analytic.analytic_plan_projects", raise_if_not_found=False)
+        if projects:
+            plans.add(projects.id)
+        return plans
+
+    @api.model
     def _cmc_destination_shares(self):
         """{line id: % already distributed on a plan that holds destinations} (DL-032): one batch for all the lines."""
         distributed = self.filtered("analytic_distribution")
@@ -326,15 +348,7 @@ class AccountMoveLine(models.Model):
         Analytic = self.env["account.analytic.account"].sudo()
         account_ids = {int(acc) for ml in distributed for key in ml.analytic_distribution for acc in key.split(",")}
         plan_of = {account.id: account.root_plan_id.id for account in Analytic.browse(account_ids).exists()}
-        centers = Analytic._read_group(
-            Domain("root_plan_id", "in", list(set(plan_of.values())))
-            & (Domain("cmc_center_type", "!=", False) | Domain("cmc_is_period", "=", True)),
-            ["root_plan_id"],
-        )
-        destination_plans = {plan.id for (plan,) in centers}
-        projects = self.env.ref("analytic.analytic_plan_projects", raise_if_not_found=False)
-        if projects:
-            destination_plans.add(projects.id)
+        destination_plans = self._cmc_destination_plans(plan_of.values())
         shares = {}
         for ml in distributed:
             per_plan = defaultdict(float)
@@ -342,7 +356,47 @@ class AccountMoveLine(models.Model):
                 for acc in key.split(","):
                     per_plan[plan_of.get(int(acc))] += percentage
             shares[ml.id] = max((total for plan, total in per_plan.items() if plan in destination_plans), default=0.0)
+        # DL-221: after a hand edit the analytic lines, not the rounded percentages, say what a person distributed
+        Plan = self.env["account.analytic.plan"].sudo()
+        for ml, lines in self._cmc_human_lines().items():
+            columns = {
+                Plan.browse(plan_id)._column_name(): {
+                    key for key in ml.analytic_distribution or {} if plan_id in {plan_of.get(int(acc)) for acc in key.split(",")}
+                }
+                for plan_id in destination_plans
+            }
+            shares[ml.id] = ml._cmc_human_share(lines, shares.get(ml.id, 0.0), columns)
         return shares
+
+    def _cmc_human_lines(self):
+        """{journal item: its analytic lines decided by a person (DL-221)}, one search for the set."""
+        # why sudo: the lines of other users are part of the distribution of the item
+        return self.env["account.analytic.line"].sudo().search(
+            [("move_line_id", "in", self.ids), ("cmc_origin", "in", HUMAN_ORIGINS)], order="id",
+        ).grouped("move_line_id")
+
+    def _cmc_human_share(self, human, share, columns=None):
+        """`share` (% of this item its stored distribution distributes), or the one its human analytic lines hold when the two
+        disagree to the cent. `columns`: {plan column: keys of the distribution on that plan}; None: every line and key."""
+        self.ensure_one()
+        currency = self.company_currency_id
+        if not self.balance:
+            return share
+        # what the core books for the stored percentages, its rounding included: an item nobody edited matches it
+        booked = [
+            {"key": key, "amount": -self.balance * percentage / 100.0}
+            for key, percentage in (self.analytic_distribution or {}).items()
+            if not currency.is_zero(-self.balance * percentage / 100.0)
+        ]
+        self._round_analytic_distribution_line(booked)
+        if columns is None:
+            columns = {None: {vals["key"] for vals in booked}}
+        actual = max((sum(line.amount for line in human if not column or line[column]) for column in columns), key=abs, default=0.0)
+        expected = max((sum(vals["amount"] for vals in booked if vals["key"] in keys) for keys in columns.values()), key=abs, default=0.0)
+        # the second test: the order of the keys decides which line of the core takes the rounding cent
+        if currency.is_zero(actual - expected) or abs(actual + self.balance * share / 100.0) <= currency.rounding / 2 + 1e-9:
+            return share
+        return -actual / self.balance * 100.0
 
     def _cmc_rule_shares(self, rule):
         """[(destination, share %, reason, detail)] of the undistributed amount of this line under `rule`; a share
@@ -434,19 +488,24 @@ class AccountMoveLine(models.Model):
                 ]
         return outcomes
 
-    def _cmc_suite_line_vals(self, outcomes):
-        """Values of the analytic lines of the engine for the `rule` and `forced` outcomes of this line."""
+    def _cmc_suite_line_vals(self, outcomes, dims=None):
+        """Values of the analytic lines of the engine for the `rule`, `forced` and `revenue` outcomes of this line."""
         self.ensure_one()
         vals_list = []
         for outcome in outcomes:
-            if outcome["kind"] not in ("rule", "forced") or self.company_currency_id.is_zero(outcome["amount"]):
+            if outcome["kind"] not in ("rule", "forced", "revenue") or self.company_currency_id.is_zero(outcome["amount"]):
                 continue
             destination = self.env["account.analytic.account"].browse(outcome["destination_id"])
-            vals = self._prepare_analytic_distribution_line(100.0, str(destination.id), {})
+            vals = (
+                self._cmc_routed_vals(destination) if outcome["kind"] == "revenue"
+                else self._prepare_analytic_distribution_line(100.0, str(destination.id), {})
+            )
             vals.update({
                 "amount": -outcome["amount"], "cmc_origin": outcome["kind"], "cmc_rule_id": outcome.get("rule_id", False),
                 "cmc_forcing_id": outcome.get("forcing_id", False), "cmc_cost_element_id": outcome["element_id"],
             })
+            if dims:
+                self._cmc_dimension_vals(vals, dims)
             # DL-083: born in the reference month of the line, the date of the line as competence (the shift of DL-008)
             if outcome["date"] != self.date:
                 vals.update({"date": outcome["date"], "cmc_competence_date": self.date})
@@ -491,16 +550,26 @@ class AccountMoveLine(models.Model):
         if not isinstance(outcomes, GlOutcomes):
             outcomes = self._cmc_classify_gl(self)
         mine = outcomes.get(self.id, ())
+        dims = outcomes.dims.get(self.id)
+        if dims:
+            for vals in vals_list:
+                self._cmc_dimension_vals(vals, dims)
         # an exclusion keeps the line whole (DL-095): only what has a destination is spread
         if not any(outcome["kind"] == "excluded" for outcome in mine):
             vals_list = [quota for vals in vals_list for quota in self._cmc_spread(vals, day)]
-        return vals_list + self._cmc_suite_line_vals(mine)
+        return vals_list + self._cmc_suite_line_vals(mine, dims)
 
     def _create_analytic_lines(self):
         # the lines of an entry being posted (still draft here) get their month before the engine reads it (DL-062)
         self.filtered(lambda ml: ml.parent_state != "posted")._cmc_stamp_home_months()
         engine = self.with_context(cmc_gl_posting=CMC_POSTING)._cmc_engine_lines()
         outcomes = self._cmc_classify_gl(engine) if engine else GlOutcomes()
+        revenue = self._cmc_revenue_items()
+        if revenue:
+            targets = revenue._cmc_route_targets()
+            revenue._cmc_store_route(targets)
+            outcomes.update(revenue._cmc_revenue_routes(targets))
+            outcomes.dims = revenue.filtered(lambda ml: ml.analytic_distribution or ml.id in outcomes)._cmc_revenue_dims()
         # the core loops over the lines: the batch result travels in the context, never recomputed per line (and it
         # tells the analytic line guard that the engine is writing; CMC_AUTO: its lines are no manual classification, DL-066)
         res = super(AccountMoveLine, self.with_context(cmc_gl_outcomes=outcomes, cmc_auto_classify=CMC_AUTO))._create_analytic_lines()
@@ -604,6 +673,7 @@ class AccountMoveLine(models.Model):
         reclassification). The lines of a closed month stay as they are."""
         # why sudo: whoever forces, cancels or applies acts on analytic lines of other users
         self.sudo()._cmc_mark_excluded_revenue(reclassify=True)
+        self.sudo()._cmc_rebuild_revenue_lines()
         lines = self.sudo()._cmc_engine_lines()._cmc_open_lines()
         if not lines:
             return
@@ -677,6 +747,19 @@ class AccountMoveLine(models.Model):
                 gaps[account] += sign * amount
         return {account.with_company(company): gap for account, gap in gaps.items() if not company.currency_id.is_zero(gap)}
 
+    def _update_analytic_distribution(self):
+        """DL-221: the distribution rebuilt from the analytic lines holds only what a person decided, one sum per key (the core
+        keeps one line per key, so monthly quotas would be lost, and would adopt the lines of the engine)."""
+        if self.env.context.get("skip_analytic_sync"):
+            return
+        human = self._cmc_human_lines()
+        for ml in self:
+            distribution = defaultdict(float)
+            for line in human.get(ml, ()):
+                key = line._get_distribution_key()
+                distribution[key] = distribution[key] - line.amount / ml.balance * 100 if ml.balance else 100
+            ml.with_context(skip_analytic_sync=True).analytic_distribution = dict(distribution)
+
     def _cmc_stored_signature(self, suite, items, core):
         """What is stored for this journal item: engine lines, queue items, exclusion."""
         self.ensure_one()
@@ -688,6 +771,12 @@ class AccountMoveLine(models.Model):
         queue = [(item.reason, item.reason_detail or False, round(item.amount, 2)) for item in items]
         excluded = next((line.cmc_exclusion_reason for line in core if line.cmc_excluded), False)
         return {"parts": sorted(parts, key=str), "queue": sorted(queue, key=str), "excluded": excluded}
+
+    def _cmc_routed_signature(self, routed):
+        parts = defaultdict(float)
+        for line in routed:
+            parts[next((line[fname].id for fname in line._get_plan_fnames() if line[fname]), False)] += line.amount
+        return [(center, round(amount, 2)) for center, amount in parts.items()]
 
     @api.model
     def _cmc_desired_signature(self, outcomes):
@@ -706,16 +795,18 @@ class AccountMoveLine(models.Model):
         classification is not what the engine says today; nothing is written, the reads are batched."""
         lines = self._cmc_window_lines(company, date_from, date_to, Domain("account_id.account_type", "in", EXPENSE_TYPES))
         lines = lines._cmc_engine_lines()._cmc_open_lines()
-        # RN-038: the revenue is looked at for its exclusion only (no queue, no rules)
-        revenue = self._cmc_window_lines(company, date_from, date_to, Domain("account_id.account_type", "in", REVENUE_TYPES))
-        revenue, revenue_outcomes = revenue._cmc_revenue_outcomes(reclassify=True)
-        if not lines and not revenue:
+        # RN-038: the revenue has no queue and no rules: its exclusion (DL-107) and its routing (AD-205)
+        window = self._cmc_window_lines(company, date_from, date_to, Domain("account_id.account_type", "in", REVENUE_TYPES))
+        revenue, revenue_outcomes = window._cmc_revenue_outcomes(reclassify=True)
+        routable = window._cmc_open_lines()
+        routes = routable._cmc_revenue_routes(routable._cmc_route_targets(explicit=True))
+        if not lines and not revenue and not routable:
             return []
         months = lines._cmc_reference_months()
         outcomes = self._cmc_classify_gl(lines) if lines else {}
         # why sudo: the diff is built for a Controller with no right on the analytic lines of others
         Analytic = self.env["account.analytic.line"].sudo()
-        stored = Analytic.search([("move_line_id", "in", (lines | revenue).ids)]).grouped("move_line_id")
+        stored = Analytic.search([("move_line_id", "in", (lines | revenue | routable).ids)]).grouped("move_line_id")
         queued = self.env["cmc.unclassified.item"].sudo().search([("move_line_id", "in", lines.ids)]).grouped("move_line_id")
         Mapping = self.env["cmc.account.mapping"].sudo()
         mappings = Mapping._cmc_mappings_for(company, lines.account_id)
@@ -736,18 +827,30 @@ class AccountMoveLine(models.Model):
             if current == wanted and not stale_nature:
                 continue
             changed.append((ml, current, wanted, nature, next((o["rule_id"] for o in outcomes[ml.id] if o.get("rule_id")), False)))
-        for ml in revenue:
-            core = stored.get(ml, Analytic.browse()).filtered(lambda line: line.cmc_origin in ("distribution", "excluded"))
-            current = {"parts": [], "queue": [], "excluded": next((line.cmc_exclusion_reason for line in core if line.cmc_excluded), False)}
-            wanted = {"parts": [], "queue": [], "excluded": next((o["reason"] for o in revenue_outcomes[ml.id]), False)}
-            if current != wanted:
-                changed.append((ml, current, wanted, Mapping.browse().element_id, False))
+        for ml in revenue | routable:
+            ml_lines = stored.get(ml, Analytic.browse())
+            core = ml_lines.filtered(lambda line: line.cmc_origin in ("distribution", "excluded"))
+            flagged = next((line.cmc_exclusion_reason for line in core if line.cmc_excluded), False)
+            routed = ml_lines.filtered(lambda line: line.cmc_origin == "revenue")
+            outcome = routes.get(ml.id, ())
+            nature = Mapping.browse().element_id.browse(next((o["element_id"] for o in outcome if o["element_id"]), False))
+            current = {"parts": [], "queue": [], "excluded": flagged, "routed": ml._cmc_routed_signature(routed)}
+            wanted = {
+                "parts": [], "queue": [],
+                "excluded": next((o["reason"] for o in revenue_outcomes[ml.id]), False) if ml in revenue else flagged,
+                "routed": [(o["destination_id"], round(-o["amount"], 2)) for o in outcome],
+            }
+            stale_nature = bool(nature) and any(
+                line.cmc_cost_element_id != nature for line in routed if not line.cmc_classified_manually
+            )
+            if current != wanted or stale_nature:
+                changed.append((ml, current, wanted, nature, False))
         # names are read once for the whole preview, never per row
         states = [state for _ml, current, wanted, _nature, _rule in changed for state in (current, wanted)]
         names = {
             # why sudo: names of centers and rules shown in the preview, inside the gate above
             "dest": {a.id: a.display_name for a in self.env["account.analytic.account"].sudo().browse(
-                list({part[0] for state in states for part in state["parts"]})
+                list({part[0] for state in states for part in (*state["parts"], *state.get("routed", ()))})
             )},
             "rule": {r.id: r.code or r.name for r in self.env["cmc.classification.rule"].sudo().browse(
                 list({part[1] for state in states for part in state["parts"] if part[1]})
@@ -771,6 +874,13 @@ class AccountMoveLine(models.Model):
                 formatLang(self.env, amount, currency_obj=currency),
             )
             for dest_id, rule_id, _forcing, amount in state["parts"]
+        ]
+        texts += [
+            self.env._(
+                "%(center)s (Revenue routing) %(amount)s", center=names["dest"].get(dest_id, ""),
+                amount=formatLang(self.env, amount, currency_obj=currency),
+            )
+            for dest_id, amount in state.get("routed", ())
         ]
         texts += [
             "%s %s" % (labels[reason], formatLang(self.env, amount, currency_obj=currency)) for reason, _detail, amount in state["queue"]

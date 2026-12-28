@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ResCompany(models.Model):
@@ -15,6 +16,14 @@ class ResCompany(models.Model):
     cmc_classify_on_post = fields.Boolean(
         string="Classify on Posting", default=True,
         help="Classify the cost lines of the general ledger when they are posted.",
+    )
+    cmc_revenue_routing = fields.Boolean(
+        string="Route Revenues",
+        help="At posting, the share of a revenue that nobody distributed is routed to the revenue center. "
+        "Entries already posted are routed by the reclassification of their open month.",
+    )
+    cmc_revenue_center_id = fields.Many2one(
+        "account.analytic.account", string="Revenue Center", check_company=True, ondelete="restrict",
     )
     cmc_queue_old_days = fields.Integer(
         string="Old Queue Item (days)", default=10,
@@ -37,6 +46,14 @@ class ResCompany(models.Model):
         "The times of the production operators are not valued yet.",
     )
 
+    @api.constrains("cmc_revenue_routing", "cmc_revenue_center_id")
+    def _check_cmc_revenue_center(self):
+        for company in self:
+            if company.cmc_revenue_routing and not company.cmc_revenue_center_id:
+                raise ValidationError(self.env._("Indicate the revenue center: the revenues nobody distributed are routed to it."))
+        # res.company has no automatic company check
+        self._check_company(["cmc_revenue_center_id"])
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
@@ -44,6 +61,8 @@ class ResConfigSettings(models.TransientModel):
     cmc_unclassified_threshold = fields.Monetary(
         related="company_id.cmc_unclassified_threshold", readonly=False, currency_field="currency_id",
     )
+    cmc_revenue_routing = fields.Boolean(related="company_id.cmc_revenue_routing", readonly=False)
+    cmc_revenue_center_id = fields.Many2one(related="company_id.cmc_revenue_center_id", readonly=False)
     cmc_classify_on_post = fields.Boolean(related="company_id.cmc_classify_on_post", readonly=False)
     cmc_queue_old_days = fields.Integer(related="company_id.cmc_queue_old_days", readonly=False)
     cmc_queue_accountant_id = fields.Many2one(related="company_id.cmc_queue_accountant_id", readonly=False)

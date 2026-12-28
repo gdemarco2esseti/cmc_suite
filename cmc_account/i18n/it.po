@@ -720,6 +720,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_list
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_rule_form
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_unclassified_list
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_list
 msgid "Total"
 msgstr "Totale"
 
@@ -1383,6 +1384,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_unclassified_item_view_search
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__month
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
 msgid "Month"
 msgstr "Mese"
 
@@ -1502,6 +1504,7 @@ msgstr "Anteprima eseguita"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__product_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__product_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
 msgid "Product"
 msgstr "Prodotto"
 
@@ -2440,6 +2443,7 @@ msgstr "Anomalia delle fonti operative"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__quantity
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_list
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -2550,3 +2554,149 @@ msgstr ""
 "Da dove arrivano le ore di manodopera diretta: una sola fonte per azienda, "
 "così le stesse ore non si valorizzano due volte. I tempi degli operatori di "
 "produzione non sono ancora valorizzati."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"%(amount)s do not come from the entries of this month (closed months, or "
+"lines without a journal item) and are not compared"
+msgstr ""
+"%(amount)s non vengono dalle registrazioni di questo mese (mesi chiusi, o "
+"righe senza registrazione contabile) e non sono confrontati"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_move_line.py:0
+msgid "%(center)s (Revenue routing) %(amount)s"
+msgstr "%(center)s (Instradamento ricavi) %(amount)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Analytic revenues match the general ledger"
+msgstr "Ricavi analitici uguali alla contabilità generale"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_res_company__cmc_revenue_routing
+#: model:ir.model.fields,help:cmc_account.field_res_config_settings__cmc_revenue_routing
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account
+msgid ""
+"At posting, the share of a revenue that nobody distributed is routed to the "
+"revenue center. Entries already posted are routed by the reclassification of"
+" their open month."
+msgstr ""
+"Alla conferma, la quota di ricavo che nessuno ha distribuito va al centro di"
+" ricavo. Le registrazioni già confermate ci vanno con la riclassificazione "
+"del loro mese aperto."
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_list
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_country_id
+msgid "Customer Country"
+msgstr "Nazione del cliente"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_state_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
+msgid "Customer State"
+msgstr "Provincia del cliente"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/res_company.py:0
+msgid ""
+"Indicate the revenue center: the revenues nobody distributed are routed to "
+"it."
+msgstr ""
+"Indica il centro di ricavo: ci vanno i ricavi che nessuno ha distribuito."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__cmc_revenue_center_id
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__cmc_revenue_center_id
+msgid "Revenue Center"
+msgstr "Centro di ricavo"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_move_line__cmc_route_center_id
+msgid ""
+"Revenue center the undistributed share of this revenue is routed to, decided"
+" while its month was open."
+msgstr ""
+"Centro di ricavo a cui va la quota non distribuita di questo ricavo, deciso "
+"quando il suo mese era aperto."
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__account_analytic_line__cmc_origin__revenue
+msgid "Revenue routing"
+msgstr "Instradamento ricavi"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"Revenue routing is off: the analytic revenues are not compared with the "
+"general ledger"
+msgstr ""
+"L'instradamento dei ricavi è spento: i ricavi analitici non sono confrontati"
+" con la contabilità generale"
+
+#. module: cmc_account
+#: model:ir.actions.act_window,name:cmc_account.action_cmc_revenue_lines
+#: model:ir.ui.menu,name:cmc_account.menu_cmc_revenue_lines
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_list
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
+msgid "Revenues and quantities"
+msgstr "Ricavi e quantità"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__cmc_revenue_routing
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__cmc_revenue_routing
+msgid "Route Revenues"
+msgstr "Instrada i ricavi"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__cmc_route_center_id
+msgid "Routed to Revenue Center"
+msgstr "Instradato al centro di ricavo"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_move_line__cmc_route_frozen
+msgid "Routing Frozen"
+msgstr "Instradamento bloccato"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_salesperson_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
+msgid "Salesperson"
+msgstr "Addetto vendite"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid ""
+"The analytic revenues of %(month)s differ from the general ledger by "
+"%(amount)s"
+msgstr ""
+"I ricavi analitici di %(month)s differiscono dalla contabilità generale di "
+"%(amount)s"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_account_move_line__cmc_route_frozen
+msgid ""
+"The entry was reset to draft after its month was closed: while its date "
+"stays in a closed month it keeps the routing it had."
+msgstr ""
+"La registrazione è stata riportata in bozza dopo la chiusura del suo mese: "
+"finché la data resta in un mese chiuso mantiene l'instradamento che aveva."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_line.py:0
+msgid "The revenues cannot be read by %s."
+msgstr "I ricavi non si possono leggere per %s."

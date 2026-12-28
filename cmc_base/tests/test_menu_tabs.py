@@ -168,6 +168,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_account.action_cmc_mapping_completeness",
     "cmc_account.action_cmc_reclassify",
     "cmc_account.action_cmc_operational_anomaly",  # FS-0108 (lotto E4)
+    "cmc_account.action_cmc_revenue_lines",  # FS-0108 (lotto E7)
     "cmc_stock.action_cmc_stock_consumption",  # FS-0108 (lotto E4)
     "cmc_base.action_cmc_allocation",
     "cmc_base.action_cmc_analytic_lines",

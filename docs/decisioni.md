@@ -1575,3 +1575,75 @@ punti di DL-216. Terza obiezione sullo stesso meccanismo: niente altra toppa, si
 - **Testi (RN-118):** «registrate, modificate o convalidate dopo la chiusura» al posto di «registrate dopo la chiusura»
   (il contratto §5 cambia: la frase era falsa per le ore solo convalidate); «ora X sulle commesse»; ore che cambiano
   insieme quantità e commessa si riportano come passate ad altra commessa.
+
+**DL-219 — E7: un ricavo distribuito su qualunque piano è distribuito; si instrada solo il resto (28/12).**
+Quota instradata = 100 − somma delle percentuali della distribuzione, su tutti i piani. Un ricavo al 100% su una campagna
+non va al centro di ricavo; al 40%, va il 60%.
+· Alternativa scartata: la regola dei costi (DL-032, contano solo i piani con destinazioni), scritta nel contratto §2.
+Ogni percentuale è una riga analitica che porta già il ricavo: la parte etichettata entrerebbe due volte nel ricavo del
+prospetto, e QC-06, che è bloccante, fermerebbe la chiusura di chi usa le etichette.
+· Conseguenza: un ricavo solo etichettato non compare sotto nessun centro di ricavo. Per averli tutti e due si mettono
+centro e campagna sulla stessa riga della distribuzione. Due righe al 100% su due piani restano un doppio conteggio
+dell'utente: QC-06 lo segnala.
+· Sui costi la stessa etichetta conta ancora due volte nel classificato del prospetto (DL-032, precedente a E7): da
+decidere a parte, tocca i mesi fotografati.
+
+**DL-220 — E7: QC-06 risponde delle registrazioni del mese (RN-119, RN-120, RN-121; 28/12).**
+**Invariante:** l'importo di QC-06 è la somma degli scarti delle registrazioni di ricavo che vivono nel mese e che
+l'instradamento governa; ogni euro segnalato ha una riga in elenco e un rimedio normale. Quello che arriva da mesi chiusi
+non blocca: il messaggio lo riporta come «non confrontato», e il CTRL del prospetto continua a mostrarlo.
+
+| Caso (FV 12.000, ottobre chiuso senza instradamento, poi acceso) | QC-06 di novembre | QC-06 di dicembre |
+|---|---|---|
+| FV annullata | superato, −12.000 non confrontati | superato |
+| FV riportata a bozza e riconfermata a 13.000 | superato, 1.000 non confrontati | superato |
+| FV spostata a dicembre | superato, −12.000 non confrontati | instradata, superato |
+| 60% distribuito sulla FV confermata | superato, −7.200 non confrontati | superato |
+| Fattura di novembre non instradata (acceso dopo) | bloccante, riga in elenco | superato |
+| Ricavo distribuito due volte in novembre | bloccante, riga in elenco | superato |
+
+· Alternativa scartata: differenza fra i totali (contratto §5). Blocca la chiusura senza niente da correggere.
+· La decisione congelata vale finché la registrazione vive nel mese chiuso; spostata in un mese aperto si decide di nuovo.
+- **RN-120:** quando il core riscrive la distribuzione partendo dalle righe analitiche, la riga instradata diventa
+  «distribuzione»: la riclassificazione non la cancella più.
+- **RN-121:** su una registrazione che non è una fattura la quantità è 0 (il core mette 1 a ogni riga con prodotto); un
+  risconto prende il venditore della fattura di origine; le righe distribuite prima di E7 ricevono dimensioni e quantità
+  dalla migrazione, importi e mesi non cambiano. Limite: le quantità del punto cassa registrate con prima nota restano a 0.
+- **Scarti opposti nello stesso mese** (un ricavo mancante e uno doppio) non si compensano: se i segni sono diversi,
+  l'importo di QC-06 è la somma dei valori assoluti.
+- **Righe di costo:** una riga da regola o forzatura spostata a mano spariva alla riclassificazione (100 → 0, provato con
+  un test, precedente a E7). La stessa correzione di RN-120 la copre, nei soli mesi aperti.
+- **Aggiornamento:** il riempimento sta nella migrazione 19.0.1.12.0 (versione fissata da un test); un db già a quella
+  versione non la riesegue e va riempito a mano con `env["account.move.line"]._cmc_fill_revenue_dims()`.
+
+**DL-221 — E7: nella distribuzione c'è solo ciò che ha deciso una persona (RN-122, RN-123, RN-124; 28/12).**
+Sostituisce RN-120 di DL-220 (adozione di tutte le righe del motore) e il suo punto «Righe di costo».
+**Invariante:** per ogni registrazione, registro = righe distribuite da una persona + righe del motore (regola, forzatura,
+instradamento) + coda. La riga del motore modificata a mano diventa «distribuzione», solo quella; le altre restano al
+motore. La distribuzione scritta sulla registrazione è la somma, per chiave, delle sole righe distribuite. Alla
+riclassificazione il residuo è il registro meno le righe distribuite che esistono, non meno le percentuali arrotondate.
+
+| Caso | Dopo la modifica a mano | Dopo la riclassificazione |
+|---|---|---|
+| Costo 1.200 su 12 quote da regola su A, una quota spostata su B | B 100 distribuita, A 1.100 da regola | totale 1.200,00 |
+| 40% distribuito su COM + 60% da regola su COM, una riga modificata | si sommano per chiave | totale invariato |
+| 40 distribuiti su AMM + 60 forzati su COM, modificata la riga AMM | COM resta forzata | annullare la forzatura riporta 60 a regole o coda |
+| Ricavo 12.000 in tre righe da 4.000 (33,33% ciascuna) | tre righe distribuite | niente instradato, QC-06 superato |
+| Ricavo instradato su VEN, spostato a mano su COM | COM distribuita | 12.000 su COM |
+| Quota di novembre modificata, ottobre riaperto | la quota di ottobre resta del motore | totale invariato |
+| Riga del motore cancellata a mano | la distribuzione non cambia | il motore la ricrea |
+
+· Alternativa scartata: adottare tutte le righe e sommare per chiave. Le forzature restano senza niente da annullare.
+· **Uscita di sicurezza:** se l'invariante non regge su tutta la tabella con i vecchi test verdi, i costi escono da E7 e
+tornano com'erano (difetto precedente, da trattare a parte); resta la sola parte dei ricavi.
+- **RN-123:** una riga analitica copre la sua registrazione solo se è datata nel mese in cui la registrazione vive, o se è
+  una quota di competenza (`cmc_reference_date`). Una registrazione congelata senza centro si segnala se è coperta oltre
+  il suo importo.
+- **RN-124:** il riempimento non tocca la quantità delle registrazioni che non sono fatture: quelle del punto cassa sono
+  vere e non si potrebbero recuperare.
+- **DL-221, casi aggiunti (RN-125, RN-126; 28/12):**
+  - una riga di costo del motore che una persona lascia senza alcun centro o commessa (solo una campagna, per esempio)
+    resta del motore: la riclassificazione la rimette a posto, totale invariato. Per i ricavi vale DL-219: qualunque piano
+    conta, quindi la riga si adotta;
+  - una quota di competenza divisa in due nelle Righe analitiche tiene la data di riferimento su tutti e due i pezzi:
+    nessuno scarto falso in QC-06 né nel differito dei costi.

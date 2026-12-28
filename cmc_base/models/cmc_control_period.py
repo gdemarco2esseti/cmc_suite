@@ -156,7 +156,7 @@ class CmcControlPeriod(models.Model):
                 "The period cannot be closed: %(count)s blocking check(s) not passed (%(checks)s)",
                 count=len(blocking), checks="; ".join("%s: %s" % (r.code, r.message) for r in blocking),
             ))
-        return "\n".join("%s: %s" % (r.code, r.message) for r in results if r.state != "passed") or False
+        return "\n".join("%s: %s" % (r.code, r.message) for r in results if r.state in ("warning", "blocking")) or False
 
     def action_cmc_run_quality_checks(self):
         if not self.env.su and not (self.env.user.has_group("cmc_base.group_cmc_user") and self.company_id <= self.env.companies):

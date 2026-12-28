@@ -203,7 +203,7 @@ class TestF201bClassification(F201bCommon):
     def test_origin_selection(self):
         # §4.3: the four origins of a line
         keys = dict(self.env["account.analytic.line"]._fields["cmc_origin"].selection)
-        self.assertEqual(set(keys), {"distribution", "rule", "forced", "excluded"})
+        self.assertEqual(set(keys), {"distribution", "rule", "forced", "excluded", "revenue"})  # FS-0108 (lotto E7)
 
     def test_rule_of_another_company_never_routes(self):
         # §7 multi-company: only the rules of the line's own company classify it

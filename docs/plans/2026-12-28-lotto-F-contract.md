@@ -59,7 +59,7 @@ readers go through `_cmc_reader_scope`; every `sudo()` has a `# why`.
   included, and a bad row is refused with its message. A test proves it; code only if it fails.
 - **QC-05**: when passed, its message says that the transfers sum to zero (today it says "do not sum to zero: 0.00").
 
-## Addendum after ronin (RN-139..141, 28/12) — F6 to F9
+## Addendum after ronin (RN-144..146, 28/12) — F6 to F9
 ### F6. Missing standard drivers and their collection (FS-0104 §6, §7.1 step 1; RF-BAS-020) — Must
 Same mechanism as `INVOICE_LINES`: a shared `cmc.cost.driver` (noupdate data, source feeder, statistical, transaction unless
 said) plus a profile in `_cmc_feeder_profiles()`. No change to the engine.
@@ -76,13 +76,13 @@ said) plus a profile in `_cmc_feeder_profiles()`. No change to the engine.
 screen equals row H. One source for the domain: `account.analytic.line._cmc_consumption_domain(company, date_from=None, date_to=None)`,
 or the row H contribution reused; `cmc_stock` must not depend on `cmc_mrp`. Without cmc_mrp nothing changes. The list shows the
 description, so that a production line is readable (it has no stock source). "Consumptions by Job" stays as it is.
-### F8. Bridges installed by an update (RN-139) — Must
+### F8. Bridges installed by an update (RN-144) — Must
 Odoo installs an `auto_install` module only when one of its dependencies is being installed: on a database that already has CMC and
 Sales `-u cmc_account` leaves `cmc_sale` uninstalled, and its hook never runs (seen on cmc_f2_f02; same for `cmc_account_asset`, on
-cmc_f2_fui). A post-migrate of cmc_account, in `migrations/19.0.1.16.0/`, calls `button_install()` on the bridges `cmc_sale` and
+cmc_f2_fui). A post-migrate of cmc_account, in `migrations/19.0.1.17.0/`, calls `button_install()` on the bridges `cmc_sale` and
 `cmc_account_asset` that are uninstalled and whose other dependency (`sale`, `account_asset`) is installed. The loop of
 `load_modules` then installs them in the same run. A bridge without its dependency stays uninstalled; a second run does nothing.
-### F9. The kept statement can be reached (RN-140) — Should
+### F9. The kept statement can be reached (RN-145) — Should
 `cmc.control.period.cmc_statement_attachment_ids` (cmc_account, computed, readonly): the xlsx kept on the period, newest first.
 On the period form a page "Statements kept at the close" lists name, date and download, hidden when empty, for the profiles that
 open the form. Reopened and closed again: two rows.

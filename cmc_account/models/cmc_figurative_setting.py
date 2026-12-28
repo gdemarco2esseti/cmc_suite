@@ -75,6 +75,14 @@ class CmcFigurativeSetting(models.Model):
                 "natures/assets to neutralize in the economic-technical configuration, or the figurative rent will count them twice"
             )
 
+    @api.constrains("center_id", "active")
+    def _check_center_role(self):
+        for setting in self:
+            if not (setting.center_id.cmc_center_type or setting.center_id.cmc_is_period):
+                raise ValidationError(self.env._(
+                    "The center of a figurative cost must be a cost center: %s is not one.", setting.center_id.display_name,
+                ))
+
     @api.constrains("element_id")
     def _check_figurative_nature(self):
         if any(setting.element_id.cmc_kind != "figurative" for setting in self):

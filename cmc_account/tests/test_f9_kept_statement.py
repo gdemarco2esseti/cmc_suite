@@ -1,4 +1,4 @@
-"""Lot F9: the statement kept at the close can be reached from the period (RN-140; FS-0110 §8.3).
+"""Lot F9: the statement kept at the close can be reached from the period (RN-145; FS-0110 §8.3).
 
 Contract: docs/plans/2026-12-28-lotto-F-contract.md, "Addendum after ronin", F9: ``cmc.control.period.cmc_statement_attachment_ids``
 (computed, readonly), the xlsx kept on the period, newest first, and a page "Statements kept at the close" on the form, hidden when
@@ -106,7 +106,7 @@ class TestF9KeptStatement(F3Common):
         return pages[0]
 
     def test_page_for_every_profile_of_the_form(self):
-        """RN-140: Direction, Analyst and Controller have the page, read its rows as the web client does and open both files."""
+        """RN-145: Direction, Analyst and Controller have the page, read its rows as the web client does and open both files."""
         period, first, second = self._closed_twice()
         for user in (self.direction, self.analyst, self.controller):
             with self.subTest(user=user.login):

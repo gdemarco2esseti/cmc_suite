@@ -1,12 +1,14 @@
 from collections import defaultdict
 from collections.abc import Collection
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from odoo.tools import float_is_zero
 from odoo.tools.translate import LazyTranslate
 
+from .cmc_control_period import CmcOperational
 from .cmc_run_mixin import CMC_RUN_STATE
 
 _lt = LazyTranslate(__name__)
@@ -514,10 +516,12 @@ class AccountAnalyticLine(models.Model):
         if not closed:
             return
         late = self.filtered(lambda line: (line.company_id.id, False, line.date.replace(day=1)) in closed)
-        links = self._cmc_operational_link_fields()
-        manual = late.filtered(lambda line: not line.move_line_id and not any(line[fname] for fname in links))
-        if manual:
-            Period._cmc_check_open_many(manual._cmc_period_keys())
+        if not CmcOperational.of(self):
+            links = self._cmc_operational_link_fields()
+            # why sudo: who books may not read the documents the lines come from
+            manual = late.sudo().filtered(lambda line: not line.move_line_id and not any(line[fname] for fname in links))
+            if manual:
+                Period._cmc_check_open_many(manual._cmc_period_keys())
         first_open = {}
         # one write per (company, date): the first open month is read once per company and month, not per line
         for (company, day), group in late.grouped(lambda line: (line.company_id, line.date)).items():
@@ -614,6 +618,105 @@ class AccountAnalyticLine(models.Model):
         # computed stored fields are not copied
         return {**vals, "general_account_id": self.general_account_id.id, "partner_id": self.partner_id.id}
 
+    # ---- one rule for the system lines of closed months (FS-0112) -----------
+
+    def _cmc_difference_vals(self, amount, unit_amount):
+        """Values of a line that corrects this one: same account, nature, classification, links and date."""
+        self.ensure_one()
+        vals = self._cmc_reversal_vals(self.cmc_competence_date or self.date)
+        # why no competence: only _cmc_shift_late_lines moves a date, and it records the original one
+        vals.update({"amount": amount, "unit_amount": unit_amount, "cmc_competence_date": False})
+        for fname in self._cmc_operational_link_fields():
+            if linked := self[fname]:
+                vals[fname] = [Command.set(linked.ids)] if self._fields[fname].type == "many2many" else linked.id
+        # why: not copied by the ORM, and the correction of such a line is one too
+        vals.update({fname: True for fname in ("cmc_is_relocation", "cmc_excluded") if self[fname]})
+        return vals
+
+    def _cmc_settle(self, plan, rewrite=False):
+        """FS-0112 §7.0: bring the lines of each document to its current value, never writing a closed line.
+
+        plan: [(booked lines, wanted amount, wanted units, values of a new line)]. The difference is computed on all the booked
+        lines; `rewrite` puts it on the original line while its month is open, else it is a new line. Returns the new lines."""
+        prefetch = [line_id for booked, *_rest in plan for line_id in booked.ids]
+        create_vals, differences = [], []
+        for booked, amount, units, vals in plan:
+            booked = booked.with_prefetch(prefetch)
+            company = booked[:1].company_id or self.env["res.company"].browse(vals.get("company_id")) or self.env.company
+            delta = company.currency_id.round(amount - sum(booked.mapped("amount")))
+            delta_units = units - sum(booked.mapped("unit_amount"))
+            if company.currency_id.is_zero(delta) and float_is_zero(delta_units, precision_digits=6):
+                continue
+            if booked:
+                original = min(booked, key=lambda line: (line.cmc_competence_date or line.date, line.id))
+                differences.append((original.id, delta, delta_units, vals))
+            else:
+                create_vals.append({**vals, "amount": delta, "unit_amount": delta_units})
+        originals = self.browse([line_id for line_id, *_rest in differences])
+        open_ids = set(originals._cmc_open_lines().ids) if rewrite else set()
+        writes = defaultdict(list)
+        for original, (line_id, delta, delta_units, vals) in zip(originals, differences, strict=True):
+            if line_id in open_ids:
+                writes[original.amount + delta, original.unit_amount + delta_units].append(line_id)
+                continue
+            new_vals = original._cmc_difference_vals(delta, delta_units)
+            # why: an original core booked may have no nature or link yet, the caller knows them
+            new_vals.update({
+                fname: value for fname, value in vals.items() if fname.startswith("cmc_") and value and not new_vals.get(fname)
+            })
+            create_vals.append(new_vals)
+        for (amount, units), ids in writes.items():
+            self.browse(ids).with_context(cmc_auto_classify=CMC_AUTO).write({"amount": amount, "unit_amount": units})
+        if "employee_id" in self._fields:
+            # why: hr_timesheet looks the employee of the user up for every new line, and a system line has none
+            for vals in create_vals:
+                vals.setdefault("employee_id", False)
+        return self.with_context(cmc_auto_classify=CMC_AUTO).create(create_vals) if create_vals else self.browse()
+
+    def _cmc_settle_distribution(self, core, distribution, amount, unit_amount, obj, additive=False):
+        """Core re-distributes the lines of a document (`core` = the bound ``_perform_analytic_distribution``): it keeps
+        doing it while they are all open and of one month, else the rule above applies. Returns the values to create."""
+        # why sudo: the lines are system data, whoever corrects the document
+        lines = self.sudo()
+        columns = self._get_plan_fnames()
+        groups = lines.grouped(lambda line: tuple(line[column].id for column in columns))
+        closed = lines - lines._cmc_open_lines()
+        if additive or not any(
+            group & closed or len({day.replace(day=1) for day in group.mapped("date")}) > 1 for group in groups.values()
+        ):
+            return core(distribution, amount, unit_amount, self, obj, additive=additive)
+        # why a pass on no lines: it returns what each account should hold in total
+        wanted = {
+            tuple(vals.get(column) or False for column in columns): vals
+            for vals in core(distribution, amount, unit_amount, self.browse(), obj)
+        }
+        day = min(line.cmc_competence_date or line.date for line in lines)
+        plan, gone = [], lines.browse()
+        for key, group in groups.items():
+            vals = wanted.pop(key, {})
+            if not vals and not group & closed:
+                gone |= group
+                continue
+            plan.append((group, vals.get("amount", 0.0), vals.get("unit_amount", 0.0), vals))
+        gone.unlink()
+        lines._cmc_settle(plan, rewrite=True)
+        return [{**vals, "date": day} for vals in wanted.values()]
+
+    def _cmc_offset_instead_of_unlink(self):
+        """Core deletes what a document no longer costs: a group with a closed line, or lines of several months, stays and
+        is brought to zero. Returns the lines that stay."""
+        # why sudo: as above
+        lines = self.sudo()
+        fnames = [*self._get_plan_fnames(), "cmc_cost_element_id", *self._cmc_operational_link_fields()]
+        groups = lines.grouped(lambda line: tuple(tuple(sorted(line[fname].ids)) for fname in fnames))
+        closed = lines - lines._cmc_open_lines()
+        kept = [
+            group for group in groups.values()
+            if group & closed or len({day.replace(day=1) for day in group.mapped("date")}) > 1
+        ]
+        lines._cmc_settle([(group, 0.0, 0.0, {}) for group in kept])
+        return self.browse([line_id for group in kept for line_id in group.ids])
+
     def _cmc_reverse_closed_lines(self):
         """DL-021: accounting deletes the lines of a closed month with a journal item: they stay, detached,
         and a reversal is born in the first open month. Returns the lines that are really deleted."""
@@ -645,6 +748,8 @@ class AccountAnalyticLine(models.Model):
     def unlink(self):
         self._cmc_check_relocation_lock()
         rest = self._cmc_reverse_closed_lines()
+        if CmcOperational.of(self):
+            rest -= rest._cmc_offset_instead_of_unlink()
         self.env["cmc.control.period"]._cmc_check_open_many(rest._cmc_period_unlink_keys())
         rows = rest._cmc_capacity_rows()
         res = super(AccountAnalyticLine, rest).unlink()

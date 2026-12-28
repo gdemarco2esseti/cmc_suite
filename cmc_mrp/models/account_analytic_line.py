@@ -4,9 +4,6 @@ from odoo.fields import Domain
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
 
 MOD_XMLID = "cmc_base.cmc_element_mod"
-# why a sentinel: core books, rewrites and deletes its work-centre lines as the shop floor works, possibly in a closed month;
-# they are no figure of the suite (AD-204), so the closed-month guard does not apply to what runs under it
-CORE_WORKCENTER = object()
 
 
 class AccountAnalyticLine(models.Model):
@@ -33,6 +30,20 @@ class AccountAnalyticLine(models.Model):
         string="Core Work Orders", copy=False, readonly=True,
         # why: the cost base is read by users with no right on work orders (cockpit, reports); the domain on it is a plain "any"
         bypass_search_access=True,
+    )
+    # why the inverses of the core relations: the project lines of an order, and what a correction of a line core booked
+    cmc_mo_workorder_ids = fields.Many2many(
+        "mrp.workorder", "mrp_workorder_mo_analytic_rel", "account_analytic_line_id", "mrp_workorder_id",
+        string="Core Work Orders (Project)", copy=False, readonly=True, bypass_search_access=True,
+    )
+    cmc_core_move_ids = fields.Many2many(
+        "stock.move", "account_analytic_line_stock_move_rel", "account_analytic_line_id", "stock_move_id",
+        string="Core Stock Moves", copy=False, readonly=True, bypass_search_access=True,
+    )
+    cmc_kept_workorder_ids = fields.Many2many(
+        "mrp.workorder", "mrp_workorder_cmc_kept_analytic_rel", "account_analytic_line_id", "mrp_workorder_id",
+        string="Kept in Cost Base", copy=False, readonly=True, bypass_search_access=True,
+        help="Project lines that were in the cost base before version 19.0.1.8.0 although their work order has a pair.",
     )
 
     @api.model_create_multi
@@ -121,7 +132,11 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_operational_link_fields(self):
-        return (*super()._cmc_operational_link_fields(), "cmc_workorder_id", "cmc_wc_workorder_ids")
+        return (
+            *super()._cmc_operational_link_fields(),
+            "cmc_workorder_id", "cmc_wc_workorder_ids", "cmc_mo_workorder_ids", "cmc_core_move_ids", "cmc_kept_workorder_ids",
+            "cmc_mrp_move_id",
+        )
 
     @api.model
     def _cmc_transfer_leg_domain(self):
@@ -129,36 +144,13 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_replaced_by_pair_domain(self):
-        # why: AD-204 / DL-213, a core work-centre line is replaced by the pair of its work order only when the pair exists,
-        # i.e. the work centre and the order have a CdG centre (stored flag of the order); otherwise it stays in the base.
-        # One NOT EXISTS, whatever the lines
-        return Domain("cmc_wc_workorder_ids", "any", [("cmc_has_pair", "=", True)])
+        # why: AD-204 / DL-213, the lines core books for a work order (work centre and project) are replaced by its pair only
+        # when the pair exists (stored flag of the order); otherwise they stay in the base. NOT EXISTS, whatever the lines
+        paired = [("cmc_has_pair", "=", True)]
+        return Domain("cmc_wc_workorder_ids", "any", paired) | (
+            Domain("cmc_mo_workorder_ids", "any", paired) & Domain("cmc_kept_workorder_ids", "=", False)
+        )
 
     @api.model
     def _cmc_cost_base_domain(self):
         return super()._cmc_cost_base_domain() + list(~Domain(self._cmc_replaced_by_pair_domain()))
-
-    def _cmc_unpaired(self):
-        """Without the core work-centre lines a pair replaces: those are no figure of the suite and are the only lines the
-        closed-month guard lets core handle (AD-204, DL-215)."""
-        if self.env.context.get("cmc_core_workcenter") is not CORE_WORKCENTER:
-            return self
-        # why sudo: the operator timing the work order reads the flag, not the order
-        return self.filtered(lambda line: not line.sudo().cmc_wc_workorder_ids.filtered("cmc_has_pair"))
-
-    def _cmc_period_keys(self, day=None):
-        return super(AccountAnalyticLine, self._cmc_unpaired())._cmc_period_keys(day)
-
-    def _cmc_shift_late_lines(self):
-        super(AccountAnalyticLine, self._cmc_unpaired())._cmc_shift_late_lines()
-
-    def unlink(self):
-        # why kept: core deletes its line when the order is cancelled; a line of a closed month stays (AD-206), the shop floor is never refused
-        if self.env.context.get("cmc_core_workcenter") is CORE_WORKCENTER:
-            unpaired = self._cmc_unpaired()
-            self -= unpaired - unpaired._cmc_open_lines()
-        return super().unlink()
-
-    @api.model
-    def _cmc_source_fields(self):
-        return (*super()._cmc_source_fields(), "cmc_mrp_move_id")

@@ -78,3 +78,15 @@ class ResConfigSettings(models.TransientModel):
     cmc_queue_analyst_id = fields.Many2one(related="company_id.cmc_queue_analyst_id", readonly=False)
     cmc_labour_source = fields.Selection(related="company_id.cmc_labour_source", readonly=False)
     cmc_new_product_threshold = fields.Float(related="company_id.cmc_new_product_threshold", readonly=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # why: the page writes its related fields on the company one at a time, so the switch would be checked before its center
+        for vals in vals_list:
+            pair = {name: vals[name] for name in ("cmc_revenue_routing", "cmc_revenue_center_id") if name in vals}
+            if len(pair) == 2:
+                company = self.env["res.company"].browse(vals.get("company_id") or self.env.company.id)
+                current = (company.cmc_revenue_routing, company.cmc_revenue_center_id.id)
+                if current != (bool(pair["cmc_revenue_routing"]), pair["cmc_revenue_center_id"] or False):
+                    company.write(pair)
+        return super().create(vals_list)

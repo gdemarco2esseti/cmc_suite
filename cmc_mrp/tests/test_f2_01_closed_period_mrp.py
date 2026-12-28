@@ -13,7 +13,9 @@ class TestF201ClosedPeriodMrp(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        company = cls.env.company
+        # why its own company: the checks of the close would read the entries of the database, whatever they are
+        company = cls.env["res.company"].create({"name": "F201 MRP Company"})
+        cls.env = cls.env(context=dict(cls.env.context, allowed_company_ids=company.ids))
         company.cmc_unclassified_threshold = 10**12
         plan = cls.env["account.analytic.plan"].search([("parent_id", "=", False)], limit=1)
         center = cls.env["account.analytic.account"].create({"name": "F201 MRP WC", "plan_id": plan.id, "company_id": company.id})

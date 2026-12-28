@@ -414,3 +414,17 @@ class TestE8Lessons(E8Common):
         message = "The accounts of the registered compensation must be cost accounts"
         with self.assertRaisesRegex(ValidationError, message), self.env.cr.savepoint():
             self._compensation(compensation_account_ids=[Command.set(self.acc_liability.ids)])
+
+    def test_rn138_figurative_center_is_a_cost_center(self):
+        generic = self.env["account.analytic.account"].create({"name": "E8 generic", "plan_id": self.plan.id, "company_id": self.company.id})
+        with self.env.cr.savepoint(), self.assertRaisesRegex(ValidationError, "must be a cost center"):
+            self._interest(center_id=generic.id)
+        self._interest()
+        with self.env.cr.savepoint(), self.assertRaisesRegex(ValidationError, "must stay a cost center"):
+            self.amm.write({"cmc_center_type": False, "cmc_is_period": False})
+
+    def test_rn139_archived_figurative_setting_keeps_its_center(self):
+        setting = self._interest()
+        setting.active = False
+        with self.env.cr.savepoint(), self.assertRaisesRegex(ValidationError, "must stay a cost center"):
+            self.amm.write({"cmc_center_type": False, "cmc_is_period": False})

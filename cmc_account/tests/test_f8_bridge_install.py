@@ -1,7 +1,7 @@
-"""Lot F8: the bridges ``cmc_sale`` and ``cmc_account_asset`` are installed by an update of a database that already has CMC (RN-139).
+"""Lot F8: the bridges ``cmc_sale`` and ``cmc_account_asset`` are installed by an update of a database that already has CMC (RN-144).
 
 Contract: docs/plans/2026-12-28-lotto-F-contract.md, "Addendum after ronin", F8: a post-migrate of cmc_account in
-``migrations/19.0.1.16.0/`` marks the uninstalled bridges whose other dependency is installed; the loop of ``load_modules`` installs them.
+``migrations/19.0.1.17.0/`` marks the uninstalled bridges whose other dependency is installed; the loop of ``load_modules`` installs them.
 The test writes the states inside its transaction, calls the script and reads the states: nothing is installed. Fixed here where the
 contract leaves it open:
 - a dependency "to upgrade" is an installed one: with ``-u all`` Sales is still in that state when cmc_account is migrated;
@@ -17,7 +17,7 @@ from unittest.mock import patch
 from odoo.modules.module import get_module_path
 from odoo.tests.common import TransactionCase, tagged
 
-FOLDER = "19.0.1.16.0"
+FOLDER = "19.0.1.17.0"
 BRIDGES = {"cmc_sale": "sale", "cmc_account_asset": "account_asset"}
 
 
@@ -65,7 +65,7 @@ class TestF8BridgeInstall(TransactionCase):
         return dict(value for key, value in self._states().items() if before[key] != value)
 
     def test_bridge_marked_when_its_dependency_is_installed(self):
-        """RN-139: the bridge is uninstalled, Sales (Assets) is there: the bridge is to install, and no other module changes."""
+        """RN-144: the bridge is uninstalled, Sales (Assets) is there: the bridge is to install, and no other module changes."""
         for bridge in BRIDGES:
             with self.subTest(bridge=bridge):
                 self._reset()
@@ -73,7 +73,7 @@ class TestF8BridgeInstall(TransactionCase):
                 self.assertEqual(self._migrate(), {bridge: "to install"})
 
     def test_both_bridges_together(self):
-        """RN-139: both missing: both marked in one update."""
+        """RN-144: both missing: both marked in one update."""
         self._reset()
         self._set(**dict.fromkeys(BRIDGES, "uninstalled"))
         self.assertEqual(self._migrate(), dict.fromkeys(BRIDGES, "to install"))

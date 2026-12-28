@@ -2,9 +2,9 @@ from odoo import Command, fields, models
 from odoo.tools import float_is_zero
 from odoo.tools.misc import formatLang
 
+from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_GL_DETACH
+from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
-
-from .account_analytic_line import CORE_WORKCENTER
 
 INTERNAL_XMLID = "cmc_mrp.cmc_element_internal_processing"
 ABSORBED_XMLID = "cmc_mrp.cmc_element_absorbed_processing"
@@ -23,17 +23,25 @@ class MrpWorkorder(models.Model):
     )
 
     def _create_or_update_analytic_entry(self):
-        # why the sentinel: core rewrites its work-centre line on every duration change, in a closed month too (AD-204)
-        res = super(MrpWorkorder, self.with_context(cmc_core_workcenter=CORE_WORKCENTER))._create_or_update_analytic_entry()
-        self.with_context(cmc_core_workcenter=CORE_WORKCENTER)._cmc_stamp_cost_object()
+        # why: core books and rewrites its lines on every duration change, in a closed month too (FS-0112)
+        workorders = CmcOperational.on(self)
+        res = super(MrpWorkorder, workorders)._create_or_update_analytic_entry()
+        workorders._cmc_stamp_cost_object()
         self._cmc_sync_processing_pair()
         return res
 
+    def _cmc_stop_timers(self):
+        # why before core deletes the lines: a timer stopped afterwards books the hours again
+        self.end_all()
+        self.mapped("duration")
+
     def action_cancel(self):
-        return super(MrpWorkorder, self.with_context(cmc_core_workcenter=CORE_WORKCENTER)).action_cancel()
+        self._cmc_stop_timers()
+        return super(MrpWorkorder, CmcOperational.on(self)).action_cancel()
 
     def unlink(self):
-        return super(MrpWorkorder, self.with_context(cmc_core_workcenter=CORE_WORKCENTER)).unlink()
+        self._cmc_stop_timers()
+        return super(MrpWorkorder, CmcOperational.on(self)).unlink()
 
     def _cmc_stamp_cost_object(self):
         """Workcenter (MOD) lines belong to the finished product of the order (AD-106)."""
@@ -42,39 +50,36 @@ class MrpWorkorder(models.Model):
         orders = self.sudo().filtered(lambda wo: wo.wc_analytic_account_line_ids and wo.production_id.cmc_center_id)
         object_ids = orders.production_id._cmc_product_object_ids()
         for object_id, group in orders.grouped(lambda wo: object_ids[wo.production_id.id]).items():
-            lines = group.wc_analytic_account_line_ids.filtered(lambda line: line.cmc_cost_object_id.id != object_id)
+            lines = group.wc_analytic_account_line_ids.filtered(lambda line: line.cmc_cost_object_id.id != object_id)._cmc_open_lines()
             if lines:
                 lines.write({"cmc_cost_object_id": object_id})
 
-    def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
-        # why the link at creation: a core line born in a closed month moves to the first open one instead of being refused
-        # (AD-206), and the base knows from the start whether a pair replaces it
-        vals = super()._prepare_analytic_line_values(account_field_values, amount, unit_amount)
-        vals["cmc_wc_workorder_ids"] = [Command.link(self.id)]
-        return vals
-
-    def _create_or_update_analytic_entry_for_record(self, value, hours):
-        """A core line without pair in a closed month is never rewritten: the difference is a new line, which AD-206 dates in
-        the first open month (RN-107 of lot E4, DL-215)."""
-        lines = self.wc_analytic_account_line_ids
-        if self.cmc_has_pair or lines <= lines._cmc_open_lines():
-            return super()._create_or_update_analytic_entry_for_record(value, hours)
-        Line = self.env["account.analytic.line"].sudo()
-        columns = Line._get_plan_fnames()
-        # why a pass on no lines: it returns what each account should hold in total
-        wanted = self.env["account.analytic.account"]._perform_analytic_distribution(
-            self.workcenter_id.analytic_distribution, value, hours, Line.browse(), self,
-        )
-        booked = lines.grouped(lambda line: tuple(line[column].id for column in columns))
-        currency, rounding = self.company_id.currency_id, self.env.ref("uom.product_uom_hour").rounding
-        delta_vals = []
-        for vals in wanted:
-            group = booked.get(tuple(vals.get(column) or 0 for column in columns), Line.browse())
-            delta, delta_hours = currency.round(vals["amount"] - sum(group.mapped("amount"))), vals["unit_amount"] - sum(group.mapped("unit_amount"))
-            if not (currency.is_zero(delta) and float_is_zero(delta_hours, precision_rounding=rounding)):
-                delta_vals.append({**vals, "amount": delta, "unit_amount": delta_hours})
-        if delta_vals:
-            self.sudo().wc_analytic_account_line_ids += Line.create(delta_vals)
+    def _cmc_release_closed_lines(self):
+        """DL-229: the pair is born after the month of the hours was closed. The closed line leaves the work order, so it stays
+        in the base of its month; in the first open month an opposite line (in the base) and a replacement (linked, so out of
+        the base) take its place, and the lines of the order still add up to its cost."""
+        # why sudo: the shop floor closing the order has no CdG rights; the lines are system data
+        orders = CmcOperational.on(self.sudo())
+        linked = orders.wc_analytic_account_line_ids | orders.mo_analytic_account_line_ids
+        closed = linked - linked._cmc_open_lines()
+        if not closed:
+            return
+        Line = closed.browse()
+        links = Line._cmc_operational_link_fields()
+        vals_list = []
+        for line in closed:
+            opposite = line._cmc_difference_vals(-line.amount, -line.unit_amount)
+            vals_list.append({fname: value for fname, value in opposite.items() if fname not in links})
+            vals_list.append(line._cmc_difference_vals(line.amount, line.unit_amount))
+        created = Line.with_context(cmc_auto_classify=CMC_AUTO).create(vals_list)
+        for order in orders:
+            # why from the work order side: the closed line itself is not written
+            order.write({
+                fname: [Command.unlink(line.id) for line in order[fname] & closed]
+                for fname in ("wc_analytic_account_line_ids", "mo_analytic_account_line_ids")
+            })
+        for line, opposite in zip(closed, created[::2], strict=True):
+            line.with_context(cmc_gl_detach=CMC_GL_DETACH).write({"cmc_reversal_id": opposite.id})
 
     def _cmc_sync_processing_pair(self, at_done=False):
         """AD-204 / DL-215: align the zero-sum pair of each work order of a done MO with its core cost; idempotent, batched.
@@ -131,8 +136,6 @@ class MrpWorkorder(models.Model):
             common = {
                 "name": "%s - %s" % (production.name, wo.display_name), "date": day, "company_id": wo.company_id.id,
                 "product_uom_id": hour.id, "cmc_workorder_id": wo.id, "cmc_is_relocation": True,
-                # why: without it the timesheet default looks the employee of the user up once per line
-                "employee_id": False,
             }
             object_leg = {
                 **common, "account_id": object_center.id, "cmc_cost_element_id": internal.id,
@@ -141,26 +144,8 @@ class MrpWorkorder(models.Model):
             # why fixed: the relief of a work center is its machine cost; the behaviour of the object leg is the order's
             counter_leg = {**common, "account_id": workcenter_center.id, "cmc_cost_element_id": absorbed.id, "cmc_behavior": "fixed"}
             for leg, element, sign in ((object_leg, internal, -1), (counter_leg, absorbed, 1)):
-                plan.append((leg, current.get((wo.id, element.id), Line.browse()), sign * cost, hours))
+                plan.append((current.get((wo.id, element.id), Line.browse()), sign * cost, hours, leg))
         self.env["cmc.operational.anomaly"].sudo().create(anomaly_vals)
-        self._cmc_write_pairs(Line, plan)
+        to_pair._cmc_release_closed_lines()
+        Line._cmc_settle(plan, rewrite=True)
         to_pair.write({"cmc_has_pair": True})
-
-    def _cmc_write_pairs(self, Line, plan):
-        """plan: (leg values, booked legs, wanted amount, wanted hours): create, rewrite in an open month, or add a delta."""
-        first = Line.browse().union(*(booked[:1] for _vals, booked, _amount, _hours in plan))
-        open_ids = set(first._cmc_open_lines().ids)
-        create_vals, write_vals = [], []
-        for vals, booked, amount, hours in plan:
-            delta, delta_hours = amount - sum(booked.mapped("amount")), hours - sum(booked.mapped("unit_amount"))
-            if not booked:
-                create_vals.append({**vals, "amount": amount, "unit_amount": hours})
-            elif not (booked.company_id.currency_id.is_zero(delta) and not delta_hours):
-                if booked[0].id in open_ids:
-                    write_vals.append((booked[0].id, {"amount": booked[0].amount + delta, "unit_amount": booked[0].unit_amount + delta_hours}))
-                else:
-                    create_vals.append({**vals, "amount": delta, "unit_amount": delta_hours})
-        if write_vals:
-            Line._cmc_write_batched(write_vals)
-        if create_vals:
-            Line.create(create_vals)

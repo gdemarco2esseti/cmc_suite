@@ -396,3 +396,8 @@ msgid "Stock consumptions booked on a job, not on a cost center, appear here."
 msgstr ""
 "Qui compaiono i consumi di magazzino imputati a una commessa, non a un "
 "centro di costo."
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_core_move_ids
+msgid "Core Stock Moves"
+msgstr "Movimenti di magazzino (Odoo)"

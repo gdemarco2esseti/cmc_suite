@@ -7754,3 +7754,8 @@ msgstr ""
 #: code:addons/cmc_base/models/cmc_measure_import.py:0
 msgid "The file is not a readable xlsx file."
 msgstr "Il file non è un file xlsx leggibile."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search
+msgid "Competence of Another Month"
+msgstr "Competenza di un altro mese"

@@ -1938,3 +1938,4 @@ conseguenza dei sottocentri nel perimetro (impostazione dell'azienda, accesa di 
 - **RN-138.** Un centro di ricavo in uso non può perdere il ruolo di centro, e l'aggiornamento segnala nel log le aziende che
   instradano su un conto generico. Lo stesso controllo vale per il centro dei costi figurativi. In un commit a parte, dopo
   l'unione.
+- **RN-139.** Il controllo di RN-138 vale anche per i costi figurativi archiviati: le loro righe restano sul centro.

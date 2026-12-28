@@ -310,7 +310,7 @@ class TestE8FigurativeGenerator(E8Common):
     def _other(self):
         other = self.setup_other_company(name="E8 other")["company"]
         center = self.env["account.analytic.account"].create({
-            "name": "E8 AMM altra", "code": "AMMB", "plan_id": self.plan.id, "company_id": other.id,
+            "name": "E8 AMM altra", "code": "AMMB", "plan_id": self.plan.id, "company_id": other.id, "cmc_center_type": "auxiliary",
         })
         nature = self.env["cmc.cost.element"].create({
             "name": "E8 affitto figurativo B", "code": "E8.FIG.B", "company_id": other.id, "cmc_kind": "figurative",

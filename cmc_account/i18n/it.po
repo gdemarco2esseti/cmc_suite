@@ -3111,3 +3111,21 @@ msgstr "Il partner della riga è un'altra azienda del database: la riga si elimi
 #: code:addons/cmc_account/models/res_company.py:0
 msgid "The revenue center must be a cost center: %s is not one."
 msgstr "Il centro di ricavo deve essere un centro di costo: %s non lo è."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_account.py:0
+msgid ""
+"The center %s receives the routed revenues or the figurative costs: it must "
+"stay a cost center."
+msgstr ""
+"Il centro %s riceve i ricavi instradati o i costi figurativi: deve restare "
+"un centro di costo."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "The center of a figurative cost must be a cost center: %s is not one."
+msgstr ""
+"Il centro di un costo figurativo deve essere un centro di costo: %s non lo "
+"è."

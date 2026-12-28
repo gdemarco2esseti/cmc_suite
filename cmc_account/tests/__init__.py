@@ -49,3 +49,4 @@ from . import test_f2_01k_company_and_currency
 from . import test_f2_01k_ronin15
 from . import test_f2_01l_intragroup
 from . import test_f2_01k_revenue_center
+from . import test_e7_settings

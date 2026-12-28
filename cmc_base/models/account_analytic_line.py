@@ -5,7 +5,7 @@ from odoo import Command, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from odoo.tools import float_is_zero
+from odoo.tools import SQL, float_is_zero
 from odoo.tools.translate import LazyTranslate
 
 from .cmc_control_period import CmcOperational
@@ -156,6 +156,13 @@ class AccountAnalyticLine(models.Model):
         "CHECK(cmc_allocation_id IS NULL OR cmc_is_relocation IS TRUE)",
         "A line linked to an allocation run must be a relocation posting.",
     )
+
+    def _read_group_select(self, aggregate_spec, query):
+        # why: the cost is computed, not stored; its group figures are those of the amount, turned
+        fname, _sep, func = aggregate_spec.partition(":")
+        if fname == "cmc_cost_amount" and func in ("sum", "avg", "sum_currency"):
+            return SQL("-(%s)", super()._read_group_select(f"amount:{func}", query))
+        return super()._read_group_select(aggregate_spec, query)
 
     @api.model
     def _cmc_open_lines_action(self, name, domain):

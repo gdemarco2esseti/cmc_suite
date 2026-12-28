@@ -99,7 +99,7 @@ open the form. Reopened and closed again: two rows.
 3. **Statement**: changing the period on screen empties the rows until Compute (or Print/Export, which save and recompute): never the
    header of one period over the rows of another. `write()` recomputes when the statement had rows BEFORE the write.
 4. **File names**: export `<company> <YYYY-MM>[_<YYYY-MM>].xlsx`; kept copy `<company> <YYYY-MM> (<close date and time, user time zone, YYYY-MM-DD HH.MM>).xlsx`.
-   A trailing dot of the company name is dropped ("S.r.l..xlsx"). Two closes of a month give two different names.
+   The company name is kept as it is ("Alfa Meccanica S.r.l. 2026-10.xlsx"). Two closes of a month give two different names.
 5. **xlsx content**: headers translated, period and dates in the user's language format.
 6. **Starter plan button**: the list refreshes after the load. **Import measures**: the result dialog has the title "Import Measures";
    labels "Rows imported" / "Rows rejected"; Italian button "Importa".

@@ -8,7 +8,7 @@ leaves it open:
   the write computes the new period;
 - Export and Print stay usable while the rows are emptied, as the contract says "until Compute (or Print/Export, which save and
   recompute)"; on a statement never computed they are hidden or they compute, never an empty document;
-- the trailing dot of the company name is dropped before the month: "Alfa Meccanica S.r.l 2026-10.xlsx";
+- the company name is kept as it is, its trailing dot too: "Alfa Meccanica S.r.l. 2026-10.xlsx";
 - a span of several months has both months in the name, a part of a month has its month.
 """
 
@@ -297,18 +297,18 @@ class TestF10StatementFile(F3Common):
     # ---- point 4: names -------------------------------------------------------------------------------------------------
 
     def test_name_of_the_export(self):
-        """Point 4: company without the trailing dot, month, and the last month when it is another one."""
+        """Point 4: company, month, and the last month when it is another one."""
         for date_from, date_to, name in (
-            (OCT, OCT_END, "Alfa Meccanica S.r.l 2026-10.xlsx"),
-            (date(2026, 10, 5), date(2026, 10, 20), "Alfa Meccanica S.r.l 2026-10.xlsx"),
-            (OCT, NOV_END, "Alfa Meccanica S.r.l 2026-10_2026-11.xlsx"),
-            (NOV, date(2027, 1, 31), "Alfa Meccanica S.r.l 2026-11_2027-01.xlsx"),
+            (OCT, OCT_END, "Alfa Meccanica S.r.l. 2026-10.xlsx"),
+            (date(2026, 10, 5), date(2026, 10, 20), "Alfa Meccanica S.r.l. 2026-10.xlsx"),
+            (OCT, NOV_END, "Alfa Meccanica S.r.l. 2026-10_2026-11.xlsx"),
+            (NOV, date(2027, 1, 31), "Alfa Meccanica S.r.l. 2026-11_2027-01.xlsx"),
         ):
             with self.subTest(name=name, date_to=date_to):
                 self.assertEqual(self._export(date_from, date_to).name, name)
 
-    def test_name_of_a_company_without_trailing_dot(self):
-        """Point 4: the dots inside the name stay."""
+    def test_name_keeps_the_dots_of_the_company(self):
+        """Point 4: the dots inside the name stay, with or without a final one."""
         self.company.sudo().name = "A.B. Meccanica"
         self.assertEqual(self._export(OCT, OCT_END).name, "A.B. Meccanica 2026-10.xlsx")
 
@@ -324,7 +324,7 @@ class TestF10StatementFile(F3Common):
             period.action_reopen("Fattura mancante")
             period.action_close()
         self.assertEqual(self._files(period).mapped("name"), [
-            "Alfa Meccanica S.r.l 2026-10 (2026-11-04 00.30).xlsx", "Alfa Meccanica S.r.l 2026-10 (2026-11-04 10.05).xlsx",
+            "Alfa Meccanica S.r.l. 2026-10 (2026-11-04 00.30).xlsx", "Alfa Meccanica S.r.l. 2026-10 (2026-11-04 10.05).xlsx",
         ])
 
     def test_months_closed_together_two_names(self):
@@ -334,7 +334,7 @@ class TestF10StatementFile(F3Common):
         with freeze_time("2026-12-02 09:05:00"):
             self._as(october | november, self.italian).action_close()
         self.assertEqual((self._files(october) | self._files(november)).mapped("name"), [
-            "Alfa Meccanica S.r.l 2026-10 (2026-12-02 10.05).xlsx", "Alfa Meccanica S.r.l 2026-11 (2026-12-02 10.05).xlsx",
+            "Alfa Meccanica S.r.l. 2026-10 (2026-12-02 10.05).xlsx", "Alfa Meccanica S.r.l. 2026-11 (2026-12-02 10.05).xlsx",
         ])
 
     # ---- point 5: content ------------------------------------------------------------------------------------------------

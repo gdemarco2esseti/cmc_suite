@@ -2078,3 +2078,7 @@ del controllo di gestione, senza le parti che non può leggere.
 - **RN-149.** FS-0110 AC-07 e l'apertura delle righe di contabilità (A, B, C, F, QC-01, QC-06, QC-15, QC-16) chiedono **anche i diritti
   di contabilità**, oltre al profilo del controllo di gestione. Senza, il messaggio dice a chi rivolgersi. Coerente con DL-123.
   · Scartata: aprirle in sudo. Darebbe a tutti i profili la lettura dei movimenti contabili.
+
+**DL-242 — Il costo si somma anche nei gruppi (28/12).** Negli elenchi di costo raggruppati la riga del gruppo mostra il totale. La somma è
+l'opposto di quella dell'importo, senza colonne nuove nel database. «Costo» compare anche fra le misure dei pivot, spenta.
+  · Scartata: salvare la colonna. Un doppione dell'importo da tenere allineato.

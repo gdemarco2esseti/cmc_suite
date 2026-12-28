@@ -238,8 +238,7 @@ class CmcCogeStatement(models.TransientModel):
     def _cmc_file_stem(self):
         """<company> <YYYY-MM>[_<YYYY-MM>]"""
         months = dict.fromkeys(day.strftime("%Y-%m") for day in (self.date_from, self.date_to))
-        # why rstrip: "S.r.l..xlsx"
-        return "%s %s" % (self.company_id.name.rstrip("."), "_".join(months))
+        return "%s %s" % (self.company_id.name, "_".join(months))
 
     def _cmc_attach_xlsx(self, name, record):
         """The computed rows as an .xlsx attached to `record`: the one content of the export and of the copy of the close."""

@@ -90,3 +90,4 @@ from . import test_f4_starter_behaviors
 from . import test_f5_measure_import_xlsx
 from . import test_fs0112_closed_month
 from . import test_f10_base
+from . import test_cost_amount_aggregate

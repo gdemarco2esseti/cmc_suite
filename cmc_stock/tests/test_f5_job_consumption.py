@@ -67,6 +67,16 @@ class TestF5JobConsumption(E4Common):
                 ]
         self.assertIn("account_id", found)
 
+    def test_group_rows_show_the_cost(self):
+        """Grouped by job, the group row has the cost of the picks of the job."""
+        cost = -sum(self.to_job.mapped("amount"))
+        self.assertTrue(cost, "precondition")
+        result = self.env["account.analytic.line"].with_user(self.analyst).web_read_group(
+            safe_eval(self._action().domain, {"uid": self.analyst.id}) + [("account_id", "=", self.c101.id)],
+            ["account_id"], ["cmc_cost_amount:sum"],
+        )
+        self.assertEqual([group["cmc_cost_amount:sum"] for group in result["groups"]], [cost])
+
     def test_menu_for_the_controlling_groups(self):
         """The entry is under Cost Recording, for Analyst and Controller; the warehouse does not see it."""
         menu = self.env.ref("cmc_stock.menu_cmc_stock_consumption_job", raise_if_not_found=False)

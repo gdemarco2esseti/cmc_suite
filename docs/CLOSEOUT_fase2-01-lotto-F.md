@@ -14,7 +14,7 @@ Ramo `feat/specs-2026-12-fase2-01-lotto-f-unito`, con il Lotto E, FS-0112 e le d
 | Una sola schermata dei consumi | FS-0108 §8.2 | «Consumi di magazzino» comprende i materiali di produzione: stesso totale della riga H. |
 
 Versioni: cmc_base 19.0.1.23.0, cmc_account 19.0.1.17.0, cmc_mrp 19.0.1.9.0, cmc_stock 19.0.1.3.0, cmc_budget 19.0.1.6.0,
-cmc_standard_cost 19.0.1.3.0, cmc_direct_costing 19.0.1.5.0, cmc_sale 19.0.1.0.0 (nuovo). Scelte: DL-230…241.
+cmc_standard_cost 19.0.1.3.0, cmc_direct_costing 19.0.1.5.0, cmc_sale 19.0.1.0.0 (nuovo). Scelte: DL-230…242.
 
 ## Rilascio
 `-u cmc_base`, prima su una copia. Il solo `-u cmc_stock` non basta. L'aggiornamento installa da solo `cmc_sale` e
@@ -27,6 +27,7 @@ cmc_standard_cost 19.0.1.3.0, cmc_direct_costing 19.0.1.5.0, cmc_sale 19.0.1.0.0
 - **Famiglia di prodotto:** è viva. Cambiare categoria a un prodotto sposta anche il passato tra le famiglie, non i totali.
 - **«Consumi di magazzino»:** entrano i materiali di produzione, escono le righe con un conto di contabilità generale.
 - **«Vai alle righe»:** apre l'elenco dei costi, con gli importi; sui movimenti contabili servono i diritti di contabilità.
+- **Elenchi di costo raggruppati:** la riga del gruppo mostra il totale. Nei pivot sulle righe analitiche c'è una misura in più, «Costo», spenta.
 - **Pareggio (CVR):** avvisi e funzioni usate subito a schermo; le analisi esistenti le mostrano al primo ricalcolo.
 - **Aziende con una data di revisione del modello:** possono ricevere l'attività «nuovi prodotti». Non blocca mai.
 - **Ordini di produzione (FS-0112):** correggere un materiale di un ordine finito riallinea tutti i materiali dell'ordine.

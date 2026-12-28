@@ -31,7 +31,7 @@ from datetime import date
 import openpyxl
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.tests.common import new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
@@ -58,6 +58,11 @@ class TestF201hStatement(F201bCommon):
         cls.acc_gain = Account.create({"code": "79.01", "name": "Plusvalenze", "account_type": "income_other"})
         cls.outsider = new_test_user(
             cls.env, login="f2h_outsider", name="F2H Senza CdG", groups="base.group_user",
+            company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
+        )
+        # contract F10 point 1: journal items open only for who has the accounting rights
+        cls.keeper = new_test_user(
+            cls.env, login="f2h_keeper", name="F2H Analista contabile", groups="base.group_user,cmc_base.group_cmc_user,account.group_account_invoice",
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
         )
 
@@ -208,20 +213,24 @@ class TestF201hStatement(F201bCommon):
 
     def test_ac04_b_financial_opens_the_journal_items(self):
         # FS-0110 AC-04: the row B «financial management» 3,000.00 opens the journal items of 71.01 of October (3,000.00);
-        # from each the entry opens (move_id)
+        # from each the entry opens (move_id). Contract F10 point 1: with the accounting rights; without them, the message
         docs = self._october()
-        statement = self._statement(OCT)
+        statement = self._statement(OCT, user=self.keeper)
         line = self._lines(statement, "B", reason="financial")
         self.assertEqual(line.res_model, "account.move.line", "B opens journal items")
         items = self._open(line)
         self.assertEqual(items, self._gl_lines(docs["interest"], self.acc_interest), "the items of 71.01 of October")
         self.assertEqual(round(sum(items.mapped("balance")), 2), 3000.00, "for 3,000.00")
         self.assertEqual(items.move_id, docs["interest"], "each opens its entry")
+        refused = self._lines(self._statement(OCT), "B", reason="financial")
+        with self.assertRaisesRegex(UserError, "need the accounting rights"):
+            refused.action_open_lines()
 
     def test_drilldown_a_c_d_g(self):
         # FS-0110 §8.3 / RF-INT-021: every amount opens the lines it is made of, and they add up to the row
+        # (contract F10 point 1: A and C are journal items, opened by who has the accounting rights)
         docs = self._october()
-        statement = self._statement(OCT)
+        statement = self._statement(OCT, user=self.keeper)
         a = self._open(self._lines(statement, "A"))
         self.assertEqual(round(sum(a.mapped("balance")), 2), 288500.00, "A opens the cost journal items of October")
         c = self._open(self._lines(statement, "C"))
@@ -374,13 +383,13 @@ class TestF201hStatement(F201bCommon):
 
     def test_ac13_xlsx_header_and_rows(self):
         # FS-0110 AC-13 / DL-106: the file holds company, period and extraction date in the header, and the same rows and
-        # amounts as on screen
+        # amounts as on screen. Contract F10 point 5: the dates are in the format of the user (here en_US)
         self._october()
         statement = self._statement(OCT)
         rows = self._xlsx(statement)
         header = " ".join(str(value) for row in rows[:6] for value in row if value is not None)
         self.assertIn(self.company.name, header, "the company in the header")
-        self.assertRegex(header, r"(?i)october 2026|ottobre 2026|10/2026|2026-10|01/10/2026|2026-10-01", "the period in the header")
+        self.assertIn("Period: 10/01/2026 - 10/31/2026", header, "the period in the header")
         today = date.today()
         today_forms = {today.isoformat(), today.strftime("%d/%m/%Y"), today.strftime("%m/%d/%Y")}
         dated = any(form in header for form in today_forms) or any(

@@ -60,4 +60,6 @@ from . import test_f6_sold_quantity
 from . import test_f8_bridge_install
 from . import test_f9_kept_statement
 from . import test_e7_settings
+from . import test_f10_statement
+from . import test_f10_statement_empty
 from . import test_f10_account_form

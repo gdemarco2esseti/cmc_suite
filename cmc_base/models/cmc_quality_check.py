@@ -35,6 +35,19 @@ def domain_literal(domain):
     return repr([(term[0], term[1], _literal(term[2])) if isinstance(term, tuple) else term for term in Domain(domain)])
 
 
+def open_rows_action(env, name, res_model, domain, context=None):
+    """"Open lines" of a figure: the records it is made of, read as the user (no sudo)."""
+    if not env[res_model].has_access("read"):
+        raise UserError(env._("The journal items behind this row need the accounting rights: ask whoever keeps the accounts."))
+    if res_model == "account.analytic.line":
+        action = env[res_model]._cmc_open_lines_action(name, domain)
+    else:
+        action = {"type": "ir.actions.act_window", "name": name, "res_model": res_model, "view_mode": "list,form", "domain": domain}
+    if context:
+        action["context"] = {**action.get("context", {}), **context}
+    return action
+
+
 class CmcQualityCheck(models.Model):
     """DL-103: a check of the period; severity and tolerance belong to the company. The code of the check is its registry key."""
 
@@ -241,7 +254,6 @@ class CmcQualityCheckResult(models.Model):
 
     def action_open_lines(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window", "name": self.check_id.name or self.code, "res_model": self.res_model,
-            "view_mode": "list,form", "domain": safe_eval(self.domain or "[]"), "context": {"active_test": False},
-        }
+        return open_rows_action(
+            self.env, self.check_id.name or self.code, self.res_model, safe_eval(self.domain or "[]"), {"active_test": False},
+        )

@@ -406,6 +406,8 @@ msgstr "Differenza x quantità disponibile."
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard_line__display_name
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_workorder__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -458,6 +460,8 @@ msgstr "Tariffa fissa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard_line__id
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_workorder__id
 msgid "ID"
 msgstr "ID"
 
@@ -1245,3 +1249,13 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_standard_cost
+#: model:ir.model,name:cmc_standard_cost.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr "Utilizzo centro di lavoro"
+
+#. module: cmc_standard_cost
+#: model:ir.model,name:cmc_standard_cost.model_mrp_workorder
+msgid "Work Order"
+msgstr "Ordine di lavoro"

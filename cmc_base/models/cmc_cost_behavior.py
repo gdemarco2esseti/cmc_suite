@@ -5,6 +5,7 @@ from datetime import date
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
+from odoo.tools import format_date
 
 FAR = date(9999, 12, 31)
 
@@ -34,6 +35,13 @@ class CmcCostBehavior(models.Model):
     function_id = fields.Many2one("cmc.cost.function", string="Approved Cost Function", compute="_compute_function_id")
 
     # ---- compute -----------------------------------------------------------------------------------
+
+    @api.depends("element_id.display_name", "date_from")
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        for rec in self:
+            start = rec.date_from and format_date(self.env, rec.date_from)
+            rec.display_name = " - ".join(filter(None, [rec.element_id.display_name, start]))
 
     @api.depends("element_id", "center_id", "company_id")
     def _compute_function_id(self):

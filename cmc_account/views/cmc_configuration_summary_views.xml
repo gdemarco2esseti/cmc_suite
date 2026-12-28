@@ -5,6 +5,11 @@
         <field name="model">cmc.configuration.summary</field>
         <field name="arch" type="xml">
             <form string="Costs by Cost Configuration" create="0" delete="0">
+                <header>
+                    <!-- on the form, not on the rows: a form button saves the dates first -->
+                    <button name="action_open_full" type="object" string="Full cost lines" icon="fa-search"/>
+                    <button name="action_open_figurative" type="object" string="Figurative cost lines" icon="fa-search"/>
+                </header>
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="not note">
                         <field name="note" nolabel="1"/>
@@ -19,11 +24,8 @@
                     <field name="line_ids" readonly="1">
                         <list decoration-bf="code == 'economic'">
                             <field name="code" column_invisible="True"/>
-                            <field name="res_model" column_invisible="True"/>
                             <field name="name" string="Cost Configuration"/>
                             <field name="amount"/>
-                            <button name="action_open_lines" type="object" string="Open lines" icon="fa-search"
-                                    invisible="not res_model"/>
                         </list>
                     </field>
                 </sheet>

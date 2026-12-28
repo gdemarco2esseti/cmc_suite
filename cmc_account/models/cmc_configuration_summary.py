@@ -3,7 +3,7 @@ from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.cmc_base.models.cmc_quality_check import domain_literal
+from odoo.addons.cmc_base.models.cmc_quality_check import domain_literal, open_rows_action
 from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
 
 
@@ -69,6 +69,17 @@ class CmcConfigurationSummary(models.TransientModel):
         if any(summary.date_from > summary.date_to for summary in self):
             raise ValidationError(self.env._("The start date must not be after the end date."))
 
+    # why on the form and not on a row: a form button saves the changed dates first
+    def action_open_full(self):
+        return self._cmc_open_row("full")
+
+    def action_open_figurative(self):
+        return self._cmc_open_row("figurative")
+
+    def _cmc_open_row(self, code):
+        self.ensure_one()
+        return self.line_ids.filtered(lambda line: line.code == code).action_open_lines()
+
 
 class CmcConfigurationSummaryLine(models.TransientModel):
     _name = "cmc.configuration.summary.line"
@@ -88,7 +99,4 @@ class CmcConfigurationSummaryLine(models.TransientModel):
 
     def action_open_lines(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window", "name": self.name, "res_model": self.res_model, "view_mode": "list,form",
-            "domain": safe_eval(self.domain or "[]"),
-        }
+        return open_rows_action(self.env, self.name, self.res_model, safe_eval(self.domain or "[]"))

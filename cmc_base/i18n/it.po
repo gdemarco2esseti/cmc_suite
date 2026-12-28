@@ -5309,6 +5309,7 @@ msgid "Controllability Exceptions"
 msgstr "Eccezioni di controllabilità"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__core_revenue
 #: code:addons/cmc_base/models/cmc_starter_plan.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__core_revenue
@@ -6677,13 +6678,15 @@ msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
 msgid "Import"
-msgstr "Importazione"
+msgstr "Importa"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_measure_import
 #: model:ir.model,name:cmc_base.model_cmc_measure_import
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_import
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
 msgid "Import Measures"
 msgstr "Importa misure"
 
@@ -6691,11 +6694,6 @@ msgstr "Importa misure"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__imported
 msgid "Imported"
 msgstr "Importate"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__imported_count
-msgid "Imported Count"
-msgstr "Numero importate"
 
 #. module: cmc_base
 #. odoo-python
@@ -6928,11 +6926,6 @@ msgstr "Valutazioni"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__reference_level
 msgid "Reference Level"
 msgstr "Livello di riferimento"
-
-#. module: cmc_base
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__rejected_count
-msgid "Rejected Count"
-msgstr "Numero scartate"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__use_resource_driver
@@ -7759,3 +7752,19 @@ msgstr "Il file non è un file xlsx leggibile."
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search
 msgid "Competence of Another Month"
 msgstr "Competenza di un altro mese"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__imported_count
+msgid "Rows imported"
+msgstr "Righe importate"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__rejected_count
+msgid "Rows rejected"
+msgstr "Righe scartate"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_quality_check.py:0
+msgid "The journal items behind this row need the accounting rights: ask whoever keeps the accounts."
+msgstr "Per le registrazioni contabili dietro questa riga servono i diritti contabili: chiedere a chi tiene la contabilità."

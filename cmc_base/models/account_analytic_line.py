@@ -157,6 +157,19 @@ class AccountAnalyticLine(models.Model):
         "A line linked to an allocation run must be a relocation posting.",
     )
 
+    @api.model
+    def _cmc_open_lines_action(self, name, domain):
+        """The lines behind a figure, in the cost list of Cost Entries (never the timesheet one), without "New"."""
+        return {
+            "type": "ir.actions.act_window", "name": name, "res_model": self._name, "view_mode": "list,form",
+            "views": [
+                (self.env.ref("cmc_base.view_cmc_cost_entry_list").id, "list"),
+                (self.env.ref("cmc_base.view_cmc_cost_entry_form").id, "form"),
+            ],
+            "search_view_id": [self.env.ref("cmc_base.view_cmc_cost_entry_search").id, False],
+            "domain": list(domain), "context": {"create": False},
+        }
+
     @api.depends("cmc_excluded", "cmc_behavior", "amount", "cmc_cost_element_id.cmc_kind")
     def _compute_cmc_in_cost_base(self):
         inside = self.filtered_domain(self._cmc_cost_base_domain())

@@ -350,13 +350,9 @@ class AccountAnalyticAccount(models.Model):
             if plan
         ) & Domain("cmc_excluded", "=", False) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to) \
             & ~self.env["account.analytic.line"]._cmc_figurative_domain()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Cost lines of %(center)s", center=self.display_name),
-            "res_model": "account.analytic.line",
-            "view_mode": "list,form",
-            "domain": list(domain),
-        }
+        return self.env["account.analytic.line"]._cmc_open_lines_action(
+            self.env._("Cost lines of %(center)s", center=self.display_name), domain,
+        )
 
     @api.constrains("cmc_parent_id")
     def _check_cmc_center_cycle(self):

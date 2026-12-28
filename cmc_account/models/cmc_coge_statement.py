@@ -3,13 +3,13 @@ from collections import defaultdict
 
 import xlsxwriter
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools import format_date
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.cmc_base.models.cmc_quality_check import domain_literal
+from odoo.addons.cmc_base.models.cmc_quality_check import domain_literal, open_rows_action
 from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
 
 from .account_move_line import EXPENSE_TYPES, REVENUE_TYPES
@@ -48,12 +48,18 @@ class CmcCogeStatement(models.TransientModel):
         if any(statement.date_from > statement.date_to for statement in self):
             raise ValidationError(self.env._("The start date must not be after the end date."))
 
+    @api.onchange("company_id", "date_from", "date_to")
+    def _onchange_period(self):
+        # never the header of one period over the rows of another
+        self.line_ids = [Command.clear()]
+
     def write(self, vals):
-        res = super().write(vals)
         # the export and the print carry the period in the header: the rows always follow it
-        if vals.keys() & {"company_id", "date_from", "date_to"}:
-            for statement in self.filtered("line_ids"):
-                statement._cmc_compute_lines()
+        # why before: the same save may drop the rows the screen has emptied
+        computed = self.filtered("line_ids") if vals.keys() & {"company_id", "date_from", "date_to"} else self.browse()
+        res = super().write(vals)
+        for statement in computed:
+            statement._cmc_compute_lines()
         return res
 
     # ---- rows ------------------------------------------------------------------------------------
@@ -218,10 +224,22 @@ class CmcCogeStatement(models.TransientModel):
 
     # ---- opening and export ----------------------------------------------------------------------
 
+    def _cmc_compute_missing_lines(self):
+        """A document asked for before Compute: never headers only. One pass, whatever it gives."""
+        for statement in self.filtered(lambda statement: not statement.line_ids):
+            statement._cmc_compute_lines()
+
     def action_export_xlsx(self):
         self.ensure_one()
-        attachment = self._cmc_attach_xlsx("%s.xlsx" % self.company_id.name, self)
+        self._cmc_compute_missing_lines()
+        attachment = self._cmc_attach_xlsx("%s.xlsx" % self._cmc_file_stem(), self)
         return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
+
+    def _cmc_file_stem(self):
+        """<company> <YYYY-MM>[_<YYYY-MM>]"""
+        months = dict.fromkeys(day.strftime("%Y-%m") for day in (self.date_from, self.date_to))
+        # why rstrip: "S.r.l..xlsx"
+        return "%s %s" % (self.company_id.name.rstrip("."), "_".join(months))
 
     def _cmc_attach_xlsx(self, name, record):
         """The computed rows as an .xlsx attached to `record`: the one content of the export and of the copy of the close."""
@@ -241,8 +259,8 @@ class CmcCogeStatement(models.TransientModel):
         sections = dict(self.env["cmc.coge.statement.line"]._fields["section"]._description_selection(self.env))
         header = [
             self.name, _("Company: %s", self.company_id.name),
-            _("Period: %(from)s - %(to)s", **{"from": self.date_from.isoformat(), "to": self.date_to.isoformat()}),
-            _("Extraction date: %s", fields.Date.today().isoformat()),
+            _("Period: %(from)s - %(to)s", **{"from": format_date(self.env, self.date_from), "to": format_date(self.env, self.date_to)}),
+            _("Extraction date: %s", format_date(self.env, fields.Date.context_today(self))),
         ]
         for index, text in enumerate(header):
             sheet.write(index, 0, text, bold)
@@ -256,6 +274,18 @@ class CmcCogeStatement(models.TransientModel):
         sheet.set_column(0, 2, 28)
         book.close()
         return output.getvalue()
+
+
+class ReportCmcCogeStatement(models.AbstractModel):
+    _name = "report.cmc_account.report_cmc_coge_statement"
+    _description = "General / Analytic Accounting Reconciliation Print"
+
+    # why here and not on the button: every way to print goes through the report
+    @api.model
+    def _get_report_values(self, docids, data=None):
+        statements = self.env["cmc.coge.statement"].browse(docids)
+        statements._cmc_compute_missing_lines()
+        return {"doc_ids": docids, "doc_model": statements._name, "docs": statements}
 
 
 class CmcCogeStatementLine(models.TransientModel):
@@ -277,7 +307,4 @@ class CmcCogeStatementLine(models.TransientModel):
 
     def action_open_lines(self):
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window", "name": self.name, "res_model": self.res_model, "view_mode": "list,form",
-            "domain": safe_eval(self.domain or "[]"), "context": {"active_test": False},
-        }
+        return open_rows_action(self.env, self.name, self.res_model, safe_eval(self.domain or "[]"), {"active_test": False})

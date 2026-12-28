@@ -86,3 +86,24 @@ cmc_f2_fui). A post-migrate of cmc_account, in `migrations/19.0.1.17.0/`, calls 
 `cmc.control.period.cmc_statement_attachment_ids` (cmc_account, computed, readonly): the xlsx kept on the period, newest first.
 On the period form a page "Statements kept at the close" lists name, date and download, hidden when empty, for the profiles that
 open the form. Reopened and closed again: two rows.
+
+## Addendum after the browser check (28/12) — F10
+1. **Drill-down ("Open lines")** of the statement, of the configuration summary and of the quality checks: analytic lines open in the
+   suite's own cost list (`cmc_base`, the one of Cost Entries), never in the timesheet list: amount visible, no "New". One helper in
+   `cmc_base`: `account.analytic.line._cmc_open_lines_action(name, domain)`, used by all three.
+   On a model the user cannot read (the Controller has no accounting rights on journal items) the click raises a UserError:
+   "The journal items behind this row need the accounting rights: ask whoever keeps the accounts." No rights are widened, no sudo.
+2. **Summary by configuration**: with changed dates not yet saved, a button on a row only says "save first". The buttons move to
+   the form: `action_open_full` "Full cost lines", `action_open_figurative` "Figurative cost lines" on `cmc.configuration.summary`
+   (a form button saves first). The row method stays, its button goes.
+3. **Statement**: changing the period on screen empties the rows until Compute (or Print/Export, which save and recompute): never the
+   header of one period over the rows of another. `write()` recomputes when the statement had rows BEFORE the write.
+4. **File names**: export `<company> <YYYY-MM>[_<YYYY-MM>].xlsx`; kept copy `<company> <YYYY-MM> (<close date and time, user time zone, YYYY-MM-DD HH.MM>).xlsx`.
+   A trailing dot of the company name is dropped ("S.r.l..xlsx"). Two closes of a month give two different names.
+5. **xlsx content**: headers translated, period and dates in the user's language format.
+6. **Starter plan button**: the list refreshes after the load. **Import measures**: the result dialog has the title "Import Measures";
+   labels "Rows imported" / "Rows rejected"; Italian button "Importa".
+7. **Behavior** display name: nature and start date, not `cmc.cost.behavior,4`.
+8. **Older defect, separate commit**: an accountant or an internal user who may read an analytic account gets an access error on its form
+   (`cmc_attribute_value_ids`, analytic lines). The form opens without the parts he cannot read.
+Not here, declared: number format of the CVR what-if tables; raw codes OTHER / CTRL.

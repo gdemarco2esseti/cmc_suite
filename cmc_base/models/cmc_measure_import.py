@@ -26,8 +26,8 @@ class CmcMeasureImport(models.TransientModel):
     version_id = fields.Many2one("cmc.plan.version", string="Plan Version", help="Empty = the Actual.")
     file = fields.Binary(required=True)
     filename = fields.Char()
-    imported_count = fields.Integer(readonly=True)
-    rejected_count = fields.Integer(readonly=True)
+    imported_count = fields.Integer(string="Rows imported", readonly=True)
+    rejected_count = fields.Integer(string="Rows rejected", readonly=True)
     log = fields.Text(readonly=True)
 
     def _cmc_read_rows(self):
@@ -120,5 +120,6 @@ class CmcMeasureImport(models.TransientModel):
             "imported_count": len(creates) + sum(len(facts) for facts in updates.values()), "rejected_count": len(log), "log": "\n".join(log),
         })
         return {
-            "type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id, "view_mode": "form", "target": "new",
+            "type": "ir.actions.act_window", "name": self.env._("Import Measures"), "res_model": self._name, "res_id": self.id,
+            "view_mode": "form", "target": "new",
         }

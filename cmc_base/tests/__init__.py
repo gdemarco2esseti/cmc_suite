@@ -89,3 +89,4 @@ from . import test_f2_01k_ronin16
 from . import test_f4_starter_behaviors
 from . import test_f5_measure_import_xlsx
 from . import test_fs0112_closed_month
+from . import test_f10_base

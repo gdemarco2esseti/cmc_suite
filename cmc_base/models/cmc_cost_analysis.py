@@ -265,6 +265,7 @@ class CmcCostElement(models.Model):
                 "title": self.env._("Starter nature plan"),
                 "message": self.env._("%(count)s natures created.", count=len(to_create)),
                 "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
             },
         }
 

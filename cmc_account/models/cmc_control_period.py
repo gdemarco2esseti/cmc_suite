@@ -123,7 +123,9 @@ class CmcControlPeriod(models.Model):
                 "company_id": period.company_id.id, "date_from": period.date, "date_to": month_end(period.date),
             })
             statement._cmc_compute_lines()
-            statement._cmc_attach_xlsx("%s %s.xlsx" % (period.company_id.name, period.date.strftime("%Y-%m")), period)
+            # why the time of the close: a month closed twice keeps two files with two names
+            closed_on = fields.Datetime.context_timestamp(period, period.closed_on)
+            statement._cmc_attach_xlsx("%s (%s).xlsx" % (statement._cmc_file_stem(), closed_on.strftime("%Y-%m-%d %H.%M")), period)
         # why: the new file is not a dependency the ORM sees
         self.invalidate_recordset(["cmc_statement_attachment_ids"])
 

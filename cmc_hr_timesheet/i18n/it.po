@@ -332,6 +332,7 @@ msgid "Labour Rate"
 msgstr "Tariffa manodopera"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_hr_timesheet.action_cmc_labour_rate
 #: model:ir.ui.menu,name:cmc_hr_timesheet.menu_cmc_labour_rate
 #: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_list

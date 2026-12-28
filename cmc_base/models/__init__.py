@@ -14,6 +14,7 @@ from . import cmc_month_mixin
 from . import cmc_run_usage
 from . import cmc_cost_object
 from . import account_analytic_account
+from . import account_analytic_account_view
 from . import account_analytic_line
 from . import cmc_allocation
 from . import cmc_center_service

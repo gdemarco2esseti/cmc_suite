@@ -29,10 +29,12 @@
                         <field name="cmc_date_to"/>
                         <field name="cmc_is_period" readonly="cmc_center_typology"/>
                     </group>
+                    <!-- groups: the form opens for whoever reads analytic accounts, these models only for the CdG -->
                     <field name="cmc_attribute_value_ids" widget="many2many_tags" colspan="2"
-                           options="{'no_create': True}"/>
+                           options="{'no_create': True}" groups="cmc_base.group_cmc_direction"/>
                     <field name="cmc_responsibility_ids" widget="many2many_tags" readonly="1"
-                           invisible="not cmc_responsibility_ids" colspan="2"/>
+                           invisible="not cmc_responsibility_ids" colspan="2"
+                           groups="cmc_base.group_cmc_responsible"/>
                 </group>
             </xpath>
         </field>

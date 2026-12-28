@@ -31,3 +31,10 @@ STARTER_PLAN = (
     ("N.RIC.02", _lt("Ancillary revenue"), "core_revenue", "indirect", "common"),
     ("N.RIC.03", _lt("Other revenue and income"), "other_revenue", "indirect", "common"),
 )
+
+# (nature code, behavior, driver code): the default behaviors of FS-0102 §6; the two drivers come with cmc_mrp
+STARTER_BEHAVIORS = (
+    ("N.MAT.01", "variable", "MRP_PRODUCED_QTY"),
+    ("N.GOD.01", "fixed", None),
+    ("N.SER.02", "semi_variable", "MRP_MACHINE_HOURS"),
+)

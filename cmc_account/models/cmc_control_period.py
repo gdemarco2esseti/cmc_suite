@@ -1,9 +1,14 @@
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
+from odoo.tools import float_compare
 
 from odoo.addons.cmc_base.models.cmc_quality_check import money
+from odoo.addons.cmc_base.models.cmc_utils import month_end
+
+from .account_move_line import REVENUE_TYPES
 
 
 class CmcControlPeriod(models.Model):
@@ -21,6 +26,39 @@ class CmcControlPeriod(models.Model):
             following = month + relativedelta(months=1)
             first_open[month] = first_open.get(following, following)
         return first_open
+
+    def _cmc_review_model(self):
+        """AC-12: also ask for a review when the products first sold after the last one weigh beyond the threshold."""
+        super()._cmc_review_model()
+        company = self.company_id
+        headcount = self.env.ref("cmc_base.cmc_driver_headcount", raise_if_not_found=False)
+        review = company.cmc_model_review_date
+        if not (review and headcount):
+            return
+        Line = self.env["account.move.line"]
+        Items = Line._cmc_reader_scope(company)
+        revenue = Domain("account_id.account_type", "in", REVENUE_TYPES)
+        sold = {
+            product: -balance for product, balance in Items._read_group(
+                Line._cmc_posted_domain(company, self.date, month_end(self.date)) & revenue & Domain("product_id", "!=", False),
+                ["product_id"], ["balance:sum"],
+            )
+        }
+        total = sum(sold.values())
+        if company.currency_id.compare_amounts(total, 0.0) <= 0:
+            return
+        old = {
+            product for product, in Items._read_group(
+                Line._cmc_posted_domain(company, False, review) & revenue
+                & Domain("product_id", "in", [product.id for product in sold]), ["product_id"],
+            )
+        }
+        share = sum(amount for product, amount in sold.items() if product not in old) / total * 100
+        if float_compare(share, company.cmc_new_product_threshold, precision_digits=2) <= 0:
+            return
+        headcount._cmc_schedule_reminders([(headcount, self.env.user, self.env._(
+            "Review the model: new products are %s%% of the revenues since the last review", round(share),
+        ), fields.Date.context_today(self))])
 
     def _cmc_close_gate(self):
         # before the checks (AD-207): they read the month with its figurative costs; a generator error refuses the close
@@ -56,6 +94,22 @@ class CmcControlPeriod(models.Model):
         super()._cmc_before_close()
         # after the gate: its own new rows would read as differences, and a refused close leaves no photograph
         self.env["cmc.gl.month.balance"]._cmc_take_photo(self)
+
+    def action_close(self):
+        closing = self.filtered(lambda p: p.state == "open" and not p.version_id)
+        result = super().action_close()
+        # after the state is closed: the statement reads the photograph of the month
+        closing._cmc_keep_statement()
+        return result
+
+    def _cmc_keep_statement(self):
+        """FS-0110 §8.3: the statement of the month stays on the period as it was at the close."""
+        for period in self:
+            statement = self.env["cmc.coge.statement"].create({
+                "company_id": period.company_id.id, "date_from": period.date, "date_to": month_end(period.date),
+            })
+            statement._cmc_compute_lines()
+            statement._cmc_attach_xlsx("%s %s.xlsx" % (period.company_id.name, period.date.strftime("%Y-%m")), period)
 
     def action_reopen(self, reason):
         self._cmc_check_manager()

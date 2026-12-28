@@ -100,10 +100,18 @@ class AccountAnalyticLine(models.Model):
         self.env["account.move.line"]._cmc_reader_scope(company)
         # why sudo: company aggregates, inside the gate above
         Line = self.sudo()
-        window = Domain("company_id", "=", company.id) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
-        full = Line._cmc_cost_read_group(window & Domain(Line._cmc_cost_base_domain()))[0][0]
-        figurative = Line._cmc_cost_read_group(window & Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain())[0][0]
+        domains = Line._cmc_configuration_domains(company, date_from, date_to)
+        full, figurative = (Line._cmc_cost_read_group(domains[code])[0][0] for code in ("full", "figurative"))
         return {"full": full, "figurative": figurative, "economic": full + figurative}
+
+    @api.model
+    def _cmc_configuration_domains(self, company, date_from, date_to):
+        """{"full", "figurative"}: the analytic lines behind those totals."""
+        window = Domain("company_id", "=", company.id) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        return {
+            "full": window & Domain(self._cmc_cost_base_domain()),
+            "figurative": window & Domain("cmc_excluded", "=", False) & self._cmc_figurative_domain(),
+        }
 
     cmc_intragroup = fields.Boolean(
         string="Intragroup", compute="_compute_cmc_intragroup", store=True,
@@ -147,15 +155,20 @@ class AccountAnalyticLine(models.Model):
         ] + list(~self._cmc_figurative_domain())
 
     @api.model
+    def _cmc_revenue_read_fields(self):
+        """{read rule of the cost object type: field of the revenue line it groups by}; a bridge adds its own."""
+        return {
+            "partner": "partner_id", "salesperson": "cmc_salesperson_id", "partner_area": "cmc_state_id",
+            "product": "product_id", "product_category": "product_id",
+        }
+
+    @api.model
     def _cmc_revenue_by_object(self, company, date_from, date_to, object_type):
         """FS-0103 AC-11: {record: (amount, quantity)} of the revenue analytic lines of the window, grouped by the attribute of
         the line that `object_type` reads; no analytic account per customer. The lines without that attribute are under the
         empty record, so the total stays the one of the revenues."""
         self.env["account.move.line"]._cmc_reader_scope(company)
-        fnames = {
-            "partner": "partner_id", "salesperson": "cmc_salesperson_id", "partner_area": "cmc_state_id",
-            "product": "product_id", "product_category": "product_id",
-        }
+        fnames = self._cmc_revenue_read_fields()
         rule = object_type.read_rule
         if object_type.source != "attribute" or rule not in fnames:
             raise UserError(self.env._("The revenues cannot be read by %s.", object_type.display_name))

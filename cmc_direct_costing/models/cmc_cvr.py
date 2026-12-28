@@ -14,9 +14,10 @@ from odoo.addons.cmc_base.models.cmc_utils import qty_rounding
 # never at the currency step
 RATIO_ROUNDING = 0.0001
 
+# set on the write of a derived fixed cost: the caller refreshes warning and curve itself.
 # why a sentinel: the context travels over RPC, so a plain True could be forged by a
 # client; an ``object()`` cannot be serialised (same as CMC_AUTO in cmc_base).
-_SKIP_CURVE = object()
+_DERIVING = object()
 
 LEVERS = [("price", "Price"), ("volume", "Volume"), ("variable_unit", "Unit variable cost"), ("fixed_cost", "Fixed cost")]
 
@@ -69,6 +70,7 @@ class CmcCvrAnalysis(models.Model):
     tax_rate = fields.Float(string="Tax Rate %", digits=(16, 2))
     target_margin_pct = fields.Float(string="Target Margin %", digits=(16, 2))
     range_warning = fields.Text(readonly=True, copy=False)
+    assumptions = fields.Text(readonly=True, copy=False, help="Cost functions behind the fixed cost and the months outside their range.")
     # what-if scratch inputs of the Sensitivity page
     sens_pct = fields.Float(string="Change %", default=10.0, digits=(16, 2))
     iso_lever = fields.Selection(LEVERS, string="If this changes", default="fixed_cost")
@@ -132,7 +134,7 @@ class CmcCvrAnalysis(models.Model):
     # ---- fixed cost (actual mode) ---------------------------------------
 
     def _semi_variable_fixed_share(self, centers, date_from, date_to, company):
-        """M21 / K4: {center_id: fixed part of its semi-variable cost} + the K4 warning. One read, one split."""
+        """M21 / K4: {center_id: fixed part of its semi-variable cost}, the K4 warning, {center_id: assumptions}. One read, one split."""
         Line = self.env["account.analytic.line"]
         # why sudo: a certified figure must not depend on the lines the user can see (same rule as _cmc_cost_groups)
         base = Domain(Line._cmc_cost_base_domain()) & Domain("cmc_behavior", "=", "semi_variable") \
@@ -146,40 +148,36 @@ class CmcCvrAnalysis(models.Model):
         share = defaultdict(float)
         for (center_id, _element, _month), part in split["split"].items():
             share[center_id] += part["fixed"]
-        return share, split["warning"]
+        return share, split["warning"], split["center_assumptions"]
+
+    def _cmc_actual_batches(self):
+        """{(company, date_from, date_to): the actual-mode analyses with a center}: one derivation per key."""
+        return self.filtered(
+            lambda rec: rec.mode == "consuntivo" and rec.center_id and rec.date_from and rec.date_to
+        ).grouped(lambda rec: (rec.company_id, rec.date_from, rec.date_to))
 
     def _derive_fixed_cost(self):
         """Pull the fixed cost of the center from its analytic lines: the fixed lines plus the fixed part of the
         semi-variable ones (M21). Only in actual mode: a simulation CF is typed by the user and kept as is.
-        One cost query per (company, period), whatever the number of analyses. Returns {id: K4 warning}."""
-        derived = self.filtered(
-            lambda rec: rec.mode == "consuntivo" and rec.center_id and rec.date_from and rec.date_to
-        )
-        batches = defaultdict(lambda: self.browse())
-        for rec in derived:
-            batches[(rec.company_id, rec.date_from, rec.date_to)] |= rec
-        warnings = {}
-        for (company, date_from, date_to), recs in batches.items():
+        One cost query per (company, period), whatever the number of analyses. Returns {id: (K4 warning, assumptions)}."""
+        derived = {}
+        for (company, date_from, date_to), recs in self._cmc_actual_batches().items():
             groups = recs.center_id._cmc_cost_groups(date_from, date_to, behavior="fixed", company=company)
-            share, warning = self._semi_variable_fixed_share(recs.center_id, date_from, date_to, company)
+            share, warning, assumptions = self._semi_variable_fixed_share(recs.center_id, date_from, date_to, company)
             for rec in recs:
-                warnings[rec.id] = warning
-                # why: the callers rebuild the curve right after; the nested write
-                # (fixed_cost is a curve trigger) would build it a second time
-                rec.with_context(cmc_skip_curve=_SKIP_CURVE).fixed_cost = groups.get(rec.center_id.id, 0.0) + share[rec.center_id.id]
-        return warnings
+                derived[rec.id] = (warning, assumptions.get(rec.center_id.id))
+                rec.with_context(cmc_deriving=_DERIVING).fixed_cost = groups.get(rec.center_id.id, 0.0) + share[rec.center_id.id]
+        return derived
 
-    def _refresh_range_warning(self, derived_warnings=None):
+    def _refresh_range_warning(self, derived=None):
         """G-1: the break-even is a linear statement; say so when the volume or the break-even
         quantity leave the relevant range of a cost function of the center. One read for all.
-        The K4 warning follows the derivation (`derived_warnings`); without one, it is derived again."""
-        if derived_warnings is None:
-            derived_warnings = {}
-            for (company, date_from, date_to), recs in self.filtered(
-                lambda rec: rec.mode == "consuntivo" and rec.center_id
-            ).grouped(lambda rec: (rec.company_id, rec.date_from, rec.date_to)).items():
-                warning = self._semi_variable_fixed_share(recs.center_id, date_from, date_to, company)[1]
-                derived_warnings.update(dict.fromkeys(recs.ids, warning))
+        The K4 warning and the declared cost functions follow the derivation (`derived`); an actual-mode
+        analysis missing there (typed fixed cost) is split here."""
+        derived = dict(derived or {})
+        for (company, date_from, date_to), recs in self.filtered(lambda rec: rec.id not in derived)._cmc_actual_batches().items():
+            _share, warning, assumptions = self._semi_variable_fixed_share(recs.center_id, date_from, date_to, company)
+            derived.update({rec.id: (warning, assumptions.get(rec.center_id.id)) for rec in recs})
         centers = self.center_id
         Function = self.env["cmc.cost.function"]
         functions = Function.search(Function._cmc_feeding_domain() & Domain("center_id", "in", centers.ids)) if centers else Function
@@ -192,9 +190,10 @@ class CmcCvrAnalysis(models.Model):
                 for qty in (rec.volume, rec.bep_qty) if qty
                 for warning in [function._cmc_range_warning(qty)] if warning
             ] if rec.center_id else []
-            if derived_warnings.get(rec.id):
-                warnings.append(derived_warnings[rec.id])
-            rec.range_warning = "\n".join(warnings) or False
+            warning, assumptions = derived.get(rec.id, (False, None))
+            if warning:
+                warnings.append(warning)
+            rec.write({"range_warning": "\n".join(warnings) or False, "assumptions": "\n".join(assumptions or []) or False})
 
     @api.onchange("mode", "center_id", "date_from", "date_to")
     def _onchange_fixed_cost_source(self):
@@ -394,23 +393,25 @@ class CmcCvrAnalysis(models.Model):
         # explicit fixed_cost wins; create preserves vals order. A fixed_cost
         # coming only from context (default_fixed_cost) is not in vals_list and is
         # overridden by the derivation in actual mode, as intended.
-        warnings = records.browse(
+        derived = records.browse(
             [r.id for r, v in zip(records, vals_list) if "fixed_cost" not in v]
         )._derive_fixed_cost()
-        records._refresh_range_warning(warnings)
+        records._refresh_range_warning(derived)
         records._build_curve()
         return records
 
     def write(self, vals):
         res = super().write(vals)
-        warnings = None
+        if self.env.context.get("cmc_deriving") is _DERIVING:
+            return res
+        derived = None
         if "fixed_cost" not in vals and self.FIXED_COST_TRIGGERS & vals.keys():
-            warnings = self._derive_fixed_cost()  # before the curve, which reads fixed_cost
+            derived = self._derive_fixed_cost()  # before the curve, which reads fixed_cost
         if (self.CURVE_TRIGGERS | {"volume"}) & vals.keys():
-            self._refresh_range_warning(warnings)
+            self._refresh_range_warning(derived)
         # the curve is a snapshot of the parameters: never leave the tab showing
         # points computed from the previous ones
-        if self.CURVE_TRIGGERS & vals.keys() and self.env.context.get("cmc_skip_curve") is not _SKIP_CURVE:
+        if self.CURVE_TRIGGERS & vals.keys():
             self._build_curve()
         return res
 

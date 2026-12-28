@@ -1866,3 +1866,17 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "Assumptions"
+msgstr "Ipotesi"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
+msgid ""
+"Cost functions behind the fixed cost and the months outside their range."
+msgstr ""
+"Funzioni di costo alla base del costo fisso e mesi fuori dal loro "
+"intervallo."

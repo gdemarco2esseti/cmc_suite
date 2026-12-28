@@ -99,12 +99,10 @@ class AccountMoveLine(models.Model):
                 }]
         return routes
 
-    def _cmc_revenue_dims(self):
-        """{line id: analytic dimensions} of these revenue items (FS-0103 AC-11): a credit note reads the line of the reversed
-        invoice with the same product; what an analytic line already holds wins over the data of today (FS-0108 AC-10)."""
-        if not self:
-            return {}
-        # why sudo: the invoice data and the analytic lines are read for an accountant and for the Controller alike
+    def _cmc_revenue_sources(self):
+        """{line id: item its dimensions are read from}: a credit note reads the line of the reversed invoice with the same
+        product."""
+        # why sudo: the invoice data is read for an accountant and for the Controller alike
         lines = self.sudo()
         sources = {ml.id: ml for ml in lines}
         refunds = lines.filtered(lambda ml: ml.move_id.move_type == "out_refund" and ml.move_id.reversed_entry_id)
@@ -114,23 +112,40 @@ class AccountMoveLine(models.Model):
                 origins.setdefault((origin.move_id.id, origin.product_id.id), origin)
             for ml in refunds:
                 sources[ml.id] = origins.get((ml.move_id.reversed_entry_id.id, ml.product_id.id), ml)
+        return sources
+
+    @api.model
+    def _cmc_revenue_dim_readers(self):
+        """{dimension field of the analytic line: read of it from (source item, its commercial partner)}; a bridge adds its own."""
+        return {
+            "cmc_salesperson_id": lambda item, partner: item.move_id._cmc_revenue_salesperson(),
+            "cmc_state_id": lambda item, partner: partner.state_id,
+            "cmc_country_id": lambda item, partner: partner.country_id,
+        }
+
+    def _cmc_revenue_dims(self, fnames=None):
+        """{line id: analytic dimensions} of these revenue items (FS-0103 AC-11): what an analytic line of the source item
+        already holds wins over the data of today (FS-0108 AC-10). `fnames` limits the dimensions read."""
+        if not self:
+            return {}
+        sources = self._cmc_revenue_sources()
+        readers = self._cmc_revenue_dim_readers()
+        if fnames:
+            readers = {fname: readers[fname] for fname in fnames}
         kept = {}
+        # why sudo: the analytic lines are read for an accountant and for the Controller alike
         for line in self.env["account.analytic.line"].sudo().search(
             Domain("move_line_id", "in", [source.id for source in sources.values()])
-            & (Domain("cmc_salesperson_id", "!=", False) | Domain("cmc_state_id", "!=", False) | Domain("cmc_country_id", "!=", False)),
+            & Domain.OR(Domain(fname, "!=", False) for fname in readers),
             order="id",
         ):
             kept.setdefault(line.move_line_id.id, line)
         dims = {}
-        for ml in lines:
-            source = sources[ml.id]
+        for line_id, source in sources.items():
             line = kept.get(source.id)
             partner = line.partner_id if line else source.partner_id.commercial_partner_id
-            dims[ml.id] = {
-                "partner_id": partner.id,
-                "cmc_salesperson_id": (line.cmc_salesperson_id if line else source.move_id._cmc_revenue_salesperson()).id,
-                "cmc_state_id": (line.cmc_state_id if line else partner.state_id).id,
-                "cmc_country_id": (line.cmc_country_id if line else partner.country_id).id,
+            dims[line_id] = {"partner_id": partner.id} | {
+                fname: (line[fname] if line else read(source, partner)).id for fname, read in readers.items()
             }
         return dims
 
@@ -197,12 +212,14 @@ class AccountMoveLine(models.Model):
             & Domain("cmc_salesperson_id", "=", False) & Domain("cmc_state_id", "=", False) & Domain("cmc_country_id", "=", False),
             order="move_line_id, id",
         ).ids
+        fnames = ("cmc_salesperson_id", "cmc_state_id", "cmc_country_id")
         for lines in split_every(batch, ids, Analytic.browse):
-            dims = lines.move_line_id._cmc_revenue_dims()
+            # why fnames: a line holding only what a bridge adds does not hold these
+            dims = lines.move_line_id._cmc_revenue_dims(fnames)
             writes = defaultdict(list)
             for line in lines:
                 item = line.move_line_id
-                vals = {fname: dims[item.id][fname] for fname in ("cmc_salesperson_id", "cmc_state_id", "cmc_country_id")}
+                vals = {fname: dims[item.id][fname] for fname in fnames}
                 # RN-124: the quantities of the entries that are no invoice (point of sale) are real and could not be recovered
                 if item.sudo().move_id.is_invoice(include_receipts=True):
                     vals["unit_amount"] = item.sudo()._cmc_revenue_quantity(line.amount)

@@ -14,4 +14,18 @@
             </button>
         </field>
     </record>
+
+    <record id="account_analytic_account_view_form_cmc_rule_warning" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.cmc.rule.warning</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <div name="project" position="before">
+                <!-- groups on the banner too: its condition reads a field of the controlling groups -->
+                <div class="alert alert-warning" role="alert" invisible="not cmc_rule_warning" groups="cmc_base.group_cmc_direction">
+                    <field name="cmc_rule_warning" nolabel="1"/>
+                </div>
+            </div>
+        </field>
+    </record>
 </odoo>

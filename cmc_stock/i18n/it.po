@@ -173,6 +173,7 @@ msgstr "Rettifica d'inventario"
 
 #. module: cmc_stock
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_picking__cmc_job_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
 msgid "Job"
 msgstr "Commessa"
 
@@ -366,3 +367,32 @@ msgstr ""
 #: model:ir.model,name:cmc_stock.model_cmc_cost_element
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
+
+#. module: cmc_stock
+#: model:ir.actions.act_window,name:cmc_stock.action_cmc_stock_consumption_job
+#: model:ir.ui.menu,name:cmc_stock.menu_cmc_stock_consumption_job
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Consumptions by Job"
+msgstr "Consumi per commessa"
+
+#. module: cmc_stock
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Month"
+msgstr "Mese"
+
+#. module: cmc_stock
+#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption_job
+msgid "No consumption on a job"
+msgstr "Nessun consumo su commessa"
+
+#. module: cmc_stock
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Product"
+msgstr "Prodotto"
+
+#. module: cmc_stock
+#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption_job
+msgid "Stock consumptions booked on a job, not on a cost center, appear here."
+msgstr ""
+"Qui compaiono i consumi di magazzino imputati a una commessa, non a un "
+"centro di costo."

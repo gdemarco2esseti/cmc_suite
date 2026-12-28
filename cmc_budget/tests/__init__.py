@@ -18,3 +18,4 @@ from . import test_fix_course_c4_m40
 from . import test_acc_fs0204_fv
 from . import test_rn003_multi_center
 from . import test_f2_01l_owner_rules
+from . import test_f4_forecast_assumptions

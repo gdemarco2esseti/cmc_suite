@@ -3,6 +3,8 @@ import csv
 import io
 from collections import defaultdict
 
+import openpyxl
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -14,7 +16,7 @@ HEADER = ["driver_code", "center_code", "quantity", "note"]
 
 
 class CmcMeasureImport(models.TransientModel):
-    """FS-0104 AC-06: measures from a CSV file; a row with a defect is rejected and logged, the others go in."""
+    """FS-0104 AC-06: measures from a CSV or xlsx file; a row with a defect is rejected and logged, the others go in."""
 
     _name = "cmc.measure.import"
     _description = "Import Measures"
@@ -29,15 +31,38 @@ class CmcMeasureImport(models.TransientModel):
     log = fields.Text(readonly=True)
 
     def _cmc_read_rows(self):
-        """[(row number, {column: text})] of the file: numbered from 1, header not counted."""
+        """[(row number, {column: text})] of the file: numbered from 1, header and empty rows not counted."""
+        is_xlsx = (self.filename or "").lower().endswith(".xlsx")
+        lines = self._cmc_xlsx_lines() if is_xlsx else self._cmc_csv_lines()
+        if [cell.strip() for cell in next(lines, [])] != HEADER:
+            raise UserError(self.env._("The first line of the file must be: %s", ",".join(HEADER)))
+        return [(number, dict(zip(HEADER, (cell.strip() for cell in row)))) for number, row in enumerate((r for r in lines if any(r)), 1)]
+
+    def _cmc_csv_lines(self):
         try:
             text = base64.b64decode(self.file).decode("utf-8-sig")
         except ValueError as error:
             raise UserError(self.env._("The file is not a UTF-8 text file.")) from error
-        reader = csv.reader(io.StringIO(text))
-        if [cell.strip() for cell in next(reader, [])] != HEADER:
-            raise UserError(self.env._("The first line of the file must be: %s", ",".join(HEADER)))
-        return [(number, dict(zip(HEADER, (cell.strip() for cell in row)))) for number, row in enumerate((r for r in reader if any(r)), 1)]
+        return csv.reader(io.StringIO(text))
+
+    def _cmc_xlsx_lines(self):
+        """The first sheet as texts, as a CSV gives them; a formula gives the value saved with it."""
+        try:
+            book = openpyxl.load_workbook(io.BytesIO(base64.b64decode(self.file)), read_only=True, data_only=True)
+            sheet = book.worksheets[0]
+            sheet.reset_dimensions()  # why: some writers declare a wrong size and read-only mode trusts it
+            rows = list(sheet.iter_rows(values_only=True))
+        except Exception as error:  # why: openpyxl lets through whatever zipfile or the XML parser raise
+            raise UserError(self.env._("The file is not a readable xlsx file.")) from error
+        lines = []
+        for row in rows:
+            # why int: Excel stores numbers only, the code 101 must not read «101.0»
+            cells = ["" if cell is None else str(int(cell) if isinstance(cell, float) and cell.is_integer() else cell) for cell in row]
+            while cells and not cells[-1]:
+                cells.pop()
+            # a short row has empty cells; the header keeps its own length, so a wrong one is refused
+            lines.append(cells + [""] * (len(HEADER) - len(cells)) if lines else cells)
+        return iter(lines)
 
     def action_import(self):
         self.ensure_one()

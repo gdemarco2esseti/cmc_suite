@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -231,7 +232,8 @@ class CmcCostFunction(models.Model):
     def _cmc_split_semi_variable(self, rows, company):
         """Split semi-variable costs `(center, element, month, cost)` into fixed + variable (AD-126):
         {"split": {(center_id, element_id, month): {"fixed", "variable", "driver_id"}}, "warning": str | False,
-        "functions": the functions used, "assumptions": [the functions used and the months outside their range]}.
+        "functions": the functions used, "assumptions": [the functions used and the months outside their range],
+        "center_assumptions": {center_id: the same, of that center only}}.
         The function is the approved one valid on the 1st of the month. The sum fixed + variable is always the cost:
         a step function leaves the rest as variable, unclipped."""
         rows = list(rows)
@@ -251,13 +253,16 @@ class CmcCostFunction(models.Model):
             )
         }
         split, unmatched, used, out_of_range = {}, set(), {}, []
+        by_center = defaultdict(lambda: ({}, []))
         for center, element, month, cost in rows:
             fn = self._cmc_pick(functions, company, center, element, month)
             qty = quantity.get((center.id, fn.driver_id.id, month), 0.0) if fn else 0.0
             part = fn and fn._cmc_split_row(cost, qty)
             if part:
-                used[fn.id] = fn
-                out_of_range.append(fn._cmc_out_of_range_text(element, center, qty))
+                used[fn.id] = by_center[center.id][0][fn.id] = fn
+                text = fn._cmc_out_of_range_text(element, center, qty)
+                out_of_range.append(text)
+                by_center[center.id][1].append(text)
             else:
                 unmatched.add(center.id)
                 part = {"fixed": cost, "variable": 0.0, "driver_id": False}
@@ -265,10 +270,15 @@ class CmcCostFunction(models.Model):
         warning = unmatched and self.env._(
             "Semi-variable costs without a cost function are treated as fixed: %s", ", ".join(names[cid] for cid in sorted(unmatched))
         )
-        assumptions = [fn._cmc_assumption_text() for fn in used.values()] + [text for text in out_of_range if text]
+        declared = {fn_id: fn._cmc_assumption_text() for fn_id, fn in used.items()}
+
+        def texts(fn_ids, warnings):
+            return list(dict.fromkeys([*(declared[fn_id] for fn_id in fn_ids), *filter(None, warnings)]))
+
         return {
             "split": split, "warning": warning or False, "functions": self.browse(list(used)),
-            "assumptions": list(dict.fromkeys(assumptions)),
+            "assumptions": texts(declared, out_of_range),
+            "center_assumptions": {center_id: texts(*found) for center_id, found in by_center.items()},
         }
 
     def _cmc_assumption_text(self):

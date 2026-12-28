@@ -1,4 +1,3 @@
-import base64
 import io
 from collections import defaultdict
 
@@ -47,6 +46,14 @@ class CmcCogeStatement(models.TransientModel):
     def _check_dates(self):
         if any(statement.date_from > statement.date_to for statement in self):
             raise ValidationError(self.env._("The start date must not be after the end date."))
+
+    def write(self, vals):
+        res = super().write(vals)
+        # the export and the print carry the period in the header: the rows always follow it
+        if vals.keys() & {"company_id", "date_from", "date_to"}:
+            for statement in self.filtered("line_ids"):
+                statement._cmc_compute_lines()
+        return res
 
     # ---- rows ------------------------------------------------------------------------------------
 
@@ -212,6 +219,18 @@ class CmcCogeStatement(models.TransientModel):
 
     def action_export_xlsx(self):
         self.ensure_one()
+        attachment = self._cmc_attach_xlsx("%s.xlsx" % self.company_id.name, self)
+        return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
+
+    def _cmc_attach_xlsx(self, name, record):
+        """The computed rows as an .xlsx attached to `record`: the one content of the export and of the copy of the close."""
+        self.ensure_one()
+        return self.env["ir.attachment"].create({
+            "name": name, "raw": self._cmc_xlsx_content(), "res_model": record._name, "res_id": record.id,
+            "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        })
+
+    def _cmc_xlsx_content(self):
         _ = self.env._
         output = io.BytesIO()
         book = xlsxwriter.Workbook(output, {"in_memory": True})
@@ -235,12 +254,7 @@ class CmcCogeStatement(models.TransientModel):
             sheet.write_number(index, 3, line.amount, number)
         sheet.set_column(0, 2, 28)
         book.close()
-        attachment = self.env["ir.attachment"].create({
-            "name": "%s.xlsx" % self.company_id.name, "datas": base64.b64encode(output.getvalue()),
-            "res_model": self._name, "res_id": self.id,
-            "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        })
-        return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
+        return output.getvalue()
 
 
 class CmcCogeStatementLine(models.TransientModel):

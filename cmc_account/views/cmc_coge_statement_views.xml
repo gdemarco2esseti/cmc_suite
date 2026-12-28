@@ -8,6 +8,7 @@
                 <header>
                     <button name="action_compute" groups="cmc_base.group_cmc_direction" type="object" string="Compute" class="oe_highlight"/>
                     <button name="action_export_xlsx" type="object" string="Export" invisible="not line_ids"/>
+                    <button name="%(action_report_cmc_coge_statement)d" type="action" string="Print" invisible="not line_ids"/>
                 </header>
                 <sheet>
                     <div class="oe_title">

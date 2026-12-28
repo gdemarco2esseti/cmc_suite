@@ -133,10 +133,13 @@ class CmcQualityCheck(models.Model):
         )
         ((total,),) = self.env["account.analytic.line"]._read_group(domain, [], ["amount:sum"])
         amount = company.currency_id.round(-(total or 0.0))
-        message = self.env._(
-            "The internal transfers of %(month)s do not sum to zero: %(amount)s",
-            month=month_label(self.env, period.date), amount=money(self.env, company, amount),
-        )
+        month = month_label(self.env, period.date)
+        if company.currency_id.is_zero(amount):
+            message = self.env._("The internal transfers of %(month)s sum to zero", month=month)
+        else:
+            message = self.env._(
+                "The internal transfers of %(month)s do not sum to zero: %(amount)s", month=month, amount=money(self.env, company, amount),
+            )
         return {"amount": amount, "message": message, "res_model": "account.analytic.line", "domain": domain}
 
     @api.model

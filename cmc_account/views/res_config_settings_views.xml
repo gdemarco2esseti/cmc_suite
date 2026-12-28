@@ -46,4 +46,18 @@
             </xpath>
         </field>
     </record>
+
+    <record id="res_config_settings_view_form_cmc_account_review" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cmc.account.review</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <setting id="cmc_model_review_threshold_setting" position="after">
+                <setting id="cmc_new_product_threshold_setting" string="New Products Threshold %" company_dependent="1"
+                         help="Share of the revenues of a month on products first sold after the last review that asks for a review of the model.">
+                    <field name="cmc_new_product_threshold"/>
+                </setting>
+            </setting>
+        </field>
+    </record>
 </odoo>

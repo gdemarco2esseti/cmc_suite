@@ -20,3 +20,4 @@ from . import test_acc_fs0303
 from . import test_acc_fs0310
 from . import test_rn_l4
 from . import test_rn003_multi_center
+from . import test_f4_cvr_assumptions

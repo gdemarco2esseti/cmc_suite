@@ -3,7 +3,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools.misc import format_amount
 
-from .cmc_starter_plan import STARTER_PLAN
+from .cmc_starter_plan import STARTER_BEHAVIORS, STARTER_PLAN
 
 CONFIGURATIONS = ("cmc_in_prime_cost", "cmc_in_industrial_cost", "cmc_in_full_cost", "cmc_in_economic_cost")
 # what a write must re-normalize: the kind and type decide which configurations a nature can have
@@ -216,6 +216,21 @@ class CmcCostElement(models.Model):
             ))
 
     @api.model
+    def _cmc_create_starter_behaviors(self, company, natures):
+        """Default behaviors of the natures just created; one whose driver does not exist gets none."""
+        drivers = self.env["cmc.cost.driver"].search([
+            ("code", "in", [driver for _code, _behavior, driver in STARTER_BEHAVIORS if driver]), ("company_id", "in", [False, company.id]),
+        ])
+        # the driver of the company wins over the shared one with the same code
+        driver_ids = {driver.code: driver.id for driver in drivers.sorted(lambda driver: bool(driver.company_id))}
+        by_code = {nature.code: nature for nature in natures}
+        year_start = fields.Date.context_today(self).replace(month=1, day=1)
+        self.env["cmc.cost.behavior"].create([
+            {"company_id": company.id, "element_id": by_code[code].id, "behavior": behavior, "driver_id": driver_ids.get(driver), "date_from": year_start}
+            for code, behavior, driver in STARTER_BEHAVIORS if code in by_code and (not driver or driver in driver_ids)
+        ])
+
+    @api.model
     def action_load_starter_plan(self, *args):
         # why: the list header button passes the selected ids, which this model-level action ignores
         if not self.env.user.has_group("cmc_base.group_cmc_manager"):
@@ -242,6 +257,7 @@ class CmcCostElement(models.Model):
             to_create.append(vals)
         created = self.create(to_create)
         self._cmc_translate_starter_names(created)
+        self._cmc_create_starter_behaviors(company, created)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

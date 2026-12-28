@@ -6487,15 +6487,6 @@ msgid "CMC: carry forward and remind the manual measures"
 msgstr "CdG: riporta e ricorda le misure manuali"
 
 #. module: cmc_base
-#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
-msgid ""
-"CSV file (UTF-8, comma) with the header "
-"driver_code,center_code,quantity,note."
-msgstr ""
-"File CSV (UTF-8, virgola) con l'intestazione "
-"driver_code,center_code,quantity,note."
-
-#. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__capacity_unused_practical
 msgid "Capacity Unused Practical"
 msgstr "Capacità pratica inutilizzata"
@@ -7748,3 +7739,18 @@ msgstr "Nella base dei costi"
 #: code:addons/cmc_base/models/cmc_measure_quantity.py:0
 msgid "Only the Analyst changes a measure collected automatically."
 msgstr "Solo l'Analista modifica una misura raccolta in automatico."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+msgid ""
+"CSV file (UTF-8, comma) or .xlsx file (first sheet) with the header "
+"driver_code,center_code,quantity,note."
+msgstr ""
+"File CSV (UTF-8, virgola) o file .xlsx (primo foglio) con l'intestazione "
+"driver_code,center_code,quantity,note."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_import.py:0
+msgid "The file is not a readable xlsx file."
+msgstr "Il file non è un file xlsx leggibile."

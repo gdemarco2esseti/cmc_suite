@@ -189,16 +189,19 @@ class CmcPlanVersion(models.Model):
             "name": self.env._("%(name)s - forecast %(date)s", name=self.name, date=cutoff),
         })
         remainder = self.budget_line_ids.filtered(lambda line: line.date > cut)
-        actual_vals = self._cmc_actual_line_vals(month_start(self.date_from), min(month_end(cutoff), self.date_to))
+        assumptions = []
+        actual_vals = self._cmc_actual_line_vals(month_start(self.date_from), min(month_end(cutoff), self.date_to), assumptions)
         # why: actuals are company currency, the lines are typed in the version currency (amount_company = actual)
         for vals in actual_vals:
             vals["figure"] = self.currency_id.round(vals["figure"] / self.currency_rate)
         self.env["cmc.budget.line"].create([
             {**vals, "version_id": forecast.id} for vals in actual_vals + remainder.copy_data()
         ])
+        declared = set(forecast.assumption_ids.mapped("name"))  # copied from a forecast that already declared them
+        self.env["cmc.plan.version.assumption"].create([{"version_id": forecast.id, "name": text} for text in assumptions if text not in declared])
         return forecast
 
-    def _cmc_actual_line_vals(self, date_from, date_to):
+    def _cmc_actual_line_vals(self, date_from, date_to, assumptions=None):
         if date_to < date_from:
             return []
         company = self.company_id
@@ -210,9 +213,12 @@ class CmcPlanVersion(models.Model):
             costs += Line._cmc_cost_read_group(
                 base & Domain(f"{column}.cmc_center_type", "!=", False) & Line._cmc_first_center_domain(column), [column, "cmc_cost_element_id", "cmc_behavior", "date:month"]
             )
-        split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
+        result = self.env["cmc.cost.function"]._cmc_split_semi_variable(
             [(center, element, month, cost) for center, element, behavior, month, cost in costs if behavior == "semi_variable"], company
-        )["split"]
+        )
+        split = result["split"]
+        if assumptions is not None:
+            assumptions += result["assumptions"]
         vals = []
         for center, element, behavior, month, cost in costs:
             if behavior == "semi_variable":

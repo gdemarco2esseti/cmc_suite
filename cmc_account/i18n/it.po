@@ -161,6 +161,7 @@ msgstr "Direttezza"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__company_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -249,6 +250,8 @@ msgstr "Crea un'elaborazione di riconciliazione"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -269,6 +272,8 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -293,12 +298,14 @@ msgstr "Righe fattura cliente"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__date_from
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__date_from
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__date_from
 msgid "Date From"
 msgstr "Data da"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__date_to
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__date_to
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__date_to
 msgid "Date To"
 msgstr "Data a"
 
@@ -337,6 +344,9 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -463,6 +473,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__id
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -501,6 +514,8 @@ msgstr "Movimento contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -521,6 +536,8 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -591,6 +608,7 @@ msgstr "Riga contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_reconciliation__name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__name
 msgid "Name"
 msgstr "Nome"
 
@@ -672,6 +690,7 @@ msgstr "Semi-variabile"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__sequence
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__sequence
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__sequence
 msgid "Sequence"
 msgstr "Sequenza"
 
@@ -713,6 +732,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_account/models/cmc_coge_reconciliation.py:0
 #: code:addons/cmc_account/models/cmc_coge_statement.py:0
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
 
@@ -940,6 +960,8 @@ msgstr "Anzianità"
 #: code:addons/cmc_account/models/cmc_coge_statement.py:0
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__amount
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__amount
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__amount
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "Amount"
 msgstr "Importo"
 
@@ -1128,6 +1150,8 @@ msgstr "Numero di mappature"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__code
 #: code:addons/cmc_account/models/cmc_coge_statement.py:0
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__code
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__code
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "Code"
 msgstr "Codice"
 
@@ -2158,6 +2182,7 @@ msgstr "Riga di controllo"
 
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__section__cost
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "Costs"
 msgstr "Costi"
 
@@ -2170,6 +2195,7 @@ msgstr "Rinviati per competenza"
 #. module: cmc_account
 #. odoo-python
 #: code:addons/cmc_account/models/cmc_coge_statement.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "Description"
 msgstr "Descrizione"
 
@@ -2181,6 +2207,7 @@ msgstr "Differenza C - H"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__domain
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__domain
 msgid "Domain"
 msgstr "Dominio"
 
@@ -2230,6 +2257,8 @@ msgstr "Righe forzate senza natura"
 #: model:ir.model,name:cmc_account.model_cmc_coge_statement
 #: model:ir.ui.menu,name:cmc_account.menu_cmc_coge_statement
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+#: model:ir.actions.report,name:cmc_account.action_report_cmc_coge_statement
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "General / Analytic Accounting Reconciliation"
 msgstr "Riconciliazione contabilità generale / analitica"
 
@@ -2252,6 +2281,7 @@ msgstr "Non classificati (coda)"
 
 #. module: cmc_account
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_configuration_summary_form
 msgid "Open lines"
 msgstr "Vai alle righe"
 
@@ -2299,6 +2329,7 @@ msgstr "Sostituiti da fonti operative"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__res_model
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__res_model
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__res_model
 msgid "Res Model"
 msgstr "Modello"
 
@@ -2310,11 +2341,13 @@ msgstr "Ricavi senza prodotto"
 
 #. module: cmc_account
 #: model:ir.model.fields.selection,name:cmc_account.selection__cmc_coge_statement_line__section__revenue
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
 msgid "Revenues"
 msgstr "Ricavi"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__line_ids
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__line_ids
 msgid "Rows"
 msgstr "Righe"
 
@@ -3111,3 +3144,164 @@ msgstr "Il partner della riga è un'altra azienda del database: la riga si elimi
 #: code:addons/cmc_account/models/res_company.py:0
 msgid "The revenue center must be a cost center: %s is not one."
 msgstr "Il centro di ricavo deve essere un centro di costo: %s non lo è."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_account_rules.py:0
+msgid ""
+"%(count)s classification rule(s) point to center %(center)s after %(date)s: "
+"update them"
+msgstr ""
+"%(count)s regole di classificazione puntano al centro %(center)s dopo il "
+"%(date)s: aggiornale"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "Conto analitico"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_account__cmc_rule_warning
+msgid "Cmc Rule Warning"
+msgstr "Avviso sulle regole di classificazione"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
+msgid "Company:"
+msgstr "Azienda:"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_configuration_summary_form
+msgid "Cost Configuration"
+msgstr "Configurazione di costo"
+
+#. module: cmc_account
+#: model:ir.actions.server,name:cmc_account.action_cmc_configuration_summary
+#: model:ir.model,name:cmc_account.model_cmc_configuration_summary
+#: model:ir.ui.menu,name:cmc_account.menu_cmc_configuration_summary
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_configuration_summary_form
+msgid "Costs by Cost Configuration"
+msgstr "Costi per configurazione di costo"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_configuration_summary_line
+msgid "Costs by Cost Configuration Row"
+msgstr "Riga dei costi per configurazione di costo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_configuration_summary_line__code__economic
+msgid "Economic-technical cost"
+msgstr "Costo economico-tecnico"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
+msgid "Extraction date:"
+msgstr "Data di estrazione:"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_configuration_summary_line__code__figurative
+msgid "Figurative costs"
+msgstr "Costi figurativi"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_configuration_summary_line__code__full
+msgid "Full cost"
+msgstr "Costo complessivo"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_res_company__cmc_new_product_threshold
+#: model:ir.model.fields,field_description:cmc_account.field_res_config_settings__cmc_new_product_threshold
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account_review
+msgid "New Products Threshold %"
+msgstr "Soglia nuovi prodotti %"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary__note
+msgid "Note"
+msgstr "Nota"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.report_cmc_coge_statement
+msgid "Period:"
+msgstr "Periodo:"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_coge_statement_form
+msgid "Print"
+msgstr "Stampa"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_list
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_revenue_line_search
+msgid "Product Family"
+msgstr "Famiglia di prodotto"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid ""
+"Review the model: new products are %s%% of the revenues since the last "
+"review"
+msgstr ""
+"Rivedi il modello: i nuovi prodotti sono il %s%% dei ricavi dall'ultima "
+"revisione"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_res_company__cmc_new_product_threshold
+#: model:ir.model.fields,help:cmc_account.field_res_config_settings__cmc_new_product_threshold
+msgid ""
+"Share of the revenues of a month on products first sold after the last model"
+" review that asks for a new review."
+msgstr ""
+"Quota dei ricavi di un mese su prodotti venduti per la prima volta dopo "
+"l'ultima revisione del modello, oltre la quale si chiede una nuova "
+"revisione."
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.res_config_settings_view_form_cmc_account_review
+msgid ""
+"Share of the revenues of a month on products first sold after the last "
+"review that asks for a review of the model."
+msgstr ""
+"Quota dei ricavi di un mese su prodotti venduti per la prima volta dopo "
+"l'ultima revisione, oltre la quale si chiede di rivedere il modello."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_configuration_summary_line__summary_id
+msgid "Summary"
+msgstr "Riepilogo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "The internal transfers of %(month)s sum to zero"
+msgstr "I trasferimenti interni di %(month)s hanno somma zero"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+msgid "The natures to neutralize are not subtracted: %(natures)s"
+msgstr "Le nature da neutralizzare non sono sottratte: %(natures)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+msgid "economic"
+msgstr "economic"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
+msgid "figurative"
+msgstr "figurative"
+
+#. module: cmc_account
+#: model:ir.actions.report,print_report_name:cmc_account.action_report_cmc_coge_statement
+msgid "object.name"
+msgstr "object.name"

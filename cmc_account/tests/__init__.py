@@ -49,3 +49,13 @@ from . import test_f2_01k_company_and_currency
 from . import test_f2_01k_ronin15
 from . import test_f2_01l_intragroup
 from . import test_f2_01k_revenue_center
+from . import test_f1_family
+from . import test_f2_configuration_summary
+from . import test_f3_statement_archive
+from . import test_f5_new_product_review
+from . import test_f5_center_rules_warning
+from . import test_f5_rule_file
+from . import test_f5_qc05_message
+from . import test_f6_sold_quantity
+from . import test_f8_bridge_install
+from . import test_f9_kept_statement

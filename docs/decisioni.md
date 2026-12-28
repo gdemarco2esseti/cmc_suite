@@ -1938,3 +1938,41 @@ conseguenza dei sottocentri nel perimetro (impostazione dell'azienda, accesa di 
 - **RN-138.** Un centro di ricavo in uso non può perdere il ruolo di centro, e l'aggiornamento segnala nel log le aziende che
   instradano su un conto generico. Lo stesso controllo vale per il centro dei costi figurativi. In un commit a parte, dopo
   l'unione.
+
+## Lotto F — quello che restava della specifica 01 (DL-230…, 28/12)
+
+**DL-230 — Canale di vendita: modulo ponte `cmc_sale`, installato anche dall'aggiornamento.** Il team della fattura (`team_id`) arriva dal
+modulo Vendite, quindi il campo sta in un ponte e non in `cmc_account`. La nota di credito prende il canale della riga
+originale; un risconto quello delle fatture che rinvia, se concordano. Quello che la riga ha già vince sul dato di oggi.
+  · Scartata: `cmc_account` che dipende da Vendite. Lo imporrebbe a chi non lo usa.
+  · All'installazione il canale si riempie anche sulle righe dei mesi chiusi: dato descrittivo, importi e date non cambiano (DL-220).
+- **Un team usato da una riga non si cancella, si archivia** (`ondelete="restrict"`). Cancellarlo toglierebbe il canale ai mesi chiusi.
+  · Scartata: svuotare il campo alla cancellazione. Un mese chiuso cambierebbe (I1).
+
+**DL-231 — Famiglia di prodotto: il campo standard `product_category`.** È già sulla riga analitica ed è vivo: spostare un
+prodotto di categoria sposta anche il passato.
+  · Scartata: un campo nostro fotografato. Doppione di uno standard, e la specifica non chiede la storia.
+
+**DL-232 — Riepilogo per configurazione di costo: calcolato all'apertura, non salvato.** Pieno, figurativo, economico-tecnico.
+Lo vedono Direzione, Analista e Controller, non il Responsabile né il Project manager: è un totale d'azienda. Le nature da
+neutralizzare non si sottraggono e la schermata lo dice.
+
+**DL-233 — Il prospetto resta sul periodo in Excel, alla chiusura.** Un solo costruttore per l'esportazione e per la copia.
+Se la copia non si riesce a creare la chiusura si ferma. Riaprire e richiudere aggiunge un file, il precedente resta.
+  · Scartata: allegare il PDF. Serve wkhtmltopdf, lento, e un suo guasto fermerebbe la chiusura.
+- **Le righe del prospetto seguono le date.** Cambiando periodo si ricalcolano: stampa ed esportazione non possono portare le
+  date nuove con le righe vecchie.
+
+**DL-234 — Le funzioni di costo si dichiarano dove si usano.** Varianze standard, forecast e analisi del punto di pareggio
+elencano le funzioni usate e i mesi fuori intervallo. I numeri non cambiano. Le analisi esistenti le mostrano al primo ricalcolo.
+
+**DL-235 — Comportamenti precaricati solo per le nature appena create,** validi dal 1° gennaio dell'anno in corso, e solo se il
+driver esiste. Nessun comportamento nasce da un aggiornamento.
+  · Scartata: completare anche le nature esistenti. Cambierebbe costi già letti senza che nessuno l'abbia chiesto.
+
+**DL-236 — Revisione per nuovi prodotti: soglia 10%, modificabile, mai bloccante.** Conta il ricavo del mese sui prodotti venduti
+per la prima volta dopo l'ultima revisione. Senza data di revisione non fa niente.
+
+**DL-237 — Regole di classificazione da e verso file: basta lo standard di Odoo.** Un test prova andata e ritorno, ripartizioni
+comprese. Nessun codice.
+

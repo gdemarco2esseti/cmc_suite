@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_cmc_coge_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>General / Analytic Accounting Reconciliation</h3>
+                        <div>Company: <span t-field="o.company_id.name"/></div>
+                        <div>Period: <span t-field="o.date_from"/> - <span t-field="o.date_to"/></div>
+                        <div class="mb-3">Extraction date: <span t-out="datetime.date.today()" t-options="{'widget': 'date'}"/></div>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="['cost', 'revenue']" t-as="section">
+                                    <t t-set="lines" t-value="o.line_ids.filtered_domain([('section', '=', section)]).sorted('sequence')"/>
+                                    <tr t-if="lines" class="table-active">
+                                        <th colspan="3">
+                                            <t t-if="section == 'cost'">Costs</t>
+                                            <t t-else="">Revenues</t>
+                                        </th>
+                                    </tr>
+                                    <tr t-foreach="lines" t-as="line" t-attf-class="{{ 'fw-bold' if line.code in ('CTRL', 'K') else '' }}">
+                                        <td><span t-field="line.code"/></td>
+                                        <td><span t-field="line.name"/></td>
+                                        <td class="text-end text-nowrap">
+                                            <span t-field="line.amount" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_cmc_coge_statement" model="ir.actions.report">
+        <field name="name">General / Analytic Accounting Reconciliation</field>
+        <field name="model">cmc.coge.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_account.report_cmc_coge_statement</field>
+        <field name="print_report_name">object.name</field>
+    </record>
+</odoo>

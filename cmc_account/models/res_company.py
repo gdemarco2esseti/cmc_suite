@@ -58,6 +58,11 @@ class ResCompany(models.Model):
         # res.company has no automatic company check
         self._check_company(["cmc_revenue_center_id"])
 
+    cmc_new_product_threshold = fields.Float(
+        string="New Products Threshold %", default=10.0,
+        help="Share of the revenues of a month on products first sold after the last model review that asks for a new review.",
+    )
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
@@ -72,3 +77,4 @@ class ResConfigSettings(models.TransientModel):
     cmc_queue_accountant_id = fields.Many2one(related="company_id.cmc_queue_accountant_id", readonly=False)
     cmc_queue_analyst_id = fields.Many2one(related="company_id.cmc_queue_analyst_id", readonly=False)
     cmc_labour_source = fields.Selection(related="company_id.cmc_labour_source", readonly=False)
+    cmc_new_product_threshold = fields.Float(related="company_id.cmc_new_product_threshold", readonly=False)

@@ -11,6 +11,7 @@
                 <field name="date"/>
                 <field name="partner_id" string="Customer"/>
                 <field name="product_id"/>
+                <field name="product_category" string="Product Family"/>
                 <field name="cmc_salesperson_id"/>
                 <field name="cmc_state_id"/>
                 <field name="cmc_country_id" optional="hide"/>
@@ -38,12 +39,14 @@
                 <field name="cmc_salesperson_id"/>
                 <field name="cmc_state_id"/>
                 <field name="product_id"/>
+                <field name="product_category" string="Product Family"/>
                 <filter name="month" string="Month" date="date"/>
                 <group>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_salesperson" string="Salesperson" context="{'group_by': 'cmc_salesperson_id'}"/>
                     <filter name="group_state" string="Customer State" context="{'group_by': 'cmc_state_id'}"/>
                     <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_family" string="Product Family" context="{'group_by': 'product_category'}"/>
                     <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
                 </group>
             </search>

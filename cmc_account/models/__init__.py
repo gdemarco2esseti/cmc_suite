@@ -1,4 +1,5 @@
 from . import account_account
+from . import account_analytic_account_rules
 from . import cmc_cost_element
 from . import cmc_account_mapping
 from . import cmc_manual_classification
@@ -20,3 +21,4 @@ from . import cmc_coge_statement
 from . import cmc_cost_behavior
 from . import cmc_operational_anomaly
 from . import cmc_figurative_setting
+from . import cmc_configuration_summary

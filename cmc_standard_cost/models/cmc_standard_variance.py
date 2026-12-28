@@ -241,6 +241,7 @@ class CmcStandardVarianceRun(models.Model):
         split = self.env["cmc.cost.function"]._cmc_split_semi_variable(
             [(*key, cost) for key, cost in to_split.items()], self.company_id
         )
+        self._cmc_add_assumptions(split["assumptions"])
         for (center_id, _element_id, _month), part in split["split"].items():
             indirect[center_id]["fixed"] -= part["fixed"]
             indirect[center_id]["variable"] -= part["variable"]

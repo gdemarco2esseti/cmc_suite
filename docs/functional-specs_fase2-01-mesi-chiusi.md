@@ -1,6 +1,6 @@
 # Specifiche Funzionali — CMC suite, righe di sistema nei mesi chiusi (Odoo 19)
 
-> Documento: Functional Specifications · Stato: DRAFT · Versione: 0.1 · Autore: Giulia De Marco · 28/12/2026
+> Documento: Functional Specifications · Stato: DRAFT · Versione: 0.4 · Autore: Giulia De Marco · 28/12/2026
 > Fonti: FS-0105 (periodi di controllo), FS-0108 (fonti operative), DL-007, DL-008, DL-021, DL-028, AD-206, DL-212, DL-215,
 > DL-216, DL-226 punto 4.
 
@@ -20,14 +20,14 @@
 | Requisiti coperti | RF-BAS-026, completamento di FS-0108; chiude la domanda aperta di FS-0105 §15 «registrazioni arrivate dopo la chiusura» |
 | Decisione scouting | CUSTOM |
 | Autore / Data | Giulia De Marco · 28/12/2026 |
-| Versione doc / Stato | 0.1 · Draft |
+| Versione doc / Stato | 0.4 · Draft (sviluppata e provata, 28/12) |
 | Modulo target (proposto) | cmc_base, con adeguamento di cmc_stock e cmc_mrp |
 | Versione Odoo / Tipo | 19.0 · Modulo custom |
 
 ### 2. Obiettivo
 - **Problema.** Magazzino e produzione scrivono costi da soli, anche su un mese che il Controller ha già chiuso. La regola
   decisa è una (il mese chiuso non cambia, la differenza va nel primo mese aperto, l'operatore non viene mai fermato), ma ogni
-  modulo la applica per conto suo e non in tutti i casi. Dalla lettura del codice, da confermare con i test:
+  modulo la applica per conto suo e non in tutti i casi. Misurato con i test il 28/12, salvo dove indicato:
 
 | Caso | Oggi |
 |---|---|
@@ -36,9 +36,12 @@
 | Ordine di lavoro annullato, costo in un mese chiuso | Il costo resta e nessuna riga lo compensa |
 | Materiali di un ordine di produzione, mese di fine chiuso | L'operatore viene fermato da un errore |
 | Materiali corretti dopo la fine dell'ordine | Il costo non segue la correzione, nemmeno a mese aperto |
-| Costo delle ore sul progetto dell'ordine di produzione | L'operatore viene fermato da un errore |
+| Costo delle ore sul progetto dell'ordine di produzione | L'operatore viene fermato da un errore; la voce del progetto è trattata come una voce del centro di lavoro |
 | Prelievo per un progetto di un prodotto senza natura di consumo | Il magazziniere viene fermato da un errore |
-| Movimento valorizzato portato a zero | Il magazziniere viene fermato da un errore |
+| Prelievo per un progetto portato a zero | Il magazziniere viene fermato da un errore |
+| Smontaggio in un mese chiuso | L'operatore viene fermato da un errore |
+| Ordine di lavoro eliminato, costo in un mese chiuso | Il costo resta e nessuna riga lo compensa |
+| Ore in un mese chiuso, ordine concluso dopo con il giroconto dei centri (dal codice, non misurato) | Il costo delle ore esce dal mese già chiuso |
 
 - **Soluzione proposta.** Una sola regola, scritta in un solo punto e usata da tutte le fonti operative.
 - **Valore atteso.** I mesi chiusi non cambiano, chi lavora in magazzino o in produzione non incontra errori del controllo di
@@ -69,7 +72,8 @@ Nessuna entità nuova. Si usano due informazioni già presenti sulla voce di cos
 | Data di competenza | data | voce di costo | Data originale del costo; vuota se la voce è nel suo mese | sistema |
 
 ### 6. Configurazione
-- **Menu operativo:** Controllo di gestione → Voci di costo, con il nuovo filtro «Competenza di un altro mese».
+- **Menu operativo:** Controllo di gestione → Rilevazione costi → Registrazioni di costo, con il nuovo filtro «Competenza di un
+  altro mese».
 - **Parametri:** nessuno. La regola vale per tutte le aziende.
 
 ### 7. Flussi funzionali
@@ -80,6 +84,9 @@ Per ogni documento operativo, conto analitico e natura:
 2. una voce di un mese chiuso **non cambia e non si cancella**;
 3. la differenza entra nel **primo mese aperto dopo quello del costo**, con la data di competenza originale;
 4. l'operatore **non riceve mai un errore** per un mese chiuso.
+
+**Ordini di lavoro con giroconto dei centri.** Le voci scritte da Odoo che il giroconto sostituisce (quella del centro di lavoro e
+quella del progetto) seguono la stessa regola e restano fuori dalla base dei costi. Nessuna eccezione.
 
 #### 7.1 Happy path
 | # | Passo utente | Evento | Comportamento atteso |
@@ -97,7 +104,8 @@ Per ogni documento operativo, conto analitico e natura:
 | Anche il mese della prima differenza è chiuso | al salvataggio | La seconda differenza va nel primo mese aperto successivo |
 | Correzione che non cambia il valore | al salvataggio | Nessuna voce nuova |
 | Documento annullato o portato a zero | all'annullamento | La voce del mese chiuso resta; una voce opposta entra nel primo mese aperto |
-| Il documento cambia destinazione | al salvataggio | Voce opposta sul conto vecchio e voce piena sul nuovo, nel primo mese aperto |
+| Odoo ricalcola il costo su un altro conto (cambio di progetto) | al salvataggio | Voce opposta sul conto vecchio e voce piena sul nuovo, nel primo mese aperto |
+| Centro di costo cambiato a mano su un prelievo o un ordine già concluso | al salvataggio | Il costo resta sul centro originale, e le correzioni successive lo seguono |
 | Mese riaperto | alla riapertura | Le differenze già scritte restano dove sono; le correzioni nuove seguono la regola del mese aperto |
 | Voce inserita a mano in un mese chiuso | al salvataggio | Rifiutata, come oggi (DL-007) |
 
@@ -157,7 +165,8 @@ Non applicabile.
 **AC-07** *(da US-03)* — materiali già riconosciuti da Odoo sul centro
 - **DATO CHE** Odoo ha già scritto il costo del materiale sul centro dell'ordine, in un mese poi chiuso
 - **QUANDO** l'ordine si conclude
-- **ALLORA** l'Operatore non riceve errori e il costo non si conta due volte
+- **ALLORA** l'Operatore non riceve errori, il costo non si conta due volte e la voce del mese chiuso resta com'è, anche nella
+  classificazione
 
 **AC-08** *(da US-01, US-03)* — ordine di lavoro annullato
 - **DATO CHE** un ordine di lavoro ha 100,00 di costo in ottobre, chiuso
@@ -199,19 +208,79 @@ Non applicabile.
 - **QUANDO** il prelievo si corregge a 90,00
 - **ALLORA** il totale del documento è 90,00 e la differenza già entrata non si sposta
 
+**AC-09b** *(da US-01)* — ore sul progetto, con giroconto dei centri
+- **DATO CHE** l'ordine dell'AC-09 è concluso con il giroconto dei centri e il mese è chiuso
+- **QUANDO** l'Operatore cambia le ore
+- **ALLORA** non riceve errori, nessuna voce del mese chiuso cambia e la base dei costi di quel mese resta uguale
+
+**AC-16** *(da US-02, US-03)* — smontaggio
+- **DATO CHE** ottobre è chiuso e ha materiali per 500,00 di un ordine di produzione
+- **QUANDO** l'Operatore smonta il prodotto con data ottobre
+- **ALLORA** non riceve errori, ottobre non cambia e nel primo mese aperto entra −500,00
+
+**AC-17** *(da US-01, US-03)* — ordine di lavoro eliminato
+- **DATO CHE** un ordine di lavoro ha 100,00 di costo in ottobre, chiuso
+- **QUANDO** l'ordine di lavoro viene eliminato
+- **ALLORA** ottobre resta 100,00 e nel primo mese aperto entra −100,00
+
+**AC-18** *(da US-01, US-03)* — ore in un mese chiuso, ordine concluso dopo
+- **DATO CHE** un ordine di lavoro ha 100,00 di costo in ottobre, chiuso, e l'ordine non è concluso
+- **QUANDO** l'ordine si conclude a novembre e nasce il giroconto dei centri
+- **ALLORA** la base dei costi di ottobre resta 100,00 e quella di novembre contiene −100,00 insieme al giroconto
+
+**AC-19** *(da US-03)* — correzione due mesi dopo
+- **DATO CHE** un prelievo è in ottobre, ottobre è chiuso e novembre è aperto
+- **QUANDO** si corregge a dicembre
+- **ALLORA** la differenza entra a novembre, il primo mese aperto dopo quello del costo
+
+**AC-20** *(da US-03)* — riapertura, prelievo per un progetto
+- **DATO CHE** un prelievo per un progetto ha 400,00 in ottobre e −100,00 a novembre, e ottobre viene riaperto
+- **QUANDO** il valore si corregge di nuovo
+- **ALLORA** il totale segue il documento e nessuna delle due voci si sposta o si cancella
+
+**AC-21** *(da US-02)* — centro assegnato all'ordine di produzione dopo la chiusura
+- **DATO CHE** un ordine di produzione ha costi in un mese chiuso
+- **QUANDO** l'Analista gli assegna un centro di costo (l'Operatore non vede il campo)
+- **ALLORA** non riceve errori e le voci del mese chiuso non cambiano
+
+**AC-22** *(da US-03)* — scostamenti dopo l'AC-18
+- **DATO CHE** l'AC-18 è avvenuto
+- **QUANDO** l'Analista calcola gli scostamenti di costo standard dell'ordine
+- **ALLORA** ore e costo del lavoro sono quelli dell'ordine, una volta sola
+
+**AC-23** *(da US-03)* — ordine di lavoro annullato con il cronometro acceso
+- **DATO CHE** un ordine di lavoro ha 60 minuti registrati e il cronometro acceso
+- **QUANDO** viene annullato o eliminato
+- **ALLORA** il suo costo totale è zero, a mese aperto e a mese chiuso
+
+**AC-24** *(da US-03)* — centro cambiato, poi smontaggio o correzione
+- **DATO CHE** un ordine di produzione è concluso con 500,00 di materiali su MON e il suo centro diventa PRD
+- **QUANDO** l'Operatore smonta il prodotto o corregge un materiale
+- **ALLORA** la voce entra su MON e su PRD non entra niente, a mese aperto e a mese chiuso
+
+**AC-25** *(da US-03)* — configurazione dei consumi cambiata
+- **DATO CHE** una consegna di 300,00 è registrata e la categoria del prodotto cambia momento o natura di consumo
+- **QUANDO** la consegna si corregge a 30,00
+- **ALLORA** −270,00 entra sul conto e sulla natura originali
+
 ### 11. Regole e vincoli
 | Regola | Quando | Effetto per l'utente |
 |---|---|---|
 | Differenza calcolata su tutte le voci del documento, non sull'ultima | a ogni correzione | nessun doppio conteggio |
 | Differenza zero in importo e quantità | a ogni correzione | nessuna voce |
 | Conto e natura della differenza | alla nascita | quelli della voce originale, anche se la configurazione è cambiata |
-| Costo di elaborazione | sempre | il lavoro non cresce una voce alla volta con il numero di documenti |
+| Costo di elaborazione | sempre | la suite non aggiunge letture per ogni documento oltre a quelle che Odoo fa già una alla volta |
 
 ### 12. Out of scope
 - **Fogli ore:** restano come da DL-216. La data è del dipendente: le ore tardive si segnano e i controlli le riportano.
 - **Documenti contabili:** seguono già DL-008 e DL-021.
 - **Risultati delle elaborazioni** (ribaltamenti, trasferimento della manodopera, costi figurativi): cambiano solo ricalcolando.
 - **Costo dei dipendenti sugli ordini di lavoro** (funzione Enterprise): la suite è per Community. Va dichiarato in consegna.
+- **Rivalutazione a mano di un movimento già concluso**, senza cambio di quantità: Odoo non riallinea il costo analitico.
+- **Stime di un trasferimento annullato:** Odoo le lascia, anche a mese aperto. Restano fuori dal costo dei consumi (RN-107).
+- **Scostamento dei materiali nel caso AC-07:** la voce del mese chiuso non si collega all'ordine, quindi lo scostamento non la
+  conta. Collegarla cambierebbe il mese chiuso.
+- **Eliminazione di un ordine di lavoro concluso con giroconto dei centri:** è rifiutata, come prima, anche a mese aperto.
 - **Riapertura automatica** quando la differenza è grande: la decide il Controller.
 - **Correzione dei dati già scritti:** la regola vale dalle modifiche successive all'aggiornamento.
 
@@ -222,7 +291,8 @@ Nessuna schermata nuova. Un filtro in più nelle voci di costo.
 cmc_base, cmc_stock, cmc_mrp. Nessun modulo nuovo.
 
 ### 15. Domande aperte
-- [ ] Nessuna bloccante. Da comunicare al cliente: i materiali corretti dopo la fine dell'ordine ora cambiano il costo (AC-06).
+- [ ] Nessuna bloccante. Da comunicare al cliente: i materiali corretti o aggiunti dopo la fine dell'ordine ora cambiano il costo
+  (AC-06).
 
 ### Checklist di consegna
 - [x] Impatto sui documenti verificato: nessuna scrittura contabile o fiscale

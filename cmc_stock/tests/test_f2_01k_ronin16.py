@@ -39,7 +39,8 @@ class TestRonin16Stock(E4Common):
         responsible = self._user("r16_resp2", "cmc_base.group_cmc_responsible")
         lines = self._lines(self._transfer([(self.mr, 10)], job=self.c101).move_ids)
         self.assertTrue(lines, "precondition: the consumption is booked")
-        self.assertFalse(self.env["project.project"].search([("account_id", "=", self.c101.id)]), "precondition: no project")
+        if "project.project" in self.env:
+            self.assertFalse(self.env["project.project"].search([("account_id", "=", self.c101.id)]), "precondition: no project")
         self.assertFalse(self._seen(responsible, lines))
         self.assertFalse(lines.cmc_perimeter_neutral)
         self.assertFalse(lines.search([("id", "in", lines.ids), ("cmc_perimeter_neutral", "=", True)]))

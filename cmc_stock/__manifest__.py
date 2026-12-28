@@ -1,6 +1,6 @@
 {
     "name": "CMC - Stock Bridge",
-    "version": "19.0.1.0.2",
+    "version": "19.0.1.2.0",
     "category": "Accounting/Accounting",
     "summary": "Stock consumptions, scraps and inventory differences as cost management lines",
     "author": "Giulia De Marco",

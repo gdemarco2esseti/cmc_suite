@@ -14,6 +14,19 @@ class AccountAnalyticLine(models.Model):
         string="Stock Source", copy=False,
     )
 
+    # why the inverse of the core relation: a correction of a line core booked stays linked to its move
+    cmc_core_move_ids = fields.Many2many(
+        "stock.move", "account_analytic_line_stock_move_rel", "account_analytic_line_id", "stock_move_id",
+        string="Core Stock Moves", copy=False, readonly=True, bypass_search_access=True,
+    )
+
+    def _cmc_difference_vals(self, amount, unit_amount):
+        vals = super()._cmc_difference_vals(amount, unit_amount)
+        # why: not copied by the ORM; without it row H of the statement misses the difference
+        if self.cmc_stock_source:
+            vals["cmc_stock_source"] = self.cmc_stock_source
+        return vals
+
     @api.model
     def _cmc_perimeter_neutral_domain(self):
         # why: a consumption carries a job (DL-225), even on a job account that has no project
@@ -33,4 +46,4 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_operational_link_fields(self):
-        return (*super()._cmc_operational_link_fields(), "cmc_stock_move_id")
+        return (*super()._cmc_operational_link_fields(), "cmc_stock_move_id", "cmc_core_move_ids")

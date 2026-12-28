@@ -86,3 +86,4 @@ from . import test_f2_01l_owner_rules
 from . import test_f2_01l_ronin16
 from . import test_f2_01_merge_d_e
 from . import test_f2_01k_ronin16
+from . import test_fs0112_closed_month

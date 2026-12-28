@@ -1976,3 +1976,38 @@ da ora; 2a e 2b sono **da confermare col commercialista**, 3 **col cliente**. Ne
 - **Limite di tempo (regola 10):** due giri di ronin. Se l'invariante non regge, si tiene il comportamento attuale e si propone
   il ridisegno.
 - **`software-architect` non gira:** nessun modulo né dipendenza nuovi. `odoo-dev-lead` sì (DL-226).
+- **Dai test (28/12), specifica v0.2:**
+  - la voce chiusa di un materiale già riconosciuto da Odoo resta senza natura (AC-07): un mese chiuso non cambia nemmeno nella
+    classificazione. · Scartata: classificarla lo stesso;
+  - la voce del progetto non è una voce del centro di lavoro. Con il giroconto dei centri resta fuori dalla base come oggi:
+    farla rientrare sposterebbe i mesi passati (AC-09b);
+  - aggiunti smontaggio, eliminazione e ordine concluso dopo la chiusura (AC-16…AC-18).
+
+**DL-228 — FS-0112: una sola funzione in `cmc_base`, senza eccezione per gli ordini di lavoro (28/12).** Modifica AD-204, DL-213 e
+DL-215 nella parte sui mesi chiusi.
+- La differenza si calcola solo in `cmc_base`; magazzino e produzione passano voci registrate, valore voluto e quantità. Chi scrive
+  per un documento lo dichiara con un contesto non falsificabile da fuori, che non autorizza mai a scrivere un mese chiuso.
+- Le righe del core sostituite dalla coppia seguono la stessa regola. · Scartata: tenere l'eccezione di AD-204. Era un secondo
+  comportamento da mantenere, e il difetto della riga del progetto ci passava dentro.
+- Centro cambiato a mano dopo la conclusione: il costo e le correzioni restano sul centro originale. · Scartata: differenza sul
+  centro nuovo (oggi): lascia il costo vecchio su un centro e la sua correzione su un altro.
+- Aggiunti AC-19…AC-22 e i limiti dichiarati al §12.
+
+**DL-229 — FS-0112: ordine concluso dopo la chiusura delle sue ore (AC-18; 28/12).** Nel primo mese aperto entrano due voci: una
+opposta, dentro la base dei costi, e una sostitutiva legata all'ordine e fuori dalla base, perché la sostituisce la coppia.
+· Scartata: solo la voce opposta. Gli scostamenti di costo standard leggono le ore dalle voci dell'ordine e le perderebbero (AC-22).
+· Migrazione solo sulle tabelle di collegamento, una volta sola: nessuna voce analitica cambia, da provare confrontando la base dei
+costi per azienda, mese e conto prima e dopo.
+· Aggiunto AC-23: annullando un ordine di lavoro con il cronometro acceso, oggi il costo si registra di nuovo dopo la cancellazione
+(misurato: 150,00 restano su un ordine annullato, anche a mese aperto).
+
+**DL-250 — FS-0112: ronin, RN-141…143 (28/12).** Due giri; nel secondo nessuna obiezione. (DL-230…249 sono del Lotto F.)
+- **RN-141:** l'ordine di produzione ricorda il centro della prima registrazione dei materiali; correzioni e smontaggi tornano lì.
+  Per gli ordini di prima vale il centro della prima voce registrata. · Scartata: dichiararlo come limite; un costo di 620 diventava
+  1.240.
+- **RN-142:** l'eliminazione di un ordine di lavoro ferma il cronometro prima di cancellare le righe, come l'annullamento.
+- **RN-143:** la voce già registrata vince sulla configurazione di oggi (conto, natura, fonte, partner). Effetto anche a mese
+  aperto: un reso segue il conto della consegna originale.
+- **Fuori da FS-0112, corretto qui:** `cmc_mrp` senza `hr_timesheet` andava in errore alla conclusione di un ordine con la coppia
+  dei centri. Trovato installando i due bridge da soli su Community.
+- Correggere un materiale di un ordine concluso riallinea **tutti** i materiali di quell'ordine: va detto al cliente.

@@ -297,3 +297,28 @@ msgid ""
 msgstr ""
 "La lavorazione di quest'ordine di lavoro è stata trasferita da una coppia di"
 " righe quando l'ordine è stato completato."
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__cmc_core_move_ids
+msgid "Core Stock Moves"
+msgstr "Movimenti di magazzino (Odoo)"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__cmc_mo_workorder_ids
+msgid "Core Work Orders (Project)"
+msgstr "Ordini di lavoro (progetto)"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_line__cmc_kept_workorder_ids
+msgid "Kept in Cost Base"
+msgstr "Rimaste nella base dei costi"
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_account_analytic_line__cmc_kept_workorder_ids
+msgid "Project lines that were in the cost base before version 19.0.1.8.0 although their work order has a pair."
+msgstr "Voci di progetto che erano nella base dei costi prima della versione 19.0.1.8.0 anche se l'ordine di lavoro ha il giroconto."
+
+#. module: cmc_mrp
+#: model:ir.model.fields,field_description:cmc_mrp.field_mrp_production__cmc_booked_center_id
+msgid "CMC Booked Cost Center"
+msgstr "Centro di costo dei materiali registrati"

@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
+from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
 
 
 class StockMove(models.Model):
@@ -25,6 +25,10 @@ class StockMove(models.Model):
         # a move added to a done transfer is picked after its lines exist
         self._cmc_realign_done()
 
+    def _create_analytic_move(self):
+        # why: what core books, rewrites or deletes for these moves follows the rule of the closed months (FS-0112)
+        return super(StockMove, CmcOperational.on(self))._create_analytic_move()
+
     def _cmc_realign_done(self):
         self.filtered(lambda move: move.state == "done")._cmc_create_consumption_lines()
 
@@ -37,10 +41,6 @@ class StockMove(models.Model):
             vals["cmc_stock_move_id"] = self.id
         return vals
 
-    def _cmc_frozen_lines(self, lines):
-        """The lines of the move in a closed month: they are never rewritten or deleted (AD-206)."""
-        return lines.filtered("cmc_stock_move_id") - lines._cmc_open_lines()
-
     def _cmc_category_element(self):
         self.ensure_one()
         return self.product_id.categ_id.with_company(self.company_id).cmc_consumption_element_id
@@ -50,10 +50,13 @@ class StockMove(models.Model):
         `kind` key: an anomaly instead of a line."""
         self.ensure_one()
         company, picking = self.company_id, self.picking_id
-        origin = origin_lines.get(self.origin_returned_move_id.id)
-        if origin and origin.account_id:
+        # why its own lines first: a booked move keeps its account, nature, source and partner, whatever is configured today
+        own = self.cmc_stock_line_ids.filtered("cmc_stock_source").sorted("id")[:1]
+        origin = own or origin_lines.get(self.origin_returned_move_id.id)
+        account = origin and (origin.account_id or origin._get_analytic_accounts()[:1])
+        if account:
             return {
-                "account": origin.account_id, "element": origin.cmc_cost_element_id, "source": origin.cmc_stock_source,
+                "account": account, "element": origin.cmc_cost_element_id, "source": origin.cmc_stock_source,
                 "partner": origin.partner_id, "delivery": origin.cmc_stock_source == "delivery",
             }
         if self.scrap_id or self.is_inventory:
@@ -75,8 +78,7 @@ class StockMove(models.Model):
 
     def _cmc_create_consumption_lines(self):
         """Align the lines of each done valued move with its value (FS-0108): batched, idempotent, in sudo, never blocking the
-        warehouse. A line is never rewritten: a change of value is a difference line, dated in the first open month if the
-        month of the move is closed."""
+        warehouse. A line is never rewritten: a change of value is a difference line (FS-0112)."""
         # why browse(ids): a lazy x2many prefetch (picking.move_ids) would read the moves one by one once the cache is cleared
         # why sudo: the warehouse user has no rights on analytic lines, anomalies or the CdG configuration
         done = self.sudo().browse(self.ids).filtered(lambda move: move.state == "done")
@@ -93,7 +95,7 @@ class StockMove(models.Model):
         objects = moves._cmc_delivery_objects(moves.browse([move.id for move, target in targets.items() if target and target["delivery"]]))
         open_ids = set((moves.analytic_account_line_ids | moves.cmc_stock_line_ids)._cmc_open_lines().ids)
         forced_date = moves.env.context.get("force_period_date")
-        vals_list, adopted, anomalies = [], [], []
+        plan, adopted, anomalies = [], [], []
         for move, target in targets.items():
             if not target:
                 continue
@@ -119,25 +121,19 @@ class StockMove(models.Model):
                 ))
                 continue
             sign = -1 if move.is_out else 1
-            amount = company.currency_id.round(sign * move.value - sum(lines.mapped("amount")))
-            if not account or company.currency_id.is_zero(amount):
+            # why: core books a return with positive units; only a change of value realigns the booked lines
+            if not account or lines and company.currency_id.is_zero(sign * move.value - sum(lines.mapped("amount"))):
                 continue
-            vals_list.append({
+            plan.append((lines, sign * move.value, -sign * move._get_valued_qty(), {
                 "name": move.reference or product.display_name, "ref": move.reference, "date": day, "company_id": company.id,
-                account.plan_id._column_name(): account.id, "amount": amount,
-                "unit_amount": -sign * move._get_valued_qty() - sum(lines.mapped("unit_amount")),
+                account.plan_id._column_name(): account.id,
                 "product_id": product.id, "product_uom_id": product.uom_id.id, "partner_id": target["partner"].id,
                 "cmc_stock_move_id": move.id, "cmc_stock_source": target["source"], "cmc_cost_element_id": target["element"].id,
                 "cmc_cost_object_id": objects.get((company.id, product.id), False), "cmc_behavior": "variable",
-            })
+            }))
         if adopted:
             Line._cmc_write_batched(adopted)
-        if vals_list:
-            if "employee_id" in Line._fields:
-                # why: hr_timesheet looks the employee of the user up for every new line, and a stock line has none
-                for vals in vals_list:
-                    vals["employee_id"] = False
-            Line.with_context(cmc_auto_classify=CMC_AUTO).create(vals_list)
+        Line._cmc_settle(plan)
         self._cmc_create_anomalies(anomalies)
 
     def _cmc_flag_not_valued(self, moves):

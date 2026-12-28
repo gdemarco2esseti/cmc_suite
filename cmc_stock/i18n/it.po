@@ -366,3 +366,8 @@ msgstr ""
 #: model:ir.model,name:cmc_stock.model_cmc_cost_element
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_core_move_ids
+msgid "Core Stock Moves"
+msgstr "Movimenti di magazzino (Odoo)"

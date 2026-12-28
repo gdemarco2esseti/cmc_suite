@@ -7748,3 +7748,8 @@ msgstr "Nella base dei costi"
 #: code:addons/cmc_base/models/cmc_measure_quantity.py:0
 msgid "Only the Analyst changes a measure collected automatically."
 msgstr "Solo l'Analista modifica una misura raccolta in automatico."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search
+msgid "Competence of Another Month"
+msgstr "Competenza di un altro mese"

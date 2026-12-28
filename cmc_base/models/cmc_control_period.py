@@ -18,6 +18,24 @@ PERIOD_STATE_FIELDS = {"state", "closed_by_id", "closed_on", "check_summary"}
 PERIOD_KEY_FIELDS = {"date", "version_id", "company_id"}
 
 
+class CmcOperational:
+    """Context ``cmc_operational``: core or a bridge is writing for a document. It never allows writing a closed line."""
+
+    def __init__(self):
+        # why: core books one move at a time; the closed months of the Actual are read once per operation
+        self.closed = {}
+
+    @classmethod
+    def of(cls, records):
+        # why isinstance: the context travels over RPC, an instance cannot
+        value = records.env.context.get("cmc_operational")
+        return value if isinstance(value, cls) else None
+
+    @classmethod
+    def on(cls, records):
+        return records if cls.of(records) else records.with_context(cmc_operational=cls())
+
+
 class CmcControlPeriod(models.Model):
     """A calendar month of a version (empty = the Actual): once closed it freezes its data (DL-006/007).
     A month without a record is open."""
@@ -235,6 +253,9 @@ class CmcControlPeriod(models.Model):
         triples = {key for key in triples if companies.browse(key[0]).cmc_closed_period_count}
         if not triples:
             return set()
+        operation = CmcOperational.of(self)
+        if operation and not any(version for _company, version, _month in triples):
+            return {key for key in triples if key[2] in self._cmc_operation_months(operation, key[0])}
         months = [month for _company, _version, month in triples]
         # why sudo: the guard protects the data of every user, whoever the periods are visible to
         periods = self.sudo().search_fetch(
@@ -245,6 +266,16 @@ class CmcControlPeriod(models.Model):
             ["company_id", "version_id", "date"],
         )
         return {(p.company_id.id, p.version_id.id or False, p.date) for p in periods} & triples
+
+    @api.model
+    def _cmc_operation_months(self, operation, company_id):
+        """The closed months of the Actual of a company, read once per operation."""
+        if company_id not in operation.closed:
+            # why sudo: as above
+            operation.closed[company_id] = set(self.sudo().search_fetch(
+                [("state", "=", "closed"), ("company_id", "=", company_id), ("version_id", "=", False)], ["date"],
+            ).mapped("date"))
+        return operation.closed[company_id]
 
     @api.model
     def _cmc_is_closed(self, company, day, version=False):
@@ -263,7 +294,11 @@ class CmcControlPeriod(models.Model):
     def _cmc_first_open_date(self, company, day, version=False):
         version = version or self.env["cmc.plan.version"]
         month = month_start(day)
-        closed = set(self._cmc_closed_months(company, month, date(9999, 12, 31), version).mapped("date"))
+        operation = CmcOperational.of(self)
+        if operation and not version:
+            closed = self._cmc_operation_months(operation, company.id)
+        else:
+            closed = set(self._cmc_closed_months(company, month, date(9999, 12, 31), version).mapped("date"))
         while month in closed:
             month += relativedelta(months=1)
         return month

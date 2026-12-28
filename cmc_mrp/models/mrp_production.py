@@ -2,7 +2,6 @@ import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import float_is_zero
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
 
@@ -24,6 +23,11 @@ class MrpProduction(models.Model):
         help="Cost center that absorbs the direct material (MP) cost of this "
         "manufacturing order in management control. Must belong to the root "
         "analytic plan and to the company of the order.",
+    )
+
+    # why: the materials stay on the center that first bore them, whatever `cmc_center_id` says later (RN-141)
+    cmc_booked_center_id = fields.Many2one(
+        "account.analytic.account", string="CMC Booked Cost Center", readonly=True, copy=False,
     )
 
     @api.constrains("cmc_center_id", "company_id")
@@ -92,101 +96,73 @@ class MrpProduction(models.Model):
         return res
 
     def _cmc_create_material_lines(self):
-        """Book the direct material (MP) cost of the consumed moves on the MO
-        cost center, valued at the move's real SVL value.
+        """Align the direct material (MP) cost of each consumed move of the orders with its value, on the MO cost center.
 
-        NOT always by creating a line. ``stock_account`` already creates an
-        analytic line for a done move carrying an analytic distribution
-        (``_create_analytic_move``, stock_account/models/stock_move.py:223), and
-        ``mrp_account`` registers an ``account.analytic.applicability`` for
-        manufacturing orders so distributions get applied to MOs automatically.
-        Whenever core has already booked a line on OUR center, we CLASSIFY and
-        adopt that line instead of creating a parallel one -- creating a second
-        line would double-count every consumption for any customer who links
-        manufacturing orders to projects or plans with an applicability.
-
-        Idempotent (one indexed lookup of the already-booked moves), batched,
-        and posted as sudo with the production's company.
+        The lines of a move are the ones linked by ``cmc_mrp_move_id`` and the ones core booked on that center
+        (``_create_analytic_move``, e.g. with a project): the latter are classified and adopted while their month is open,
+        never duplicated. Batched, idempotent, in sudo, never blocking the shop floor (FS-0112).
         """
-        AL = self.env["account.analytic.line"]
-        mp = AL._cmc_element_ref(MP_XMLID)
-        all_moves = self._cmc_material_moves()
-        if not all_moves:
+        # why sudo: a shop-floor user closing an order has no rights on analytic lines; the lines are system-derived
+        productions = self.sudo().browse(self.ids)
+        # why one recordset: the moves of all the orders are read together
+        moves = productions._cmc_material_moves().filtered(lambda move: move.state == "done")
+        if not moves:
             return True
-        # why sudo: CMC bookkeeping lookup; a shop-floor user closing an order
-        # has no read access to analytic lines.
-        booked_move_ids = set(
-            AL.sudo().search(
-                [("cmc_mrp_move_id", "in", all_moves.ids)]
-            ).cmc_mrp_move_id.ids
-        )
-        vals_list = []
-        adopted_vals = []
-        object_ids = self._cmc_product_object_ids()
-        for production in self:
-            center = production.cmc_center_id
+        AL = self.env["account.analytic.line"].sudo()
+        mp = AL._cmc_element_ref(MP_XMLID)
+        booked_lines = AL.search([("cmc_mrp_move_id", "in", moves.ids)], order="id")
+        booked = booked_lines.grouped("cmc_mrp_move_id")
+        # why: orders booked before the center was remembered have it on their lines
+        line_centers = {}
+        for line in booked_lines:
+            move = line.cmc_mrp_move_id
+            line_centers.setdefault((move.unbuild_id.mo_id or move.raw_material_production_id).id, line.cmc_center_id)
+        open_ids = set(moves.analytic_account_line_ids._cmc_open_lines().ids)
+        object_ids = productions._cmc_product_object_ids()
+        plan, adopted, first_bookings = [], [], {}
+        for move in moves:
+            # M89: the components an unbuild gave back leave the cost, opposite to the consumption
+            unbuilt = bool(move.unbuild_id)
+            production = move.unbuild_id.mo_id if unbuilt else move.raw_material_production_id
+            lines = booked.get(move, AL)
+            center = production.cmc_booked_center_id or line_centers.get(production.id) or production.cmc_center_id
             if not center:
                 continue
-            if center.plan_id._column_name() != "account_id":
-                # a constraint already refuses this at configuration time; if a
-                # legacy record slipped through, do not block the shop floor.
+            if not lines and center.plan_id._column_name() != "account_id":
+                # a constraint already refuses this at configuration time; if a legacy record slipped through, do not block
                 _logger.warning(
-                    "CMC: manufacturing order %s points at cost center %s, which "
-                    "is not on the root analytic plan: no material cost booked.",
-                    production.name, center.display_name,
+                    "CMC: manufacturing order %s points at cost center %s, which is not on the root analytic plan: "
+                    "no material cost booked.", production.name, center.display_name,
                 )
                 continue
-            rounding = production.company_id.currency_id.rounding
-            # core books the cost at the source document's date; falling back to
-            # today would push an order closed in the next period into the wrong
-            # month and out of the cmc.capacity.analysis window.
-            date = (production.date_finished or fields.Datetime.now()).date()
-            for move in production._cmc_material_moves():
-                if move.state != "done" or move.id in booked_move_ids:
-                    continue
-                value = move.value or 0.0
-                if float_is_zero(value, precision_rounding=rounding):
-                    continue
-                # M89: components returned by an unbuild are booked back, opposite to the consumption
-                unbuilt = bool(move.unbuild_id)
-                if unbuilt:
-                    value = -abs(value)
-                # why sudo: read-only check of the lines core already booked.
-                core_lines = move.sudo().analytic_account_line_ids.filtered(
-                    lambda line: line.cmc_center_id == center
-                )
-                if core_lines:
-                    for line in core_lines:
-                        adopted_vals.append(
-                            (line.id, {
-                                **self._cmc_adopt_vals(line, move, mp),
-                                "cmc_cost_object_id": object_ids[production.id],
-                            })
-                        )
-                    continue
-                vals_list.append({
-                    "name": move.product_id.display_name or production.name,
-                    "account_id": center.id,
-                    "company_id": production.company_id.id,
-                    "date": move.date.date() if unbuilt else date,
-                    "unit_amount": -move._get_valued_qty() if unbuilt else move._get_valued_qty(),
-                    "amount": -value,  # natural SVL sign (returns credit MP)
-                    "product_id": move.product_id.id,
-                    "ref": production.name,
-                    "cmc_mrp_move_id": move.id,
-                    "cmc_cost_object_id": object_ids[production.id],
-                    "cmc_cost_element_id": mp.id if mp else False,
-                    "cmc_behavior": "variable",
-                    "cmc_directness": "direct",
-                })
-        if adopted_vals:
-            # why sudo: same reason as the create below -- the order is closed by
-            # a shop-floor user with no rights on analytic lines.
-            AL.sudo()._cmc_write_batched(adopted_vals)
-        if vals_list:
-            # why sudo: a mrp.group_mrp_user closing an order has no create
-            # rights on account.analytic.line; the lines are system-derived.
-            AL.sudo().with_context(cmc_auto_classify=CMC_AUTO).create(vals_list)
+            value = -abs(move.value) if unbuilt else move.value
+            core_lines = move.analytic_account_line_ids.filtered(lambda line: line.cmc_center_id == center)
+            if not (lines or core_lines) and production.company_id.currency_id.is_zero(value):
+                continue
+            if not production.cmc_booked_center_id:
+                # why also with core lines of a closed month only: they are not adopted, nothing else records the center
+                first_bookings[production.id] = center.id
+            adopted += [
+                (line.id, {**self._cmc_adopt_vals(line, move, mp), "cmc_cost_object_id": object_ids[production.id]})
+                for line in core_lines - lines if line.id in open_ids
+            ]
+            # core books the cost at the source document's date; today would push an order closed late into the wrong month
+            day = move.date.date() if unbuilt else (production.date_finished or fields.Datetime.now()).date()
+            quantity = move._get_valued_qty()
+            # the natural SVL sign: a return credits the material cost
+            plan.append((lines | core_lines, -value, -quantity if unbuilt else quantity, {
+                "name": move.product_id.display_name or production.name, "account_id": center.id,
+                "company_id": production.company_id.id, "date": day, "product_id": move.product_id.id, "ref": production.name,
+                "cmc_mrp_move_id": move.id, "cmc_cost_object_id": object_ids[production.id],
+                "cmc_cost_element_id": mp.id if mp else False, "cmc_behavior": "variable", "cmc_directness": "direct",
+            }))
+        if adopted:
+            AL._cmc_write_batched(adopted)
+        AL._cmc_settle(plan, rewrite=True)
+        for center_id in set(first_bookings.values()):
+            productions.browse([mo_id for mo_id, booked_id in first_bookings.items() if booked_id == center_id]).write(
+                {"cmc_booked_center_id": center_id}
+            )
         return True
 
     def _cmc_material_moves(self):

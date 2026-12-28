@@ -57,6 +57,7 @@
                 <field name="cmc_cost_element_id"/>
                 <field name="date"/>
                 <filter name="cmc_to_classify" string="To Classify" domain="[('cmc_behavior', '=', False)]"/>
+                <filter name="other_month_competence" string="Competence of Another Month" domain="[('cmc_competence_date', '!=', False)]"/>
             </search>
         </field>
     </record>

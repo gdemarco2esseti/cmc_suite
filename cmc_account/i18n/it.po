@@ -3176,10 +3176,12 @@ msgid "Cost Configuration"
 msgstr "Configurazione di costo"
 
 #. module: cmc_account
+#. odoo-python
 #: model:ir.actions.server,name:cmc_account.action_cmc_configuration_summary
 #: model:ir.model,name:cmc_account.model_cmc_configuration_summary
 #: model:ir.ui.menu,name:cmc_account.menu_cmc_configuration_summary
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_configuration_summary_form
+#: code:addons/cmc_account/models/cmc_configuration_summary.py:0
 msgid "Costs by Cost Configuration"
 msgstr "Costi per configurazione di costo"
 
@@ -3322,3 +3324,28 @@ msgid "The center of a figurative cost must be a cost center: %s is not one."
 msgstr ""
 "Il centro di un costo figurativo deve essere un centro di costo: %s non lo "
 "è."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_account__cmc_rule_warning
+msgid "Classification Rules to Update"
+msgstr "Regole di classificazione da aggiornare"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_control_period_form
+msgid "Download"
+msgstr "Scarica"
+
+#. module: cmc_account
+#: model:cmc.cost.driver,name:cmc_account.cmc_measure_sold_qty
+msgid "Sold quantity"
+msgstr "Quantità venduta"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_control_period__cmc_statement_attachment_ids
+msgid "Statements Kept at the Close"
+msgstr "Prospetti conservati alla chiusura"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_control_period_form
+msgid "Statements kept at the close"
+msgstr "Prospetti conservati alla chiusura"

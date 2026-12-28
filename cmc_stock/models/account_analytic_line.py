@@ -1,3 +1,5 @@
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.fields import Domain
 
@@ -19,6 +21,35 @@ class AccountAnalyticLine(models.Model):
         "stock.move", "account_analytic_line_stock_move_rel", "account_analytic_line_id", "stock_move_id",
         string="Core Stock Moves", copy=False, readonly=True, bypass_search_access=True,
     )
+
+    @api.model
+    def _cmc_stock_consumption_source(self):
+        # why the source and not the move: a core estimate of a move not done is not a consumption yet
+        return Domain("cmc_stock_source", "!=", False)
+
+    @api.model
+    def _cmc_consumption_source_domain(self):
+        return super()._cmc_consumption_source_domain() | self._cmc_stock_consumption_source()
+
+    @api.model
+    def _cmc_consumption_action(self):
+        """The screen "Stock Consumptions" for the active company: the lines of row H, whatever their source."""
+        _ = self.env._
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Stock Consumptions"),
+            "res_model": self._name,
+            "view_mode": "list,form",
+            "views": [
+                (self.env.ref("cmc_stock.account_analytic_line_view_list_stock").id, "list"),
+                (self.env.ref("cmc_base.view_cmc_cost_entry_form").id, "form"),
+            ],
+            "domain": list(self._cmc_consumption_domain(self.env.company)),
+            "help": Markup('<p class="o_view_nocontent_smiling_face">%s</p><p>%s</p>') % (
+                _("No stock consumption"),
+                _("Picks, deliveries, scraps, inventory adjustments and materials of production orders appear here."),
+            ),
+        }
 
     def _cmc_difference_vals(self, amount, unit_amount):
         vals = super()._cmc_difference_vals(amount, unit_amount)

@@ -15,6 +15,7 @@ from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
 from .account_move_line import EXPENSE_TYPES, REVENUE_TYPES
 from .cmc_gl_month_balance import GL_ROWS
 
+XLSX_MIMETYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 EXCLUSION_REASONS = ("financial", "extraordinary", "tax")
 # (section, account types, sign): a revenue is read with the sign turned, so every amount of the statement is positive
 SECTIONS = (("cost", EXPENSE_TYPES, 1.0), ("revenue", REVENUE_TYPES, -1.0))
@@ -227,7 +228,7 @@ class CmcCogeStatement(models.TransientModel):
         self.ensure_one()
         return self.env["ir.attachment"].create({
             "name": name, "raw": self._cmc_xlsx_content(), "res_model": record._name, "res_id": record.id,
-            "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "mimetype": XLSX_MIMETYPE,
         })
 
     def _cmc_xlsx_content(self):

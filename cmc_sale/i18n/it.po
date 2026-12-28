@@ -25,6 +25,7 @@ msgstr "Riga analitica"
 #: model:ir.model.fields,field_description:cmc_sale.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:cmc_sale.field_account_move__display_name
 #: model:ir.model.fields,field_description:cmc_sale.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_sale.field_cmc_measure_quantity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -32,6 +33,7 @@ msgstr "Nome visualizzato"
 #: model:ir.model.fields,field_description:cmc_sale.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:cmc_sale.field_account_move__id
 #: model:ir.model.fields,field_description:cmc_sale.field_account_move_line__id
+#: model:ir.model.fields,field_description:cmc_sale.field_cmc_measure_quantity__id
 msgid "ID"
 msgstr "ID"
 
@@ -50,3 +52,13 @@ msgstr "Movimento contabile"
 #: model_terms:ir.ui.view,arch_db:cmc_sale.view_cmc_revenue_line_search
 msgid "Sales Channel"
 msgstr "Canale di vendita"
+
+#. module: cmc_sale
+#: model:ir.model,name:cmc_sale.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_sale
+#: model:cmc.cost.driver,name:cmc_sale.cmc_measure_sale_orders
+msgid "Sales orders"
+msgstr "Ordini di vendita"

@@ -52,4 +52,24 @@
               parent="cmc_base.menu_cmc_sec_data_quality"
               action="action_cmc_coge_statement"
               sequence="20"/>
+
+    <!-- Lot F9: the xlsx kept at each close of the period -->
+    <record id="view_cmc_control_period_form" model="ir.ui.view">
+        <field name="name">cmc.control.period.form.statement</field>
+        <field name="model">cmc.control.period</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_control_period_form"/>
+        <field name="arch" type="xml">
+            <page name="history" position="after">
+                <page name="kept_statements" string="Statements kept at the close" invisible="not cmc_statement_attachment_ids">
+                    <field name="cmc_statement_attachment_ids" readonly="1">
+                        <list create="false" edit="false" delete="false" no_open="true">
+                            <field name="name"/>
+                            <field name="create_date"/>
+                            <field name="datas" string="Download" widget="binary" filename="name"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
 </odoo>

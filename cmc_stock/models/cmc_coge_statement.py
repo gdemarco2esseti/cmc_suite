@@ -1,5 +1,4 @@
 from odoo import api, models
-from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.cmc_utils import month_start
 
@@ -9,10 +8,9 @@ class CmcCogeStatement(models.TransientModel):
 
     @api.model
     def _cmc_statement_contributions(self, company, date_from, date_to):
-        # why the source and not the move: a core estimate of a move not done is not a consumption yet
-        consumptions = (
-            Domain("company_id", "=", company.id) & Domain("date", ">=", month_start(date_from)) & Domain("date", "<=", date_to)
-            & Domain("cmc_stock_source", "!=", False) & Domain("general_account_id", "=", False)
+        Analytic = self.env["account.analytic.line"]
+        consumptions = Analytic._cmc_consumption_domain(
+            company, month_start(date_from), date_to, source=Analytic._cmc_stock_consumption_source(),
         )
         # why sudo: aggregate of the consumption lines, read inside the gate of the statement
         ((total,),) = self.env["account.analytic.line"].sudo()._read_group(consumptions, [], ["amount:sum"])

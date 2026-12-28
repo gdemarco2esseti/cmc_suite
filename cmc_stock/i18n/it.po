@@ -109,6 +109,7 @@ msgstr "Centro di costo di destinazione"
 #: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_measure_quantity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -137,6 +138,7 @@ msgstr "Centro delle merci"
 #: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__id
 #: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_measure_quantity__id
 msgid "ID"
 msgstr "ID"
 
@@ -204,7 +206,8 @@ msgstr ""
 "categoria non si registra."
 
 #. module: cmc_stock
-#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption
+#. odoo-python
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
 msgid "No stock consumption"
 msgstr "Nessun consumo di magazzino"
 
@@ -224,13 +227,14 @@ msgid "Picking Type"
 msgstr "Tipo di operazione"
 
 #. module: cmc_stock
-#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption
+#. odoo-python
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
 msgid ""
-"Picks, deliveries, scraps and inventory adjustments booked by the stock "
-"bridge appear here."
+"Picks, deliveries, scraps, inventory adjustments and materials of production "
+"orders appear here."
 msgstr ""
-"Qui compaiono prelievi, consegne, scarti e rettifiche d'inventario "
-"registrati dal ponte di magazzino."
+"Qui compaiono prelievi, consegne, scarti, rettifiche d'inventario e "
+"materiali degli ordini di produzione."
 
 #. module: cmc_stock
 #: model:ir.model,name:cmc_stock.model_product_category
@@ -243,10 +247,12 @@ msgid "Scrap"
 msgstr "Scarto"
 
 #. module: cmc_stock
-#: model:ir.actions.act_window,name:cmc_stock.action_cmc_stock_consumption
+#. odoo-python
 #: model:ir.ui.menu,name:cmc_stock.menu_cmc_stock_consumption
 #: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_list_stock
 #: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
+#: model:ir.actions.server,name:cmc_stock.action_cmc_stock_consumption
 msgid "Stock Consumptions"
 msgstr "Consumi di magazzino"
 
@@ -401,3 +407,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_core_move_ids
 msgid "Core Stock Moves"
 msgstr "Movimenti di magazzino (Odoo)"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_stock
+#: model:cmc.cost.driver,name:cmc_stock.cmc_measure_stock_moves
+msgid "Stock moves"
+msgstr "Movimenti di magazzino"

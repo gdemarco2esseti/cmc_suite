@@ -139,6 +139,14 @@ class AccountAnalyticLine(models.Model):
         )
 
     @api.model
+    def _cmc_mrp_consumption_source(self):
+        return Domain("cmc_mrp_move_id", "!=", False)
+
+    @api.model
+    def _cmc_consumption_source_domain(self):
+        return super()._cmc_consumption_source_domain() | self._cmc_mrp_consumption_source()
+
+    @api.model
     def _cmc_transfer_leg_domain(self):
         return Domain(super()._cmc_transfer_leg_domain()) | Domain("cmc_workorder_id", "!=", False)
 

@@ -9,6 +9,16 @@
         <field name="source">feeder</field>
         <field name="feeder_key">account_customer_invoice_lines</field>
     </record>
+    <!-- no measure type: a quantity in the unit of each product, as the produced quantity -->
+    <record id="cmc_measure_sold_qty" model="cmc.cost.driver">
+        <field name="name">Sold quantity</field>
+        <field name="code">SOLD_QTY</field>
+        <field name="company_id" eval="False"/>
+        <field name="measure_kind">statistical</field>
+        <field name="measure_type" eval="False"/>
+        <field name="source">feeder</field>
+        <field name="feeder_key">account_sold_qty</field>
+    </record>
     <!-- own block: the file is noupdate, the Cost Entries domain must follow every upgrade -->
     <data noupdate="0">
         <record id="cmc_base.action_cmc_analytic_lines" model="ir.actions.act_window">

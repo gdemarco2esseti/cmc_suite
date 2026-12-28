@@ -5,6 +5,7 @@
         <field name="arch" type="xml">
             <list string="Stock Consumptions" create="false" edit="false">
                 <field name="date"/>
+                <field name="name"/>
                 <field name="cmc_stock_source"/>
                 <field name="cmc_stock_move_id"/>
                 <field name="account_id"/>
@@ -17,16 +18,13 @@
         </field>
     </record>
 
-    <record id="action_cmc_stock_consumption" model="ir.actions.act_window">
+    <!-- group_ids: without them a server action asks for write access on the lines -->
+    <record id="action_cmc_stock_consumption" model="ir.actions.server">
         <field name="name">Stock Consumptions</field>
-        <field name="res_model">account.analytic.line</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('cmc_stock_move_id', '!=', False)]</field>
-        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('account_analytic_line_view_list_stock')}), (0, 0, {'view_mode': 'form', 'view_id': ref('cmc_base.view_cmc_cost_entry_form')})]"/>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">No stock consumption</p>
-            <p>Picks, deliveries, scraps and inventory adjustments booked by the stock bridge appear here.</p>
-        </field>
+        <field name="model_id" ref="analytic.model_account_analytic_line"/>
+        <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model._cmc_consumption_action()</field>
     </record>
 
     <menuitem id="menu_cmc_stock_consumption"

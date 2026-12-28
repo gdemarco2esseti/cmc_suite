@@ -75,6 +75,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_coge_statement__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_operational_anomaly__display_name
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:cmc_mrp.field_stock_move_line__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -95,6 +97,8 @@ msgstr "Escluso dalla base di costo"
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_coge_statement__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_cmc_operational_anomaly__id
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:cmc_mrp.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:cmc_mrp.field_stock_move_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -322,3 +326,13 @@ msgstr "Voci di progetto che erano nella base dei costi prima della versione 19.
 #: model:ir.model.fields,field_description:cmc_mrp.field_mrp_production__cmc_booked_center_id
 msgid "CMC Booked Cost Center"
 msgstr "Centro di costo dei materiali registrati"
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "Conto analitico"
+
+#. module: cmc_mrp
+#: model:ir.model,name:cmc_mrp.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Movimenti prodotto (riga movimento di magazzino)"

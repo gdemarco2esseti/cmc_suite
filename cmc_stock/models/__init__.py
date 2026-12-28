@@ -9,3 +9,4 @@ from . import account_analytic_line
 from . import cmc_operational_anomaly
 from . import cmc_coge_statement
 from . import cmc_cost_element
+from . import cmc_measure_quantity

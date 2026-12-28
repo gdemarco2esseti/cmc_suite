@@ -9,10 +9,24 @@ from odoo.addons.cmc_base.models.cmc_quality_check import money
 from odoo.addons.cmc_base.models.cmc_utils import month_end
 
 from .account_move_line import REVENUE_TYPES
+from .cmc_coge_statement import XLSX_MIMETYPE
 
 
 class CmcControlPeriod(models.Model):
     _inherit = "cmc.control.period"
+
+    cmc_statement_attachment_ids = fields.Many2many(
+        "ir.attachment", compute="_compute_cmc_statement_attachment_ids", string="Statements Kept at the Close",
+    )
+
+    @api.depends("state")
+    def _compute_cmc_statement_attachment_ids(self):
+        # no sudo: whoever reads the period reads its attachments
+        files = self.env["ir.attachment"].search(
+            [("res_model", "=", self._name), ("res_id", "in", self.ids), ("mimetype", "=", XLSX_MIMETYPE)], order="id desc",
+        ).grouped("res_id")
+        for period in self:
+            period.cmc_statement_attachment_ids = files.get(period.id, False)
 
     @api.model
     def _cmc_first_open_months(self, company):
@@ -110,6 +124,8 @@ class CmcControlPeriod(models.Model):
             })
             statement._cmc_compute_lines()
             statement._cmc_attach_xlsx("%s %s.xlsx" % (period.company_id.name, period.date.strftime("%Y-%m")), period)
+        # why: the new file is not a dependency the ORM sees
+        self.invalidate_recordset(["cmc_statement_attachment_ids"])
 
     def action_reopen(self, reason):
         self._cmc_check_manager()

@@ -6,7 +6,7 @@
     "license": "LGPL-3",
     "author": "Giulia De Marco",
     "depends": ["cmc_account", "sale"],
-    "data": ["views/account_analytic_line_views.xml"],
+    "data": ["data/cmc_measure_data.xml", "views/account_analytic_line_views.xml"],
     "post_init_hook": "post_init_hook",
     "installable": True,
     "auto_install": True,

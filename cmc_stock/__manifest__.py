@@ -9,6 +9,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/stock_picking_type_data.xml",
+        "data/cmc_measure_data.xml",
         "views/cmc_operational_anomaly_views.xml",
         "views/res_config_settings_views.xml",
         "views/product_category_views.xml",

@@ -83,6 +83,28 @@ class AccountAnalyticLine(models.Model):
         "The figurative costs of this month have just been computed by someone else: reload the page and check them.",
     )
 
+    # ---- consumptions from operational sources (row H and their screen) ----
+
+    @api.model
+    def _cmc_consumption_source_domain(self):
+        """Lines booked by an operational source of consumptions; each bridge adds its own."""
+        return Domain.FALSE
+
+    @api.model
+    def _cmc_consumption_domain(self, company, date_from=None, date_to=None, source=None):
+        """The consumption lines of `company`; `source` narrows to one bridge."""
+        domain = (
+            Domain("company_id", "=", company.id)
+            & (self._cmc_consumption_source_domain() if source is None else source)
+            # why: a line with a general account is in the ledger, not replaced by a source
+            & Domain("general_account_id", "=", False)
+        )
+        if date_from:
+            domain &= Domain("date", ">=", date_from)
+        if date_to:
+            domain &= Domain("date", "<=", date_to)
+        return domain
+
     @api.model
     def _cmc_relocation_link_fields(self):
         return (*super()._cmc_relocation_link_fields(), "cmc_figurative_setting_id")

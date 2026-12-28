@@ -1,7 +1,7 @@
 # CMC – Consumi di magazzino (cmc_stock): guida all'installazione
 
 Destinatari: Controller e consulente che installano e configurano il modulo.
-Versione del modulo: 19.0.1.0.0 · Guida aggiornata al 22/12/2026.
+Versione del modulo: 19.0.1.3.0 · Guida aggiornata al 28/12/2026.
 
 ## 1. Cosa fa il modulo e cosa non fa
 
@@ -13,6 +13,15 @@ valorizzati (valore del movimento, alla sua data):
 - gli **scarti** e le **rettifiche d'inventario**, sul centro indicato nelle Impostazioni;
 - i **resi**, che stornano la riga originale.
 
+Mostra inoltre i consumi in due elenchi:
+
+- **«Consumi di magazzino»**: tutti i consumi dell'azienda in uso, compresi i **materiali degli ordini di produzione**
+  (con il modulo `cmc_mrp`). Il totale di un periodo è quello della riga H del prospetto;
+- **«Consumi per commessa»**: i soli consumi registrati su una commessa, raggruppati per commessa.
+
+Aggiunge la misura **«Movimenti di magazzino»** (codice STOCK_MOVES): il numero di movimenti eseguiti nel mese da tutta
+l'azienda, raccolto in automatico. È una misura **statistica**, senza centro né prodotto: si legge, non ripartisce costi.
+
 Ogni riga compare in «Consumi di magazzino» e alimenta la riga H del prospetto e i controlli QC-04 e QC-10. Quello che
 non può essere registrato (costo zero, centro mancante) non blocca il magazziniere: finisce in «Anomalie delle fonti
 operative».
@@ -22,8 +31,10 @@ operative».
 - Non registra nulla finché la categoria del prodotto non ha una **natura di consumo**.
 - Non riscrive mai una riga già registrata: una correzione dopo la convalida aggiunge una riga di differenza. Se il mese
   è chiuso, la differenza va nel primo mese aperto.
-- Non gestisce gli scarti legati agli ordini di produzione né il menu dei consumi per commessa (previsti nei lotti
-  successivi).
+- Non attribuisce all'ordine di produzione gli **scarti di componenti** fatti dall'ordine: il costo va sul centro delle
+  differenze d'inventario, come ogni altro scarto.
+- Non mostra in «Consumi di magazzino» le righe che hanno un conto di contabilità generale: quelle sono già nelle righe
+  della contabilità, e contarle due volte falserebbe la riga H.
 - Non crea il tipo «Prelievo interno per centro» sui magazzini creati dopo l'installazione.
 
 ## 2. Prerequisiti e installazione
@@ -35,6 +46,16 @@ Comando di rilascio, su database di prova prima, poi sul database del cliente:
 ```
 odoo-bin -c <file di configurazione> -d <database> -i cmc_stock --stop-after-init
 ```
+
+**Aggiornamento da una versione precedente**: usare `-u cmc_base`, che aggiorna tutta la suite. Il solo
+`-u cmc_stock` lascia indietro `cmc_account` e non basta.
+
+```
+odoo-bin -c <file di configurazione> -d <database> -u cmc_base --stop-after-init
+```
+
+L'aggiornamento cambia l'elenco «Consumi di magazzino»: compaiono i materiali di produzione e spariscono le righe con un
+conto di contabilità generale. Gli importi registrati non cambiano.
 
 **Cosa crea l'installazione**
 
@@ -54,7 +75,7 @@ Il nome dell'ubicazione resta in inglese anche con l'interfaccia in italiano.
 | Controller | Configura natura di consumo e centri. Finché non lo fa, il modulo non registra nulla. |
 | Utente CdG (Analista) | Legge le anomalie, apre il trasferimento d'origine, le registra di nuovo o le archivia. |
 
-Gli altri moduli CMC non cambiano versione con questo rilascio. Il modulo non è stato ancora misurato su una copia di
+Il modulo non è stato ancora misurato su una copia di
 dati di un cliente.
 
 ## 3. Configurazione, passo per passo

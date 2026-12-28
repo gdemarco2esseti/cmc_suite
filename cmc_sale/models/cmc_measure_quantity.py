@@ -14,6 +14,7 @@ class CmcMeasureQuantity(models.Model):
             "quantity": "__count",
             "driver": "cmc_sale.cmc_measure_sale_orders",
             "center_field": False,
-            "object_field": "partner_id",
+            # the commercial partner, as the invoice lines and the profitability: a contact is not a customer of its own
+            "object_field": "partner_id.commercial_partner_id",
             "object_type": "customer",
         }]

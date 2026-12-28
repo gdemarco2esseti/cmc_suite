@@ -2,10 +2,12 @@
 
 Contract: docs/plans/2026-12-28-lotto-F-contract.md, "Addendum after ronin", F6: shared driver ``cmc_sale.cmc_measure_sale_orders``,
 feeder key ``sale_orders``; number of ``sale.order`` in state sale, by ``date_order``, per customer (object type customer,
-``partner_id``). The orders are made and confirmed by a salesperson, the collection is run by the Analyst.
+the commercial partner of ``partner_id``, as INVOICE_LINES and the profitability engine: RN-147).
+The orders are made and confirmed by a salesperson, the collection is run by the Analyst.
 """
 
 from datetime import datetime, time
+from unittest.mock import patch
 
 from odoo import Command
 from odoo.tests.common import new_test_user, tagged
@@ -116,6 +118,49 @@ class TestF6SaleOrders(E7Common):
         self.assertEqual((self._counts(month=OCT), self._counts(month=NOV)), ({self.rossi: 1.0}, {}))
         self._collect(OCT, date_to=month_end(NOV))
         self.assertEqual((self._counts(month=OCT), self._counts(month=NOV)), ({self.rossi: 1.0}, {self.rossi: 1.0, self.bianchi: 1.0}))
+
+    # ---- RN-147: the customer is the commercial partner ---------------------------------------------------------------
+
+    def _orders_of_company_contact_and_person(self):
+        """October: 2 orders of Rossi Spa, 1 of its contact, 1 of a private person. Gives the order of the contact and the person."""
+        person = self.env["res.partner"].create({"name": "F6 Anna Neri", "is_company": False})
+        self.assertEqual(self.rossi_contact.commercial_partner_id, self.rossi, "precondition")
+        self.assertEqual(person.commercial_partner_id, person, "precondition")
+        self._order(self.rossi)
+        self._order(self.rossi, day=OCT_28)
+        self._order(person)
+        return self._order(self.rossi_contact), person
+
+    def test_rn147_contact_counts_on_its_company(self):
+        """RN-147: 3 orders for Rossi Spa, the one of the contact included, and 1 for the person; the same at the second collection
+        and after the order of the contact is moved to the company."""
+        order, person = self._orders_of_company_contact_and_person()
+        expected = {self.rossi: 3.0, person: 1.0}
+        self._collect()
+        facts = self._facts()
+        self.assertEqual(self._counts(), expected)
+        self._collect()
+        self.assertEqual((self._facts(), self._counts()), (facts, expected), "the second collection changes nothing")
+        order.partner_id = self.rossi
+        self._collect()
+        self.assertEqual((self._facts(), self._counts()), (facts, expected), "the customer is the same")
+        self.assertFalse(facts.history_ids)
+
+    def test_rn147_old_measure_of_the_contact_goes(self):
+        """RN-147: a collection made before the fix left a measure on the contact: the next one of an open month removes it and gives
+        its order to the company."""
+        _order, person = self._orders_of_company_contact_and_person()
+        Measure = self.env.registry["cmc.measure.quantity"]
+        profiles = Measure._cmc_feeder_profiles
+
+        def before_the_fix(model):
+            return [{**profile, "object_field": "partner_id"} if profile["key"] == KEY else profile for profile in profiles(model)]
+
+        with patch.object(Measure, "_cmc_feeder_profiles", before_the_fix):
+            self._collect()
+        self.assertEqual(self._counts(), {self.rossi: 2.0, self.rossi_contact: 1.0, person: 1.0}, "precondition: the old collection")
+        self._collect()
+        self.assertEqual(self._counts(), {self.rossi: 3.0, person: 1.0})
 
     # ---- companies, closed months, who collects, twice ----------------------------------------------------------------
 

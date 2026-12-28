@@ -2063,3 +2063,18 @@ versioni intermedie lo salterebbe. È ripetibile senza effetti.
   vendute) e i materiali di produzione in «Consumi di magazzino». Entrano in questo lotto. La quantità venduta si legge dalle
   fatture, come i ricavi, e le note di credito la riducono nel loro mese.
 
+
+**DL-240 — Correzioni dopo la prova nel browser (28/12).** «Vai alle righe» apre l'elenco dei costi, con gli importi. Il riepilogo per
+configurazione apre le righe dalla scheda, che salva le date. Cambiare periodo svuota le righe del prospetto fino al ricalcolo.
+La copia conservata porta data e ora della chiusura nel nome. La scheda di un conto analitico si apre anche per chi non legge i dati
+del controllo di gestione, senza le parti che non può leggere.
+  · Scartata: riga con pulsante nel riepilogo. Con le date non salvate chiede solo di salvare.
+
+**DL-241 — Secondo giro di ronin (RN-147…149, 28/12), tutti accolti.**
+- **RN-147.** Gli ordini di vendita si contano sul cliente commerciale, come le righe di fattura: un ordine fatto da un contatto
+  vale per la sua azienda.
+  · Scartata: contare per contatto. In redditività il contatto comparirebbe con costi e senza ricavi.
+- **RN-148.** «Ordini di vendita» e «Movimenti di magazzino» sono misure statistiche: le guide non promettono più che ripartiscono costi.
+- **RN-149.** FS-0110 AC-07 e l'apertura delle righe di contabilità (A, B, C, F, QC-01, QC-06, QC-15, QC-16) chiedono **anche i diritti
+  di contabilità**, oltre al profilo del controllo di gestione. Senza, il messaggio dice a chi rivolgersi. Coerente con DL-123.
+  · Scartata: aprirle in sudo. Darebbe a tutti i profili la lettura dei movimenti contabili.

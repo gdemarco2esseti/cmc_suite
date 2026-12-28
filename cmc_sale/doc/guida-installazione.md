@@ -10,7 +10,8 @@ Versione del modulo: 19.0.1.0.0 · Guida aggiornata al 28/12/2026.
 - Scrive il **canale di vendita** (il team di vendita della fattura) su ogni riga di ricavo del Controllo di gestione.
   I ricavi si leggono e si raggruppano così per canale, accanto a venditore, cliente, provincia e famiglia di prodotto.
 - Aggiunge la misura **«Ordini di vendita»** (codice SALE_ORDERS): il numero di ordini confermati nel mese, per cliente,
-  raccolto in automatico e usabile come driver di ripartizione.
+  raccolto in automatico. Gli ordini fatti da un contatto contano sulla sua azienda. È una misura **statistica**: da sola
+  non ripartisce costi, può entrare come componente in un driver composto dell'ABC.
 
 **Cosa non fa.**
 
@@ -97,7 +98,7 @@ Eseguire sul database di prova.
 
 - **Spegnere**: non c'è un interruttore. Chi non usa i team di vendita vede solo una colonna vuota.
 - **Disinstallare**: Applicazioni → «CMC - Sales Bridge» → Disinstalla. Si perdono il canale sulle righe di ricavo e la
-  misura «Ordini di vendita»; importi e centri non cambiano. Prima, togliere quella misura dalle ripartizioni che la usano.
+  misura «Ordini di vendita»; importi e centri non cambiano. Prima, togliere quella misura dai driver composti dell'ABC che la usano.
   Gli aggiornamenti successivi della suite non lo installano di nuovo: per riaverlo, usare il comando `-i cmc_sale`.
 
 ## 7. Punti da decidere con il cliente

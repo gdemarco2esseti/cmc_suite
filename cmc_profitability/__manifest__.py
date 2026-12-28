@@ -1,6 +1,6 @@
 {
     "name": "CMC - Profitability",
-    "version": "19.0.1.0.8",
+    "version": "19.0.1.0.9",
     "category": "Accounting/Accounting",
     "summary": "Customer, product and channel profitability: layered margins, whale curve, cost-to-serve, "
     "price waterfall, supplier TCO, transfer pricing, SBU margin",

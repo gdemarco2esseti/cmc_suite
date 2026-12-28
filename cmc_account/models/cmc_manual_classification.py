@@ -2,6 +2,10 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
+# context sentinel: the engine stores what a cost line already holds, an old figurative nature included (DL-222)
+CMC_MANUAL_KEPT = object()
+
+
 class CmcManualClassification(models.Model):
     _name = "cmc.manual.classification"
     _description = "CMC Manual Classification"
@@ -68,13 +72,25 @@ class CmcManualClassification(models.Model):
     def _cmc_check_period(self, move_lines):
         self.env["cmc.control.period"]._cmc_check_open_many(self._cmc_period_keys(move_lines))
 
+    def _cmc_check_nature(self, vals_list):
+        """DL-222: refused when somebody sets the nature, not on a record that already holds it."""
+        if self.env.context.get("cmc_manual_kept") is CMC_MANUAL_KEPT:
+            return
+        current = set(self.cmc_cost_element_id.ids) if len(self.cmc_cost_element_id) == 1 and all(r.cmc_cost_element_id for r in self) else set()
+        ids = {vals.get("cmc_cost_element_id") for vals in vals_list} - current - {False, None}
+        # why sudo: the kind of the nature is read whoever writes it
+        if ids and any(element.cmc_kind == "figurative" for element in self.env["cmc.cost.element"].sudo().browse(ids)):
+            raise self.env["cmc.cost.element"]._cmc_figurative_gl_error()
+
     @api.model_create_multi
     def create(self, vals_list):
+        self._cmc_check_nature(vals_list)
         self._cmc_check_period(self.env["account.move.line"].browse([vals["move_line_id"] for vals in vals_list]))
         self._cmc_check_destinations(self.env["account.analytic.account"].browse([v["center_id"] for v in vals_list if v.get("forced_destination")]))
         return super().create(vals_list)
 
     def write(self, vals):
+        self._cmc_check_nature([vals])
         self._cmc_check_period(self.move_line_id)
         if "center_id" in vals and self.filtered("forced_destination"):
             self._cmc_check_destinations(self.env["account.analytic.account"].browse(vals["center_id"]))

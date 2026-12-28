@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ProductCategory(models.Model):
@@ -13,3 +13,8 @@ class ProductCategory(models.Model):
         selection=[("pick", "At picking"), ("delivery", "At customer delivery")], string="Consumption Timing",
         default="pick", groups="cmc_base.group_cmc_manager",
     )
+
+    @api.constrains("cmc_consumption_element_id")
+    def _check_cmc_consumption_element(self):
+        # why sudo: the field is reserved to the Controlling Manager, the check holds for any writer
+        self.sudo().cmc_consumption_element_id._cmc_check_not_figurative()

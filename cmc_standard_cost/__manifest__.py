@@ -1,6 +1,6 @@
 {
     "name": "CMC - Standard Cost",
-    "version": "19.0.1.2.3",
+    "version": "19.0.1.2.4",
     "category": "Accounting/Accounting",
     "summary": "Standard cost cards, predetermined rates, MO variances, over/under-absorbed overhead, standard price push",
     "author": "Giulia De Marco",

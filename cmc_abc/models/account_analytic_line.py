@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 from odoo import fields, models
+from odoo.fields import Domain
 
 
 class AccountAnalyticLine(models.Model):
@@ -41,6 +42,7 @@ class AccountAnalyticLine(models.Model):
         # why sudo: a certified pool must not depend on who presses Compute
         # (timesheet rules hide other users' lines); the company domain is the scope
         lines = self.sudo() if company else self
+        domain = Domain(domain) & ~self._cmc_figurative_domain()  # AD-207
         return lines._cmc_cost_by_center(domain, ["cmc_activity_id", "cmc_center_id", "cmc_cost_element_id", "cmc_behavior"])
 
     def _cmc_activity_pools(self, date_from=False, date_to=False, company=False):

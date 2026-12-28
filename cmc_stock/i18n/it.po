@@ -108,6 +108,7 @@ msgstr "Centro di costo di destinazione"
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -135,6 +136,7 @@ msgstr "Centro delle merci"
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__id
 msgid "ID"
 msgstr "ID"
 
@@ -359,3 +361,8 @@ msgstr ""
 "Il tipo %s preleva per un centro di costo: la sua destinazione predefinita "
 "deve essere un'ubicazione non valorizzata (non interna), altrimenti il "
 "consumo non si registra."
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_cost_element
+msgid "Cost Element (nature)"
+msgstr "Elemento di costo (natura)"

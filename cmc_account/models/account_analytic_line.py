@@ -6,9 +6,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_PERIODS_CHECKED
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 from .account_move_line import REVENUE_TYPES, GlOutcomes
 from .cmc_account_mapping import EXCLUSION_REASONS
+from .cmc_manual_classification import CMC_MANUAL_KEPT
 
 _logger = logging.getLogger(__name__)
 
@@ -71,6 +73,37 @@ class AccountAnalyticLine(models.Model):
         help="Reference date of the journal item, written on the monthly quotas of a line with accrual dates (DL-097): a quota dated in "
         "another month is what the general ledger of the reference month defers.",
     )
+    cmc_figurative_setting_id = fields.Many2one(
+        "cmc.figurative.setting", string="Figurative Cost", index="btree_not_null", ondelete="restrict", copy=False, readonly=True,
+    )
+
+    # one line per setting and month: the second of two computations running together is refused
+    _cmc_figurative_month_uniq = models.UniqueIndex(
+        "(cmc_figurative_setting_id, date) WHERE cmc_figurative_setting_id IS NOT NULL",
+        "The figurative costs of this month have just been computed by someone else: reload the page and check them.",
+    )
+
+    @api.model
+    def _cmc_relocation_link_fields(self):
+        return (*super()._cmc_relocation_link_fields(), "cmc_figurative_setting_id")
+
+    def _cmc_check_relocation_lock(self, vals_list=()):
+        super()._cmc_check_relocation_lock(vals_list)
+        # why no env.su bypass: as a relocation, a figurative line is a result of a run (it is not flagged as one, or the
+        # responsibility report would count it through the relocation branch)
+        if self.env.context.get("cmc_run_state") is not CMC_RUN_STATE and self.filtered("cmc_figurative_setting_id"):
+            raise UserError(self.env._("Lines posted by a run change only by computing or resetting it."))
+
+    @api.model
+    def _cmc_configuration_totals(self, company, date_from, date_to):
+        """FS-0109 AC-07: {"full", "figurative", "economic"} cost of the span, positive."""
+        self.env["account.move.line"]._cmc_reader_scope(company)
+        # why sudo: company aggregates, inside the gate above
+        Line = self.sudo()
+        window = Domain("company_id", "=", company.id) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        full = Line._cmc_cost_read_group(window & Domain(Line._cmc_cost_base_domain()))[0][0]
+        figurative = Line._cmc_cost_read_group(window & Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain())[0][0]
+        return {"full": full, "figurative": figurative, "economic": full + figurative}
 
     @api.model
     def _cmc_cost_base_domain(self):
@@ -83,7 +116,7 @@ class AccountAnalyticLine(models.Model):
             ("cmc_behavior", "!=", False),
             ("general_account_id", "!=", False),
             "&", ("general_account_id", "=", False), ("amount", "<", 0),
-        ]
+        ] + list(~self._cmc_figurative_domain())
 
     @api.model
     def _cmc_revenue_by_object(self, company, date_from, date_to, object_type):
@@ -223,6 +256,8 @@ class AccountAnalyticLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         auto = self.env.context.get("cmc_auto_classify") is CMC_AUTO
+        for vals in vals_list:
+            self.browse()._cmc_check_figurative_gl(vals)
         self._cmc_check_engine_vals(vals_list)
         if not (auto or self.env.su) and any({"cmc_bridge_source", "cmc_behavior_from_declaration"} & vals.keys() for vals in vals_list):
             raise AccessError(self.env._("The bridge that classified a line is recorded by the system only."))
@@ -269,7 +304,29 @@ class AccountAnalyticLine(models.Model):
         self.sudo().with_context(cmc_classification_gate=CMC_GATE).write(vals)
         return True
 
+    def _cmc_check_figurative_gl(self, vals):
+        """DL-222/223: a person gives a figurative nature to a ledger cost or to a line of an operational source
+        (`self` = the lines written, empty = a new line)."""
+        element = vals.get("cmc_cost_element_id")
+        if not element or self.env.context.get("cmc_auto_classify") is CMC_AUTO or isinstance(self.env.context.get("cmc_split"), SplitOrigins):
+            return
+        sources = self._cmc_source_fields()
+        ledger = vals.get("general_account_id") or vals.get("move_line_id")
+        source = any(vals.get(fname) for fname in sources)
+        if self:
+            # why sudo: the links of the line are read whoever writes it; the same nature written again changes nothing
+            changed = self.sudo().filtered(lambda line: line.cmc_cost_element_id.id != element)
+            ledger = changed and (ledger or any(line.general_account_id or line.move_line_id for line in changed))
+            source = changed and (source or any(line[fname] for line in changed for fname in sources))
+        # why sudo: the kind of the nature is read whoever writes it
+        nature = self.env["cmc.cost.element"].sudo().browse(element)
+        if (ledger or source) and nature.cmc_kind == "figurative":
+            if ledger:
+                raise self.env["cmc.cost.element"]._cmc_figurative_gl_error()
+            nature._cmc_check_not_figurative()
+
     def write(self, vals):
+        self._cmc_check_figurative_gl(vals)
         self._cmc_check_engine_vals([vals])
         if self._cmc_classification_gate(vals):
             return True
@@ -364,7 +421,7 @@ class AccountAnalyticLine(models.Model):
         # why sudo: the controller classifying a cost line may have no access to
         # journal items; the stored fields are CMC-only metadata, never
         # accounting figures.
-        Manual = self.env["cmc.manual.classification"].sudo()
+        Manual = self.env["cmc.manual.classification"].sudo().with_context(cmc_manual_kept=CMC_MANUAL_KEPT)
         existing = {
             (rec.move_line_id.id, rec.center_id.id): rec
             for rec in Manual.search([("move_line_id", "in", lines.move_line_id.ids)])
@@ -457,13 +514,14 @@ class AccountAnalyticLine(models.Model):
             mapping.element_id.id for per_account in mappings_by_company.values() for items in per_account.values() for mapping in items
         }
         # the default imputation of the nature fills what the rules left (FS-0101 RF-BAS-005)
-        directness_of = {
-            element.id: element.cmc_default_directness
-            # why sudo: natures are CdG configuration read by whoever posts a cost line
-            for element in self.env["cmc.cost.element"].sudo().browse(list(
-                mapped_element_ids | set(lines.cmc_cost_element_id.ids) | {rule.cmc_cost_element_id.id for rules in rules_by_company.values() for rule in rules}
-            ))
-        }
+        # why sudo: natures are CdG configuration read by whoever posts a cost line
+        natures = self.env["cmc.cost.element"].sudo().browse(list(
+            mapped_element_ids | set(lines.cmc_cost_element_id.ids) | {rule.cmc_cost_element_id.id for rules in rules_by_company.values() for rule in rules}
+            | {manual.cmc_cost_element_id.id for manual in manual_by_key.values()}
+        ))
+        directness_of = {element.id: element.cmc_default_directness for element in natures}
+        # DL-222: an old rule or forcing may still hold one: the engine leaves it out, the rest applies, the posting goes on
+        figurative = {element.id for element in natures if element.cmc_kind == "figurative"}
         # DL-054: the mapping of the reference date of the journal item (a late line: its effective month)
         reference = lines.move_line_id._cmc_reference_months()
         vals_by_line = []
@@ -481,6 +539,13 @@ class AccountAnalyticLine(models.Model):
                         "cmc_bridge_source": False,
                         "cmc_behavior_from_declaration": False,
                     }))
+                    if source.cmc_cost_element_id.id in figurative:
+                        # the nature of the account mapping instead, as if the forcing had none
+                        mapping = Mapping._cmc_pick(
+                            mappings_by_company[(line.company_id or self.env.company).id].get(line.general_account_id.id, ()),
+                            reference[line.move_line_id.id][1],
+                        )
+                        vals_by_line[-1][1]["cmc_cost_element_id"] = mapping.element_id.id if mapping.outcome == "mapped" else False
                 continue
             if line.cmc_classified_manually:
                 continue
@@ -523,7 +588,10 @@ class AccountAnalyticLine(models.Model):
                 False,
             )
             if rule:
-                self._cmc_fill(new, rule.cmc_behavior, rule.cmc_directness, rule.cmc_cost_element_id.id)
+                element_id = rule.cmc_cost_element_id.id
+                if element_id in figurative and (line.general_account_id or line.move_line_id):
+                    element_id = False
+                self._cmc_fill(new, rule.cmc_behavior, rule.cmc_directness, element_id)
             self._cmc_fill(new, False, directness_of.get(new["cmc_cost_element_id"]), False)
             pending.append((line, company, center, day, current, new))
         # the behavior of the nature fills what nobody decided (FS-0102, AD-208): ONE lookup per company for the whole batch

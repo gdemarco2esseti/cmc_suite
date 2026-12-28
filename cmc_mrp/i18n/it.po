@@ -288,3 +288,12 @@ msgid "Work order whose processing this system leg transfers (FS-0108)."
 msgstr ""
 "Ordine di lavoro di cui questa riga di sistema trasferisce la lavorazione "
 "(FS-0108)."
+
+#. module: cmc_mrp
+#: model:ir.model.fields,help:cmc_mrp.field_mrp_workorder__cmc_has_pair
+msgid ""
+"The processing of this work order was transferred by a pair of legs when the"
+" order was done."
+msgstr ""
+"La lavorazione di quest'ordine di lavoro è stata trasferita da una coppia di"
+" righe quando l'ordine è stato completato."

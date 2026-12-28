@@ -26,3 +26,5 @@ access_cmc_coge_statement_user,cmc.coge.statement.user,model_cmc_coge_statement,
 access_cmc_coge_statement_line_user,cmc.coge.statement.line.user,model_cmc_coge_statement_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_operational_anomaly_user,cmc.operational.anomaly.user,model_cmc_operational_anomaly,cmc_base.group_cmc_user,1,1,0,0
 access_cmc_operational_anomaly_manager,cmc.operational.anomaly.manager,model_cmc_operational_anomaly,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_figurative_setting_user,cmc.figurative.setting.user,model_cmc_figurative_setting,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_figurative_setting_manager,cmc.figurative.setting.manager,model_cmc_figurative_setting,cmc_base.group_cmc_manager,1,1,1,1

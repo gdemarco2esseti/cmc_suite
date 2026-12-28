@@ -82,6 +82,7 @@ DIRECT_PARENT = {
     # UX-002 / AD-006: the old step guide moved out of the Cockpit into Configuration
     "cmc_base.menu_cmc_config": [
         "cmc_base.menu_cmc_setup_guide",
+        "cmc_account.menu_cmc_figurative_setting",
     ],
 }
 
@@ -257,6 +258,7 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_account.action_cmc_classification_rule",
     # DL-0xx (lotto B1): account mapping under Configuration
     "cmc_account.action_cmc_account_mapping",
+    "cmc_account.action_cmc_figurative_setting",  # FS-0109 (lot E8): manager-only configuration
     "cmc_base.action_cmc_attribute",
     "cmc_base.action_cmc_cost_driver",
     "cmc_base.action_cmc_cost_element",

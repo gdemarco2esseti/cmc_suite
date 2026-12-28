@@ -3479,6 +3479,7 @@ msgstr "Responsabilità"
 
 #. module: cmc_base
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_responsibility
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
 msgid "Responsibility Accounting"
 msgstr "Contabilità per responsabilità"
 
@@ -7518,3 +7519,51 @@ msgstr ""
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check_result__state__not_applicable
 msgid "Not applicable"
 msgstr "Non applicabile"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "A figurative nature cannot be used for the costs the system posts."
+msgstr ""
+"Una natura figurativa non può essere usata per i costi registrati dal "
+"sistema."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "A nature with analytic lines cannot be deleted: archive it."
+msgstr "Una natura con righe analitiche non si può eliminare: archiviala."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_figurative_in_responsibility
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_figurative_in_responsibility
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Figurative Costs in Responsibility Reports"
+msgstr "Costi figurativi nei report di responsabilità"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "Figurative owner compensation"
+msgstr "Compenso figurativo dell'imprenditore"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_starter_plan.py:0
+msgid "N.FIG.03"
+msgstr "N.FIG.03"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_figurative_in_responsibility
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_figurative_in_responsibility
+msgid "Show the figurative costs in the responsibility reports."
+msgstr "Mostra i costi figurativi nei report di responsabilità."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Show the figurative costs in the responsibility reports. It applies to past "
+"months too."
+msgstr ""
+"Mostra i costi figurativi nei report di responsabilità. Vale anche per i "
+"mesi passati."

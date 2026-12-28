@@ -182,6 +182,9 @@ class CmcResponsibilityCenter(models.Model):
         base = Domain("company_id", "in", [False, company.id]) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
         # the one cost base (E3); what it leaves out, an income line, is revenue
         is_cost = Domain(Line._cmc_cost_base_domain()) | (Domain("cmc_excluded", "=", False) & Line._cmc_relocation_domain())
+        # why sudo: a company parameter read for a responsible without rights on the company
+        if company.sudo().cmc_figurative_in_responsibility:
+            is_cost |= Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain()
         cost, revenue = defaultdict(float), defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             if not plan:

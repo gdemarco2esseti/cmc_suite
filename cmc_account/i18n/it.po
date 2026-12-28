@@ -43,6 +43,7 @@ msgstr "Integrazione contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__active
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__active
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_operational_anomaly_view_search
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__active
 msgid "Active"
 msgstr "Attivo"
 
@@ -159,6 +160,7 @@ msgstr "Direttezza"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement__company_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__company_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -191,6 +193,7 @@ msgstr "Comportamento del costo"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__center_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -245,6 +248,7 @@ msgstr "Crea un'elaborazione di riconciliazione"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -264,6 +268,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__create_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__create_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -276,6 +281,7 @@ msgstr "Creato il"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_reclassify_wizard__currency_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_unclassified_item__currency_id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__currency_id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -330,6 +336,7 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__display_name
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__display_name
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -455,6 +462,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_quality_check__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_cost_behavior__id
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__id
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__id
 msgid "ID"
 msgstr "ID"
 
@@ -492,6 +500,7 @@ msgstr "Movimento contabile"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_uid
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_uid
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -511,6 +520,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_coge_statement_line__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_gl_month_balance__write_date
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_operational_anomaly__write_date
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -976,6 +986,8 @@ msgstr "Approvata il"
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_account_mapping_view_form
 #: model_terms:ir.ui.view,arch_db:cmc_account.cmc_account_mapping_view_search
 #: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
 msgid "Archived"
 msgstr "Archiviata"
 
@@ -1763,12 +1775,14 @@ msgstr "Movimenti contabili non classificati"
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_account_mapping__date_from
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__date_from
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__date_from
 msgid "Valid From"
 msgstr "Valido dal"
 
 #. module: cmc_account
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_account_mapping__date_to
 #: model:ir.model.fields,field_description:cmc_account.field_cmc_classification_rule__date_to
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__date_to
 msgid "Valid To"
 msgstr "Valido al"
 
@@ -2700,3 +2714,365 @@ msgstr ""
 #: code:addons/cmc_account/models/account_analytic_line.py:0
 msgid "The revenues cannot be read by %s."
 msgstr "I ricavi non si possono leggere per %s."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "%(count)s active figurative cost(s) not computed for %(month)s"
+msgstr "%(count)s costi figurativi attivi non calcolati per %(month)s"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "%(partner)s already has an owner compensation in the same period."
+msgstr ""
+"%(partner)s ha già un compenso dell'imprenditore nello stesso periodo."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"A figurative cost with posted lines cannot be deleted: set its end date or "
+"archive it."
+msgstr ""
+"Un costo figurativo con righe registrate non si può eliminare: imposta la "
+"data di fine o archivialo."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"A figurative cost with posted lines keeps its company: create a new one for "
+"the other company."
+msgstr ""
+"Un costo figurativo con righe registrate mantiene la sua azienda: creane uno"
+" nuovo per l'altra azienda."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cost_element.py:0
+msgid "A figurative nature cannot classify a cost of the general ledger."
+msgstr ""
+"Una natura figurativa non può classificare un costo della contabilità "
+"generale."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_figurative_setting__active
+msgid ""
+"An archived setting is not computed. To stop it from a date, set its end "
+"date instead."
+msgstr ""
+"Un'impostazione archiviata non si calcola. Per fermarla da una data, imposta"
+" la data di fine."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__rate
+msgid "Annual Rate %"
+msgstr "Tasso annuo %"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"Compensation registered on %(company)s and not on %(partner)s (%(amount)s): "
+"it is not deducted"
+msgstr ""
+"Compenso registrato su %(company)s e non su %(partner)s (%(amount)s): non "
+"viene detratto"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_control_period_form_figurative
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_control_period_list_figurative
+msgid "Compute Figurative Costs"
+msgstr "Calcola costi figurativi"
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_figurative_setting__date_to
+msgid "Empty = no end."
+msgstr "Vuoto = senza fine."
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__equity_source
+msgid "Equity Source"
+msgstr "Fonte del patrimonio netto"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_figurative_setting__equity_source__balance
+msgid "Equity balance at the start of the fiscal year"
+msgstr "Saldo del patrimonio netto a inizio esercizio"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_account_analytic_line__cmc_figurative_setting_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+msgid "Figurative Cost"
+msgstr "Costo figurativo"
+
+#. module: cmc_account
+#: model:ir.model,name:cmc_account.model_cmc_figurative_setting
+msgid "Figurative Cost Setting"
+msgstr "Impostazione del costo figurativo"
+
+#. module: cmc_account
+#: model:ir.actions.act_window,name:cmc_account.action_cmc_figurative_setting
+#: model:ir.ui.menu,name:cmc_account.menu_cmc_figurative_setting
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_list
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Figurative Costs"
+msgstr "Costi figurativi"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__element_id
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Figurative Nature"
+msgstr "Natura figurativa"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "Figurative costs active but not computed"
+msgstr "Costi figurativi attivi ma non calcolati"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid "Figurative costs are computed in the Actual only."
+msgstr "I costi figurativi si calcolano solo nel Consuntivo."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid "Figurative costs of %(period)s: %(total)s"
+msgstr "Costi figurativi di %(period)s: %(total)s"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_figurative_setting__figurative_type__rent
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Figurative rent"
+msgstr "Affitto figurativo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "Indicate the annual rate of the figurative interest"
+msgstr "Indica il tasso annuo degli interessi figurativi"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "Indicate where the annual rate of the figurative interest comes from."
+msgstr "Indica da dove viene il tasso annuo degli interessi figurativi."
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_figurative_setting__figurative_type__interest
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Interest on own capital"
+msgstr "Interessi sul capitale proprio"
+
+#. module: cmc_account
+#: model_terms:ir.actions.act_window,help:cmc_account.action_cmc_figurative_setting
+msgid ""
+"Interest on own capital, figurative rent, owner compensation. Each month they are posted\n"
+"               in management accounting only."
+msgstr ""
+"Interessi sul capitale proprio, affitto figurativo, compenso "
+"dell'imprenditore. Ogni mese si registrano solo in contabilità analitica."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/account_analytic_line.py:0
+msgid "Lines posted by a run change only by computing or resetting it."
+msgstr ""
+"Le righe registrate da un'elaborazione cambiano solo calcolandola o "
+"annullandola."
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_figurative_setting__equity_source__manual
+msgid "Manual"
+msgstr "Manuale"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__market_compensation
+msgid "Monthly Market Compensation"
+msgstr "Compenso di mercato mensile"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__monthly_rent
+msgid "Monthly Rental Value"
+msgstr "Valore mensile dell'affitto"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__neutralized_element_ids
+msgid "Natures to Neutralize"
+msgstr "Nature da neutralizzare"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+msgid "No end"
+msgstr "Senza fine"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_quality_check.py:0
+msgid "No figurative cost is active in %(month)s"
+msgstr "Nessun costo figurativo attivo in %(month)s"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__owned_property_warning
+msgid "Owned Property Warning"
+msgstr "Avviso immobile di proprietà"
+
+#. module: cmc_account
+#: model:ir.model.fields.selection,name:cmc_account.selection__cmc_figurative_setting__figurative_type__owner_compensation
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Owner compensation"
+msgstr "Compenso dell'imprenditore"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__partner_id
+msgid "Person"
+msgstr "Persona"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__property_name
+msgid "Property"
+msgstr "Immobile"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__property_owned
+msgid "Property Owned by the Company"
+msgstr "Immobile di proprietà dell'azienda"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__equity_amount
+msgid "Reference Equity"
+msgstr "Patrimonio netto di riferimento"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__compensation_account_ids
+msgid "Registered Compensation Accounts"
+msgstr "Conti del compenso già registrato"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"Registered compensation without a person on the chosen accounts "
+"(%(amount)s): it is not deducted"
+msgstr ""
+"Compenso registrato senza persona sui conti scelti (%(amount)s): non viene "
+"detratto"
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+msgid "Set it to stop the figurative cost from a date. Empty = no end."
+msgstr ""
+"Impostala per fermare il costo figurativo da una data. Vuoto = senza fine."
+
+#. module: cmc_account
+#: model_terms:ir.actions.act_window,help:cmc_account.action_cmc_figurative_setting
+msgid "Set up a figurative cost"
+msgstr "Imposta un costo figurativo"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__rate_note
+msgid "Source of the Rate"
+msgstr "Fonte del tasso"
+
+#. module: cmc_account
+#: model:ir.model.constraint,message:cmc_account.constraint_account_analytic_line_cmc_figurative_month_uniq
+msgid ""
+"The figurative costs of this month have just been computed by someone else: "
+"reload the page and check them."
+msgstr ""
+"I costi figurativi di questo mese sono appena stati calcolati da qualcun "
+"altro: ricarica la pagina e controllali."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_cost_element.py:0
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "The nature of a figurative cost must be a figurative nature."
+msgstr "La natura di un costo figurativo deve essere una natura figurativa."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"The property belongs to the company: its depreciation and costs are already "
+"in the general ledger. Indicate the natures/assets to neutralize in the "
+"economic-technical configuration, or the figurative rent will count them "
+"twice"
+msgstr ""
+"L'immobile è dell'azienda: ammortamenti e costi sono già in contabilità "
+"generale. Indica le nature/i beni da neutralizzare nella configurazione "
+"economico-tecnica, altrimenti l'affitto figurativo li conta due volte"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "The reference equity is negative: no figurative interest"
+msgstr ""
+"Il patrimonio netto di riferimento è negativo: nessun interesse figurativo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "The reference equity is zero: no figurative interest"
+msgstr ""
+"Il patrimonio netto di riferimento è zero: nessun interesse figurativo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"The registered compensation (%(registered)s) exceeds the market value "
+"(%(market)s): no figurative compensation"
+msgstr ""
+"Il compenso registrato (%(registered)s) supera il valore di mercato "
+"(%(market)s): nessun compenso figurativo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid ""
+"Two or more figurative interest settings are valid in the month: check that "
+"the equity is not counted twice"
+msgstr ""
+"Due o più interessi figurativi sono validi nel mese: controlla che il "
+"patrimonio netto non sia contato due volte"
+
+#. module: cmc_account
+#: model:ir.model.fields,field_description:cmc_account.field_cmc_figurative_setting__figurative_type
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_search
+msgid "Type"
+msgstr "Tipo"
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_control_period.py:0
+msgid "You are not allowed to compute the figurative costs of this company."
+msgstr ""
+"Non hai i permessi per calcolare i costi figurativi di questa azienda."
+
+#. module: cmc_account
+#: model:ir.model.fields,help:cmc_account.field_cmc_figurative_setting__neutralized_element_ids
+msgid ""
+"Natures whose real cost the figurative rent stands for. Recorded only: the "
+"economic-technical totals do not apply it yet."
+msgstr ""
+"Nature il cui costo reale è sostituito dall'affitto figurativo. Solo "
+"registrato: i totali economico-tecnici non lo applicano ancora."
+
+#. module: cmc_account
+#: model_terms:ir.ui.view,arch_db:cmc_account.view_cmc_figurative_setting_form
+msgid "Recorded only: the economic-technical totals do not apply it yet."
+msgstr "Solo registrato: i totali economico-tecnici non lo applicano ancora."
+
+#. module: cmc_account
+#. odoo-python
+#: code:addons/cmc_account/models/cmc_figurative_setting.py:0
+msgid "The accounts of the registered compensation must be cost accounts."
+msgstr "I conti del compenso già registrato devono essere conti di costo."

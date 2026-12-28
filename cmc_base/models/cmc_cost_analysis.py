@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools.misc import format_amount
 
@@ -132,6 +132,8 @@ class CmcCostElement(models.Model):
                     [(vals.get("code", nature.code), vals["company_id"] if "company_id" in vals else nature.company_id.id)],
                     ids=nature.ids,
                 )
+        if "cmc_kind" in vals:
+            self.filtered(lambda nature: nature.cmc_kind != vals["cmc_kind"])._cmc_check_closed_months()
         if not vals.keys() & NORMALIZING_FIELDS:
             return super().write(vals)
         for (kind, nature_type), group in self.grouped(
@@ -139,6 +141,50 @@ class CmcCostElement(models.Model):
         ).items():
             super(CmcCostElement, group).write(self._cmc_normalized_vals(vals, kind, nature_type))
         return True
+
+    @api.model
+    def _cmc_nature_fields(self):
+        """[(model, field)] that give their nature to lines the system posts (DL-223); the modules extend it."""
+        return [("cmc.allocation", "element_id")]
+
+    def _cmc_check_not_figurative(self):
+        """The one refusal of the fields of `_cmc_nature_fields`."""
+        # why sudo: the kind is read whoever writes the field
+        if any(nature.cmc_kind == "figurative" for nature in self.sudo()):
+            raise ValidationError(self.env._("A figurative nature cannot be used for the costs the system posts."))
+
+    @api.constrains("cmc_kind")
+    def _check_cmc_figurative_uses(self):
+        figurative = self.filtered(lambda nature: nature.cmc_kind == "figurative")
+        if not figurative:
+            return
+        # why sudo: the uses in every company, whoever turns the nature figurative
+        companies = self.env["res.company"].sudo().search([])
+        for model, fname in self._cmc_nature_fields():
+            Model = self.env[model].sudo().with_context(active_test=False)
+            # a company-dependent value is searched company by company
+            scopes = [Model.with_company(company) for company in companies] if Model._fields[fname].company_dependent else [Model]
+            if any(scope.search_count([(fname, "in", figurative.ids)], limit=1) for scope in scopes):
+                figurative._cmc_check_not_figurative()
+        # lines of the ledger or of an operational source, open months included; hand-made ones stay allowed
+        Line = self.env["account.analytic.line"].sudo()
+        sources = Domain.OR(Domain(fname, "!=", False) for fname in ("general_account_id", *Line._cmc_source_fields()))
+        if Line.search_count(Domain("cmc_cost_element_id", "in", figurative.ids) & sources, limit=1):
+            figurative._cmc_check_not_figurative()
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_cmc_posted(self):
+        # why sudo: a line of any company would lose its nature and, if figurative, become a real cost
+        if self.env["account.analytic.line"].sudo().search_count([("cmc_cost_element_id", "in", self.ids)], limit=1):
+            raise UserError(self.env._("A nature with analytic lines cannot be deleted: archive it."))
+
+    def _cmc_check_closed_months(self):
+        """I1: the kind is read live by the cost base, so it cannot change under the lines of a closed month."""
+        # why sudo: the lines of every company that use the nature, whoever changes it
+        rows = self.env["account.analytic.line"].sudo()._read_group(
+            Domain("cmc_cost_element_id", "in", self.ids), ["company_id", "date:month"],
+        )
+        self.env["cmc.control.period"]._cmc_check_open_many([(company.id, False, month) for company, month in rows])
 
     @api.constrains("parent_id")
     def _check_parent_level(self):

@@ -158,3 +158,7 @@ class AccountAnalyticLine(models.Model):
             unpaired = self._cmc_unpaired()
             self -= unpaired - unpaired._cmc_open_lines()
         return super().unlink()
+
+    @api.model
+    def _cmc_source_fields(self):
+        return (*super()._cmc_source_fields(), "cmc_mrp_move_id")

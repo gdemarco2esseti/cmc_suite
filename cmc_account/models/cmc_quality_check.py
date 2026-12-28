@@ -26,8 +26,29 @@ class CmcQualityCheck(models.Model):
             "QC-06": {"name": _("Analytic revenues match the general ledger"), "severity": "blocking", "locked": False, "sequence": 60},
             "QC-07": {"name": _("Forced lines without nature"), "severity": "warning", "locked": False, "sequence": 70},
             "QC-10": {"name": _("Anomalies of the operational sources"), "severity": "warning", "locked": False, "sequence": 100},
+            "QC-14": {"name": _("Figurative costs active but not computed"), "severity": "warning", "locked": False, "sequence": 140},
             "QC-15": {"name": _("Draft documents in the period"), "severity": "warning", "locked": False, "sequence": 150},
             "QC-16": {"name": _("Revenue without product"), "severity": "warning", "locked": False, "sequence": 160},
+        }
+
+    @api.model
+    def _cmc_qc_14(self, period):
+        month = month_label(self.env, period.date)
+        settings = self.env["cmc.figurative.setting"].sudo()._cmc_valid_settings(period.company_id, period.date)
+        if not settings:
+            return {"applicable": False, "message": self.env._("No figurative cost is active in %(month)s", month=month)}
+        computed = self.env["account.analytic.line"].sudo()._read_group(
+            Domain("cmc_figurative_setting_id", "in", settings.ids) & Domain("company_id", "=", period.company_id.id)
+            & Domain("date", ">=", period.date) & Domain("date", "<=", month_end(period.date)),
+            ["cmc_figurative_setting_id"],
+        )
+        missing = set(settings.ids) - {setting.id for setting, in computed}
+        message = self.env._(
+            "%(count)s active figurative cost(s) not computed for %(month)s", count=len(missing), month=month,
+        ) if missing else False
+        return {
+            "failed": bool(missing), "count": len(missing), "message": message,
+            "res_model": "cmc.figurative.setting", "domain": Domain("id", "in", sorted(missing)),
         }
 
     @api.model

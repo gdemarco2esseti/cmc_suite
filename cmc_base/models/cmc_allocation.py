@@ -42,6 +42,10 @@ class CmcAllocation(models.Model):
     _cmc_input_fields = ("company_id", "source_account_id", "driver_id", "amount", "date", "element_id", "behavior", "line_ids")
     _cmc_result_fields = ("posted_line_ids",)
 
+    @api.constrains("element_id")
+    def _check_cmc_element_not_figurative(self):
+        self.element_id._cmc_check_not_figurative()
+
     @api.constrains("amount")
     def _check_amount_positive(self):
         if any(alloc.amount <= 0 for alloc in self):

@@ -42,3 +42,6 @@ from . import test_e7_qc06_statement
 from . import test_e7_revenue_analysis
 from . import test_e7_hand_edits
 from . import test_e7_lessons
+from . import test_e8_figurative_generator
+from . import test_e8_figurative_readers
+from . import test_e8_lessons

@@ -21,6 +21,7 @@
                 <field name="cmc_origin" optional="hide"/>
                 <field name="cmc_rule_id" optional="hide"/>
                 <field name="cmc_exclusion_reason" optional="hide"/>
+                <field name="cmc_figurative_setting_id" optional="hide"/>
             </field>
         </field>
     </record>

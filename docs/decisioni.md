@@ -1647,3 +1647,51 @@ tornano com'erano (difetto precedente, da trattare a parte); resta la sola parte
     conta, quindi la riga si adotta;
   - una quota di competenza divisa in due nelle Righe analitiche tiene la data di riferimento su tutti e due i pezzi:
     nessuno scarto falso in QC-06 né nel differito dei costi.
+
+**DL-222 — E8: un costo della contabilità non prende una natura figurativa (28/12).**
+Regole di classificazione, classificazione manuale, forzatura e scrittura diretta della natura su una riga analitica con
+conto generale rifiutano una natura figurativa, come già fanno le mappature. Con AD-207 quel costo reale uscirebbe dalla
+base costi e resterebbe nella riga G del prospetto, senza che nessuno lo dica.
+· Alternativa scartata: considerare figurative solo le righe senza conto generale. Il costo resterebbe nella base, ma la
+riga J, che legge per natura, lo conterebbe una seconda volta.
+- **Un solo compenso figurativo per persona e periodo** nella stessa azienda: due impostazioni toglierebbero ognuna il
+  compenso registrato.
+- **Riapertura:** un mese riaperto e richiuso si ricalcola con le impostazioni di oggi. Per fermare un costo figurativo si
+  mette la data di fine, non lo si archivia: l'aiuto del campo lo dice.
+- **Righe figurative scritte a mano prima di E8:** escono dalla base costi e dai report, restano in J. Nel db di prova sono
+  0; da contare sulla copia di ogni cliente prima del rilascio.
+- **`N.FIG.03`** arriva alle aziende esistenti premendo di nuovo «Carica piano iniziale» (aggiunge solo i codici mancanti).
+
+**DL-223 — E8: natura figurativa protetta, compenso per mese di controllo, patrimonio netto come in bilancio
+(RN-127, RN-128, RN-129; 28/12).**
+- **Natura (RN-127):** estende DL-222. Una natura con righe analitiche non si cancella (diventerebbe costo reale nei mesi
+  chiusi). Una natura figurativa si rifiuta anche dove decide la natura di consumi, rimanenze, ribaltamenti e
+  trasferimenti. Restano ammesse le righe del generatore e quelle a mano senza conto generale né fonte operativa.
+- **Compenso registrato (RN-128):** si legge nel mese di controllo, come il costo reale: `cmc_month` per le registrazioni,
+  quote per quelle con competenza. Mercato 6.000, 2.000 di ottobre registrati dopo la chiusura: ottobre e novembre danno
+  12.000, non 14.000. La persona è il contatto esatto, se non è lei stessa l'azienda: due soci dello stesso contatto
+  aziendale non si sommano. Il compenso registrato senza persona sui conti scelti dà un avviso.
+- **Patrimonio netto da saldi (RN-129):** conti di patrimonio più il risultato degli esercizi precedenti non ancora chiuso,
+  come lo stato patrimoniale di Odoo. Capitale 500.000 e utile 2025 100.000: 2.000,00 al mese, non 1.666,67.
+  · Alternativa scartata: i soli conti di patrimonio (contratto §2). Una perdita di 600.000 non si vedrebbe.
+  · Saldo zero: interessi 0,00 con avviso (per esempio, un'apertura datata 01/01). Conferma del commercialista: §15.
+- **Doppioni:** indice unico su impostazione e data. Due interessi validi nello stesso mese danno un avviso, non un blocco
+  (dividere il capitale su più centri è legittimo).
+- **Avvisi alla chiusura:** quelli del generatore restano visibili sul periodo, non si perdono.
+- **DL-223, compenso registrato: invariante (RN-130; 28/12).** Compenso detratto nel mese = costo reale che quel mese
+  mostra per quella persona sui conti scelti, storni compresi. Fonte: registrazioni per mese di controllo e quote, più le
+  righe di storno senza registrazione contabile.
+
+| Caso (mercato 6.000, 2.000 registrati al mese, ottobre chiuso) | Reale di novembre | Figurativo di novembre |
+|---|---|---|
+| Registrazione di ottobre riportata a bozza e riconfermata uguale | 2.000 | 4.000 |
+| Riconfermata a 3.000 | 3.000 | 3.000 |
+| Riportata a bozza e non riconfermata | 0 | 6.000 |
+| Registrata in ritardo, dopo la chiusura | 4.000 | 2.000 |
+| Con competenza ottobre-dicembre (6.000), riconfermata uguale | 2.000 | 4.000 |
+| Nota di credito di 2.000 su ottobre, datata novembre | 0 | 6.000 |
+
+  Limite: una registrazione mai classificata (in coda) non ha riga di storno; la coda la segnala.
+- **RN-131:** anche una riga di magazzino o produzione rifiuta una natura figurativa scritta a mano.
+- **RN-132:** «Nature da neutralizzare» si registra e non cambia ancora i totali: la schermata lo dice.
+- **RN-133:** i conti del compenso sono solo conti di costo; su un conto di debito il registrato sarebbe sempre 0.

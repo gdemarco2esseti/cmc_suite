@@ -17,3 +17,7 @@ class AccountAnalyticLine(models.Model):
     @api.model
     def _cmc_relocation_link_fields(self):
         return (*super()._cmc_relocation_link_fields(), "cmc_transfer_charge_id")
+
+    @api.model
+    def _cmc_source_fields(self):
+        return (*super()._cmc_source_fields(), "cmc_transfer_charge_id")

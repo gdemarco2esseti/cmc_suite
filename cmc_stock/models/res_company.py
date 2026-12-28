@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ResCompany(models.Model):
@@ -12,6 +12,10 @@ class ResCompany(models.Model):
         "cmc.cost.element", string="Inventory Differences Nature", check_company=True,
         help="Nature of scraps and inventory adjustments. Empty: they are not booked.",
     )
+    @api.constrains("cmc_inventory_element_id")
+    def _check_cmc_inventory_element(self):
+        self.cmc_inventory_element_id._cmc_check_not_figurative()
+
     cmc_goods_center_id = fields.Many2one(
         "account.analytic.account", string="Goods Center", check_company=True,
         help="Cost center that receives the goods delivered to customers.",

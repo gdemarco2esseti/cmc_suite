@@ -114,6 +114,11 @@ class CmcClassificationRule(models.Model):
                     rule.name,
                 ))
 
+    @api.constrains("cmc_cost_element_id")
+    def _check_cmc_nature_not_figurative(self):
+        if any(rule.cmc_cost_element_id.cmc_kind == "figurative" for rule in self):
+            raise self.env["cmc.cost.element"]._cmc_figurative_gl_error()
+
     @api.constrains("rule_type", "split_line_ids")
     def _check_split_total(self):
         for rule in self.filtered(lambda r: r.rule_type == "split"):

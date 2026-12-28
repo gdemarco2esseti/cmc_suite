@@ -26,6 +26,7 @@ STARTER_PLAN = (
     ("N.ONE.03", _lt("Provisions"), "other_charges", "indirect", "common"),
     ("N.FIG.01", _lt("Interest on own capital"), "figurative", "indirect", "common"),
     ("N.FIG.02", _lt("Figurative rent"), "figurative", "indirect", "common"),
+    ("N.FIG.03", _lt("Figurative owner compensation"), "figurative", "indirect", "common"),
     ("N.RIC.01", _lt("Core revenue"), "core_revenue", "indirect", "common"),
     ("N.RIC.02", _lt("Ancillary revenue"), "core_revenue", "indirect", "common"),
     ("N.RIC.03", _lt("Other revenue and income"), "other_revenue", "indirect", "common"),

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_figurative_setting_list" model="ir.ui.view">
+        <field name="name">cmc.figurative.setting.list</field>
+        <field name="model">cmc.figurative.setting</field>
+        <field name="arch" type="xml">
+            <list string="Figurative Costs">
+                <field name="figurative_type"/>
+                <field name="element_id"/>
+                <field name="center_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_figurative_setting_form" model="ir.ui.view">
+        <field name="name">cmc.figurative.setting.form</field>
+        <field name="model">cmc.figurative.setting</field>
+        <field name="arch" type="xml">
+            <form string="Figurative Cost">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not owned_property_warning">
+                        <field name="owned_property_warning" nolabel="1" widget="text"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="figurative_type"/>
+                            <field name="element_id" options="{'no_create': True}"/>
+                            <field name="center_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to" placeholder="No end"
+                                   help="Set it to stop the figurative cost from a date. Empty = no end."/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group name="interest" string="Interest on own capital" invisible="figurative_type != 'interest'">
+                        <group>
+                            <field name="equity_source" required="figurative_type == 'interest'"/>
+                            <field name="equity_amount" invisible="equity_source != 'manual'"
+                                   required="figurative_type == 'interest' and equity_source == 'manual'"/>
+                        </group>
+                        <group>
+                            <field name="rate" required="figurative_type == 'interest'"/>
+                            <field name="rate_note" required="figurative_type == 'interest' and rate"/>
+                        </group>
+                    </group>
+                    <group name="rent" string="Figurative rent" invisible="figurative_type != 'rent'">
+                        <group>
+                            <field name="property_name"/>
+                            <field name="monthly_rent" required="figurative_type == 'rent'"/>
+                        </group>
+                        <group>
+                            <field name="property_owned"/>
+                            <field name="neutralized_element_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   invisible="not property_owned"/>
+                            <div colspan="2" class="text-muted" invisible="not property_owned">
+                                Recorded only: the economic-technical totals do not apply it yet.
+                            </div>
+                        </group>
+                    </group>
+                    <group name="owner_compensation" string="Owner compensation" invisible="figurative_type != 'owner_compensation'">
+                        <group>
+                            <field name="partner_id" required="figurative_type == 'owner_compensation'"/>
+                            <field name="market_compensation" required="figurative_type == 'owner_compensation'"/>
+                        </group>
+                        <group>
+                            <field name="compensation_account_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   required="figurative_type == 'owner_compensation'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_figurative_setting_search" model="ir.ui.view">
+        <field name="name">cmc.figurative.setting.search</field>
+        <field name="model">cmc.figurative.setting</field>
+        <field name="arch" type="xml">
+            <search string="Figurative Costs">
+                <field name="element_id"/>
+                <field name="center_id"/>
+                <field name="partner_id"/>
+                <filter name="interest" string="Interest on own capital" domain="[('figurative_type', '=', 'interest')]"/>
+                <filter name="rent" string="Figurative rent" domain="[('figurative_type', '=', 'rent')]"/>
+                <filter name="owner_compensation" string="Owner compensation"
+                        domain="[('figurative_type', '=', 'owner_compensation')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'figurative_type'}"/>
+                    <filter name="group_element" string="Figurative Nature" context="{'group_by': 'element_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_figurative_setting" model="ir.actions.act_window">
+        <field name="name">Figurative Costs</field>
+        <field name="res_model">cmc.figurative.setting</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set up a figurative cost</p>
+            <p>Interest on own capital, figurative rent, owner compensation. Each month they are posted
+               in management accounting only.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_figurative_setting"
+              name="Figurative Costs"
+              parent="cmc_base.menu_cmc_config"
+              action="action_cmc_figurative_setting"
+              sequence="45"/>
+
+    <!-- FS-0109: the action is of cmc_account on the period views of cmc_base -->
+    <record id="view_cmc_control_period_list_figurative" model="ir.ui.view">
+        <field name="name">cmc.control.period.list.figurative</field>
+        <field name="model">cmc.control.period</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_control_period_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_cmc_generate_figurative" type="object" string="Compute Figurative Costs"
+                        groups="cmc_base.group_cmc_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_control_period_form_figurative" model="ir.ui.view">
+        <field name="name">cmc.control.period.form.figurative</field>
+        <field name="model">cmc.control.period</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_control_period_form"/>
+        <field name="arch" type="xml">
+            <button name="action_cmc_run_quality_checks" position="after">
+                <button name="action_cmc_generate_figurative" type="object" string="Compute Figurative Costs"
+                        invisible="state != 'open' or version_id" groups="cmc_base.group_cmc_user"/>
+            </button>
+        </field>
+    </record>
+</odoo>

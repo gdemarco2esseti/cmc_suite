@@ -19,3 +19,4 @@ from . import cmc_quality_check
 from . import cmc_coge_statement
 from . import cmc_cost_behavior
 from . import cmc_operational_anomaly
+from . import cmc_figurative_setting

@@ -317,7 +317,8 @@ class AccountAnalyticAccount(models.Model):
             Domain(plan._column_name(), "in", accounts.ids) & self.env["account.analytic.line"]._cmc_first_center_domain(plan._column_name())
             for plan, accounts in self._cmc_center_descendants().grouped("plan_id").items()
             if plan
-        ) & Domain("cmc_excluded", "=", False) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to)
+        ) & Domain("cmc_excluded", "=", False) & Domain("date", ">=", date_from) & Domain("date", "<=", date_to) \
+            & ~self.env["account.analytic.line"]._cmc_figurative_domain()
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Cost lines of %(center)s", center=self.display_name),

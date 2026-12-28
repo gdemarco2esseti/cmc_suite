@@ -11,6 +11,7 @@ class CmcBudgetBva(models.Model):
         "cmc.budget.line": ["version_id", "date", "kind", "center_id", "element_id", "behavior", "business_line_id", "amount_company"],
         "cmc.plan.version": ["company_id", "state", "version_type", "date_from", "date_to", "alert_threshold"],
         "account.analytic.line": ["company_id", "account_id", "date", "amount", "cmc_cost_element_id", "cmc_behavior", "cmc_excluded"],
+        "cmc.cost.element": ["cmc_kind"],
         "account.analytic.account": ["cmc_center_type"],
         "account.move.line": ["company_id", "account_id", "date", "balance", "parent_state", "analytic_distribution"],
         "account.account": ["account_type"],
@@ -67,6 +68,7 @@ class CmcBudgetBva(models.Model):
                        ) AS c
                  WHERE c.cmc_center_type IS NOT NULL
                    AND l.cmc_excluded IS NOT TRUE AND (l.cmc_behavior IS NOT NULL OR l.amount < 0)
+                   AND NOT EXISTS (SELECT 1 FROM cmc_cost_element e WHERE e.id = l.cmc_cost_element_id AND e.cmc_kind = 'figurative')
               GROUP BY 1, 2, 4, 5
                  UNION ALL
                 SELECT m.company_id, date_trunc('month', m.date)::date, 'revenue'::varchar,

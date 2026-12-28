@@ -258,3 +258,8 @@ class AccountAnalyticLine(models.Model):
             Domain(super()._cmc_cost_base_domain()) & Domain("project_id", "!=", False)
             & ~self._cmc_labour_transfer_domain()
         ) | Domain(super()._cmc_revenue_excluded_domain())
+
+    @api.model
+    def _cmc_source_fields(self):
+        # a timesheet (project) and its labour transfer
+        return (*super()._cmc_source_fields(), "project_id", "cmc_labour_transfer_id")

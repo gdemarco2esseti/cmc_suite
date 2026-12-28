@@ -17,6 +17,9 @@ class ResCompany(models.Model):
         string="Practical Capacity %", default=80.0, help="Share of the theoretical capacity proposed as practical (Turney uses 75).",
     )
     cmc_peak_months = fields.Integer(string="Peak Months", default=12, help="Months before the period read to find the peak month.")
+    cmc_figurative_in_responsibility = fields.Boolean(
+        string="Figurative Costs in Responsibility Reports", help="Show the figurative costs in the responsibility reports.",
+    )
     cmc_model_review_date = fields.Date(string="Last Model Review")
     cmc_model_review_threshold = fields.Float(
         string="Review Threshold %", default=10.0, help="Change of the headcount of a center, since the last review, that asks for a review of the model.",

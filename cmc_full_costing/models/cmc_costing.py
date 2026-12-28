@@ -157,6 +157,8 @@ class CmcCostingRun(models.Model):
 
     # ---- reclassified (transposed) report --------------------------------
 
+    figurative_overlap_warning = fields.Char(compute="_compute_figurative_overlap_warning")
+
     def _cmc_reclass(self):
         self.ensure_one()
         res = self.result_ids
@@ -272,7 +274,7 @@ class CmcCostingRun(models.Model):
             ("date", "<=", self.date_to),
             ("cmc_cost_object_id.res_model", "=", "product.product"),
             ("cmc_cost_object_id.company_id", "=", self.company_id.id),
-        ])
+        ]) & ~Line._cmc_figurative_domain()  # AD-207: they are in the figurative pool, never in the prime cost
         costs = defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             if not plan:
@@ -807,17 +809,41 @@ class CmcCostingRun(models.Model):
         variable = centers._cmc_cost_groups(self.date_from, self.date_to, behavior="variable", company=self.company_id)
         return sum(total.values()), sum(variable.values())
 
-    def _figurative_costs(self, products, prod_units):
-        """Figurative costs (economico-tecnico only): direct ones map to their
-        product, indirect ones are spread by units. Conserves the pool."""
-        self.ensure_one()
+    def _cmc_legacy_figuratives(self):
+        """The figurative costs typed here that overlap the run period (undated = always applicable)."""
         domain = [("company_id", "in", [False] + self.company_id.ids)]
-        # only figuratives overlapping the run period (undated = always applicable)
         if self.date_from:
             domain += ["|", ("date_to", "=", False), ("date_to", ">=", self.date_from)]
         if self.date_to:
             domain += ["|", ("date_from", "=", False), ("date_from", "<=", self.date_to)]
-        figs = self.env["cmc.figurative.cost"].search(domain)
+        return self.env["cmc.figurative.cost"].search(domain)
+
+    def _cmc_figurative_line_costs(self):
+        """[(nature, cost)] of the figurative analytic lines of the run company and window: one grouped read."""
+        # why sudo: a certified figure must not depend on whose lines the user can see
+        Line = self.env["account.analytic.line"].sudo()
+        return Line._cmc_cost_read_group(
+            Domain("company_id", "=", self.company_id.id) & Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain()
+            & Domain("date", ">=", self.date_from) & Domain("date", "<=", self.date_to), ["cmc_cost_element_id"],
+        )
+
+    @api.depends("company_id", "date_from", "date_to")
+    def _compute_figurative_overlap_warning(self):
+        for run in self:
+            natures = self.env["cmc.cost.element"]
+            if run.date_from and run.date_to:
+                posted = natures.browse(element.id for element, _cost in run._cmc_figurative_line_costs())
+                natures = run._cmc_legacy_figuratives().cost_element_id & posted
+            run.figurative_overlap_warning = "\n".join(self.env._(
+                "The nature %(nature)s has both a figurative cost and figurative lines in the period: it is counted twice",
+                nature=nature.display_name,
+            ) for nature in natures) or False
+
+    def _figurative_costs(self, products, prod_units):
+        """Figurative costs (economico-tecnico only): direct ones map to their
+        product, indirect ones are spread by units. Conserves the pool."""
+        self.ensure_one()
+        figs = self._cmc_legacy_figuratives()
         result = defaultdict(float)
         indirect_pool = 0.0
         prod_ids = set(products.ids)
@@ -842,6 +868,7 @@ class CmcCostingRun(models.Model):
                 result[ref.id] += amount
             else:
                 indirect_pool += amount
+        indirect_pool += sum(cost for _element, cost in self._cmc_figurative_line_costs())
         for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
             result[p] += amount
         return result

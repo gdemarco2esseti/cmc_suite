@@ -34,6 +34,9 @@
                     <div class="alert alert-warning" role="alert" invisible="not fv_split_warning">
                         <field name="fv_split_warning" nolabel="1"/>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not figurative_overlap_warning">
+                        <field name="figurative_overlap_warning" nolabel="1" widget="text"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>

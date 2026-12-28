@@ -167,7 +167,17 @@ class AccountAnalyticLine(models.Model):
     @api.model
     def _cmc_cost_base_domain(self):
         """The cost base: classified or negative lines. A positive unclassified line is revenue (invoice)."""
-        return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)]
+        return [("cmc_excluded", "=", False), "|", ("cmc_behavior", "!=", False), ("amount", "<", 0)] + list(~self._cmc_figurative_domain())
+
+    @api.model
+    def _cmc_figurative_domain(self):
+        # AD-207: figurative costs are out of the shared cost base; a reader that wants them adds them with this predicate
+        Element = self.env["cmc.cost.element"]
+        if self.env.su or Element.has_access("read"):
+            return Domain("cmc_cost_element_id.cmc_kind", "=", "figurative")
+        # why sudo: who reads the lines without access to the natures (accounting, projects) gets the same base, by id
+        figurative = Element.sudo().with_context(active_test=False).search([("cmc_kind", "=", "figurative")])
+        return Domain("cmc_cost_element_id", "in", figurative.ids)
 
     @api.model
     def _cmc_center_in_domain(self, fname, has=True):
@@ -221,7 +231,7 @@ class AccountAnalyticLine(models.Model):
     def _cmc_revenue_excluded_domain(self):
         # why: revenue is read as "not cost"; a module that takes lines out of the cost base without making them
         # income (cmc_hr_timesheet, AD-135) returns here those lines, so they never read as negative revenue
-        return Domain.FALSE
+        return self._cmc_figurative_domain()
 
     @api.model
     def _cmc_cost_read_group(self, domain, groupby=()):
@@ -442,6 +452,11 @@ class AccountAnalyticLine(models.Model):
     def _cmc_operational_link_fields(self):
         # why a hook: the bridges of the operational sources (warehouse, production) add the field that links their lines
         return ()
+
+    @api.model
+    def _cmc_source_fields(self):
+        """The fields that say a line comes from an operational source (DL-223)."""
+        return (*self._cmc_operational_link_fields(), "cmc_allocation_id")
 
     def _cmc_period_unlink_keys(self):
         """The (company, version, date) a deletion needs open: a hook for the sources that keep less."""

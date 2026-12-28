@@ -226,7 +226,7 @@ class CmcStandardVarianceRun(models.Model):
         base = Domain([
             ("company_id", "=", self.company_id.id), ("cmc_excluded", "=", False), ("cmc_directness", "=", "indirect"),
             ("date", ">=", self.date_from), ("date", "<=", self.date_to),
-        ])
+        ]) & ~Line._cmc_figurative_domain()  # AD-207: not an actual overhead
         indirect = defaultdict(lambda: {"fixed": 0.0, "variable": 0.0})
         to_split = defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():

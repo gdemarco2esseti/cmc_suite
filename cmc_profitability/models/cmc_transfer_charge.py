@@ -58,6 +58,10 @@ class CmcTransferCharge(models.Model):
     )
     _cmc_result_fields = ("result_ids", "posted_line_ids")
 
+    @api.constrains("element_id")
+    def _check_cmc_element_not_figurative(self):
+        self.element_id._cmc_check_not_figurative()
+
     @api.constrains("date_from", "date_to")
     def _check_dates(self):
         if any(charge.date_to < charge.date_from for charge in self):

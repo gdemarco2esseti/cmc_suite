@@ -1550,3 +1550,18 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_full_costing
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__figurative_overlap_warning
+msgid "Figurative Overlap Warning"
+msgstr "Avviso sovrapposizione figurativi"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_costing.py:0
+msgid ""
+"The nature %(nature)s has both a figurative cost and figurative lines in the"
+" period: it is counted twice"
+msgstr ""
+"La natura %(nature)s ha sia un costo figurativo sia righe figurative nel "
+"periodo: è contata due volte"

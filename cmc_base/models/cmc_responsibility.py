@@ -53,6 +53,25 @@ class CmcResponsibilityCenter(models.Model):
         "cmc.controllability.exception", "responsibility_id", string="Controllability Exceptions"
     )
 
+    _CMC_PERIMETER_KEYS = frozenset(("owner_id", "center_ids", "active", "company_id"))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        self.env["res.users"]._cmc_perimeter_reset()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._CMC_PERIMETER_KEYS & vals.keys():
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
     @api.depends("assignment_ids.center_id", "assignment_ids.date_from", "assignment_ids.date_to")
     def _compute_center_ids(self):
         today = fields.Date.context_today(self)
@@ -84,6 +103,7 @@ class CmcResponsibilityCenter(models.Model):
         """Daily: an assignment starts or ends without anybody writing, so the stored current set is recomputed."""
         self.env.add_to_compute(self._fields["center_ids"], self.with_context(active_test=False).search([]))
         self.env.flush_all()
+        self.env["res.users"]._cmc_perimeter_reset()
 
     @api.constrains("parent_id")
     def _check_parent_id(self):
@@ -215,6 +235,23 @@ class CmcResponsibilityAssignment(models.Model):
     date_from = fields.Date(string="From", required=True)
     date_to = fields.Date(string="To")
     company_id = fields.Many2one(related="responsibility_id.company_id", store=True, index=True)
+
+    # the current centers of a responsibility are computed from here, nobody writes them: the perimeters are reset here
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        self.env["res.users"]._cmc_perimeter_reset()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.env["res.users"]._cmc_perimeter_reset()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env["res.users"]._cmc_perimeter_reset()
+        return res
 
     def _cmc_valid_on(self, day):
         self.ensure_one()

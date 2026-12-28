@@ -19,3 +19,11 @@ access_cmc_costing_simulate_user,cmc.costing.simulate.user,model_cmc_costing_sim
 access_cmc_costing_simulate_manager,cmc.costing.simulate.manager,model_cmc_costing_simulate,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_costing_simulate_line_user,cmc.costing.simulate.line.user,model_cmc_costing_simulate_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_costing_simulate_line_manager,cmc.costing.simulate.line.manager,model_cmc_costing_simulate_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_costing_run_direction,cmc.costing.run.direction,model_cmc_costing_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_line_direction,cmc.costing.line.direction,model_cmc_costing_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_pool_direction,cmc.costing.pool.direction,model_cmc_costing_pool,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_result_direction,cmc.costing.result.direction,model_cmc_costing_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_quota_direction,cmc.costing.quota.direction,model_cmc_costing_quota,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_config_direction,cmc.costing.config.direction,model_cmc_costing_config,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_figurative_direction,cmc.figurative.cost.direction,model_cmc_figurative_cost,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_capacity_direction,cmc.costing.capacity.direction,model_cmc_costing_capacity,cmc_base.group_cmc_direction,1,0,0,0

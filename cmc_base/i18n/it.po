@@ -956,6 +956,7 @@ msgstr "Cruscotto"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__code
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__code
 msgid "Code"
 msgstr "Codice"
 
@@ -1415,6 +1416,7 @@ msgstr "Costo iniziale variabile"
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_root
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_line_form_cmc
 #: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_company_form_cmc
 msgid "Cost Management"
 msgstr "Controllo di gestione"
 
@@ -1720,6 +1722,7 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -1766,6 +1769,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -1998,6 +2002,9 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_res_users__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2067,6 +2074,7 @@ msgstr "Driver"
 
 #. module: cmc_base
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_quantity
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_quantity_responsible
 msgid "Driver Quantities"
 msgstr "Quantità dei driver"
 
@@ -2442,6 +2450,9 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__id
+#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__id
+#: model:ir.model.fields,field_description:cmc_base.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -2635,6 +2646,7 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -2681,6 +2693,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -2807,6 +2820,7 @@ msgstr "Mese"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__name
 msgid "Name"
 msgstr "Nome"
 
@@ -5122,6 +5136,7 @@ msgstr "Usa Chiudi o Riapri per cambiare lo stato di un periodo."
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_log__user_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__user_id
+#: model:ir.model,name:cmc_base.model_res_users
 msgid "User"
 msgstr "Utente"
 
@@ -5296,6 +5311,7 @@ msgstr "Eccezioni di controllabilità"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__core_revenue
 #: code:addons/cmc_base/models/cmc_starter_plan.py:0
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__core_revenue
 msgid "Core revenue"
 msgstr "Ricavi caratteristici"
 
@@ -5338,6 +5354,7 @@ msgstr "Tracciabilità predefinita"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__depreciation
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__depreciation
 msgid "Depreciation"
 msgstr "Ammortamenti"
 
@@ -5353,6 +5370,8 @@ msgstr ""
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_economic_class
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__cmc_economic_class
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_group_nature_search
 msgid "Economic Class"
 msgstr "Classe economica"
 
@@ -5363,6 +5382,7 @@ msgstr "Costo economico-tecnico"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__figurative
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__figurative
 msgid "Figurative"
 msgstr "Figurativi"
 
@@ -5391,6 +5411,7 @@ msgstr "Carica il piano di partenza"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__materials
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__materials
 msgid "Materials"
 msgstr "Materie"
 
@@ -5416,11 +5437,13 @@ msgstr "Solo un Controller può caricare il piano delle nature di partenza."
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__other_charges
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__other_charges
 msgid "Other charges"
 msgstr "Oneri diversi"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__other_revenue
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__other_revenue
 msgid "Other revenue"
 msgstr "Altri ricavi"
 
@@ -5443,6 +5466,7 @@ msgstr "Costo di periodo"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__personnel
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__personnel
 msgid "Personnel"
 msgstr "Personale"
 
@@ -5464,6 +5488,7 @@ msgstr "Ricavi"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__services
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__services
 msgid "Services"
 msgstr "Servizi"
 
@@ -5487,6 +5512,7 @@ msgstr "Il codice %(code)s è già usato in questa azienda"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__third_party_assets
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__third_party_assets
 msgid "Use of third-party assets"
 msgstr "Godimento di beni di terzi"
 
@@ -7521,12 +7547,123 @@ msgid "Not applicable"
 msgstr "Non applicabile"
 
 #. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_manager_id
+msgid "Center Manager"
+msgstr "Responsabile del centro"
+
+#. module: cmc_base
+#: model:res.groups,name:cmc_base.group_cmc_direction
+msgid "Controlling Direction"
+msgstr "Direzione controllo di gestione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_users__cmc_perimeter_center_ids
+msgid "Controlling Perimeter"
+msgstr "Perimetro di controllo"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_users_form_cmc
+msgid "Controlling perimeter"
+msgstr "Perimetro di controllo"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_users__cmc_perimeter_center_ids
+msgid ""
+"Cost centers the user sees as Controlling Responsible: the ones he manages, "
+"the ones of the responsibility centers he owns, and their sub-centers when "
+"the company says so."
+msgstr ""
+"Centri di costo che l'utente vede come Responsabile del controllo di "
+"gestione: quelli che gestisce, quelli dei centri di responsabilità di cui è "
+"titolare e i loro sottocentri se l'azienda lo prevede."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_perimeter_subcenters
+msgid "Managers See Sub-centers"
+msgstr "I responsabili vedono i sottocentri"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_perimeter_neutral
+msgid ""
+"No cost center (and no job): the lines of the perimeter rules that every "
+"Responsible reads."
+msgstr ""
+"Nessun centro di costo (e nessuna commessa): le righe che le regole di "
+"perimetro lasciano leggere a ogni Responsabile."
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola di accesso ai record"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_account__cmc_manager_id
+msgid "Sees the center, with all its history, as Controlling Responsible."
+msgstr ""
+"Vede il centro, con tutto il suo storico, come Responsabile del controllo di"
+" gestione."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_perimeter_subcenters
+msgid "The manager of a cost center also sees its sub-centers."
+msgstr "Il responsabile di un centro di costo vede anche i suoi sottocentri."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/ir_rule.py:0
+msgid "You have no access to the data of center %s"
+msgstr "Non hai accesso ai dati del centro %s"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/ir_rule.py:0
+msgid "You have no access to the data of job %s"
+msgstr "Non hai accesso ai dati della commessa %s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_perimeter_neutral
+msgid "Perimeter Neutral"
+msgstr "Neutra rispetto al perimetro"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_company_form_cmc
+msgid "Every cost and revenue nature must be linked to a group nature."
+msgstr "Ogni natura di costo e di ricavo deve essere collegata a una natura di gruppo."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_group_natures
+msgid "Every nature of the company must be linked to a group nature shared by the companies."
+msgstr "Ogni natura dell'azienda deve essere collegata a una natura di gruppo condivisa dalle aziende."
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_group_nature
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_group_nature_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_group_nature_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search_group_nature
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_group_nature_search
+msgid "Group Nature"
+msgstr "Natura di gruppo"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_group_nature
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_group_natures
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_group_nature
+msgid "Group Natures"
+msgstr "Nature di gruppo"
+
+#. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_cost_analysis.py:0
 msgid "A figurative nature cannot be used for the costs the system posts."
 msgstr ""
 "Una natura figurativa non può essere usata per i costi registrati dal "
 "sistema."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Link the nature to a group nature"
+msgstr "Collega la natura a una natura di gruppo"
 
 #. module: cmc_base
 #. odoo-python
@@ -7567,3 +7704,47 @@ msgid ""
 msgstr ""
 "Mostra i costi figurativi nei report di responsabilità. Vale anche per i "
 "mesi passati."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+#: code:addons/cmc_base/models/cmc_group_nature.py:0
+msgid "The group nature must have the same economic class as the nature"
+msgstr "La natura di gruppo deve avere la stessa classe economica della natura"
+
+#. module: cmc_base
+#. odoo-python
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_group_nature__code_uniq
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_group_nature_code_uniq
+msgid "The group nature code must be unique"
+msgstr "Il codice della natura di gruppo deve essere univoco"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
+msgid "Load the starter plan before activating group natures"
+msgstr "Carica il piano di partenza prima di attivare le nature di gruppo"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_group_nature_id
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_element__cmc_group_nature_id
+msgid "Nature shared by the companies of the group; required when the company uses group natures."
+msgstr "Natura condivisa dalle aziende del gruppo; obbligatoria quando l'azienda usa le nature di gruppo."
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_group_nature_costs
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_group_nature_costs
+#: model_terms:ir.ui.view,arch_db:cmc_base.account_analytic_line_view_pivot_group_nature
+msgid "Costs by Group Nature"
+msgstr "Costi per natura di gruppo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_line__cmc_in_cost_base
+msgid "In Cost Base"
+msgstr "Nella base dei costi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_measure_quantity.py:0
+msgid "Only the Analyst changes a measure collected automatically."
+msgstr "Solo l'Analista modifica una misura raccolta in automatico."

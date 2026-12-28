@@ -37,7 +37,7 @@
                     <button name="action_approve" type="object" class="oe_highlight" string="Approve"
                             invisible="state != 'draft'"
                             groups="cmc_base.group_cmc_manager"/>
-                    <button name="action_cmc_evaluate_quantity" type="object" string="Evaluate Quantity"/>
+                    <button name="action_cmc_evaluate_quantity" type="object" string="Evaluate Quantity" groups="cmc_base.group_cmc_user"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
                 </header>
                 <sheet>

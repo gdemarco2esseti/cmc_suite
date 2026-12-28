@@ -3,10 +3,13 @@ from . import cmc_attribute_mixin
 from . import cmc_attribute_targets
 from . import cmc_run_mixin
 from . import res_company
+from . import res_users
+from . import ir_rule
 from . import cmc_quality_check
 from . import cmc_control_period
 from . import cmc_run_register
 from . import cmc_cost_driver
+from . import cmc_group_nature
 from . import cmc_month_mixin
 from . import cmc_run_usage
 from . import cmc_cost_object

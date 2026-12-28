@@ -12,6 +12,39 @@ MOD_XMLID = "cmc_base.cmc_element_mod"
 class AccountAnalyticLine(models.Model):
     _inherit = "account.analytic.line"
 
+    cmc_plan_account_ids = fields.Many2many(
+        "account.analytic.account", string="Accounts of the Line", compute="_compute_cmc_plan_account_ids",
+        search="_search_cmc_plan_account_ids", help="The analytic accounts of the line, in every plan column.",
+    )
+
+    @api.depends(lambda self: self._get_plan_fnames())
+    def _compute_cmc_plan_account_ids(self):
+        fnames = self._get_plan_fnames()
+        for line in self:
+            line.cmc_plan_account_ids = self.env["account.analytic.account"].union(*(line[fname] for fname in fnames))
+
+    def _search_cmc_plan_account_ids(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        return Domain.OR(Domain(fname, "in", value) for fname in self._get_plan_fnames())
+
+    @api.model
+    def _cmc_perimeter_neutral_domain(self):
+        # why any!: the flag says nothing about the account, so it is not filtered by the user's rules
+        job_account = Domain("cmc_is_job_account", "=", True)
+        return (
+            super()._cmc_perimeter_neutral_domain() & Domain("project_id", "=", False)
+            & Domain.AND(Domain(fname, "not any!", job_account) for fname in self._get_plan_fnames())
+        )
+
+    @api.depends(lambda self: ["project_id", "cmc_labour_transfer_id", *(f"{fname}.cmc_is_job_account" for fname in self._get_plan_fnames())])
+    def _compute_cmc_perimeter_neutral(self):
+        super()._compute_cmc_perimeter_neutral()
+
+    def _cmc_perimeter_job(self):
+        accounts = self.cmc_plan_account_ids.with_context(active_test=False)
+        return self.project_id or accounts.project_ids[:1]
+
     cmc_labour_transfer_id = fields.Many2one(
         "cmc.labour.transfer", string="Labour Transfer", index="btree_not_null", ondelete="restrict", readonly=True, copy=False,
         help="Labour transfer run that posted this system line.",

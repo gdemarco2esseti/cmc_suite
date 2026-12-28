@@ -58,6 +58,12 @@ class CmcMeasureQuantity(models.Model):
                     self.env._("A planned quantity must fall inside the span of its plan version.")
                 )
 
+    def _cmc_perimeter_center(self):
+        return self.center_id
+
+    def _cmc_perimeter_job(self):
+        return False
+
     # ---- closed periods (DL-007): a measure belongs to the month and the version it is dated in ----
 
     def _cmc_period_keys(self, vals=None):
@@ -111,8 +117,14 @@ class CmcMeasureQuantity(models.Model):
                     driver=fact.driver_id.name, entity=fact._cmc_entity_label(), month=month_label(self.env, fact.date),
                 ))
 
+    @api.model
+    def _cmc_check_analyst_only(self, origins):
+        if "automatic" in origins and not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise UserError(self.env._("Only the Analyst changes a measure collected automatically."))
+
     def _cmc_check_hand_write(self, vals):
         """Before a user's write: an automatic measure is not corrected by hand; the rules of the values that will stand."""
+        self._cmc_check_analyst_only(self.mapped("origin") + [vals.get("origin")])
         for fact in self.filtered(lambda fact: not fact.version_id):
             if (
                 fact.origin == "automatic" and vals.get("origin") != "manual"
@@ -131,6 +143,8 @@ class CmcMeasureQuantity(models.Model):
             [(vals.get("company_id") or company, vals.get("version_id"), fields.Date.to_date(vals.get("date"))) for vals in vals_list]
         )
         hand = not self.env.su
+        if hand:
+            self._cmc_check_analyst_only([vals.get("origin") for vals in vals_list])
         for vals in vals_list:
             if hand and not vals.get("version_id"):
                 self._cmc_check_hand_values(vals.get("origin", "manual"), vals.get("note"), vals.get("quantity", 0.0))
@@ -268,10 +282,9 @@ class CmcMeasureQuantity(models.Model):
 
     @api.model
     def _cmc_responsibles(self, missing, month):
-        """{(driver id, center id): user}: the driver's responsible, else the centre manager (Lot D, only if the field exists),
+        """{(driver id, center id): user}: the driver's responsible, else the centre manager,
         else the owner of the responsibility center the centre belongs to in `month`."""
         centers = missing.center_id
-        has_manager = "cmc_manager_id" in centers._fields and centers._fields["cmc_manager_id"].comodel_name == "res.users"
         # why sudo: who owns a centre is not the business of the user who happens to run the reminder
         assignments = self.env["cmc.responsibility.assignment"].sudo().search([
             ("center_id", "in", centers.ids), ("date_from", "<=", month_end(month)), "|", ("date_to", "=", False), ("date_to", ">=", month),
@@ -279,7 +292,7 @@ class CmcMeasureQuantity(models.Model):
         owners = {assignment.center_id.id: assignment.responsibility_id.owner_id for assignment in assignments}
         return {
             (fact.driver_id.id, fact.center_id.id):
-                fact.driver_id.responsible_id or (has_manager and fact.center_id.cmc_manager_id) or owners.get(fact.center_id.id)
+                fact.driver_id.responsible_id or fact.center_id.cmc_manager_id or owners.get(fact.center_id.id)
             for fact in missing
         }
 

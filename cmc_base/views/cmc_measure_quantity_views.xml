@@ -121,4 +121,11 @@
               parent="menu_cmc_sec_base"
               action="action_cmc_measure_quantity"
               sequence="30"/>
+    <!-- RN-135: the Responsible does not see the Cost Recording tab -->
+    <menuitem id="menu_cmc_measure_quantity_responsible"
+              name="Driver Quantities"
+              parent="menu_cmc_sec_responsibility"
+              action="action_cmc_measure_quantity"
+              groups="cmc_base.group_cmc_responsible"
+              sequence="50"/>
 </odoo>

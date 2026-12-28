@@ -53,6 +53,9 @@ class AccountAnalyticLine(models.Model):
         help="Behavior of the cost with respect to the cost driver, within the "
         "relevant range.",
     )
+    cmc_group_nature_id = fields.Many2one(
+        related="cmc_cost_element_id.cmc_group_nature_id", string="Group Nature", store=True, index="btree_not_null",
+    )
     cmc_driver_id = fields.Many2one(
         "cmc.cost.driver", string="Cost Driver", check_company=True
     )
@@ -71,6 +74,11 @@ class AccountAnalyticLine(models.Model):
         help="Convenience field: routes the cost to a cost center regardless of "
         "the analytic plan it lives on.",
     )
+    cmc_perimeter_neutral = fields.Boolean(
+        string="Perimeter Neutral", compute="_compute_cmc_perimeter_neutral", search="_search_cmc_perimeter_neutral", compute_sudo=True,
+        help="No cost center (and no job): the lines of the perimeter rules that every Responsible reads.",
+    )
+    cmc_in_cost_base = fields.Boolean(string="In Cost Base", compute="_compute_cmc_in_cost_base", search="_search_cmc_in_cost_base")
     cmc_cost_amount = fields.Monetary(
         string="Cost",
         compute="_compute_cmc_cost_amount",
@@ -147,6 +155,18 @@ class AccountAnalyticLine(models.Model):
         "A line linked to an allocation run must be a relocation posting.",
     )
 
+    @api.depends("cmc_excluded", "cmc_behavior", "amount", "cmc_cost_element_id.cmc_kind")
+    def _compute_cmc_in_cost_base(self):
+        inside = self.filtered_domain(self._cmc_cost_base_domain())
+        for line in self:
+            line.cmc_in_cost_base = line in inside
+
+    def _search_cmc_in_cost_base(self, operator, value):
+        if operator not in ("=", "!=") or not isinstance(value, bool):
+            return NotImplemented
+        domain = Domain(self._cmc_cost_base_domain())
+        return domain if (operator == "=") == value else ~domain
+
     @api.depends("amount")
     def _compute_cmc_cost_amount(self):
         for line in self:
@@ -215,6 +235,30 @@ class AccountAnalyticLine(models.Model):
             self._cmc_center_in_domain(first) & self._cmc_center_in_domain(second)
             for i, first in enumerate(fnames) for second in fnames[i + 1:]
         )
+
+    @api.model
+    def _cmc_perimeter_neutral_domain(self):
+        """The lines the perimeter never hides: no cost center in any column and no transfer leg (a bridge adds: and no job)."""
+        return Domain(self._cmc_center_domain(outside=True)) & ~Domain(self._cmc_transfer_leg_domain())
+
+    @api.depends(lambda self: self._get_plan_fnames())
+    def _compute_cmc_perimeter_neutral(self):
+        # why active_test: an archived project still makes its account a job
+        neutral = self.with_context(active_test=False).filtered_domain(self._cmc_perimeter_neutral_domain())
+        for line in self:
+            line.cmc_perimeter_neutral = line in neutral
+
+    def _search_cmc_perimeter_neutral(self, operator, value):
+        if operator not in ("=", "!=") or not isinstance(value, bool):
+            return NotImplemented
+        domain = self._cmc_perimeter_neutral_domain()
+        return domain if (operator == "=") == value else ~domain
+
+    def _cmc_perimeter_center(self):
+        return self.cmc_center_id
+
+    def _cmc_perimeter_job(self):
+        return False
 
     @api.model
     def _cmc_transfer_leg_domain(self):

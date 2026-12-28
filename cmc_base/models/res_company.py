@@ -30,3 +30,18 @@ class ResCompany(models.Model):
     cmc_cost_function_r2_threshold = fields.Float(
         string="Cost Function R2 Threshold", default=0.70, help="Below it an estimated cost function is proposed with a warning.",
     )
+
+    cmc_perimeter_subcenters = fields.Boolean(
+        string="Managers See Sub-centers", default=True,
+        help="The manager of a cost center also sees its sub-centers.",
+    )
+
+    cmc_group_natures = fields.Boolean(
+        string="Group Natures", help="Every nature of the company must be linked to a group nature shared by the companies.",
+    )
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "cmc_perimeter_subcenters" in vals:
+            self.env["res.users"]._cmc_perimeter_reset()
+        return res

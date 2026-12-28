@@ -144,7 +144,7 @@ class TestE7RevenueAnalysis(E7Common):
         data = self.setup_other_company(name="E7 other")
         other = data["company"]
         center = self.env["account.analytic.account"].create({
-            "name": "E7 Ricavi altra", "code": "VENB", "plan_id": self.plan.id, "company_id": other.id,
+            "name": "E7 Ricavi altra", "code": "VENB", "cmc_center_type": "final", "plan_id": self.plan.id, "company_id": other.id,
         })
         return other, center
 

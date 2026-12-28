@@ -18,7 +18,7 @@ from odoo.modules.module import get_manifest
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import parse_version
 
-MIGRATION_VERSION = "19.0.1.14.0"
+MIGRATION_VERSION = "19.0.1.20.0"  # DL-224: the steps of lots D and E in one version
 SINCE_EVER = date(1900, 1, 1)
 
 

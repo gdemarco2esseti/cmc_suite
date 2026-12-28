@@ -16,13 +16,13 @@ from odoo.addons.cmc_base.migration_utils import reload_menu_translations
 # Expected children of menu_cmc_root, in display order (sequence, id), with their groups.
 TABS = [
     ("cmc_base.menu_cmc_cockpit", 1, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_direction"),
+    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_direction"),
     # F15: open to the Responsible (group_cmc_user implies it)
     ("cmc_base.menu_cmc_tab_planning", 30, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_responsibility", 50, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_config", 90, "cmc_base.group_cmc_manager"),
 ]
 
@@ -61,6 +61,7 @@ DIRECT_PARENT = {
     "cmc_base.menu_cmc_sec_analysis": [
         "cmc_base.menu_cmc_capacity",
         "cmc_base.menu_cmc_cost_analysis",
+        "cmc_base.menu_cmc_group_nature_costs",
         "cmc_base.menu_cmc_rate",
     ],
     # UX-001: Performance tab = Responsibility Accounting + KPI & Scorecard + Dashboards sections
@@ -73,6 +74,7 @@ DIRECT_PARENT = {
         "cmc_base.menu_cmc_responsibility_center",
         "cmc_base.menu_cmc_responsibility_summary",
         "cmc_base.menu_cmc_center_cost_report",
+        "cmc_base.menu_cmc_measure_quantity_responsible",
         "cmc_kpi.menu_cmc_kpi_own",
     ],
     "cmc_base.menu_cmc_sec_dashboards": [
@@ -134,8 +136,11 @@ ACTIONS_RESPONSIBLE = {
     "cmc_base.action_cmc_responsibility_center",
     "cmc_base.action_cmc_responsibility_summary",
     "cmc_kpi.action_cmc_kpi_value",
+    # RN-135 (DL-225): the manager of a center types its manual measures
+    "cmc_base.action_cmc_measure_quantity",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    "cmc_base.action_cmc_group_nature_costs",  # FS-0111 AC-11, DL-225
     "cmc_base.action_cmc_run_register",
     # DL-025: the analyst reads the control periods (read-only), next to the register
     "cmc_base.action_cmc_control_period",
@@ -252,6 +257,7 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     # FS-0103 (lotto E1, DL-202): dated centre assignments and cost object types, manager-only configuration
     "cmc_base.action_cmc_responsibility_assignment",
     "cmc_base.action_cmc_cost_object_type",
+    "cmc_base.action_cmc_group_nature",  # FS-0111 DL-124: the group nature catalog sits under Configuration
     "cmc_abc.action_cmc_abc_activity",
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",

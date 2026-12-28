@@ -10,13 +10,13 @@
               name="Cost Recording"
               parent="menu_cmc_root"
               sequence="10"
-              groups="cmc_base.group_cmc_user"/>
+              groups="cmc_base.group_cmc_direction"/>
 
     <menuitem id="menu_cmc_operations"
               name="Product Costing"
               parent="menu_cmc_root"
               sequence="20"
-              groups="cmc_base.group_cmc_user"/>
+              groups="cmc_base.group_cmc_direction"/>
 
     <menuitem id="menu_cmc_responsibility"
               name="Performance"
@@ -36,12 +36,12 @@
               name="Analysis &amp; Decisions"
               parent="menu_cmc_root"
               sequence="40"
-              groups="cmc_base.group_cmc_user"/>
+              groups="cmc_base.group_cmc_direction"/>
     <menuitem id="menu_cmc_tab_fin"
               name="Financial Analysis"
               parent="menu_cmc_root"
               sequence="60"
-              groups="cmc_base.group_cmc_user"/>
+              groups="cmc_base.group_cmc_direction"/>
 
     <!-- ===== Sezioni tematiche (sempre presenti, cmc_base) ===== -->
     <menuitem id="menu_cmc_sec_base"

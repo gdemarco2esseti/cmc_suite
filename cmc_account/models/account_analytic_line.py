@@ -105,6 +105,34 @@ class AccountAnalyticLine(models.Model):
         figurative = Line._cmc_cost_read_group(window & Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain())[0][0]
         return {"full": full, "figurative": figurative, "economic": full + figurative}
 
+    cmc_intragroup = fields.Boolean(
+        string="Intragroup", compute="_compute_cmc_intragroup", store=True,
+        help="The partner of the line is another company of the database: the line is eliminated in the consolidated reports.",
+    )
+    cmc_counterpart_company_id = fields.Many2one(
+        "res.company", string="Counterpart Company", compute="_compute_cmc_intragroup", store=True, index="btree_not_null",
+        ondelete="set null",
+    )
+
+    def _cmc_intragroup_lines(self):
+        """The lines that can be intragroup: a bridge takes out the ones whose partner is not who the cost was paid to."""
+        return self
+
+    @api.depends("partner_id.commercial_partner_id", "company_id")
+    def _compute_cmc_intragroup(self):
+        # why sudo: the poster may have no access to the counterpart company; one read for the whole recordset
+        companies = {}
+        if self.partner_id:
+            companies = {
+                company["partner_id"][0]: company["id"]
+                for company in self.env["res.company"].sudo().with_context(active_test=False).search_read([], ["partner_id"])
+            }
+        eligible = set(self._cmc_intragroup_lines()._ids)
+        for line in self:
+            counterpart = companies.get(line.partner_id.commercial_partner_id.id) if line.id in eligible else False
+            line.cmc_counterpart_company_id = counterpart if counterpart != line.company_id.id else False
+            line.cmc_intragroup = bool(line.cmc_counterpart_company_id)
+
     @api.model
     def _cmc_cost_base_domain(self):
         # an income-account line is never cost, whatever behavior a rule or a user gave it (E3); for the others
@@ -149,7 +177,7 @@ class AccountAnalyticLine(models.Model):
     @api.model
     def _cmc_unclassified_action(self):
         # the queue = cost base + no behavior; built here so the base is never copied into XML (AD-124)
-        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+        if not self.env.user.has_group("cmc_base.group_cmc_user") and not self.env.user.has_group("cmc_account.group_cmc_accountant"):
             raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
         action = self.env["ir.actions.act_window"]._for_xml_id("cmc_account.action_cmc_unclassified_lines")
         action["domain"] = self._cmc_cost_base_domain() + [("cmc_behavior", "=", False)]
@@ -157,7 +185,7 @@ class AccountAnalyticLine(models.Model):
 
     @api.model
     def _cmc_queue_action(self):
-        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+        if not self.env.user.has_group("cmc_base.group_cmc_user") and not self.env.user.has_group("cmc_account.group_cmc_accountant"):
             raise AccessError(self.env._("The unclassified cost queue is reserved to the Controlling users."))
         return {
             "type": "ir.actions.act_window",

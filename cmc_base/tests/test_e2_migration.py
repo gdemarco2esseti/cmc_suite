@@ -19,7 +19,7 @@ from odoo.tools import SQL
 from .e2_common import E2Mixin
 from .f2_01_common import OCT
 
-MIGRATION_VERSION = "19.0.1.15.0"
+MIGRATION_VERSION = "19.0.1.20.0"  # DL-224: the steps of lots D and E in one version
 
 
 def _load_migrate():

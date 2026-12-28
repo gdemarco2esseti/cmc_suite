@@ -218,6 +218,9 @@ msgstr "Data a"
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate_propose__display_name
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_quality_check__display_name
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer_read__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_ir_rule__display_name
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_users__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -290,6 +293,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate_propose__id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_quality_check__id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer_read__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_ir_rule__id
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -1072,3 +1078,71 @@ msgid ""
 msgstr ""
 "Ore ricostruite all'aggiornamento: %(read)s, contro %(posted)s registrate. "
 "Controlla i fogli ore di questi mesi."
+
+#. module: cmc_hr_timesheet
+#: model:res.groups,name:cmc_hr_timesheet.group_cmc_project_manager
+#: model:res.groups.privilege,name:cmc_hr_timesheet.res_groups_privilege_cmc_pm
+msgid "Controlling Project Manager"
+msgstr "Project manager controllo di gestione"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_ids
+msgid "Job Perimeter"
+msgstr "Perimetro commesse"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_ids
+msgid ""
+"Jobs the user sees as Controlling Project Manager: the projects he manages."
+msgstr ""
+"Commesse che l'utente vede come Project manager del controllo di gestione: i"
+" progetti che gestisce."
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola di accesso ai record"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_res_users
+msgid "User"
+msgstr "Utente"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_line__cmc_plan_account_ids
+msgid "Accounts of the Line"
+msgstr "Conti della riga"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model,name:cmc_hr_timesheet.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "Conto analitico"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_account_ids
+msgid ""
+"Analytic accounts of those jobs; a project on a cost center is an internal "
+"activity, not a job."
+msgstr ""
+"Conti analitici di quelle commesse; un progetto su un centro di costo è "
+"un'attività interna, non una commessa."
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_account_analytic_account__cmc_is_job_account
+msgid "Job Account"
+msgstr "Conto di commessa"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,field_description:cmc_hr_timesheet.field_res_users__cmc_perimeter_job_account_ids
+msgid "Job Accounts"
+msgstr "Conti di commessa"
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_account_analytic_account__cmc_is_job_account
+msgid "The analytic account of a project, archived ones included."
+msgstr "Il conto analitico di un progetto, anche archiviato."
+
+#. module: cmc_hr_timesheet
+#: model:ir.model.fields,help:cmc_hr_timesheet.field_account_analytic_line__cmc_plan_account_ids
+msgid "The analytic accounts of the line, in every plan column."
+msgstr "I conti analitici della riga, in ogni colonna di piano."

@@ -16,3 +16,6 @@ from . import test_e6_statement_other
 from . import test_e6_transfer_messages
 from . import test_e6_dl216
 from . import test_e6_dl217
+from . import test_f2_01k_pm_perimeter
+from . import test_f2_01k_ronin15
+from . import test_f2_01k_rn134

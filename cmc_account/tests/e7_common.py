@@ -28,10 +28,10 @@ class E7Common(F201bCommon):
         cls.acc_gain = Account.create({"code": "79.01", "name": "Plusvalenze", "account_type": "income_other"})
         cls.n_revenue = cls.env["cmc.cost.element"].create({"name": "Ricavi di vendita", "code": "N.RIC.01", "company_id": cls.company.id})
         cls.ven = cls.env["account.analytic.account"].create({
-            "name": "E7 Ricavi di vendita", "code": "VEN", "plan_id": cls.plan.id, "company_id": cls.company.id,
+            "name": "E7 Ricavi di vendita", "code": "VEN", "plan_id": cls.plan.id, "company_id": cls.company.id, "cmc_center_type": "final",
         })
         cls.ven2 = cls.env["account.analytic.account"].create({
-            "name": "E7 Ricavi estero", "code": "VEN2", "plan_id": cls.plan.id, "company_id": cls.company.id,
+            "name": "E7 Ricavi estero", "code": "VEN2", "plan_id": cls.plan.id, "company_id": cls.company.id, "cmc_center_type": "final",
         })
 
         cls.italy = cls.env.ref("base.it")

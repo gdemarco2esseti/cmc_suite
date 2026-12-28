@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form string="General / Analytic Accounting Reconciliation" create="0" delete="0">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="oe_highlight"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_direction" type="object" string="Compute" class="oe_highlight"/>
                     <button name="action_export_xlsx" type="object" string="Export" invisible="not line_ids"/>
                 </header>
                 <sheet>

@@ -613,6 +613,7 @@ msgstr "Termini predefiniti delle righe di ricavo."
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_ir_rule__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -719,6 +720,7 @@ msgstr "Budget flessibile"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__id
+#: model:ir.model.fields,field_description:cmc_budget.field_ir_rule__id
 msgid "ID"
 msgstr "ID"
 
@@ -1311,3 +1313,8 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola sui record"

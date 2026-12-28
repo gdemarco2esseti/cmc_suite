@@ -1695,3 +1695,246 @@ riga J, che legge per natura, lo conterebbe una seconda volta.
 - **RN-131:** anche una riga di magazzino o produzione rifiuta una natura figurativa scritta a mano.
 - **RN-132:** «Nature da neutralizzare» si registra e non cambia ancora i totali: la schermata lo dice.
 - **RN-133:** i conti del compenso sono solo conti di costo; su un conto di debito il registrato sarebbe sempre 0.
+
+## Lotto D — profili, perimetri, multi-azienda (FS-0111, 21/12)
+
+Base: passaggio del software-architect (AD-151…AD-158), letto dal codice; volumi non misurati su dati veri.
+
+**DL-111 — Perimetro: D1 adesso, D2 dopo.** D1: sei profili, perimetro del Responsabile di centro e del Project
+manager, messaggi del §11, blocchi fra aziende, Direzione in sola lettura, test della valuta. AC-01…AC-10 (AC-08 senza
+«misura richiesta a lui», che è FS-0104 del Lotto E) e AC-12. D2, subito dopo D1: infragruppo con controparte
+(AC-13) e nature di gruppo con la loro impostazione (AC-11).
+· Scartata: un solo lotto. D2 tocca la riga analitica e il modello delle nature, non la sicurezza: si prova a parte.
+· Perché: D1 è il rischio vero (regole su model core, ACL di 22 moduli); RF-BAS-034 è Could.
+
+**DL-112 — Sei profili sui gruppi esistenti, in tre catene.** Catena principale: Responsabile di centro
+(`group_cmc_responsible`) < Direzione CdG (`group_cmc_direction`, nuovo) < Analista (`group_cmc_user`) < Controller
+(`group_cmc_manager`). Contabile CdG (`cmc_account.group_cmc_accountant`) e Project manager CdG
+(`cmc_hr_timesheet.group_cmc_project_manager`) su catene a parte, così si sommano a un profilo della prima. Nessuno
+xmlid cambia; i collegamenti fra gruppi `noupdate` arrivano con un post-migrate.
+· Scartata: sei gruppi nuovi. Le ~400 righe ACL che nominano i gruppi di oggi andrebbero riscritte.
+· Perché: AD-151; in v19 il campo profilo della scheda utente è una selezione per catena.
+
+**DL-113 — Perimetro calcolato al momento.** Centri: quelli di cui l'utente è responsabile (`cmc_manager_id`, nuovo
+sul centro, anticipato da FS-0103), più i centri dei centri di responsabilità di cui è proprietario, più i sottocentri
+se l'impostazione dell'azienda lo dice (default sì). Commesse: i progetti di cui è responsabile. Vale il responsabile
+di oggi, con tutto lo storico (AC-04). La cache delle regole si svuota quando cambia un dato che lo forma.
+· Scartata: un perimetro memorizzato o datato. Lo storico dei responsabili non è richiesto, e un dato memorizzato va
+  tenuto allineato.
+· Perché: AD-152, AD-157.
+
+**DL-114 — Regole di perimetro anche sulle righe analitiche e sui centri del core.** Riga analitica: (senza centro e
+senza commessa) oppure centro nel perimetro; per il PM, lo stesso ramo neutro oppure commessa nel perimetro. Conto
+analitico: non è un centro, oppure è nel perimetro. Una riga con due centri si attribuisce al primo, come nel
+drill-down (RN-003). Responsabile e PM vedono l'unione dei due perimetri. Il Responsabile vede le righe degli stipendi
+una per una, come dice la spec, finché il cliente non risponde (§15).
+· Scartata: regole solo sui model della suite. Il link diretto a una riga di VER resterebbe aperto (AC-03).
+· Perché: AD-153. Conseguenza, domanda aperta 2: un Responsabile che fa anche il contabile vede in Contabilità solo
+  il suo perimetro.
+
+**DL-115 — Per Responsabile e PM, chiuso tutto ciò che non ha una regola.** ACL solo sui model con regola di
+perimetro: le 14 di oggi, righe analitiche e centri in lettura, misure manuali in lettura e scrittura, risultati e
+registro solo confermati. Gli altri model di risultato restano chiusi finché un lotto non li apre.
+· Scartata: aprire tutto in lettura con regole. Un model con ACL e senza regola lascerebbe passare tutto.
+· Perché: AD-154.
+
+**DL-116 — Messaggi del §11 dall'errore d'accesso.** Quando fallisce una regola di perimetro CdG, il messaggio dice
+«Non hai accesso ai dati del centro {codice}» o «…della commessa {codice}»; altrimenti resta quello del core. Nelle
+liste la regola filtra in silenzio. I blocchi fra aziende sono vincoli con «Il centro appartiene a un'altra azienda»
+e analoghi, accanto al controllo d'azienda del core.
+· Scartata: il messaggio generico del core. AC-03 e AC-08 chiedono il codice del centro.
+· Perché: AD-155.
+
+**DL-117 — Direzione e Contabile.** Direzione: lettura su ogni model che l'Analista legge, nessuna modifica; i
+pulsanti Calcola e Riporta in bozza sono dell'Analista, Conferma e Riapri del Controller (AC-07). Contabile: la stessa
+lettura della Direzione, più la mappatura dei conti (proposta), la coda e le forzature. Da qui DL-047 si chiude:
+l'Analista non fa più da Contabile, ma conserva i suoi diritti.
+· Scartata: matrice alla lettera per il Contabile (niente misure ed elaborazioni). Servirebbe un secondo gruppo di
+  lettura e dividere ~211 ACL fra modello e dati.
+· Perché: AD-156; un solo gruppo di lettura.
+
+**DL-118 — Precisazioni al contratto D1 (dal test-writer, 21/12).**
+- **AC-10.** Il messaggio è la frase intera «Il centro appartiene a un'altra azienda» e deve uscire prima del controllo
+  d'azienda del core, che ha un messaggio suo simile: un frammento corto darebbe un verde falso.
+- **La Direzione non ha perimetro.** Vede tutti i centri e tutte le righe della sua azienda: ha una regola propria
+  senza limiti sulle righe analitiche e sui conti analitici, perché eredita le regole del Responsabile.
+- **La Direzione vede solo le elaborazioni confermate** (§3: «risultati confermati»; AC-07), come il Responsabile, ma
+  senza perimetro. Non scrive misure.
+- **Il Contabile legge almeno quello che legge la Direzione**, senza perimetro.
+- **Commessa di una riga** = `project_id`; il suo codice nei messaggi è il nome del progetto.
+- **Un Responsabile che non è PM** non vede le righe con commessa e senza centro: il ramo neutro è «senza centro e
+  senza commessa».
+- **Pulsanti delle elaborazioni**: Calcola e Riporta in bozza con `groups="cmc_base.group_cmc_user"`; l'Analista
+  continua a vederli.
+- **Modelli di risultato per il Responsabile**: in D1 si aprono solo registro e fotografie, confermati. Gli altri
+  restano chiusi (DL-115).
+· Perché: sono le scelte che fissano i 60 test di D1 (57 rossi, 3 verdi di guardia: AC-09, AC-12, cifre della commessa).
+
+**DL-119 — Piano D1 del dev-lead: correzioni e scelte (21/12).**
+- **Corregge DL-114.** Un Responsabile che è anche contabile del core vede in Contabilità tutte le righe: il gruppo
+  contabile del core ha già una regola «tutto» sulle righe analitiche, e le regole di gruppo si sommano. La domanda
+  aperta sul contabile-responsabile decade.
+- **Catena dei gruppi.** Direzione implica Responsabile; Analista implica Direzione (non più Responsabile
+  direttamente); Contabile implica Direzione; Project manager da solo. La Direzione non implica la contabilità
+  analitica del core, che scrive i conti analitici. Migrazione `cmc_base` 19.0.1.14.0 per i gruppi `noupdate`.
+- **Ramo neutro unico.** Un campo di ricerca sulla riga analitica («nessun centro» in `cmc_base`, «e nessuna commessa»
+  in `cmc_hr_timesheet`), usato da tutte le regole di perimetro: il ramo è identico per costruzione.
+- **La Direzione ha una regola «tutto» su righe e conti analitici per ogni operazione**: con la sola lettura,
+  l'Analista (che la eredita) non potrebbe più scrivere righe fuori dal perimetro del Responsabile.
+- **ACL della Direzione**: copiate dalle letture dell'Analista sui model persistenti, non sui wizard (un wizard leggibile
+  renderebbe raggiungibile il suo menu). L'impostazione «sottocentri» sta nella scheda azienda: `cmc_base` non ha una
+  pagina d'impostazioni.
+- **Rinviato a D2**: le 14 regole di oggi basate sul proprietario del centro di responsabilità (report, budget, KPI)
+  non seguono ancora `cmc_manager_id`. Un responsabile di centro che non possiede un centro di responsabilità vede le
+  righe del suo centro ma non i suoi report e budget finché D2 non le allinea.
+- **Contabile**: crea mappature come oggi (confermate); l'approvazione delle esclusioni resta al Controller.
+- **Project manager**: nessuna regola sui centri; vede i nomi dei centri, non i loro importi.
+· Scartata: allineare subito le 14 regole. D1 cambia già la sicurezza di 22 moduli; quelle regole si provano con i loro
+  report.
+· Perché: sono le scelte raccomandate dal piano; il resto del piano è in `d1_plan.md` nello scratchpad della sessione.
+
+**DL-120 — Sviluppo D1: scostamenti e una conseguenza da dichiarare (21/12).**
+- **Analista e Direzione vedono tutte le righe analitiche dell'azienda**, comprese le ore dei fogli ore di tutti: è la
+  regola «tutto» della Direzione (DL-119), che l'Analista eredita. Prima un Analista con il solo foglio ore «proprie»
+  non vedeva le ore degli altri, e il drill-down TS-008 contava righe nascoste. La matrice §3 dà «L» all'Analista e alla
+  Direzione sulle righe analitiche della suite, quindi si adotta; il test TS-008 si aggiorna. Si porta nella domanda
+  aperta sulla riservatezza delle righe di stipendio (§15).
+- **Blocco fra aziende (AC-10) prima della scrittura**, in `create`/`write` della regola e della ripartizione, non come
+  vincolo: deve uscire prima del controllo d'azienda del core e lasciare il dato com'era.
+- **Migrazioni anche in `cmc_kpi` e `cmc_budget`** (1.4.0): un file di dati ricaricato aggiunge gruppi ma non li toglie,
+  quindi sui db aggiornati le regole spostate alla Direzione resterebbero anche sull'Analista.
+- **Menu «Controlli dei dati»** riservato all'Analista: la Direzione non lancia procedure guidate.
+- **Il perimetro è sulla scheda utente completa**, non sulla finestra rapida di creazione.
+· Scartata per le righe: escludere le ore dei fogli ore dalla regola della Direzione. Il costo della manodopera è un
+  numero del controllo di gestione e la Direzione deve vederlo.
+· Perché: regola 22, chi lavora vede una cosa diversa; lo dice il close-out.
+
+**DL-121 — Ronin giro 15 su D1: tre correzioni (21/12).**
+- **RN-039 (messaggio §11 fuori azienda).** Il messaggio «non hai accesso ai dati del centro X» si dà solo quando
+  falliscono soltanto regole di perimetro e il record è di un'azienda dell'utente. Se fallisce anche una regola
+  globale (multi-azienda), o il record è di un'azienda che l'utente non ha, resta il messaggio del core, che non nomina
+  il record. Il codice di un centro di Beta non esce più. La riga di log del core sui rifiuti resta scritta.
+- **RN-040 (approvatore dei fogli ore).** Come per il contabile (DL-119): un Responsabile che è anche approvatore dei
+  fogli ore o amministratore dei progetti vede tutte le righe dei fogli ore, per le regole del core che si sommano.
+  Si accetta in D1, si fissa con un test e si dichiara nel close-out. Va nella domanda aperta sulla riservatezza (§15).
+· Scartata: una regola globale che restringa il perimetro a ogni Responsabile non Direzione. Cambierebbe cosa vedono
+  gli approvatori nelle app del core (Fogli ore, Progetti) e va decisa con il cliente.
+- **RN-041 (wizard leggibili dalla Direzione).** Tolte le letture della Direzione sui model transitori, tranne il
+  prospetto di riconciliazione: la Direzione lo apre e lo calcola, perché §3 le dà «L» su «Riconciliazione, controlli»
+  e il prospetto non scrive niente. Il calcolo del prospetto non è un'elaborazione di AC-07.
+· Perché: RN-039 contraddice AC-09 con una prova; RN-041 è una funzione promessa che la Direzione non poteva usare.
+
+**DL-122 — La Direzione legge i saldi di contabilità generale (21/12).**
+Il cancello di lettura della contabilità generale per il CdG (`_cmc_reader_scope`) passa dall'Analista alla Direzione,
+che l'Analista eredita. Serve al prospetto di riconciliazione (DL-121), e vale per tutti i lettori: redditività, ricavi,
+fotografia del mese. La Direzione resta senza scritture: i model che questi lettori riempiono le danno solo lettura, e
+le elaborazioni le chiudono i pulsanti e il controllo di scrittura (AC-07). Il prospetto ha le righe con cancellazione
+per la Direzione, perché il ricalcolo le rigenera.
+· Scartata: un cancello solo per il prospetto. Due cancelli sulla stessa lettura divergono, e §3 dà «L» alla Direzione
+  su tutti i report che ne dipendono.
+· Perché: la Direzione legge i numeri del CdG per definizione del profilo.
+
+**DL-123 — Scheda del centro apribile senza diritti di contabilità (21/12).**
+Il core di Odoo aggiunge alla scheda di un conto analitico i contatori «Fatture clienti» e «Fatture fornitori», che
+leggono i movimenti contabili: un profilo CdG senza diritti di contabilità (Responsabile, Direzione, Analista,
+Controller) riceveva un errore d'accesso aprendo un centro. Segnalato dalla prova a schermo del Lotto E; c'era già
+prima di D1, ma D1 manda i Responsabili e la Direzione su quella scheda. I due contatori si mostrano solo a chi ha
+accesso alla contabilità (`cmc_account`).
+· Scartata: dare ai profili CdG la lettura della contabilità. Allargherebbe a tutta la contabilità ciò che il perimetro
+  restringe.
+· Perché: regola 18, è un difetto vero; si corregge dentro D1 perché D1 rende la scheda raggiungibile ai profili nuovi.
+
+**DL-124 — Lotto D2: nature di gruppo, infragruppo, regole dei report sul perimetro (22/12).**
+- **Nature di gruppo (AC-11).** Catalogo `cmc.group.nature` (codice, nome, classe economica) comune a tutte le aziende;
+  lo crea il Controller, Analista e Direzione lo leggono, il Responsabile no. Impostazione per azienda («Nature di
+  gruppo», spenta di default). Con l'impostazione accesa una natura dell'azienda senza collegamento si rifiuta al
+  salvataggio («Collega la natura a una natura di gruppo»); quelle già presenti non si toccano finché non si salvano.
+  Il report per natura di gruppo è la tabella pivot delle righe analitiche raggruppata per la natura di gruppo,
+  sulle aziende aperte dall'utente.
+  · Scartata: impedire di accendere l'impostazione se esistono nature senza collegamento. La specifica mette il blocco
+    sul salvataggio della natura, e il Controller deve poter accendere e poi collegare.
+- **Piano di partenza con le nature di gruppo accese**: si rifiuta con «Carica il piano di partenza prima di attivare
+  le nature di gruppo». Il piano crea nature senza collegamento, che il blocco rifiuterebbe una per una.
+- **Infragruppo (AC-13).** Una riga analitica è infragruppo quando il partner commerciale della riga è il partner di
+  un'altra azienda del database; la controparte è quell'azienda. È un fatto del partner: segue il ricontabilizzo e il
+  cambio di partner, resta con la classificazione manuale. Campo memorizzato e calcolato: l'aggiornamento marca anche
+  le righe di prima. La marcatura vale anche se chi registra non ha accesso all'azienda controparte.
+  · Scartata: solo le aziende sotto la stessa capogruppo. Nel database stanno le aziende del gruppo; una capogruppo
+    non è sempre configurata.
+- **Regole dei report (rinvio da DL-119).** Le 5 regole del Responsabile su report dei centri, righe e confronti di
+  budget, KPI e valori dei KPI accettano anche i centri del perimetro di D1. Centro di responsabilità, capitale ed
+  eccezioni restano del solo proprietario. Le righe senza centro (budget e KPI d'area) restano del proprietario del
+  centro di responsabilità. Le regole erano 8 basate sul proprietario, non 14 (il conto comprendeva le regole «tutto»).
+· Perché: sono le letture raccomandate dal test-writer sulla specifica (§7, §8.2, §11).
+
+**DL-125 — D2: il proprietario di un centro padre vede anche la riga propria del sottocentro (22/12).**
+Con le regole dei report sul perimetro (DL-124), il proprietario di un centro di responsabilità che contiene un centro
+padre vede del sottocentro anche la riga del report a livello del sottocentro, oltre a quella sommata nel padre. È la
+conseguenza dei sottocentri nel perimetro (impostazione dell'azienda, accesa di default). Il test WP01 si aggiorna.
+· Scartata: restringere la regola del report alle sole righe sommate nel padre. Avrebbe due perimetri diversi per righe
+  analitiche e report.
+· Perché: un solo perimetro; chi non vuole i sottocentri spegne l'impostazione dell'azienda.
+
+**DL-126 — Ronin giro 16 su D2 (22/12).**
+- **RN-042**: il codice della natura di gruppo è univoco. Due «G.PER» darebbero due righe nel consolidato senza errori.
+- **RN-043**: una natura si collega solo a una natura di gruppo della stessa classe economica (se la natura ha la
+  classe). Altrimenti il consolidato per classe non torna con la somma dei report delle aziende.
+  · Scartata: ammettere mappature fra classi diverse. Nessun requisito le chiede.
+- **RN-044**: l'infragruppo riconosce il partner dell'azienda, non i suoi doppioni (un fornitore «Beta Servizi Srl»
+  registrato prima di creare l'azienda Beta resta esterno). Come lo standard inter-company di Odoo. Non si cerca per
+  partita IVA nel calcolo: lo si dichiara nel close-out e nella nota per il cliente, con la correzione (usare il
+  partner dell'azienda nelle fatture fra aziende del gruppo).
+  · Scartata ora: un controllo nel quadro dei controlli dei dati che elenchi i doppioni. Utile, ma è un lavoro a sé
+    (domanda aperta).
+
+## Merge dei lotti D ed E (28/12)
+
+**DL-224 — Unione di D1/D2 con E1…E8.**
+- **Migrazioni in una versione nuova.** I due lotti usavano 19.0.1.14.0 e 19.0.1.15.0 di `cmc_base` per passi diversi: un
+  database aggiornato con un lotto avrebbe saltato i passi dell'altro. Tutti i passi stanno in `cmc_base` 19.0.1.20.0, e
+  chi li ha già eseguiti non cambia niente. Il riempimento dei ricavi (DL-220) passa a `cmc_account` 19.0.1.15.0: ora gira
+  da solo, senza il lancio a mano.
+  · Scartata: rinumerare solo le migrazioni di un lotto. Resterebbe scoperto il database dell'altro.
+- **Il perimetro segue le assegnazioni datate.** Creare, chiudere o cancellare un'assegnazione, la procedura giornaliera e
+  la tipologia del centro aggiornano il perimetro del Responsabile. Senza, chi perde un centro continuava a vederlo.
+  Vale l'assegnazione di oggi, con tutto lo storico, come in DL-113.
+- **La Direzione legge i model nuovi del Lotto E** (assegnazioni, tipi di oggetto, storico misure, comportamenti,
+  osservazioni, anomalie, costi figurativi, letture dei trasferimenti) e le origini delle anomalie di magazzino e
+  produzione, in sola lettura (DL-117).
+- **Il Responsabile legge i driver.** Il promemoria della misura mancante arriva al responsabile del centro e si apre sul
+  driver; il driver non porta importi. Eccezione dichiarata a DL-115.
+- **Nature di gruppo e `N.FIG.03`.** Con le nature di gruppo accese il piano iniziale non si ricarica (DL-124): la natura
+  del compenso figurativo si crea a mano e si collega.
+
+**DL-225 — Ronin sul merge (RN-134…136): che cosa è «neutro», che cosa è infragruppo (28/12).**
+- **RN-134, invariante del perimetro.** Una riga è neutra, quindi visibile a ogni Responsabile e Project manager, solo se
+  non porta né un centro né una commessa. Porta una commessa quando ha un progetto, quando uno dei suoi conti analitici è
+  il conto di un progetto (anche archiviato), oppure quando l'ha registrata il sistema come consumo o trasferimento.
+
+| Riga | Responsabile di un altro centro | PM di C-101 | PM di C-102 |
+|---|---|---|---|
+| Prelievo di 5.000 su C-102 | no | no | sì |
+| Gamba di manodopera su C-102 | no | no | sì |
+| Ricavo distribuito su C-102 | no | no | sì |
+| Prelievo su un conto commessa senza progetto | no | no | no |
+| Costo su un conto generico, senza centro né progetto | sì | sì | sì |
+
+  Il centro di ricavo dell'azienda deve essere un centro di costo.
+  · Scartata: riconoscere la commessa dal solo progetto sulla riga (com'era). I moduli del Lotto E registrano sul conto.
+- **RN-135.** Il responsabile di un centro apre il driver e la misura del suo centro, storico compreso, e ha un menu per le
+  misure. Modifica solo misure manuali: quelle automatiche restano al sistema e all'Analista (DL-115).
+- **RN-136a.** Il consolidato è la voce «Costi per natura di gruppo» (Analisi e decisioni), solo sulla base dei costi: fuori
+  figurativi e doppioni (AD-207). Le «Voci di costo» restano un elenco completo.
+  · Scartata: un filtro nelle «Voci di costo». Il browser ignora il dominio di un filtro che raggruppa.
+- **RN-136b.** Un consumo di magazzino non è mai infragruppo: la specifica guarda il partner della riga d'origine, e quel
+  costo è stato pagato a un fornitore esterno. La vendita all'azienda del gruppo resta infragruppo.
+  · Scartata: marcare anche il costo del venduto. Eliminandolo sparirebbe dal consolidato un costo vero.
+- **TDABC.** La Direzione legge il campo da cui dipende la scheda; senza, la scheda può andare in errore.
+- **RN-137, regola dichiarata: una commessa è protetta se ha un progetto.** Un conto analitico senza progetto e senza ruolo di
+  centro è generico: una fattura registrata lì la leggono tutti i Responsabili e i Project manager, anche se il magazzino lo
+  usa come commessa per i prelievi (i prelievi restano nascosti).
+  · Scartata: dedurre la commessa dal piano analitico. Nello stesso piano stanno anche conti generici.
+  · Lo stesso vale per le paghe registrate su un conto generico: vanno su un centro.
+- **RN-138.** Un centro di ricavo in uso non può perdere il ruolo di centro, e l'aggiornamento segnala nel log le aziende che
+  instradano su un conto generico. Lo stesso controllo vale per il centro dei costi figurativi. In un commit a parte, dopo
+  l'unione.

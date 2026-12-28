@@ -1,7 +1,5 @@
 import logging
 
-from odoo import SUPERUSER_ID, api
-
 _logger = logging.getLogger(__name__)
 
 
@@ -31,5 +29,3 @@ def migrate(cr, version):
         """
     )
     _logger.info("DL-107: %s analytic lines of excluded revenue flagged out of the cost base", cr.rowcount)
-    # DL-220: the revenue lines distributed before the routing get their dimensions
-    api.Environment(cr, SUPERUSER_ID, {})["account.move.line"]._cmc_fill_revenue_dims()

@@ -18,6 +18,7 @@
                                required="cmc_center_typology in ('productive', 'auxiliary')"
                                options="{'no_quick_create': True}"/>
                         <field name="cmc_center_type" readonly="cmc_center_typology"/>
+                        <field name="cmc_manager_id"/>
                     </group>
                     <group>
                         <field name="cmc_parent_id"

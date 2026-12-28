@@ -1,3 +1,4 @@
+from . import account_analytic_account
 from . import account_analytic_line
 from . import account_move_line
 from . import cmc_classification_rule
@@ -10,6 +11,8 @@ from . import cmc_labour_transfer_read
 from . import cmc_measure_quantity
 from . import hr_employee
 from . import project_project
+from . import res_users
+from . import ir_rule
 from . import project_task
 from . import res_company
 from . import res_config_settings

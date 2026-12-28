@@ -23,3 +23,15 @@ access_cmc_abb_warning_user,cmc.abb.warning.user,model_cmc_abb_warning,cmc_base.
 access_cmc_abb_warning_manager,cmc.abb.warning.manager,model_cmc_abb_warning,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abb_variance_line_user,cmc.abb.variance.line.user,model_cmc_abb_variance_line,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abb_variance_line_manager,cmc.abb.variance.line.manager,model_cmc_abb_variance_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abb_run_direction,cmc.abb.run.direction,model_cmc_abb_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_bill_line_direction,cmc.abb.bill.line.direction,model_cmc_abb_bill_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_usage_line_direction,cmc.abb.usage.line.direction,model_cmc_abb_usage_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_driver_override_direction,cmc.abb.driver.override.direction,model_cmc_abb_driver_override,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_time_state_direction,cmc.abb.time.state.direction,model_cmc_abb_time_state,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_variance_run_direction,cmc.abb.variance.run.direction,model_cmc_abb_variance_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_activity_result_direction,cmc.abb.activity.result.direction,model_cmc_abb_activity_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_resource_result_direction,cmc.abb.resource.result.direction,model_cmc_abb_resource_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_object_result_direction,cmc.abb.object.result.direction,model_cmc_abb_object_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_capacity_state_direction,cmc.abb.capacity.state.direction,model_cmc_abb_capacity_state,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_warning_direction,cmc.abb.warning.direction,model_cmc_abb_warning,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abb_variance_line_direction,cmc.abb.variance.line.direction,model_cmc_abb_variance_line,cmc_base.group_cmc_direction,1,0,0,0

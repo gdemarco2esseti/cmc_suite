@@ -24,6 +24,7 @@ class ResCompany(models.Model):
     )
     cmc_revenue_center_id = fields.Many2one(
         "account.analytic.account", string="Revenue Center", check_company=True, ondelete="restrict",
+        domain="['|', ('cmc_center_type', '!=', False), ('cmc_is_period', '=', True)]",
     )
     cmc_queue_old_days = fields.Integer(
         string="Old Queue Item (days)", default=10,
@@ -51,6 +52,9 @@ class ResCompany(models.Model):
         for company in self:
             if company.cmc_revenue_routing and not company.cmc_revenue_center_id:
                 raise ValidationError(self.env._("Indicate the revenue center: the revenues nobody distributed are routed to it."))
+            center = company.cmc_revenue_center_id
+            if center and not (center.cmc_center_type or center.cmc_is_period):
+                raise ValidationError(self.env._("The revenue center must be a cost center: %s is not one.", center.display_name))
         # res.company has no automatic company check
         self._check_company(["cmc_revenue_center_id"])
 

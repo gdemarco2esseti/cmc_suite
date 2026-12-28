@@ -1939,3 +1939,28 @@ conseguenza dei sottocentri nel perimetro (impostazione dell'azienda, accesa di 
   instradano su un conto generico. Lo stesso controllo vale per il centro dei costi figurativi. In un commit a parte, dopo
   l'unione.
 - **RN-139.** Il controllo di RN-138 vale anche per i costi figurativi archiviati: le loro righe restano sul centro.
+
+**DL-226 — Risposte alle domande aperte del Lotto E (28/12, approvate da Giulia).** Stato: le decisioni 1, 4, 5 e 6 valgono
+da ora; 2a e 2b sono **da confermare col commercialista**, 3 **col cliente**. Nessuna modifica al codice.
+- **1. Scadenza delle misure manuali: 5° giorno lavorativo**, per ottobre 2026 venerdì 06/11. Il 07/11 della specifica
+  (FS-0103) è un esempio sbagliato: è un sabato. Il codice fa già così.
+- **2a. Patrimonio netto di riferimento (da confermare):** saldo a inizio esercizio, compresi gli utili precedenti non chiusi,
+  tolti i dividendi deliberati. Il codice include già gli utili (DL-223); un dividendo deliberato e non registrato si toglie
+  usando la fonte manuale.
+  · Perché: l'interesse di computo remunera il capitale proprio (Cinquini, Cost Management vol. I, p. 172); gli utili a nuovo
+  sono patrimonio netto (OIC 28, letto solo nei riassunti di ricerca).
+  · Scartata: i soli conti di patrimonio. Con capitale 500.000, utile 100.000 e tasso 4% darebbe 1.666,67 al mese, non 2.000.
+- **2b. Affitto figurativo su un immobile dell'azienda (da confermare): non si attiva.** Cinquini (p. 172) lo prevede per i beni
+  che l'imprenditore mette a disposizione. L'interesse sul capitale proprio remunera già i mezzi propri investiti
+  nell'immobile (deduzione nostra, non dei manuali).
+  · Se il cliente lo vuole: da neutralizzare ammortamento, IMU e manutenzioni straordinarie. Oggi la scelta si registra ma non
+  cambia i totali (RN-132): serve uno sviluppo.
+- **3. Chiusure di fine anno sui conti di ricavo (da confermare): non si registrano in Odoo**, che calcola da sé il risultato.
+  Una chiusura registrata verrebbe instradata e azzererebbe i ricavi in analitica. Prima di chiedere si controllano i dati del
+  cliente. I manuali non ne parlano.
+- **4. Righe di sistema nei mesi chiusi: regola unica in `cmc_base`** (proposta di DL-212): mai riscrivere, la differenza entra nel
+  primo mese aperto; se è grande, si riapre il mese con un motivo. Lavoro a parte, da quotare.
+  · Perché: prassi già seguita dai ponti. I manuali non ne parlano; OIC 29 segue una logica simile per gli errori non rilevanti.
+- **5. `odoo-dev-lead` non girato nel Lotto E: accettato.** Dal prossimo lotto si usa ogni volta che si tocca più di un livello.
+- **6. Tasso degli interessi figurativi:** tasso di mercato senza rischio, non il costo del debito. Per Cinquini (p. 173) il premio
+  per il rischio è il profitto che resta dopo gli oneri figurativi.

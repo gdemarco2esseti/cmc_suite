@@ -6,46 +6,89 @@ CONTRACT: common.py §6.
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import Y_FROM, Y_TO, StdCase
 
 
 @tagged("post_install", "-at_install")
 class TestStdSecurity(StdCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        # known gap: the card roll-up still reads the BoMs with the rights of the caller, so building a standard
-        # needs manufacturing rights; the variances do not (cls.user has none)
-        cls.planner = new_test_user(
-            cls.env, login="std_planner", groups="base.group_user,cmc_base.group_cmc_user,mrp.group_mrp_user",
-            company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
-        )
-
     def _user_version(self):
-        version = self.Version.with_user(self.planner).create(
+        version = self.Version.with_user(self.user).create(
             {"name": "STD by user", "version_type": "standard", "company_id": self.company.id, "date_from": Y_FROM, "date_to": Y_TO}
         )
-        self.env["cmc.standard.price"].with_user(self.planner).create({"version_id": version.id, "product_id": self.a.id, "price": 4.0})
+        self.env["cmc.standard.price"].with_user(self.user).create({"version_id": version.id, "product_id": self.a.id, "price": 4.0})
         return version
 
     def test_user_builds_draft_standard(self):
         # AD-115: a controlling user prefills the rate table and rolls up the cards of a draft standard
         version = self._user_version()
-        version.action_cmc_std_prefill_rates(self.budget.with_user(self.planner))
-        version.action_cmc_std_rollup(self.f.with_user(self.planner))
+        version.action_cmc_std_prefill_rates(self.budget.with_user(self.user))
+        version.action_cmc_std_rollup(self.f.with_user(self.user))
         self.assertTrue(version.card_ids.filtered(lambda card: card.product_id == self.f))
         version.card_ids.line_ids[:1].price = 1.0
 
     def test_user_cannot_approve(self):
         # AD-104: only a manager approves a standard version
         version = self._user_version()
-        version.action_cmc_std_prefill_rates(self.budget.with_user(self.planner))
-        version.action_cmc_std_rollup(self.f.with_user(self.planner))
+        version.action_cmc_std_prefill_rates(self.budget.with_user(self.user))
+        version.action_cmc_std_rollup(self.f.with_user(self.user))
         with self.assertRaises(AccessError):
             version.action_approve()
         version.with_user(self.manager).action_approve()
         self.assertEqual(version.state, "done")
+
+    def test_roll_up_without_mrp_rights(self):
+        # AD-115: Analyst and Controlling Manager build a standard with no manufacturing rights, from the picker to the cards
+        for user in (self.user, self.manager):
+            self.assertFalse(user.has_group("mrp.group_mrp_user"), "precondition: no manufacturing rights")
+            with self.assertRaises(AccessError):
+                self.bom_f.with_user(user).read(["product_qty"])
+            version = self._std_version(name="STD %s" % user.login, approve=False, products=self.k)
+            wizard = self.env["cmc.standard.rollup.wizard"].with_user(user).create({"version_id": version.id, "product_ids": self.g.ids})
+            picker = safe_eval(wizard._fields["product_ids"].domain)
+            found = self.env["product.product"].with_user(user).search(picker)
+            self.assertIn(self.g, found)
+            self.assertNotIn(self.a, found, "a purchased component has no bill of materials")
+            wizard.action_rollup()
+            # G has F as sub-assembly: two levels of bills of materials and operations
+            self.assertAlmostEqual(self._card(version, self.g).unit_cost, 38.0, places=4)
+            self.assertAlmostEqual(self._card(version, self.f).unit_cost, 32.0, places=4)
+            card = self._card(version, self.g).with_user(user)
+            self.assertTrue(card.web_read({"bom_id": {"fields": {"display_name": {}}}})[0]["bom_id"]["display_name"])
+
+    def test_roll_up_ignores_the_boms_of_another_company(self):
+        # AD-115: a bill of materials of a company the Analyst cannot access never prices a card
+        company_b = self.env["res.company"].create({"name": "STD company B boms"})
+        self.env.user.company_ids = [Command.link(company_b.id)]
+        bom_b = self._bom(self.f, [(self.c, 100)], company=company_b)
+        bom_b.sequence = -1
+        version = self._std_version(approve=False, products=self.k)
+        wizard = self.env["cmc.standard.rollup.wizard"].with_user(self.user).create({"version_id": version.id, "product_ids": self.f.ids})
+        wizard.action_rollup()
+        self.assertEqual(self._card(version, self.f).bom_id, self.bom_f)
+        self.assertAlmostEqual(self._card(version, self.f).unit_cost, 32.0, places=4)
+
+    def test_roll_up_times_operations_on_the_version_company_only(self):
+        # RN-001: an operation timed on the past work orders, on a bill of materials shared by the companies, takes the
+        # times of the company of the version only
+        company_b = self.env["res.company"].create({"name": "STD company B times"})
+        self.wc1.write({"company_id": False, "resource_calendar_id": False})
+        shared = self._product("STD shared")
+        bom = self._bom(shared, [(self.a, 1)], [(self.wc1, 60.0)])
+        bom.company_id = False
+        bom.operation_ids.time_mode = "auto"
+        self._done_mo(shared, bom, 10.0, duration=100.0)
+        mo_b = self._done_mo(shared, bom, 10.0, duration=200.0)
+        # why SQL: the work orders of another company, without a second full MRP setup
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE mrp_production SET company_id = %s WHERE id = %s", [company_b.id, mo_b.id])
+        self.env.invalidate_all()
+        self.assertAlmostEqual(bom.operation_ids.sudo().time_total, 15.0, places=4, msg="precondition: core alone mixes the companies")
+        version = self._std_version(approve=False, products=self.k)
+        version.with_user(self.user).action_cmc_std_rollup(shared.with_user(self.user))
+        labour = self._card(version, shared).line_ids.filtered(lambda line: line.line_type == "labour")
+        self.assertAlmostEqual(labour.quantity, 10.0 / 60.0, places=4)
 
     def test_user_computes_variance_run_results_read_only(self):
         # AD-115: a user computes the variances; the results are written by Compute only

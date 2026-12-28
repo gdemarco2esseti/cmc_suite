@@ -95,7 +95,8 @@ class CmcStandardVarianceRun(models.Model):
         self.env["cmc.standard.absorption.line"].create(absorption)
 
     def _cmc_std_productions(self):
-        return self.env["mrp.production"].search([
+        # why sudo: the controlling user needs no manufacturing rights (AD-115); the company of the run, which he can access, is the scope
+        return self.env["mrp.production"].sudo().search([
             ("state", "=", "done"), ("company_id", "=", self.company_id.id), ("cmc_center_id", "!=", False),
             ("date_finished", ">=", datetime.combine(self.date_from, time.min)),
             ("date_finished", "<=", datetime.combine(self.date_to, time.max)),
@@ -110,7 +111,8 @@ class CmcStandardVarianceRun(models.Model):
             owner = profile["center_field"].removesuffix(".cmc_center_id")
             head, _dot, tail = owner.partition(".")
             domain = Domain(profile["domain"]) & Domain(owner, "in", mos.ids)
-            for record, product, uom, quantity in self.env["stock.move"]._read_group(domain, [head, "product_id", "product_uom"], ["quantity:sum"]):
+            # why sudo: as for the orders; the domain also crosses mrp.unbuild, and `mos` is the scope
+            for record, product, uom, quantity in self.env["stock.move"].sudo()._read_group(domain, [head, "product_id", "product_uom"], ["quantity:sum"]):
                 mo = record.mapped(tail) if tail else record
                 if product == mo.product_id:
                     output[mo.id] += profile["sign"] * uom._compute_quantity(quantity, product.uom_id, round=False)
@@ -133,9 +135,10 @@ class CmcStandardVarianceRun(models.Model):
     def _cmc_std_actuals(self, mos):
         """{"material": {mo id: {component id: [qty, amount]}}, "labour": {mo id: {center id: [hours, amount]}}}, natural sign."""
         actual = {"material": defaultdict(lambda: defaultdict(_pair)), "labour": defaultdict(lambda: defaultdict(_pair))}
+        # why sudo: as for the orders, `mos` is the scope
         moves = {
             move.id: (move.raw_material_production_id.id, move.product_id.id)
-            for move in self.env["stock.move"].search_fetch(
+            for move in self.env["stock.move"].sudo().search_fetch(
                 [("raw_material_production_id", "in", mos.ids), ("state", "=", "done")], ["raw_material_production_id", "product_id"]
             )
         }

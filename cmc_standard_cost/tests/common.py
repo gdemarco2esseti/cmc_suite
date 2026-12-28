@@ -196,7 +196,7 @@ class StdCase(TransactionCase):
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
         )
         cls.user = new_test_user(
-            cls.env, login="std_user", groups="base.group_user,cmc_base.group_cmc_user,mrp.group_mrp_user",
+            cls.env, login="std_user", groups="base.group_user,cmc_base.group_cmc_user",
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
         )
         cls.outsider = new_test_user(cls.env, login="std_outsider", groups="base.group_user")

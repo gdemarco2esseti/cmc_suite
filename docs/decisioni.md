@@ -1964,3 +1964,15 @@ da ora; 2a e 2b sono **da confermare col commercialista**, 3 **col cliente**. Ne
 - **5. `odoo-dev-lead` non girato nel Lotto E: accettato.** Dal prossimo lotto si usa ogni volta che si tocca più di un livello.
 - **6. Tasso degli interessi figurativi:** tasso di mercato senza rischio, non il costo del debito. Per Cinquini (p. 173) il premio
   per il rischio è il profitto che resta dopo gli oneri figurativi.
+
+**DL-227 — FS-0112, regola unica per le righe di sistema nei mesi chiusi (28/12).** Specifica:
+`docs/functional-specs_fase2-01-mesi-chiusi.md`, con invariante e tabella dei casi.
+- **Perimetro:** magazzino e produzione. Fogli ore (DL-216), documenti contabili (DL-008/021) ed elaborazioni restano com'erano.
+  · Scartata: una regola anche per i fogli ore. Sposterebbe la data del dipendente.
+- **Non è solo pulizia:** la lettura del codice mostra casi in cui l'operatore viene fermato o il costo non segue il documento
+  (AC-04…AC-11). Si correggono qui, perché la regola unica deve valere per tutte le fonti.
+- **I materiali corretti dopo la fine dell'ordine cambiano il costo anche a mese aperto** (AC-06). Cambia per chi lavora: va nel
+  close-out.
+- **Limite di tempo (regola 10):** due giri di ronin. Se l'invariante non regge, si tiene il comportamento attuale e si propone
+  il ridisegno.
+- **`software-architect` non gira:** nessun modulo né dipendenza nuovi. `odoo-dev-lead` sì (DL-226).

@@ -239,7 +239,9 @@ class TestFs0302Difference(BetaCase):
     def test_cost_the_full_costing_never_reads(self):
         # FS-0302 §11: a cost on no center lowers the direct result only, and belongs to no product
         self._beta_sources(MARCH, (10000, 8000))
-        self._beta_line(MARCH, -150.0, cmc_behavior="fixed", cmc_cost_element_id=self.beta.natures["administration"].id)
+        # why an account: an analytic line needs one; this one is no center, so no closing reads it
+        other = self.env["account.analytic.account"].create({"name": "H5 other", "plan_id": self.plan.id, "company_id": self.beta.company.id})
+        self._beta_line(MARCH, -150.0, other, cmc_behavior="fixed", cmc_cost_element_id=self.beta.natures["administration"].id)
         margin = self._beta_margin(MARCH)
         run = self._beta_reconciliation(MARCH, compute=False, margin_run_id=margin.id)
         self._assert_refused(run.action_compute, "150.00", "Not on a product", absent=("BETA-01",))

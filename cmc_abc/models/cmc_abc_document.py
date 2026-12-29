@@ -33,7 +33,7 @@ class CmcAbcDocumentMixin(models.AbstractModel):
     def _check_reader(self):
         for reader in self:
             # why: the ORM does not refuse an unlisted Selection value at create
-            if reader.document_model not in DOCUMENT_MODELS or reader.document_model not in self.env:
+            if reader.document_model not in dict(reader._cmc_document_models()):
                 raise ValidationError(self.env._("The document type is not valid: choose one of the list."))
             model = reader._cmc_document_env()
             field = reader._cmc_walk_field(model, reader.date_field)

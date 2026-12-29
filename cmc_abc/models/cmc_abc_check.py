@@ -35,6 +35,10 @@ class CmcAbcCheck(models.Model):
 class CmcAbcRun(models.Model):
     _inherit = "cmc.abc.run"
 
+    def _cmc_resources_outside_activities(self):
+        """Resource cost of the run that no activity holds by design (unused capacity and variances of a source). Extension point."""
+        return 0.0
+
     def _cmc_checks(self):
         """Values of the ``cmc.abc.check`` rows of the run, read after its results. Extension point.
         A row in error keeps the run in draft, without figures (DL-391). Model versions only (DL-366)."""
@@ -63,7 +67,7 @@ class CmcAbcRun(models.Model):
         }]
         flows = self.flow_ids
         stages = (
-            ("stage_resources", self.env._("Resources = activities"), self.total_resource_cost,
+            ("stage_resources", self.env._("Resources = activities"), self.total_resource_cost - self._cmc_resources_outside_activities(),
              sum(self.activity_cost_ids.mapped("resource_cost"))),
             ("stage_secondary", self.env._("Given by the activities = received by the activities"),
              sum(flows.filtered(lambda f: f.stage == "activity").mapped("amount")), sum(self.activity_cost_ids.mapped("received_cost"))),

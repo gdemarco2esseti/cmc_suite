@@ -133,8 +133,10 @@ class CmcAbcModel(models.Model):
         for model in self:
             if not (model.assumptions or "").strip():
                 raise UserError(self.env._("Document the assumptions of the model before approving it."))
+        timed = self._cmc_activities_without_driver()
         incomplete = self.activity_ids.filtered(lambda a: a.node_type == "activity" and (
-            not a.center_id or not a.process_id or (a.activity_type == "primary" and a.cost_level != "facility" and not a.driver_id)))
+            not a.center_id or not a.process_id
+            or (a.activity_type == "primary" and a.cost_level != "facility" and not a.driver_id and a not in timed)))
         if incomplete:
             raise UserError(self.env._(
                 "These activities miss the cost center, the process or the activity driver: %s", ", ".join(incomplete.mapped("name"))))
@@ -144,6 +146,10 @@ class CmcAbcModel(models.Model):
         self._cmc_set_state("approved")
         self._cmc_log("approval", self.env._("Model approved"))
         return True
+
+    def _cmc_activities_without_driver(self):
+        """Activities charged otherwise than by an activity driver (e.g. a time equation). Extension point."""
+        return self.env["cmc.abc.activity"]
 
     def action_cmc_archive_version(self):
         self._cmc_check_controller()

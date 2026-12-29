@@ -134,17 +134,18 @@ class CmcAbcRun(models.Model):
             modes[(ln["resource_id"], ln["activity_id"])] = ln["assignment_mode"]
         pools, in_scope, unassigned, warning = self._cmc_center_pools(resources)
         excess = self._cmc_check_matrix(shares, info, pools)
+        elsewhere = self._cmc_resources_elsewhere()  # {resource id: ledger cost}, filled here and never distributed
         warnings = [warning]
         quantities, notes = {}, {}
         fringes, heads = set(), {}
         if self.model_id:
             fringes = {r for r, data in info.items() if data["cost_type"] == "superfringe" and r not in shares}
             heads = {r: data["headcount"] for r, data in info.items() if data["cost_type"] == "effort" and data["active"] and data["headcount"] > 0}
-            others = resources.browse([r for r in info if r not in shares and r not in fringes])
+            others = resources.browse([r for r in info if r not in shares and r not in fringes and r not in elsewhere])
             driven, quantities, notes, coverage = self._cmc_driver_shares(others)
             shares.update(driven)
             warnings += coverage
-        self._cmc_check_assigned(pools, shares, fringes, heads, info)
+        self._cmc_check_assigned(pools, shares, fringes, heads, info, elsewhere)
         stage1 = defaultdict(_pair)
         flows = []
         gap = excess
@@ -182,10 +183,14 @@ class CmcAbcRun(models.Model):
             if res_id in fringes and heads:
                 fixed_heads, variable_heads = spread(pair[0], heads, rounding), spread(pair[1], heads, rounding)
                 for group_id in heads:
-                    if shares.get(group_id):
+                    if group_id in elsewhere:
+                        elsewhere[group_id] += fixed_heads[group_id] + variable_heads[group_id]
+                    elif shares.get(group_id):
                         distribute(res_id, element_id, center_id, (fixed_heads[group_id], variable_heads[group_id]), shares[group_id], group_id)
                     else:
                         unassigned += fixed_heads[group_id] + variable_heads[group_id]
+            elif res_id in elsewhere:
+                elsewhere[res_id] += pair[0] + pair[1]
             elif shares.get(res_id):
                 distribute(res_id, element_id, center_id, pair, shares[res_id])
             else:
@@ -248,7 +253,12 @@ class CmcAbcRun(models.Model):
                 shares[res_id][("gap", False)] = gap
         return sum(cost[res_id] * gap / 100.0 for res_id, gap in gaps.items() if gap < 0)
 
-    def _cmc_check_assigned(self, pools, shares, fringes, heads, info):
+    def _cmc_resources_elsewhere(self):
+        """{resource id: 0.0} of the resources whose cost another source charges through ``_cmc_extra_activity_costs``: they need no
+        driver and their pools stay out of the resource drivers; the engine adds their ledger cost here. Extension point."""
+        return {}
+
+    def _cmc_check_assigned(self, pools, shares, fringes, heads, info, elsewhere):
         """Every resource with cost reaches some activity."""
         cost = defaultdict(float)
         for (res_id, _element, _center), pair in pools.items():
@@ -261,7 +271,7 @@ class CmcAbcRun(models.Model):
             else:
                 need[res_id] += amount
         for res_id in info:
-            if not self.currency_id.is_zero(need.get(res_id, 0.0)) and not shares.get(res_id):
+            if res_id not in elsewhere and not self.currency_id.is_zero(need.get(res_id, 0.0)) and not shares.get(res_id):
                 raise UserError(self.env._(
                     "The resource %(name)s (%(amount)s) is not assigned to any activity.",
                     name=info[res_id]["name"], amount=formatLang(self.env, need[res_id], currency_obj=self.currency_id),

@@ -1,0 +1,318 @@
+"""The time groups inside the ABC run: their used cost enters the activities, the engine of cmc_abc carries it to the objects."""
+from collections import Counter, defaultdict
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_compare, formatLang
+
+from odoo.addons.cmc_abc.models.cmc_abc import CmcAbcRun as AbcRun
+from odoo.addons.cmc_base.models.cmc_utils import month_range, spread
+
+
+class TimePlan:
+    """What the time groups bring into one compute; travels in the context of the engine."""
+
+    def __init__(self, groups):
+        self.groups = groups
+        self.resources = dict.fromkeys(groups.resource_ids.ids, 0.0)  # filled by stage 1 with the ledger cost
+        self.timed = set()  # activities with a time equation
+        self.objects = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))  # activity -> object (False: none) -> [cost, minutes]
+        self.costs, self.capacity, self.flows, self.warnings = [], [], [], []
+        self.spending = self.volume = 0.0
+
+
+class CmcAbcRun(models.Model):
+    _inherit = "cmc.abc.run"
+
+    time_cost_ids = fields.One2many("cmc.abc.time.cost", "run_id", string="Costs per Document")
+    time_capacity_ids = fields.One2many("cmc.abc.time.capacity", "run_id", string="Capacity Usage")
+
+    _cmc_result_fields = (*AbcRun._cmc_result_fields, "time_cost_ids", "time_capacity_ids")
+
+    def _cmc_time_plan(self):
+        return self.env.context.get("cmc_time_plan")
+
+    def _cmc_build_results(self):
+        groups = self.model_id.time_group_ids.filtered("resource_ids")
+        if not groups:
+            return super()._cmc_build_results()
+        if not (self.date_from and self.date_to):
+            raise UserError(self.env._("Set the period of the run: the capacity of the time groups is monthly."))
+        grouped = self.resource_line_ids.resource_id.filtered("time_group_id")
+        if grouped:
+            raise UserError(self.env._(
+                "These resources supply a time group, remove their resource drivers: %s", ", ".join(grouped.mapped("name"))))
+        plan = TimePlan(groups)
+        res = super(CmcAbcRun, self.with_context(cmc_time_plan=plan))._cmc_build_results()
+        self.env["cmc.abc.time.cost"].create(plan.costs)
+        self.env["cmc.abc.time.capacity"].create(plan.capacity)
+        self.write({
+            "spending_variance": self.currency_id.round(self.spending_variance + plan.spending),
+            "volume_variance": self.currency_id.round(self.volume_variance + plan.volume),
+        })
+        return res
+
+    # ---- the extension points of the engine -----------------------------------
+
+    def _cmc_resources_elsewhere(self):
+        plan = self._cmc_time_plan()
+        return plan.resources if plan else super()._cmc_resources_elsewhere()
+
+    def _cmc_extra_activity_costs(self):
+        rows = super()._cmc_extra_activity_costs()
+        plan = self._cmc_time_plan()
+        return rows + self._cmc_time_rows(plan) if plan else rows
+
+    def _cmc_capacity_terms(self, activities, caps):
+        terms = super()._cmc_capacity_terms(activities, caps)
+        plan = self._cmc_time_plan()
+        # the capacity of a timed activity is that of its group
+        return {act_id: term for act_id, term in terms.items() if act_id not in plan.timed} if plan else terms
+
+    def _cmc_propagate_activities(self, edges, stage1, caps, rounding):
+        plan = self._cmc_time_plan()
+        if not plan:
+            return super()._cmc_propagate_activities(edges, stage1, caps, rounding)
+        acts = self.env["cmc.abc.activity"].browse(sorted(plan.timed))
+        direct = {a.id for a in acts if a.activity_type == "primary" and not a.is_sustaining}
+        clash = direct & {edge["activity_id"] for edge in edges if edge["cost_object_id"]}
+        if clash:
+            raise UserError(self.env._(
+                "These activities have a time equation, they take no network edges to the objects: %s",
+                ", ".join(self.env["cmc.abc.activity"].browse(sorted(clash)).mapped("name"))))
+        time_edges = [
+            {"id": ("time", act_id, oid), "activity_id": act_id, "source_object_id": False, "target_activity_id": False,
+             "cost_object_id": oid, "driver_qty": cost, "driver_id": False}
+            for act_id, objects in plan.objects.items() if act_id in direct
+            for oid, (cost, _minutes) in objects.items() if cost
+        ]
+        rows, flows, acc = super()._cmc_propagate_activities(edges + time_edges, stage1, caps, rounding)
+        acc.pop(False, None)  # documents without a cost object: their flow below is unallocated
+        # the engine spread the cost by the cost of the documents (exact to the cent): the figures shown are minutes
+        rates = {}
+        for row in rows:
+            act_id = row["activity_id"]
+            if act_id in direct and act_id in plan.objects:
+                minutes = sum(m for _cost, m in plan.objects[act_id].values())
+                if minutes:
+                    rates[act_id] = row["total_cost"] / minutes
+                    row.update(used_qty=minutes, rate=rates[act_id], fixed_rate=row["fixed_cost"] / minutes,
+                               variable_rate=row["variable_cost"] / minutes)
+        for flow in flows:
+            act_id = flow.get("source_activity_id")
+            if act_id in rates and flow["stage"] == "object":
+                oid = flow["target_object_id"]
+                flow.update(driver_qty=plan.objects[act_id][oid][1], rate=rates[act_id])
+                if not oid:
+                    flow["stage"] = "unallocated"
+                    del flow["target_object_id"]
+        return rows, flows + plan.flows, acc
+
+    def _cmc_warnings(self):
+        warnings = super()._cmc_warnings()
+        plan = self._cmc_time_plan()
+        return warnings + plan.warnings if plan else warnings
+
+    def _cmc_resources_outside_activities(self):
+        return super()._cmc_resources_outside_activities() + sum(r.actual_cost - r.used_cost for r in self.time_capacity_ids)
+
+    # ---- documents and groups ---------------------------------------------------
+
+    def _cmc_time_documents(self, plan):
+        """{group id: {activity id: [row vals without cost]}} of every document the equations of the groups time."""
+        equations = self.env["cmc.abc.time.equation"].search(
+            [("group_id", "in", plan.groups.ids), ("activity_id.active", "=", True)])
+        found, lost = defaultdict(lambda: defaultdict(list)), set()
+        for equation in equations:
+            plan.timed.add(equation.activity_id.id)
+            start, end = max(self.date_from, equation.date_from), min(self.date_to, equation.date_to)
+            if start > end:
+                continue
+            documents = equation._cmc_documents(start, end, self.company_id)
+            times = equation._cmc_evaluate(documents)
+            targets = {document.id: equation._cmc_path_records(document, equation.object_path) for document in documents}
+            by_model = defaultdict(dict)
+            for records in targets.values():
+                for record in records:
+                    by_model[record._name][record.id] = record
+            object_of = {}
+            for model, records in by_model.items():
+                recordset = self.env[model].browse(records)
+                objects = self.env["cmc.cost.object"]._cmc_ensure_objects(
+                    recordset, company=self.company_id, object_type=equation._cmc_object_type(model))
+                object_of.update({(model, rec_id): obj.id for rec_id, obj in zip(recordset.ids, objects)})
+            for document in documents:
+                time = times[document.id]
+                # a document shared by several rows is split in proportion to the rows of each object
+                weights = Counter(object_of[(r._name, r.id)] for r in targets[document.id]) or {False: 1}
+                if False in weights:
+                    lost.add((equation.id, document.id))
+                total = sum(weights.values())
+                for oid, weight in weights.items():
+                    found[equation.group_id.id][equation.activity_id.id].append({
+                        "run_id": self.id, "document_model": equation.document_model, "document_id": document.id,
+                        "document_name": document.display_name,
+                        "date": fields.Date.to_date(equation._cmc_value(document, equation.date_field)),
+                        "activity_id": equation.activity_id.id, "equation_id": equation.id, "equation_version": equation.version,
+                        "group_id": equation.group_id.id, "cost_object_id": oid, "minutes": time["minutes"] * weight / total,
+                        "terms": time["terms"],
+                    })
+        if lost:
+            plan.warnings.append(self.env._(
+                "%s documents have no cost object: their time is used and their cost stays unallocated.", len(lost)))
+        return found
+
+    def _cmc_time_rows(self, plan):
+        """Cents go from each group to its activities and from each activity to its documents (DL-424). Fills ``plan``
+        and returns the activity costs of the run."""
+        documents = self._cmc_time_documents(plan)
+        months = len(month_range(self.date_from, self.date_to))
+        rounding = self.currency_id.rounding
+        rows = []
+        for group in plan.groups:
+            practical = group.practical_minutes * months
+            if float_compare(practical, 0.0, precision_digits=2) <= 0:
+                raise UserError(self.env._("The practical capacity of the group %s is missing.", group.name))
+            actual = self.currency_id.round(sum(plan.resources[r] for r in group.resource_ids.ids))
+            # above the capacity the documents keep this rate: the excess is a volume variance (DL-425)
+            supplied = self.currency_id.round(group.standard_cost * months) if group.standard_cost else actual
+            rate = supplied / practical
+            weights = {("equation", act_id): sum(row["minutes"] for row in found) for act_id, found in documents[group.id].items()}
+            weights.update({("share", s.activity_id.id): practical * s.percent / 100.0 for s in group.share_ids})
+            used = round(sum(weights.values()), 6)
+            used_cost = self.currency_id.round(used * rate)
+            costs = spread(used_cost, weights, rounding) if used else dict.fromkeys(weights, 0.0)
+            by_activity = defaultdict(float)
+            share_cost = equation_cost = share_minutes = 0.0
+            for (kind, act_id), cost in costs.items():
+                by_activity[act_id] += cost
+                if kind == "share":
+                    share_cost += cost
+                    share_minutes += weights[(kind, act_id)]
+                    continue
+                equation_cost += cost
+                found = documents[group.id][act_id]
+                minutes = {index: row["minutes"] for index, row in enumerate(found)}
+                parts = spread(cost, minutes, rounding) if sum(minutes.values()) else dict.fromkeys(minutes, 0.0)
+                for index, row in enumerate(found):
+                    row["cost"] = parts[index]
+                    target = plan.objects[act_id][row["cost_object_id"]]
+                    target[0] = self.currency_id.round(target[0] + parts[index])
+                    target[1] += row["minutes"]
+                plan.costs += found
+            resource = group.resource_ids if len(group.resource_ids) == 1 else group.resource_ids.browse()
+            center = group.resource_ids.center_id
+            rows += [
+                {"activity_id": act_id, "fixed_amount": cost, "variable_amount": 0.0, "source_resource_id": resource.id,
+                 "center_id": center.id if len(center) == 1 else False}
+                for act_id, cost in by_activity.items() if cost
+            ]
+            self._cmc_time_capacity(plan, group, {
+                "practical_minutes": practical, "supplied_cost": supplied, "actual_cost": actual, "rate": rate, "used_minutes": used,
+                "used_cost": used_cost, "share_minutes": share_minutes, "share_cost": share_cost,
+                "equation_minutes": used - share_minutes, "equation_cost": equation_cost,
+            })
+        return rows
+
+    def _cmc_time_capacity(self, plan, group, vals):
+        """The capacity row of a group and the flows of the part of its cost no activity holds."""
+        practical, used, rate = vals["practical_minutes"], vals["used_minutes"], vals["rate"]
+        supplied, used_cost, actual = vals["supplied_cost"], vals["used_cost"], vals["actual_cost"]
+        over = float_compare(used, practical, precision_digits=2) > 0
+        unused_minutes = 0.0 if over else round(practical - used, 6)
+        unused = 0.0 if over else self.currency_id.round(supplied - used_cost)
+        volume = self.currency_id.round(used_cost - supplied) if over else 0.0
+        spending = self.currency_id.round(supplied - actual)
+        plan.volume += volume
+        plan.spending += spending
+        plan.capacity.append({
+            **vals, "run_id": self.id, "group_id": group.id, "responsibility_id": group.responsibility_id.id,
+            "unit_count": group.unit_count, "unused_minutes": unused_minutes, "unused_cost": unused,
+            "unused_percent": unused_minutes / practical * 100.0, "utilization_rate": used / practical * 100.0,
+            "used_fte": used / practical * group.unit_count, "unused_fte": unused_minutes / practical * group.unit_count,
+            "over_minutes": round(used - practical, 6) if over else 0.0,
+            "gap_note": self.env._("unused capacity or untracked activity") if unused else False,
+            "difference": self.currency_id.round(supplied - used_cost - unused + volume),
+        })
+        outside = self.currency_id.round(actual - used_cost)
+        if outside:
+            plan.flows.append(self._cmc_flow("resource", outside, 0.0))
+        if unused:
+            plan.flows.append(self._cmc_flow("unused", unused, 0.0, driver_qty=unused_minutes, rate=rate))
+        if spending:
+            plan.flows.append(self._cmc_flow("spending_variance", -spending, 0.0))
+        if volume:
+            plan.flows.append(self._cmc_flow("volume_variance", -volume, 0.0))
+        if over:
+            plan.warnings.append(self.env._(
+                "The group %(name)s used %(used)s minutes out of %(practical)s (%(percent)s%%): review the practical capacity or the times.",
+                name=group.name, used=formatLang(self.env, used, digits=0), practical=formatLang(self.env, practical, digits=0),
+                percent=formatLang(self.env, used / practical * 100.0, digits=2),
+            ))
+
+
+class CmcAbcTimeCost(models.Model):
+    _name = "cmc.abc.time.cost"
+    _inherit = ["cmc.run.result.mixin"]
+    _description = "TDABC Cost per Document"
+    _order = "run_id, date, document_model, document_id, id"
+
+    run_id = fields.Many2one("cmc.abc.run", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="run_id.company_id", store=True)
+    currency_id = fields.Many2one(related="run_id.currency_id")
+    document_model = fields.Char(string="Document Type", required=True)
+    document_id = fields.Many2oneReference(string="Document", model_field="document_model", required=True)
+    document_name = fields.Char(string="Reference")
+    date = fields.Date()
+    activity_id = fields.Many2one("cmc.abc.activity", required=True, index=True)
+    equation_id = fields.Many2one("cmc.abc.time.equation", index=True, ondelete="set null")
+    equation_version = fields.Integer(string="Version", aggregator=None)
+    group_id = fields.Many2one("cmc.abc.time.group", string="Resource Group", index=True, ondelete="restrict")
+    cost_object_id = fields.Many2one("cmc.cost.object", index=True)
+    minutes = fields.Float()
+    cost = fields.Monetary()
+    terms = fields.Json(string="Terms Detail")
+    terms_text = fields.Char(string="Terms", compute="_compute_terms_text")
+
+    @api.depends("terms")
+    def _compute_terms_text(self):
+        for row in self:
+            row.terms_text = " · ".join("%s %g" % (term["name"], term["minutes"]) for term in row.terms or [])
+
+    def action_cmc_open_document(self):
+        self.ensure_one()
+        self.check_access("read")
+        return self.env["cmc.abc.time.reader"]._cmc_open_document(self.document_model, self.document_id)
+
+
+class CmcAbcTimeCapacity(models.Model):
+    _name = "cmc.abc.time.capacity"
+    _inherit = ["cmc.run.result.mixin"]
+    _description = "TDABC Capacity Usage"
+    _order = "run_id, group_id, id"
+
+    run_id = fields.Many2one("cmc.abc.run", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="run_id.company_id", store=True)
+    currency_id = fields.Many2one(related="run_id.currency_id")
+    group_id = fields.Many2one("cmc.abc.time.group", string="Resource Group", required=True, index=True, ondelete="restrict")
+    responsibility_id = fields.Many2one("cmc.responsibility.center", string="Owner of the Unused Capacity", index=True)
+    unit_count = fields.Float(string="Units")
+    rate = fields.Float(string="Cost per Minute", digits=(16, 6), aggregator=None)
+    supplied_cost = fields.Monetary(help="Standard cost of the period, or the actual one when the group has no standard.")
+    actual_cost = fields.Monetary(help="Ledger cost of the resources of the group in the period.")
+    practical_minutes = fields.Float()
+    equation_minutes = fields.Float(string="Minutes by Equations")
+    equation_cost = fields.Monetary(string="Cost by Equations")
+    share_minutes = fields.Float(string="Minutes at Percent")
+    share_cost = fields.Monetary(string="Cost at Percent")
+    used_minutes = fields.Float()
+    used_cost = fields.Monetary()
+    unused_minutes = fields.Float()
+    unused_cost = fields.Monetary()
+    unused_percent = fields.Float(string="Unused (%)", aggregator=None)
+    utilization_rate = fields.Float(string="Usage (%)", aggregator=None)
+    used_fte = fields.Float(string="Units Used")
+    unused_fte = fields.Float(string="Units Unused")
+    over_minutes = fields.Float(string="Over-use (min)")
+    gap_note = fields.Char(string="Gap")
+    difference = fields.Monetary(help="Supplied - used - unused (+ over-use): zero.")

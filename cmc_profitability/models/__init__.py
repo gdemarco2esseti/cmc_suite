@@ -1,3 +1,7 @@
+from . import res_partner
+from . import res_users
+from . import cmc_responsibility
+from . import cmc_abc_activity
 from . import account_analytic_line
 from . import cmc_direct_costing
 from . import cmc_profit_config
@@ -7,3 +11,4 @@ from . import cmc_profit_engine
 from . import cmc_transfer_charge
 from . import cmc_cockpit
 from . import cmc_cost_element
+from . import cmc_profit_statement

@@ -148,6 +148,8 @@ ACTIONS_RESPONSIBLE = {
     "cmc_kpi.action_cmc_kpi_value",
     # RN-135 (DL-225): the manager of a center types its manual measures
     "cmc_base.action_cmc_measure_quantity",
+    # FS-0312: the customer margins of the own perimeter
+    "cmc_profitability.action_cmc_profit_customer",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 02 (lot G4)

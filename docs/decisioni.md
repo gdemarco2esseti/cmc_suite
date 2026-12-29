@@ -2337,10 +2337,23 @@ firma guarda il maggiore fra il differenziale e lo stesso riportato all'orizzont
 **DL-331 — Il cambio dei dati dopo la conferma si riconosce riga per riga,** non dal totale: un costo spostato da un prodotto a un altro avvisa.
 
 **DL-332 — Conto a margini anche per centro di responsabilità (RF-DC-004).** I costi fissi comuni ai prodotti, se registrati su un centro, sono costi di quel
-centro. Un ricavo senza centro resta fuori dalle colonne e dentro il totale.
+centro. Un ricavo senza centro sta nella colonna «Non impostato»; un costo fisso senza centro sta solo nel totale.
 
 **DL-333 — Il Responsabile legge le decisioni del suo centro ma non le propone.** Più stretto della specifica (§3 di FS-0307). · Scartata per ora: la bozza
 aperta al Responsabile, che gli mostrerebbe i costi proposti di altri centri.
 
 **DL-334 — Consolidamento proposto da ronin, da quotare a parte:** due motori di decisione (a righe e a voci) e tre conti a margini. Finché convivono, per il
 risultato del periodo fa fede l'elaborazione direct costing confermata.
+
+### Dopo il secondo giro di ronin (RN-159…161)
+
+**DL-335 — Una cifra svuotata non entra mai in un risultato.** Dopo un cambio di fonte ogni cifra è digitata, letta dalla fonte attuale o svuotata; Calcola si
+ferma ed elenca tutte le svuotate che servono. Uno zero vero si conferma con un pulsante. · Scartata: chiedere solo i costi, che lasciava la quantità
+impegnata a zero e poteva rovesciare l'esito di un ordine speciale.
+
+**DL-336 — Costi interni del make or buy: si rileggono dalla scheda a ogni calcolo se nessuno li ha modificati.** Quelli modificati restano, con un avviso.
+
+**DL-337 — Verifica a posteriori:** l'eliminazione si misura sui mesi della fonte, l'ordine speciale sull'importo intero.
+
+**DL-338 — L'avviso «dati cambiati» si calcola sulle righe già classificate,** come le legge il motore: niente falsi allarmi su attributi che il calcolo scarta, e si
+vede anche il cambio di classificazione su una natura.

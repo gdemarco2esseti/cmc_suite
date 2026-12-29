@@ -2326,7 +2326,8 @@ di caricamento.
 prodotto. Cambiata l'elaborazione o l'analisi di capacità, si svuotano solo le proposte. Uno zero digitato è un valore. · Scartata: «il valore presente non si
 tocca», che teneva il costo variabile del prodotto di prima e poteva rovesciare l'esito.
 
-**DL-328 — Mesi della fonte diversi dall'orizzonte: avviso, non riporto automatico.** A schermo, in stampa e nel documento firmato. La soglia della seconda
+**DL-328 — Mesi della fonte diversi dall'orizzonte: avviso, non riporto automatico.** Solo nell'eliminazione, che legge importi di
+periodo; l'ordine speciale è una tantum e usa costi unitari. A schermo, in stampa e nel documento firmato. La soglia della seconda
 firma guarda il maggiore fra il differenziale e lo stesso riportato all'orizzonte. · Scartata: moltiplicare le cifre, che presume mesi tutti uguali.
 
 **DL-329 — Mix: la soglia della seconda firma guarda il margine totale del mix,** perché il suo differenziale è sempre zero.

@@ -2,6 +2,7 @@
     <template id="report_cmc_decision_h6" inherit_id="cmc_direct_costing.report_cmc_decision">
         <xpath expr="//t[@t-if=&quot;doc['links']&quot;]" position="before">
             <t t-set="results" t-value="doc.get('results')"/>
+            <p t-if="doc.get('period_warning')" t-out="doc['period_warning']"/>
             <t t-if="results and 'lost_margin' in results">
                 <table class="table table-sm" t-if="doc.get('with_without')">
                     <thead>

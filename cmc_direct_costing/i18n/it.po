@@ -4185,8 +4185,8 @@ msgstr "Risultato differenziale (alternativa - attuale)"
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_company__cmc_decision_approval_threshold
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_config_settings__cmc_decision_approval_threshold
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
-msgid "Differential result, in absolute value, from which a decision needs a second approval."
-msgstr "Risultato differenziale, in valore assoluto, da cui una decisione richiede una seconda approvazione."
+msgid "Amount from which a decision needs a second approval: the differential result in absolute value, brought to the horizon when its source covers fewer months; for a mix, its total contribution."
+msgstr "Importo da cui serve una seconda approvazione: il risultato differenziale in valore assoluto, riportato all'orizzonte se la fonte copre meno mesi; per un mix, il suo margine totale."
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__document_state
@@ -6506,6 +6506,7 @@ msgstr "Vantaggio (valore attuale):"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "The computed figures of a decision are written by the engine only."
 msgstr "I valori calcolati di una decisione sono scritti solo dal motore di calcolo."
 
@@ -6567,3 +6568,40 @@ msgstr "Centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__cmc_input_digest
 msgid "Cmc Input Digest"
 msgstr "Impronta dei dati di origine"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Enter %s: the previous figure belonged to another product or source."
+msgstr "Indica %s: il valore precedente apparteneva a un altro prodotto o a un'altra fonte."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__figure_origins
+msgid "Figure Origins"
+msgstr "Origine dei valori"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__source_months
+msgid "Months of the Source"
+msgstr "Mesi della fonte"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__period_warning
+msgid "Period Warning"
+msgstr "Avviso sul periodo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid ""
+"The amounts cover %(months)s month(s), the horizon is %(horizon)s month(s): "
+"the figures are not scaled."
+msgstr "Gli importi coprono %(months)s mese/i, l'orizzonte è di %(horizon)s mese/i: i valori non sono riproporzionati."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_document.py:0
+msgid ""
+"This decision needs %(required)s approvals and %(available)s user(s) can "
+"give them: ask the administrator to give the right «Approve decisions»."
+msgstr "Questa decisione richiede %(required)s approvazioni e possono darle %(available)s utente/i: chiedi all'amministratore di assegnare il diritto «Approva decisioni»."

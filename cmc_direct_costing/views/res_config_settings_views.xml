@@ -19,7 +19,7 @@
                         <field name="cmc_cvr_mix_basis"/>
                     </setting>
                     <setting id="cmc_decision_approval_threshold_setting" string="Second Approval Threshold" company_dependent="1"
-                             help="Differential result, in absolute value, from which a decision needs a second approval.">
+                             help="Amount from which a decision needs a second approval: the differential result in absolute value, brought to the horizon when its source covers fewer months; for a mix, its total contribution.">
                         <field name="cmc_decision_approval_threshold"/>
                     </setting>
                     <setting id="cmc_discount_rate_setting" string="Discount Rate %" company_dependent="1"

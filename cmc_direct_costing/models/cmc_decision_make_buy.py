@@ -4,6 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, float_round
 
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
+
 
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
@@ -23,7 +25,8 @@ class CmcDecision(models.Model):
     def create(self, vals_list):
         decisions = super().create(vals_list)
         for decision in decisions.filtered(lambda d: d.decision_type == "make_or_buy" and not d.reference_qty and d.volume):
-            decision.reference_qty = decision.volume
+            # why engine: a default, not a figure the user typed
+            decision.with_context(cmc_run_state=CMC_RUN_STATE).reference_qty = decision.volume
         return decisions
 
     # ---- source (standard and full costing override it) ---------------------

@@ -48,7 +48,7 @@ class CmcDecision(models.Model):
         sheet = self._cmc_cost_sheet()
         if not sheet:
             return super()._cmc_component_costs()
-        if sheet.produced_qty:
+        if sheet.produced_qty and (self.figure_origins or {}).get("reference_qty") != "typed":
             # why: the fixed unit cost of the sheet holds at the volume it was produced in, not at the one asked now
             self.reference_qty = sheet.produced_qty
         self.cost_sheet_run_id = sheet.run_id.id

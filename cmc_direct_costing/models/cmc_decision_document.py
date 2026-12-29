@@ -329,6 +329,14 @@ class CmcDecision(models.Model):
         preparers = self.create_uid | self.env.user | self.sudo().preparer_ids
         return users.filtered(lambda u: u.active and not u.share and self.company_id in u.company_ids and u not in preparers)
 
+    def _cmc_amount_at_stake(self):
+        """Amount the threshold of the second approval is compared with (extension point)."""
+        self.ensure_one()
+        # a mix has no differential: what it decides is its total contribution
+        if self.decision_type == "mix":
+            return abs(self.mix_total_mc)
+        return max(abs(alternative.differential) for alternative in self.alternative_ids)
+
     def action_submit(self):
         self.check_access("write")
         for decision in self:
@@ -343,12 +351,17 @@ class CmcDecision(models.Model):
                 ))
             if decision.state == "draft":
                 decision.action_compute()
-            largest = max(abs(alternative.differential) for alternative in decision.alternative_ids)
             threshold = decision.company_id.cmc_decision_approval_threshold
+            required = 2 if decision.currency_id.compare_amounts(decision._cmc_amount_at_stake(), threshold) >= 0 else 1
+            if len(approvers) < required:
+                raise UserError(self.env._(
+                    "This decision needs %(required)s approvals and %(available)s user(s) can give them: ask the administrator "
+                    "to give the right «Approve decisions».", required=required, available=len(approvers),
+                ))
             decision.with_context(cmc_run_state=CMC_RUN_STATE).write({
                 "document_state": "evaluation", "snapshot": decision._cmc_document_vals(), "submitted_by_id": self.env.uid,
                 "submitted_on": fields.Datetime.now(),
-                "approval_required": 2 if decision.currency_id.compare_amounts(largest, threshold) >= 0 else 1,
+                "approval_required": required,
             })
             # why sudo: posting asks for more rights on the followers than the preparer has
             decision.sudo().message_post(

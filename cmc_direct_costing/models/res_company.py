@@ -11,7 +11,7 @@ class ResCompany(models.Model):
 
     cmc_decision_approval_threshold = fields.Float(
         string="Second Approval Threshold", default=100000.0,
-        help="Differential result, in absolute value, from which a decision needs a second approval.",
+        help="Amount from which a decision needs a second approval: the differential result in absolute value, brought to the horizon when its source covers fewer months; for a mix, its total contribution.",
     )
     cmc_discount_rate = fields.Float(string="Discount Rate %", digits=(16, 4), help="Proposed on a replacement decision; 0 = none.")
     cmc_target_tax_rate = fields.Float(string="Tax Rate for Net Target Profit %", default=24.0, digits=(16, 2))

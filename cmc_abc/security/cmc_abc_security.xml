@@ -518,5 +518,144 @@
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="perm_read" eval="False"/>
         </record>
+        <record id="cmc_abc_process_cost_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.process.cost: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_process_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_simulation_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.simulation: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_simulation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_simulation_line_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.simulation.line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_simulation_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_simulation_result_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.simulation.result: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_simulation_result"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_variance_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.variance: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_variance"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_variance_line_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.variance.line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_variance_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_variance_center_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.variance.center: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_variance_center"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abm_plan_summary_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abm.plan.summary: multi-company</field>
+            <field name="model_id" ref="model_cmc_abm_plan_summary"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_group_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype.group: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype_group"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_line_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype.line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_basis_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype.basis: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype_basis"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_customer_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype.customer: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype_customer"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_prototype_profile_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.prototype.profile: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_prototype_profile"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_branch_type_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.branch.type: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_branch_type"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_branch_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.branch: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_branch"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_branch_cost_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.branch.cost: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_branch_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_refresh_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.refresh: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_refresh"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_refresh_group_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.refresh.group: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_refresh_group"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_refresh_object_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.refresh.object: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_refresh_object"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_refresh_activity_company_rule" model="ir.rule">
+            <field name="name">CMC cmc.abc.refresh.activity: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_refresh_activity"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- the owner of an action sees his own only (DL-450); Direction, Analyst and Controller imply that group and see all -->
+        <record id="cmc_abm_initiative_owner_rule" model="ir.rule">
+            <field name="name">CMC ABM initiative: own actions (responsible)</field>
+            <field name="model_id" ref="model_cmc_abm_initiative"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        </record>
+        <record id="cmc_abm_initiative_all_rule" model="ir.rule">
+            <field name="name">CMC ABM initiative: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abm_initiative"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

@@ -15,6 +15,8 @@ from .cmc_abc_loop import loops, topological
 ALIGNED_PERCENT = 1.0  # |distortion| below this: ABC and traditional costing agree
 PERCENT_TOLERANCE = 0.01
 # why: the hierarchy of the objects; a cost that would go down it stays on the upper object unless the run says otherwise
+# the flows that carry the spending of a resource
+RESOURCE_STAGES = ("resource", "unassigned", "unclassified")
 OBJECT_RANK = {"product": 0, "order": 0, "customer": 1, "channel": 2}
 SUMMARY_FIELDS = (
     "total_resource_cost", "total_traced_cost", "total_object_cost", "sustaining_cost", "unused_capacity_cost",
@@ -282,15 +284,7 @@ class CmcAbcRun(models.Model):
         it descends from (DL-376); a run without a version takes the tags of the activities without one."""
         if not self.model_id:
             return {activity.id: activity.id for activity in tagged if not activity.sudo().model_id}
-        # why sudo: the dictionary chain is engine input, whoever presses Compute
-        own = self.sudo().model_id.with_context(active_test=False).activity_ids
-        target_of = {}
-        level = [(activity, activity.id) for activity in own]
-        while level:
-            for activity, target in level:
-                target_of.setdefault(activity.id, target)
-            level = [(activity.origin_id, target) for activity, target in level if activity.origin_id]
-        return target_of
+        return self.model_id._cmc_activity_chain()
 
     def _cmc_extra_activity_costs(self):
         """Activity cost coming from other sources than the resource drivers and the tags, added after stage 1:

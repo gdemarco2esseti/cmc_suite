@@ -7,7 +7,10 @@ from odoo.tools import float_compare, float_round
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, simple_payback
 
 # shipped attributes whose value is frozen on the activity costs at compute (AD-106 inv.3)
-ATTRIBUTE_SNAPSHOTS = {"VA_CLASS": "va_class_value_id", "COQ": "coq_value_id", "EFFICIENCY": "efficiency_value_id"}
+ATTRIBUTE_SNAPSHOTS = {
+    "VA_CLASS": "va_class_value_id", "COQ": "coq_value_id", "EFFICIENCY": "efficiency_value_id", "IMPORTANCE": "importance_value_id",
+    "PERFORMANCE": "performance_value_id", "IMPROVEMENT": "improvement_value_id",
+}
 COQ_BUCKETS = ("prevention", "appraisal", "internal_failure", "external_failure", "error_free", "unclassified")
 PARETO_A, PARETO_B = 80.0, 95.0
 PERCENT_TOLERANCE = 1e-6
@@ -133,15 +136,16 @@ class CmcAbcRun(models.Model):
         if not self.ids:
             return
         # why sudo: the dependency must be seen whole whatever the user's rules; only names are reported
+        simulations = self.env["cmc.abm.simulation"].sudo().search([("run_id", "in", self.ids)])
         initiatives = self.env["cmc.abm.initiative"].sudo().search(
             ["|", ("baseline_run_id", "in", self.ids), ("review_run_id", "in", self.ids)]
         )
         benchmarks = self.env["cmc.abm.benchmark"].sudo().search([("run_ids", "in", self.ids)])
-        if initiatives or benchmarks:
+        if initiatives or benchmarks or simulations:
             raise UserError(
                 self.env._(
                     "These runs are read by other documents: %(names)s. Delete or change them first.",
-                    names=", ".join(initiatives.mapped("display_name") + benchmarks.mapped("display_name")),
+                    names=", ".join(initiatives.mapped("display_name") + benchmarks.mapped("display_name") + simulations.mapped("display_name")),
                 )
             )
 
@@ -187,12 +191,18 @@ class CmcAbcRun(models.Model):
         measure_of = defaultdict(dict)  # activity id -> {role: measure id}
         for line in lines:
             measure_of[line.activity_id.id][line.role] = line.measure_id.id
+        # a quantity recorded on the activity of an earlier version counts for this one (DL-376)
+        target_of = self._cmc_tag_targets(lines.activity_id)
         # why sudo: facts of the run company are engine input, whoever presses Compute
         groups = self.env["cmc.measure.quantity"].sudo()._read_group(
-            self._cmc_fact_domain([("activity_id", "in", lines.activity_id.ids), ("driver_id", "in", lines.measure_id.ids)]),
+            self._cmc_fact_domain([
+                ("activity_id", "in", [old for old, new in target_of.items() if new in measure_of]), ("driver_id", "in", lines.measure_id.ids),
+            ]),
             ["activity_id", "driver_id"], ["quantity:sum"],
         )
-        facts = {(activity.id, driver.id): qty for activity, driver, qty in groups}
+        facts = defaultdict(float)
+        for activity, driver, qty in groups:
+            facts[(target_of[activity.id], driver.id)] += qty
         month = month_start(self.date_from) if self.date_from else False
         vals = []
         for row in rows:
@@ -282,6 +292,8 @@ class CmcAbcRun(models.Model):
             split["coq_total"] = split["conformance"] + split["nonconformance"]
             split["total"] = sum(split[bucket] for bucket in COQ_BUCKETS)
             split["coq_percent"] = split["coq_total"] / split["total"] * 100.0 if split["total"] else 0.0
+            for side in ("conformance", "nonconformance"):
+                split["%s_percent" % side] = split[side] / split["coq_total"] * 100.0 if split["coq_total"] else 0.0
         return splits
 
     def _cmc_coq_split(self):

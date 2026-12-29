@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- idempotent: the limits of the shipped classes of room for improvement, on install and upgrade -->
+    <function model="cmc.attribute.value" name="_cmc_ship_bands"/>
+    <data noupdate="1">
+        <record id="ir_cron_cmc_abc_refresh_deadline" model="ir.cron">
+            <field name="name">CMC ABC: surveys of the refresh past their deadline</field>
+            <field name="model_id" ref="model_cmc_abc_refresh"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cmc_refresh_deadline()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

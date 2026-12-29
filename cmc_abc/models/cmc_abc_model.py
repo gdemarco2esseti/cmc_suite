@@ -111,6 +111,24 @@ class CmcAbcModel(models.Model):
         if self.ids and self.env["cmc.abc.run"].sudo().search_count([("model_id", "in", self.ids), ("cmc_confirmed", "=", True)], limit=1):
             raise UserError(self.env._("Model used by confirmed runs: create a new version."))
 
+    def _cmc_version_chain(self):
+        """The version and those it was copied from."""
+        chain = self
+        while chain[-1:].origin_id - chain:
+            chain |= chain[-1].origin_id
+        return chain
+
+    def _cmc_activity_chain(self):
+        """{activity id of this version or of one it descends from: the activity of this version} (DL-376)."""
+        target_of = {}
+        # why sudo: the dictionary chain is engine input, whoever presses Compute
+        level = [(activity, activity.id) for activity in self.sudo().with_context(active_test=False).activity_ids]
+        while level:
+            for activity, target in level:
+                target_of.setdefault(activity.id, target)
+            level = [(activity.origin_id, target) for activity, target in level if activity.origin_id]
+        return target_of
+
     def _cmc_log(self, kind, description):
         # why sudo: the log is written by the system, users only read it
         self.env["cmc.abc.model.log"].sudo().create([

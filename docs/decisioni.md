@@ -2337,7 +2337,7 @@ firma guarda il maggiore fra il differenziale e lo stesso riportato all'orizzont
 **DL-331 — Il cambio dei dati dopo la conferma si riconosce riga per riga,** non dal totale: un costo spostato da un prodotto a un altro avvisa.
 
 **DL-332 — Conto a margini anche per centro di responsabilità (RF-DC-004).** I costi fissi comuni ai prodotti, se registrati su un centro, sono costi di quel
-centro. Un ricavo senza centro sta nella colonna «Non impostato»; un costo fisso senza centro sta solo nel totale.
+centro. Un ricavo senza centro sta nella colonna «Non indicato»; un costo fisso senza centro sta solo nel totale.
 
 **DL-333 — Il Responsabile legge le decisioni del suo centro ma non le propone.** Più stretto della specifica (§3 di FS-0307). · Scartata per ora: la bozza
 aperta al Responsabile, che gli mostrerebbe i costi proposti di altri centri.
@@ -2357,3 +2357,11 @@ impegnata a zero e poteva rovesciare l'esito di un ordine speciale.
 
 **DL-338 — L'avviso «dati cambiati» si calcola sulle righe già classificate,** come le legge il motore: niente falsi allarmi su attributi che il calcolo scarta, e si
 vede anche il cambio di classificazione su una natura.
+
+### Dopo la prova da utente (29/12)
+
+**DL-339 — Dal conto a margini le righe si aprono in una lista propria,** con il prodotto e una colonna il cui totale è la cifra cliccata. · Scartata: cambiare la
+lista dei costi, che serve altre schermate.
+
+**DL-340 — Il direct costing funziona anche senza Contabilità.** Il prodotto sulla registrazione arriva con quel modulo: se manca, si legge dall'oggetto di costo. ·
+Scartata: la dipendenza da `account`, che lo installerebbe da chi non lo usa.

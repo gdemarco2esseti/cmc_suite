@@ -144,8 +144,8 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not approval_warning or state != 'draft'">
                         <field name="approval_warning" nolabel="1" class="d-block"/>
-                        <field name="approval_confirmed" class="oe_inline"/>
-                        <label for="approval_confirmed"/>
+                        <field name="approval_confirmed" class="oe_inline" groups="cmc_base.group_cmc_manager"/>
+                        <label for="approval_confirmed" groups="cmc_base.group_cmc_manager"/>
                     </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="%(action_cmc_abc_model_activities)d" type="action" class="oe_stat_button" icon="fa-tasks" string="Activities"
@@ -158,29 +158,29 @@
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" readonly="state == 'archived'" placeholder="e.g. Model 1 - 2027"/></h1>
+                        <h1><field name="name" readonly="cmc_readonly" placeholder="e.g. Model 1 - 2027"/></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="kind" readonly="state == 'archived'"/>
-                            <field name="date_from" readonly="state == 'archived'"/>
-                            <field name="date_to" readonly="state == 'archived'"/>
+                            <field name="kind" readonly="cmc_readonly"/>
+                            <field name="date_from" readonly="cmc_readonly"/>
+                            <field name="date_to" readonly="cmc_readonly"/>
                             <field name="origin_id" invisible="not origin_id"/>
                             <field name="company_id" readonly="id" groups="base.group_multi_company"/>
                         </group>
                         <group>
-                            <field name="materiality_pct" readonly="state == 'archived'"/>
-                            <field name="max_activity_count" readonly="state == 'archived'"/>
-                            <field name="max_driver_count" readonly="state == 'archived'"/>
+                            <field name="materiality_pct" readonly="cmc_readonly"/>
+                            <field name="max_activity_count" readonly="cmc_readonly"/>
+                            <field name="max_driver_count" readonly="cmc_readonly"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Assumptions" name="assumptions">
-                            <field name="assumptions" readonly="state == 'archived'"
+                            <field name="assumptions" readonly="cmc_readonly"
                                    placeholder="The assumptions of the period: they are needed to approve the model and to refresh it later."/>
                         </page>
                         <page string="Activities" name="activities">
-                            <field name="activity_ids" readonly="state == 'archived'"
+                            <field name="activity_ids" readonly="cmc_readonly"
                                    context="{'default_model_id': id, 'default_company_id': company_id}">
                                 <list default_order="code">
                                     <field name="code"/>
@@ -196,7 +196,7 @@
                             </field>
                         </page>
                         <page string="Resources" name="resources">
-                            <field name="resource_ids" readonly="state == 'archived'"
+                            <field name="resource_ids" readonly="cmc_readonly"
                                    context="{'default_model_id': id, 'default_company_id': company_id}">
                                 <list>
                                     <field name="code"/>
@@ -208,7 +208,7 @@
                             </field>
                         </page>
                         <page string="Macro-activities" name="macros">
-                            <field name="macro_ids" readonly="state == 'archived'">
+                            <field name="macro_ids" readonly="cmc_readonly">
                                 <list editable="bottom">
                                     <field name="name"/>
                                     <field name="activity_ids" widget="many2many_tags" readonly="1"/>

@@ -34,6 +34,14 @@ class CmcAbcSurvey(models.Model):
     )
     line_ids = fields.One2many("cmc.abc.survey.line", "survey_id", string="Shares")
     total_percent = fields.Float(string="Total (%)", compute="_compute_total_percent", store=True)
+    # what the form lets this user touch; the server rules are in write and in the actions
+    cmc_prepares = fields.Boolean(compute="_compute_cmc_profile")
+    cmc_approves = fields.Boolean(compute="_compute_cmc_profile")
+
+    @api.depends_context("uid")
+    def _compute_cmc_profile(self):
+        self.cmc_prepares = self.env.user.has_group("cmc_base.group_cmc_user")
+        self.cmc_approves = self.env.user.has_group("cmc_base.group_cmc_manager")
 
     @api.depends("resource_id")
     def _compute_headcount(self):
@@ -77,6 +85,9 @@ class CmcAbcSurvey(models.Model):
     def write(self, vals):
         if "state" in vals and self.env.context.get("cmc_survey_state") is not SURVEY_STATE:
             raise UserError(self.env._("Use the buttons of the survey to change its state."))
+        # why here: the compiler needs write access to save his shares through the form, the header is not his
+        if not self.env.su and vals.keys() - {"line_ids"} and not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise AccessError(self.env._("You fill in the shares only: the rest of the survey is prepared by Controlling."))
         if {"resource_id", "model_id", "date_from", "date_to", "line_ids"} & vals.keys():
             self._cmc_check_open()
         return super().write(vals)

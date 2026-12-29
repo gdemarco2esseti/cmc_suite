@@ -929,6 +929,7 @@ msgstr "Avviso di approvazione"
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
 msgid "Approve"
 msgstr "Approva"
 
@@ -1148,6 +1149,8 @@ msgstr "Distinta delle attività"
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_bill_of_costs
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_bill_of_costs
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list_bill
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
 msgid "Bill of Costs"
 msgstr "Distinta dei costi"
 
@@ -1155,7 +1158,7 @@ msgstr "Distinta dei costi"
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_resource.py:0
 msgid "Bill of Costs: %s"
-msgstr "Bill of costs: %s"
+msgstr "Distinta dei costi: %s"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__blind
@@ -1293,6 +1296,22 @@ msgstr "Chiudi la campagna"
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_campaign__state__closed
 msgid "Closed"
 msgstr "Chiusa"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__cmc_approves
+msgid "Cmc Approves"
+msgstr "Può approvare"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__cmc_prepares
+msgid "Cmc Prepares"
+msgstr "Può preparare"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__cmc_readonly
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__cmc_readonly
+msgid "Cmc Readonly"
+msgstr "Sola lettura"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__code
@@ -1465,6 +1484,7 @@ msgstr "Core per la missione"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__center_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_origin__center_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__center_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -1610,11 +1630,11 @@ msgstr ""
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 msgid ""
-"Cost of the resource centers that no resource or direct trace picked up "
-"(reported, never charged):"
+"Cost of the resource centers not assigned: no resource or direct trace, "
+"hours not recorded or to classify (reported, never charged):"
 msgstr ""
-"Costo dei centri risorsa che nessuna risorsa o tracciamento diretto ha "
-"raccolto (rendicontato, mai addebitato):"
+"Costo dei centri di risorsa non assegnato: senza risorsa né imputazione "
+"diretta, ore non registrate o da classificare (segnalato, mai addebitato):"
 
 #. module: cmc_abc
 #. odoo-python
@@ -2156,6 +2176,7 @@ msgstr "Compilare il questionario dei tempi"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_survey__state__filled
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
 msgid "Filled in"
 msgstr "Compilato"
 
@@ -2255,6 +2276,7 @@ msgstr "Costo pieno"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__origin_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_form_drivers
 msgid "Further Origins"
 msgstr "Altre origini"
 
@@ -2314,9 +2336,15 @@ msgid "Hierarchy level this driver measures."
 msgstr "Livello gerarchico misurato da questo driver."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
+msgid "Hours to Classify"
+msgstr "Ore da classificare"
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_resource.py:0
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_flow__stage__unclassified
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_hours_list
 msgid "Hours to classify"
 msgstr "Ore da classificare"
 
@@ -2620,6 +2648,12 @@ msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_flow_list_resources
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
+msgid "Ledger Lines"
+msgstr "Righe contabili"
+
+#. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_resource__period_cost
 msgid "Ledger cost of the origin over the validity of the model version."
 msgstr ""
@@ -2741,6 +2775,11 @@ msgid "Manual amount"
 msgstr "Importo manuale"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+msgid "Mark as Filled In"
+msgstr "Segna come compilato"
+
+#. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__market
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__cost_level__market
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__market
@@ -2844,6 +2883,7 @@ msgstr "Modello"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__model_id
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
 msgid "Model Version"
 msgstr "Versione del modello"
 
@@ -2876,6 +2916,11 @@ msgstr "Mese"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Scadenza della mia attività"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
+msgid "My Surveys"
+msgstr "I miei questionari"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__nva_cost
@@ -2950,6 +2995,11 @@ msgstr "Nessun dato nel periodo"
 #: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_resources
 msgid "No resource in this version yet"
 msgstr "Questa versione non ha ancora risorse"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_survey
+msgid "No time survey yet"
+msgstr "Nessun questionario dei tempi"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__node_type
@@ -3104,6 +3154,11 @@ msgstr "Aperta"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
 msgid "Open Campaign"
 msgstr "Apri la campagna"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_resources
+msgid "Open Time Surveys"
+msgstr "Apri i questionari dei tempi"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__kind__operational
@@ -3550,6 +3605,11 @@ msgid "Remove"
 msgstr "Rimuovere"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+msgid "Reopen"
+msgstr "Riapri"
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_survey.py:0
 msgid "Reopen the survey to change it."
@@ -3803,6 +3863,11 @@ msgid "Share"
 msgstr "Condividere"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__bill_share
+msgid "Share (%)"
+msgstr "Quota (%)"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey_line__percent
 msgid "Share of Time (%)"
 msgstr "Quota di tempo (%)"
@@ -3820,6 +3885,7 @@ msgstr ""
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
 msgid "Shares"
 msgstr "Quote"
 
@@ -3938,6 +4004,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__status
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
 msgid "Status"
 msgstr "Stato"
 
@@ -4049,6 +4116,15 @@ msgstr "Compito"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__description
 msgid "Tasks"
 msgstr "Compiti"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_survey
+msgid ""
+"The Controller opens the campaign from a model version: each group of people"
+" gets the activities of its center."
+msgstr ""
+"Il Controller apre la campagna da una versione del modello: ogni gruppo di "
+"persone riceve le attività del proprio centro."
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_campaign__blind
@@ -4293,8 +4369,20 @@ msgid "Through Group"
 msgstr "Tramite il gruppo"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+msgid "Time Survey"
+msgstr "Questionario dei tempi"
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_survey.py:0
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_surveys
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_survey
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_survey
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_survey_responsibility
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_resources
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_list
 msgid "Time Surveys"
 msgstr "Questionari dei tempi"
 
@@ -4332,6 +4420,7 @@ msgstr "Verso oggetto"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_survey__state__to_fill
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
 msgid "To fill in"
 msgstr "Da compilare"
 
@@ -4351,6 +4440,10 @@ msgstr "Verso oggetto"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_flow_list_bill
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_resources
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_list_drivers
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_hours_list
 msgid "Total"
 msgstr "Totale"
 
@@ -4732,6 +4825,11 @@ msgstr "cmc.abc.resource"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "e.g. Model 1 - 2027"
 msgstr "ad es. Model 1 - 2027"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+msgid "e.g. Model 1 - times 2027"
+msgstr "es. Model 1 - tempi 2027"
 
 #. module: cmc_abc
 #. odoo-python

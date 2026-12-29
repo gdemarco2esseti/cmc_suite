@@ -276,5 +276,48 @@
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
+        <!-- the Analyst prepares draft versions and their resources, the Controller every version (DL-436) -->
+        <record id="cmc_abc_model_draft_rule" model="ir.rule">
+            <field name="name">CMC ABC version: the analyst writes draft versions</field>
+            <field name="model_id" ref="model_cmc_abc_model"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[('state', '=', 'draft')]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="cmc_abc_model_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC version: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_model"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="cmc_abc_resource_draft_rule" model="ir.rule">
+            <field name="name">CMC ABC resource: the analyst writes draft versions</field>
+            <field name="model_id" ref="model_cmc_abc_resource"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[('model_id.state', '=', 'draft')]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="cmc_abc_resource_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC resource: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_resource"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="cmc_abc_resource_origin_draft_rule" model="ir.rule">
+            <field name="name">CMC ABC resource origin: the analyst writes draft versions</field>
+            <field name="model_id" ref="model_cmc_abc_resource_origin"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[('resource_id.model_id.state', '=', 'draft')]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="cmc_abc_resource_origin_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC resource origin: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_resource_origin"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
     </data>
 </odoo>

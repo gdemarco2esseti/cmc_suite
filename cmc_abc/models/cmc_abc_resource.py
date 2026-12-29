@@ -8,6 +8,8 @@ from odoo.tools import format_date, formatLang
 from odoo.addons.cmc_base.models.cmc_utils import month_start
 
 ASSIGNMENT_MODES = [("traced", "Traced"), ("allocated", "Allocated")]
+# the flows an activity is made of (its bill of costs)
+BILL_STAGES = ("resource", "tag", "activity")
 
 
 class CmcAbcResource(models.Model):
@@ -43,6 +45,7 @@ class CmcAbcResource(models.Model):
     period_cost = fields.Monetary(compute="_compute_period_cost", help="Ledger cost of the origin over the validity of the model version.")
     currency_id = fields.Many2one(related="company_id.currency_id")
     resource_warning = fields.Text(compute="_compute_resource_warning")
+    cmc_readonly = fields.Boolean(compute="_compute_cmc_readonly")
     driver_id = fields.Many2one("cmc.cost.driver", string="Unit", check_company=True)
 
     model_id = fields.Many2one("cmc.abc.model", string="Model Version", index=True, check_company=True, ondelete="cascade")
@@ -56,6 +59,14 @@ class CmcAbcResource(models.Model):
             cost = resources._cmc_period_cost(date_from, date_to) if date_from else {}
             for resource in resources:
                 resource.period_cost = cost.get(resource.id, 0.0)
+
+    @api.depends("model_id.state")
+    @api.depends_context("uid")
+    def _compute_cmc_readonly(self):
+        manager = self.env.user.has_group("cmc_base.group_cmc_manager")
+        for resource in self:
+            state = resource.model_id.state
+            resource.cmc_readonly = state == "archived" if manager else bool(resource._origin) and state != "draft"
 
     @api.depends("model_id", "cost_type", "driver_basis", "center_id")
     def _compute_resource_warning(self):
@@ -83,7 +94,9 @@ class CmcAbcResource(models.Model):
         cover = defaultdict(dict)
         for resource in self:
             for origin in (resource, *resource.origin_ids):
-                found = cover[origin.center_id.id]
+                if not origin.center_id:  # a form still being filled in
+                    continue
+                found = cover[origin.center_id._origin.id]
                 elements = set(origin.cost_element_ids.ids)
                 previous = found.get(resource.id, set())
                 found[resource.id] = previous | elements if elements and previous is not None else None
@@ -145,6 +158,8 @@ class CmcAbcResource(models.Model):
         res = super().write(vals)
         if "model_id" in vals:
             self.model_id._cmc_check_editable()
+            # why again: the record rule of the drafts must hold on the version the resource moves to
+            self.check_access("write")
         return res
 
     def unlink(self):
@@ -221,6 +236,8 @@ class CmcAbcResourceOrigin(models.Model):
         self.resource_id.model_id._cmc_check_editable()
         res = super().write(vals)
         self.resource_id.model_id._cmc_check_editable()
+        if "resource_id" in vals:
+            self.check_access("write")
         return res
 
     def unlink(self):
@@ -320,10 +337,8 @@ class CmcAbcActivityCost(models.Model):
         return {
             "type": "ir.actions.act_window", "name": self.env._("Bill of Costs: %s", self.activity_id.display_name),
             "res_model": "cmc.abc.flow", "view_mode": "list,pivot",
-            "domain": [
-                ("run_id", "=", self.run_id.id), ("target_activity_id", "=", self.activity_id.id),
-                ("stage", "in", ("resource", "tag", "activity")),
-            ],
+            "views": [(self.env.ref("cmc_abc.view_cmc_abc_flow_list_bill").id, "list"), (False, "pivot")],
+            "domain": [("run_id", "=", self.run_id.id), ("target_activity_id", "=", self.activity_id.id), ("stage", "in", BILL_STAGES)],
         }
 
 
@@ -337,6 +352,18 @@ class CmcAbcFlow(models.Model):
     assignment_mode = fields.Selection(ASSIGNMENT_MODES)
     source_note = fields.Char(string="Source")
     group_resource_id = fields.Many2one("cmc.abc.resource", string="Through Group", help="Group of people a superfringe went through.")
+    bill_share = fields.Float(string="Share (%)", compute="_compute_bill_share", digits=(16, 2))
+
+    @api.depends("run_id", "target_activity_id", "amount")
+    def _compute_bill_share(self):
+        totals = {
+            (run.id, activity.id): total for run, activity, total in self._read_group(
+                [("run_id", "in", self.run_id.ids), ("target_activity_id", "in", self.target_activity_id.ids), ("stage", "in", BILL_STAGES)],
+                ["run_id", "target_activity_id"], ["amount:sum"])
+        }
+        for flow in self:
+            total = totals.get((flow.run_id.id, flow.target_activity_id.id))
+            flow.bill_share = flow.amount / total * 100.0 if total and flow.stage in BILL_STAGES else 0.0
 
     def action_cmc_open_lines(self):
         """The ledger lines behind a pool row."""
@@ -365,6 +392,19 @@ class CmcAbcModel(models.Model):
     survey_max_pct = fields.Float(string="Maximum Share per Activity (%)", default=80.0, help="A share at this value or more is refused.")
     coverage_min_pct = fields.Float(
         string="Minimum Timesheet Coverage (%)", default=90.0, help="Below it the hours not recorded stay not assigned.")
+
+    cmc_readonly = fields.Boolean(compute="_compute_cmc_readonly")
+
+    @api.depends("state")
+    @api.depends_context("uid")
+    def _compute_cmc_readonly(self):
+        manager = self.env.user.has_group("cmc_base.group_cmc_manager")
+        for model in self:
+            model.cmc_readonly = model.state == "archived" or (model.state != "draft" and not manager)
+
+    def copy(self, default=None):
+        self._cmc_check_controller()
+        return super().copy(default)
 
     def _cmc_copy_content(self, target):
         super()._cmc_copy_content(target)
@@ -480,7 +520,9 @@ class CmcAbcRun(models.Model):
         timed = self.model_id.resource_ids.filtered(lambda r: r.driver_basis == "timesheet")
         _hours, lines = self._cmc_group_hours(timed.center_id)
         title = self.env._("Hours to classify")
-        return self.env["account.analytic.line"]._cmc_open_lines_action(title, [("id", "in", lines.ids)])
+        action = self.env["account.analytic.line"]._cmc_open_lines_action(title, [("id", "in", lines.ids)])
+        action["views"][0] = (self.env.ref("cmc_abc.view_cmc_abc_hours_list").id, "list")
+        return action
 
     def _cmc_bill_of_costs(self, activity):
         rows = super()._cmc_bill_of_costs(activity)

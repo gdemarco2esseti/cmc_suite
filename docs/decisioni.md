@@ -2768,3 +2768,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-496 — Le righe di osservazione non mostrano il nome del documento, solo gli orari e «Apri documento».** Il nome può contenere quello di una persona. Diverso dall'esempio della specifica.
 
 **DL-497 — «Prova su un documento» e il filtro dei documenti li usa solo chi può scrivere l'equazione;** agli altri il filtro darebbe «dominio non valido».
+
+**DL-498 — Con una campagna alla cieca aperta, il Responsabile non legge nessun costo ABC della sua azienda, di qualunque versione.** I costi della versione precedente sono quasi uguali. · Scartata: chiudere solo la versione in campagna.
+
+**DL-499 — I totali aziendali di un'elaborazione li legge dalla Direzione in su,** con o senza campagna.
+
+**DL-500 — Un tempo non si lega mai a una persona:** misure, varianti ed equazioni rifiutano percorsi e filtri che passano da utenti o dipendenti. Precisa DL-428 e DL-476. I conteggi di quantità tengono i loro filtri. · Scartata: avvisare soltanto.
+
+**DL-501 — Sotto 3 osservazioni valide una rilevazione non mostra media né mediana:** con una sola osservazione la media è l'osservazione stessa. L'Analista legge comunque le osservazioni.

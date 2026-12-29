@@ -7,6 +7,8 @@ from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
+    # why alone: _cmc_extended joins the tuples of every module that extends the decision
+    _cmc_input_fields = ("cost_sheet_run_id",)
 
     cost_sheet_run_id = fields.Many2one(
         "cmc.costing.run", string="Cost Sheet Run", readonly=True, check_company=True, index="btree_not_null",

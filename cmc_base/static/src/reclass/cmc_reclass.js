@@ -8,7 +8,8 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 // data.drill (record method called with row and column key), data.sticky, data.note,
 // row.drill (false = no lines behind), row.format ("number" = not money), row.favourable,
 // row.optional (not shown when every figure is zero),
-// column.group, column.drill, column.variance_of (key of row.favourable).
+// column.group, column.drill, column.variance_of (key of row.favourable; on percent rows the figure is in p.p.),
+// data.total_label (header of the total column).
 export class CmcReclassTable extends Component {
     static template = "cmc_base.CmcReclassTable";
     static props = { ...standardFieldProps };
@@ -52,6 +53,11 @@ export class CmcReclassTable extends Component {
         if (kind === "percent") {
             return value.toFixed(1).replace(".", ",") + "%";
         }
+        if (kind === "points") {
+            // the dash of the amounts, and never a "-0,0"
+            const points = (Math.round(value * 10) / 10 || 0).toFixed(1);
+            return points.replace(".", ",").replace("-", "–") + " p.p.";
+        }
         const digits = format === "number" && Number.isInteger(value) ? 0 : this.data.digits || 0;
         const s = Math.abs(value).toLocaleString("it-IT", {
             minimumFractionDigits: digits,
@@ -60,6 +66,10 @@ export class CmcReclassTable extends Component {
         });
         const sign = value < 0 ? "–" : "";
         return this.ccy && format !== "number" ? `${sign}${this.ccy} ${s}` : `${sign}${s}`;
+    }
+    // the difference of two percentages is in percentage points
+    cellKind(row, column) {
+        return row.kind === "percent" && column.variance_of ? "points" : row.kind;
     }
     canDrill(row, column, value) {
         return Boolean(

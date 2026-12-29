@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import float_compare, format_date
+from odoo.tools import float_compare, format_amount, format_date, format_datetime
 
 from .cmc_margin_run import dimension_value
 
@@ -97,6 +97,64 @@ class CmcMarginStatement(models.TransientModel):
             self.env._("Confirmed") if run.cmc_confirmed else self.env._("Computed"),
             self.env._("Amounts in %s", run.currency_id.name),
         ))
+
+    # ---- print -----------------------------------------------------------------
+
+    def _cmc_print(self):
+        """What the screen shows, laid out for paper: header, check line and the columns split in blocks that fit a page."""
+        self.ensure_one()
+        data = self._cmc_reclass()
+        if not data:
+            raise UserError(self.env._("Compute the run before printing its statement."))
+        run = self.run_id
+        columns = [column for column in data["columns"] if not column["key"].startswith("total:")]
+        columns.append({"key": "total", "label": data["total_label"]})
+        columns += [column for column in data["columns"] if column["key"].startswith("total:")]
+        rows = []
+        for row in data["rows"]:
+            values = dict(row["values"] or {}, total=row["total"])
+            if row.get("optional") and not any(values.values()):
+                continue
+            cells = {}
+            for column in columns:
+                value = values.get(column["key"])
+                kind = "points" if row["kind"] == "percent" and column.get("variance_of") else row["kind"]
+                digits = 0 if row.get("format") == "number" and value is not None and float(value).is_integer() else data["digits"]
+                if kind == "points" and value is not None:
+                    # the dash of the amounts; + 0.0 turns a -0.0 into 0.0
+                    cells[column["key"]] = "%.1f p.p." % (round(value, 1) + 0.0)
+                    cells[column["key"]] = cells[column["key"]].replace(".", ",", 1).replace("-", "–")
+                else:
+                    cells[column["key"]] = self._reclass_fmt(value, kind, "", digits)
+            rows.append({"label": row["label"], "kind": row["kind"], "cells": cells})
+        # a column, its comparison and its variance stay in the same block
+        size = 6 if self.compare_id else 7
+        dimensions = dict(self._cmc_dimensions())
+        info = [
+            (self.env._("Period"), "%s → %s" % (format_date(self.env, run.date_from), format_date(self.env, run.date_to))),
+            (self.env._("Version"), run.version_id.display_name if run.version_id else self.env._("Actual")),
+            (self.env._("Scheme"), run.scheme_id.display_name),
+            (self.env._("Dimension"), dimensions.get(self.dimension)),
+            (self.env._("Group By"), dimensions.get(self.group_by) or self.env._("None")),
+        ]
+        if self.compare_id:
+            info.append((self.env._("Compare With"), self.compare_id.display_name))
+        check = False
+        # the totals of the run are figures of the company: not for a Responsible
+        if not self._cmc_restricted():
+            classified = run.variable_total + run.specific_total + run.common_total + run.unclassified_total
+            amounts = {
+                "input": run.input_total, "classified": classified, "difference": classified - run.input_total,
+                "tolerance": run.company_id.cmc_margin_tolerance,
+            }
+            check = self.env._(
+                "Check: input costs %(input)s, classified costs %(classified)s, difference %(difference)s (tolerance %(tolerance)s).",
+                **{key: format_amount(self.env, run.currency_id.round(value), run.currency_id) for key, value in amounts.items()})
+        return {
+            "title": data["title"], "subtitle": data["subtitle"], "info": info, "check": check, "rows": rows, "note": data["note"],
+            "blocks": [columns[index:index + size] for index in range(0, len(columns), size)],
+            "printed": self.env._("Printed on %(date)s by %(user)s", date=format_datetime(self.env, fields.Datetime.now()), user=self.env.user.name),
+        }
 
     # ---- form of the statement ---------------------------------------------
 
@@ -295,13 +353,15 @@ class CmcMarginStatement(models.TransientModel):
                     {"key": "%s:variance" % key, "label": self.env._("%s - variance", label), "group": group, "drill": False,
                      "variance_of": key},
                 ]
+        restricted = self._cmc_restricted()
+        # the total of a Responsible is the total of his centers, not of the company
+        total_label = self.env._("Total of your centers") if restricted else self.env._("Total")
         if compared:
             payload_columns += [
-                {"key": "total:compare", "label": self.env._("Total - compare")},
-                {"key": "total:variance", "label": self.env._("Total - variance"), "drill": False, "variance_of": "total"},
+                {"key": "total:compare", "label": self.env._("%s - compare", total_label)},
+                {"key": "total:variance", "label": self.env._("%s - variance", total_label), "drill": False, "variance_of": "total"},
             ]
         rows = []
-        restricted = self._cmc_restricted()
         for key, label, kind, _components in specs:
             if restricted and key in COMPANY_ROWS:
                 continue
@@ -335,7 +395,7 @@ class CmcMarginStatement(models.TransientModel):
             rows.append(row)
         payload = self._reclass_payload(self.env._("Margin Statement"), payload_columns, rows)
         # no symbol in the cells: the currency is in the subtitle
-        payload.update(currency="", subtitle=self._cmc_subtitle(), digits=self.currency_id.decimal_places, drill="action_drill_down", sticky=True)
+        payload.update(currency="", total_label=total_label, subtitle=self._cmc_subtitle(), digits=self.currency_id.decimal_places, drill="action_drill_down", sticky=True)
         payload["note"] = self.env._(
             "A negative margin is no reason to drop an object: to decide that, use the differential analysis (avoidable fixed costs against the 1st margin).")
         return payload

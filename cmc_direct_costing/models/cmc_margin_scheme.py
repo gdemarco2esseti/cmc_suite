@@ -10,7 +10,7 @@ class CmcMarginScheme(models.Model):
     _description = "Margin Statement Scheme"
     _order = "company_id, scheme_type, id"
 
-    name = fields.Char(required=True)
+    name = fields.Char(required=True, translate=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True, ondelete="cascade")
     active = fields.Boolean(default=True)
     scheme_type = fields.Selection([("simple", "Simple"), ("evolved", "Evolved")], required=True, default="evolved")

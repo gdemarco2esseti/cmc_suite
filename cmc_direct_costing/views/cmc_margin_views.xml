@@ -136,6 +136,9 @@
         <field name="model">cmc.margin.statement</field>
         <field name="arch" type="xml">
             <form string="Margin Statement" create="false" delete="false" duplicate="false">
+                <header>
+                    <button name="%(action_report_margin_statement)d" type="action" string="Print"/>
+                </header>
                 <sheet>
                     <field name="company_id" invisible="True"/>
                     <field name="currency_id" invisible="True"/>
@@ -191,7 +194,7 @@
 
     <menuitem id="menu_cmc_margin_run" name="Direct Costing Runs" parent="menu_cmc_sec_direct" action="action_cmc_margin_run" sequence="5"/>
     <menuitem id="menu_cmc_margin_statement" name="Margin Statement" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_margin_statement" sequence="9"/>
-    <!-- the Responsible has no Analysis tab: he reads his perimeter from Performance -->
-    <menuitem id="menu_cmc_margin_statement_perimeter" name="Perimeter Margin Statement" parent="cmc_base.menu_cmc_sec_responsibility"
+    <!-- the Responsible has no Analysis tab; a menu cannot exclude the Direction, which implies him: the name says whom it serves -->
+    <menuitem id="menu_cmc_margin_statement_perimeter" name="Margin Statement (Center Managers)" parent="cmc_base.menu_cmc_sec_responsibility"
               action="action_cmc_margin_statement" sequence="35" groups="cmc_base.group_cmc_responsible"/>
 </odoo>

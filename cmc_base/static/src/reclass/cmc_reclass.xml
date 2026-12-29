@@ -16,7 +16,10 @@
                             <th>Item</th>
                             <th class="text-end" t-foreach="columns" t-as="c"
                                 t-key="c.key" t-att-class="{ cmc_group: c.group }" t-esc="c.label"/>
-                            <th class="text-end cmc_group">Total</th>
+                            <th class="text-end cmc_group">
+                                <t t-if="data.total_label" t-esc="data.total_label"/>
+                                <t t-else="">Total</t>
+                            </th>
                             <th class="text-end" t-foreach="totalColumns" t-as="c" t-key="c.key" t-esc="c.label"/>
                         </tr>
                     </thead>
@@ -68,7 +71,7 @@
             title="Unfavourable" aria-label="Unfavourable"/>
         <button t-if="canDrill(r, column, value)" type="button" class="btn btn-link cmc_drill"
             title="Open the source lines" t-on-click="() => this.drill(r, columnKey)"
-            t-esc="fmt(value, r.kind, r.format)"/>
-        <t t-else="" t-esc="fmt(value, r.kind, r.format)"/>
+            t-esc="fmt(value, cellKind(r, column), r.format)"/>
+        <t t-else="" t-esc="fmt(value, cellKind(r, column), r.format)"/>
     </t>
 </templates>

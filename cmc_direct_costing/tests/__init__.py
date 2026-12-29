@@ -25,3 +25,4 @@ from . import test_h1_fs0301
 from . import test_h3_fs0307
 from . import test_h3_fs0306
 from . import test_h3_fs0311
+from . import test_h1_fs0301_gaps

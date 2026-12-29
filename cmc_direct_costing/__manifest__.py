@@ -12,6 +12,7 @@
         "data/cmc_margin_data.xml",
         "views/cmc_cvr_views.xml",
         "views/cmc_direct_costing_views.xml",
+        "views/cmc_margin_report.xml",
         "views/cmc_margin_views.xml",
         "views/cmc_margin_config_views.xml",
         "views/cmc_decision_views.xml",

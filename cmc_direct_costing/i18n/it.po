@@ -2179,6 +2179,8 @@ msgstr "Aziende"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__compare_id
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "Compare With"
 msgstr "Confronta con"
 
@@ -2193,7 +2195,7 @@ msgstr "Calcola l'elaborazione prima di aprirne il conto a margini."
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_search
 msgid "Computed"
-msgstr "Calcolata"
+msgstr "Calcolato"
 
 #. module: cmc_direct_costing
 #: model:ir.model,name:cmc_direct_costing.model_res_config_settings
@@ -2238,6 +2240,8 @@ msgstr ""
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__dimension
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "Dimension"
 msgstr "Dimensione"
 
@@ -2335,6 +2339,8 @@ msgstr "Fissi non specifici di questa dimensione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__group_by
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "Group By"
 msgstr "Raggruppa"
 
@@ -2496,6 +2502,7 @@ msgstr "Soglia MC%"
 #: model:ir.model,name:cmc_direct_costing.model_cmc_margin_statement
 #: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_margin_statement
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_statement_view_form
+#: model:ir.actions.report,name:cmc_direct_costing.action_report_margin_statement
 msgid "Margin Statement"
 msgstr "Conto economico a margini"
 
@@ -2554,6 +2561,8 @@ msgstr "Nessun oggetto venduto nel periodo."
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_statement_view_form
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "None"
 msgstr "Nessuno"
 
@@ -2586,8 +2595,8 @@ msgstr "Apri il conto a margini"
 
 #. module: cmc_direct_costing
 #: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_margin_statement_perimeter
-msgid "Perimeter Margin Statement"
-msgstr "Conto a margini del perimetro"
+msgid "Margin Statement (Center Managers)"
+msgstr "Conto a margini (responsabili di centro)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,help:cmc_direct_costing.field_account_analytic_line__cmc_specificity
@@ -2657,6 +2666,8 @@ msgstr "L'elaborazione %s è confermata: riaprila per ricalcolarla."
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__scheme_id
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "Scheme"
 msgstr "Schema"
 
@@ -2831,6 +2842,8 @@ msgstr "Costi variabili"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__version_id
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 msgid "Version"
 msgstr "Versione"
 
@@ -2923,3 +2936,55 @@ msgstr "variable_unattributed"
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
 msgid "Margin %"
 msgstr "MC%"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_margin_statement
+msgid "Total"
+msgstr "Totale"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Total of your centers"
+msgstr "Totale dei tuoi centri"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Compute the run before printing its statement."
+msgstr "Calcolare l'elaborazione prima di stampare il conto."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Period"
+msgstr "Periodo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Check: input costs %(input)s, classified costs %(classified)s, difference %(difference)s (tolerance %(tolerance)s)."
+msgstr "Quadratura: costi di input %(input)s, costi classificati %(classified)s, differenza %(difference)s (tolleranza %(tolerance)s)."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Printed on %(date)s by %(user)s"
+msgstr "Stampato il %(date)s da %(user)s"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_margin_statement
+msgid "Item"
+msgstr "Voce"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_statement_view_form
+msgid "Print"
+msgstr "Stampa"
+
+#. module: cmc_direct_costing
+#: model:report.paperformat,name:cmc_direct_costing.paperformat_margin_statement
+msgid "A4 landscape (margin statement)"
+msgstr "A4 orizzontale (conto a margini)"

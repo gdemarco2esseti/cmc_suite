@@ -1,5 +1,7 @@
 """FS-0309 - make or buy (``h6_common`` §3): current = make, alternative = buy."""
 
+from collections import Counter
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, float_round
@@ -10,11 +12,13 @@ from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
 
-    _cmc_output_fields = ("make_unit_cost", "buy_unit_cost", "indifference_note", "capacity_warning")
+    _cmc_output_fields = ("make_unit_cost", "buy_unit_cost", "indifference_note", "capacity_warning", "unit_cost_warning")
 
+    volume = fields.Float(help="Make or buy: the quantity of the whole horizon.")
     reference_qty = fields.Float(
         string="Volume of the Unit Costs", digits="Product Unit", help="The fixed unit costs were measured at this volume.",
     )
+    unit_cost_warning = fields.Char(readonly=True, copy=False)
     unit_cost_ids = fields.One2many("cmc.decision.unit.cost", "decision_id", string="Unit Costs")
     make_unit_cost = fields.Float(readonly=True, copy=False, digits="Product Price")
     buy_unit_cost = fields.Float(readonly=True, copy=False, digits="Product Price")
@@ -45,17 +49,59 @@ class CmcDecision(models.Model):
     def _cmc_period_amount(self, row):
         return row.unit_cost * (self.volume if row.cost_behavior == "variable" else self.reference_qty)
 
+    def _cmc_read_unit_costs(self):
+        """The proposed rows follow the current sheet of the component until a person changes their cost."""
+        rows = self.unit_cost_ids.filtered(lambda row: row.side == "make")
+        proposed = rows.filtered("source_key")
+        if rows and not proposed:
+            self.unit_cost_warning = False
+            return
+        sheet, count = {}, Counter()
+        for vals in self._cmc_component_costs():
+            behavior = vals.get("cost_behavior", "variable")
+            count[behavior] += 1
+            sheet["%s-%s" % (behavior, count[behavior])] = vals
+        if not rows:
+            self.env["cmc.decision.unit.cost"].create([
+                {**vals, "decision_id": self.id, "source_key": key, "proposed_unit_cost": vals["unit_cost"]}
+                for key, vals in sheet.items()
+            ])
+            self.unit_cost_warning = False
+            return
+        notes = []
+        for row in proposed:
+            vals = sheet.get(row.source_key)
+            untouched = not float_compare(row.unit_cost, row.proposed_unit_cost, precision_digits=6)
+            if untouched and not vals:
+                # the sheet it was read from says nothing now: nothing stays under its name
+                row.unlink()
+            elif untouched:
+                row.write({"unit_cost": vals["unit_cost"], "proposed_unit_cost": vals["unit_cost"]})
+            elif not vals or float_compare(row.unit_cost, vals["unit_cost"], precision_digits=6):
+                notes.append(self.env._(
+                    "%(row)s: %(typed)s typed, %(sheet)s on the current cost sheet", row=row.name,
+                    typed=self._cmc_number(row.unit_cost), sheet=self._cmc_number(vals["unit_cost"]) if vals else "-",
+                ))
+        self.unit_cost_warning = "; ".join(notes) or False
+
+    def _cmc_result_figures(self, values):
+        if self.decision_type != "make_or_buy":
+            return super()._cmc_result_figures(values)
+        fixed = self.unit_cost_ids.filtered(lambda row: row.side == "make" and row.cost_behavior == "fixed")
+        return [*(["reference_qty"] if fixed else []), *(["capacity_per_unit"] if self.capacity_analysis_id else [])]
+
     def _cmc_proposal_lines(self):
         if self.decision_type != "make_or_buy":
             return super()._cmc_proposal_lines()
         if self.volume <= 0:
             raise UserError(self.env._("Enter %s greater than zero.", self._fields["volume"]._description_string(self.env)))
-        if not self.reference_qty:
-            self.reference_qty = self.volume
-        if not self.unit_cost_ids.filtered(lambda row: row.side == "make"):
-            self.env["cmc.decision.unit.cost"].create([{**vals, "decision_id": self.id} for vals in self._cmc_component_costs()])
+        self._cmc_read_unit_costs()
         if not self.unit_cost_ids.filtered(lambda row: row.side == "make"):
             raise UserError(self.env._("Enter the internal costs of the component."))
+        # why after the sheet: it gives its own volume; a cleared one is not replaced by the quantity when a fixed cost rides on it
+        if not self.reference_qty and "reference_qty" not in self._cmc_cleared_figures():
+            self.reference_qty = self.volume
+        self._cmc_check_cleared()
         lines = []
         for row in self.unit_cost_ids:
             amount = self._cmc_period_amount(row)
@@ -85,6 +131,7 @@ class CmcDecision(models.Model):
     def _cmc_compute_columns(self):
         if self.decision_type != "make_or_buy" or not self._cmc_is_proposed():
             return super()._cmc_compute_columns()
+        self._cmc_check_cleared()
         current = self.alternative_ids.filtered("is_current")
         other = self.alternative_ids - current
         variable, purchase, fixed = self._cmc_make_buy_terms()
@@ -125,14 +172,16 @@ class CmcDecision(models.Model):
             return super()._cmc_result_names()
         return (
             "differential", "verdict_label", "current_total", "alternative_total", "make_unit_cost", "buy_unit_cost",
-            "has_indifference", "indifference_qty", "indifference_note", "capacity_warning",
+            "has_indifference", "indifference_qty", "indifference_note", "capacity_warning", "unit_cost_warning",
         )
 
     def _cmc_copy_rows(self, new):
         super()._cmc_copy_rows(new)
-        self.env["cmc.decision.unit.cost"].create([{
+        # why engine: the copy keeps which rows the cost sheet proposed
+        self.env["cmc.decision.unit.cost"].with_context(cmc_run_state=CMC_RUN_STATE).create([{
             "decision_id": new.id, "name": row.name, "element_id": row.element_id.id, "side": row.side,
             "cost_behavior": row.cost_behavior, "unit_cost": row.unit_cost, "avoidable": row.avoidable,
+            "source_key": row.source_key, "proposed_unit_cost": row.proposed_unit_cost,
         } for row in self.unit_cost_ids])
 
 
@@ -142,7 +191,10 @@ class CmcDecisionUnitCost(models.Model):
     _description = "Unit cost of a make or buy"
     _order = "side desc, id"
     _check_company_auto = True
+    _cmc_engine_fields = ("source_key", "proposed_unit_cost")
 
+    source_key = fields.Char(readonly=True, copy=False)
+    proposed_unit_cost = fields.Float(digits="Product Price", readonly=True, copy=False)
     name = fields.Char(required=True)
     element_id = fields.Many2one("cmc.cost.element", string="Cost Element", check_company=True)
     side = fields.Selection([("make", "Make"), ("buy", "Buy")], required=True, default="make")

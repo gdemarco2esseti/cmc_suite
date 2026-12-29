@@ -35,7 +35,10 @@ class CmcDecision(models.Model):
     _name = "cmc.decision"
     _inherit = ["cmc.decision", "mail.thread"]
     _cmc_output_fields = WORKFLOW
-    _cmc_editable_when_done = ("qualitative_aspects", "proposed_alternative_id")
+    # why the last five: no figure depends on them, they are asked at submission (horizon: approval threshold, period warning)
+    _cmc_editable_when_done = (
+        "qualitative_aspects", "proposed_alternative_id", "assumptions", "horizon_periods", "horizon_start", "center_id", "cost_object_id",
+    )
 
     number = fields.Char(readonly=True, copy=False, index=True)
     center_id = fields.Many2one(
@@ -303,19 +306,27 @@ class CmcDecision(models.Model):
 
     def _cmc_check_complete(self):
         self.ensure_one()
+        if missing := self._cmc_missing():
+            raise UserError("\n".join(missing))
+
+    def _cmc_missing(self):
+        """Every sentence about what a submission still needs, so that one message tells all (extension point)."""
+        self.ensure_one()
+        sentences = []
         if len(self.alternative_ids) < 2:
-            raise UserError(self.env._("At least two alternatives are needed."))
+            sentences.append(self.env._("At least two alternatives are needed."))
         if not self.proposed_alternative_id or not (self.qualitative_aspects or "").strip():
-            raise UserError(self.env._("Enter the proposed outcome and the qualitative aspects before submitting for evaluation."))
+            sentences.append(self.env._("Enter the proposed outcome and the qualitative aspects before submitting for evaluation."))
         horizon = ("horizon_years",) if self.decision_type == "replace" else ("horizon_periods",)
         missing = [fname for fname in (*horizon, "horizon_start", "assumptions") if not self[fname]]
         if not self._cmc_has_object():
             missing.insert(0, "center_id")
         if missing:
             labels = self.fields_get(missing, ["string"])
-            raise UserError(self.env._(
+            sentences.append(self.env._(
                 "Enter %s before submitting for evaluation.", ", ".join(labels[fname]["string"] for fname in missing)
             ))
+        return sentences
 
     def _cmc_has_object(self):
         return bool(self.center_id or self.cost_object_id)
@@ -564,11 +575,18 @@ class CmcDecisionExpost(models.Model):
     def _compute_expected(self):
         for check in self:
             decision = check.decision_id
+            differential = decision.proposed_alternative_id.differential
+            # why whole: an order happens once, no share of a horizon
+            if decision.decision_type == "special_order":
+                check.expected = differential
+                continue
             horizon = decision.horizon_years * 12 if decision.decision_type == "replace" else decision.horizon_periods
             months = 0
             if check.date_from and check.date_to:
                 months = (check.date_to.year - check.date_from.year) * 12 + check.date_to.month - check.date_from.month + 1
-            check.expected = decision.proposed_alternative_id.differential * months / horizon if horizon else 0.0
+            # why the months of the source: the amounts of a drop cover them, not the horizon
+            covered = decision.source_months or horizon
+            check.expected = differential * months / covered if covered else 0.0
 
     @api.depends("expected", "actual")
     def _compute_variance(self):

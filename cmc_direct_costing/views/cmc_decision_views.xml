@@ -185,6 +185,19 @@
                         </div>
                     </div>
 
+                    <field name="cleared_can_confirm" invisible="True"/>
+                    <field name="cleared_unit" invisible="True"/>
+                    <div name="cleared_figures" class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-2" role="alert"
+                         invisible="not cleared_note">
+                        <field name="cleared_note" class="flex-grow-1"/>
+                        <button name="action_confirm_zeros" type="object" string="Confirm the zero values" class="btn-secondary"
+                                groups="cmc_base.group_cmc_user" invisible="not cleared_can_confirm"/>
+                        <button name="action_confirm_unit_capacity" type="object" string="Confirm 1 per unit" class="btn-secondary"
+                                groups="cmc_base.group_cmc_user" invisible="not cleared_unit"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not unit_cost_warning">
+                        <field name="unit_cost_warning"/>
+                    </div>
                     <div class="alert alert-warning mb-2" role="alert" invisible="not source_warning">
                         <field name="source_warning"/>
                     </div>
@@ -226,12 +239,12 @@
                                     <field name="date" readonly="state == 'done' or document_state != 'draft'"/>
                                     <field name="company_id" groups="base.group_multi_company"
                                            readonly="state == 'done' or document_state != 'draft'"/>
-                                    <field name="center_id" readonly="state == 'done' or document_state != 'draft'"
+                                    <field name="center_id" readonly="document_state != 'draft'"
                                            options="{'no_create': True}" invisible="decision_type == 'drop_line' and not center_id"/>
-                                    <field name="cost_object_id" readonly="state == 'done' or document_state != 'draft'"
+                                    <field name="cost_object_id" readonly="document_state != 'draft'"
                                            options="{'no_create': True}" invisible="not cost_object_id and (center_id or decision_type == 'drop_line')"/>
-                                    <field name="horizon_start" readonly="state == 'done' or document_state != 'draft'"/>
-                                    <field name="horizon_periods" readonly="state == 'done' or document_state != 'draft'"
+                                    <field name="horizon_start" readonly="document_state != 'draft'"/>
+                                    <field name="horizon_periods" readonly="document_state != 'draft'"
                                            invisible="decision_type == 'replace'"/>
                                     <field name="horizon_years" readonly="state == 'done' or document_state != 'draft'"
                                            invisible="decision_type != 'replace'"/>
@@ -242,7 +255,7 @@
                                     <field name="volume" readonly="state == 'done' or document_state != 'draft'"
                                            invisible="decision_type != 'make_or_buy'"/>
                                     <field name="reference_qty" readonly="state == 'done' or document_state != 'draft'"
-                                           invisible="not reference_qty or reference_qty == volume"/>
+                                           invisible="not cleared_note and (not reference_qty or reference_qty == volume)"/>
                                     <field name="buy_price_unit" readonly="state == 'done' or document_state != 'draft'"/>
                                     <field name="opportunity_cost" readonly="state == 'done' or document_state != 'draft'"/>
                                     <field name="capacity_analysis_id" readonly="state == 'done' or document_state != 'draft'"
@@ -491,21 +504,25 @@
                                 <field name="items_html" nolabel="1" readonly="True"/>
                             </div>
                             <div invisible="decision_type != 'generic' or document_state != 'draft' or state == 'done'">
-                                <p class="text-muted">
+                                <p class="text-muted" invisible="not id">
                                     One row per revenue or cost, with its amount in every alternative. Rows in grey are left out of the result.
                                 </p>
-                                <field name="entry_ids">
+                                <p class="text-muted" invisible="id">
+                                    Save the decision first: the amounts are typed for the saved alternatives.
+                                </p>
+                                <field name="entry_ids" invisible="not id">
                                     <list decoration-muted="classification in ('sunk', 'irrelevant')">
                                         <field name="sequence" widget="handle"/>
                                         <field name="name"/>
                                         <field name="amounts_label"/>
-                                        <field name="proposed_classification" optional="show"/>
+                                        <field name="proposed_classification" string="Proposed" optional="show"/>
                                         <field name="classification"/>
-                                        <field name="classification_reason" optional="show"/>
+                                        <field name="classification_reason" string="Reason" optional="show"/>
                                     </list>
                                     <form>
                                         <field name="decision_id" invisible="True"/>
                                         <field name="currency_id" invisible="True"/>
+                                        <field name="chosen_classification" invisible="True"/>
                                         <group>
                                             <group>
                                                 <field name="name"/>
@@ -681,7 +698,7 @@
                             <group>
                                 <field name="proposed_alternative_id" readonly="document_state != 'draft'"
                                        options="{'no_create': True, 'no_open': True}" placeholder="Which alternative do you propose?"/>
-                                <field name="assumptions" readonly="state == 'done' or document_state != 'draft'"
+                                <field name="assumptions" readonly="document_state != 'draft'"
                                        placeholder="Volumes, prices, contracts, capacity, rate"/>
                                 <field name="qualitative_aspects" readonly="document_state != 'draft'"
                                        placeholder="Strategy, dependence on suppliers, quality, people"/>

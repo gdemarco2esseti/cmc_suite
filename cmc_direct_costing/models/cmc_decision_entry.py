@@ -3,6 +3,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 from .cmc_decision_replacement import INFLOWS
 
@@ -15,6 +16,11 @@ BY_ENTRY_TYPE = {
     "revenue": ("source_revenue", "ceasing_revenue", *EXCLUDED),
     "cost": ("ceasing_cost", "source_cost", "opportunity_cost", *EXCLUDED),
 }
+
+
+def alternative_key(alternative):
+    """Same key for a saved alternative and its in-memory copy of the form (onchange), own key for an unsaved one."""
+    return alternative._origin.id or alternative.id
 
 
 class CmcDecisionAlternative(models.Model):
@@ -115,7 +121,7 @@ class CmcDecisionEntry(models.Model):
     proposed_classification = fields.Selection(CLASSIFICATIONS, compute="_compute_proposed_classification", store=True)
     chosen_classification = fields.Selection(CLASSIFICATIONS, copy=False)
     classification = fields.Selection(
-        CLASSIFICATIONS, compute="_compute_classification", inverse="_inverse_classification", store=True, readonly=False,
+        CLASSIFICATIONS, compute="_compute_classification", store=True, readonly=False,
     )
     classification_reason = fields.Char(string="Reason of the Reclassification")
     is_reclassified = fields.Boolean(string="Classification Changed", compute="_compute_classification", store=True)
@@ -128,10 +134,10 @@ class CmcDecisionEntry(models.Model):
     def _compute_proposed_classification(self):
         for entry in self:
             current = entry.decision_id.alternative_ids.filtered("is_current")
-            amounts = {cell.alternative_id: cell.amount for cell in entry.amount_ids}
-            base = amounts.get(current, 0.0)
+            amounts = {alternative_key(cell.alternative_id): cell.amount for cell in entry.amount_ids}
+            base = amounts.get(alternative_key(current), 0.0)
             moves = {
-                entry.currency_id.compare_amounts(amounts.get(alternative, 0.0), base)
+                entry.currency_id.compare_amounts(amounts.get(alternative_key(alternative), 0.0), base)
                 for alternative in entry.decision_id.alternative_ids - current
             }
             if entry.element_id.cmc_sunk:
@@ -142,6 +148,9 @@ class CmcDecisionEntry(models.Model):
                 proposal = "source_revenue" if 1 in moves else "ceasing_revenue" if -1 in moves else "irrelevant"
             elif 1 in moves and -1 not in moves:
                 proposal = "source_cost"
+            elif not entry.element_id and any(entry.currency_id.compare_amounts(amount, base) < 0 for amount in amounts.values()):
+                # no nature says anything on avoidability: the typed amounts do; an amount not typed yet is not a zero
+                proposal = "ceasing_cost"
             else:
                 proposal = "ceasing_cost" if entry.element_id.cmc_avoidable else "irrelevant"
             entry.proposed_classification = proposal
@@ -152,10 +161,41 @@ class CmcDecisionEntry(models.Model):
             entry.classification = entry.chosen_classification or entry.proposed_classification
             entry.is_reclassified = entry.classification != entry.proposed_classification
 
-    def _inverse_classification(self):
-        for entry in self:
-            chosen = entry.classification
-            entry.chosen_classification = chosen if chosen != entry.proposed_classification else False
+    # why no inverse: the form sends the amounts and the classification in one save, and the rules below must see both
+    @api.model_create_multi
+    def create(self, vals_list):
+        entries = super(CmcDecisionEntry, self.with_context(cmc_amounts_with_entry=CMC_RUN_STATE)).create(
+            [self._cmc_chosen_vals(vals) for vals in vals_list]
+        ).with_env(self.env)
+        entries._cmc_settle()
+        return entries
+
+    def write(self, vals):
+        vals = self._cmc_chosen_vals(vals)
+        res = super(CmcDecisionEntry, self.with_context(cmc_amounts_with_entry=CMC_RUN_STATE)).write(vals)
+        if vals.keys() & {"chosen_classification", "amount_ids", "element_id", "minimum_commitment"}:
+            self._cmc_settle()
+        return res
+
+    @api.onchange("classification")
+    def _onchange_classification(self):
+        # the pick of the person survives the amounts typed after it
+        self.chosen_classification = self.classification if self.classification != self.proposed_classification else False
+
+    def _cmc_chosen_vals(self, vals):
+        """«Classification» is how a person writes the chosen one."""
+        if "classification" not in vals:
+            return vals
+        vals = dict(vals)
+        vals["chosen_classification"] = vals.pop("classification")
+        return vals
+
+    def _cmc_settle(self):
+        """Judge the entries as they end up: a choice equal to the proposal is no choice, then the rules on the amounts."""
+        same = self.filtered(lambda entry: entry.chosen_classification == entry.proposed_classification)
+        if same:
+            super(CmcDecisionEntry, same).write({"chosen_classification": False})
+        self._check_excluded_amounts()
 
     @api.constrains("chosen_classification", "classification_reason", "entry_type")
     def _check_reclassification(self):
@@ -166,7 +206,7 @@ class CmcDecisionEntry(models.Model):
             if (chosen or entry.proposed_classification) not in BY_ENTRY_TYPE[entry.entry_type]:
                 raise ValidationError(self.env._("%s: this classification does not apply to this kind of entry.", entry.name))
 
-    @api.constrains("chosen_classification", "amount_ids", "element_id", "minimum_commitment")
+    # why no constrains: create() and write() call it once the whole save is in, a cell written alone calls it too
     def _check_excluded_amounts(self):
         for entry in self:
             kind = entry.chosen_classification or entry.proposed_classification
@@ -177,7 +217,7 @@ class CmcDecisionEntry(models.Model):
             if len(values) > 1:
                 if kind == "sunk":
                     raise ValidationError(self.env._("A sunk cost is the same in every alternative: check the classification."))
-                raise ValidationError(self.env._("An irrelevant cost is the same in every alternative: check the classification."))
+                raise ValidationError(self.env._("An irrelevant cost is the same in every alternative: check the classification, and enter 0 where the cost ends."))
 
 
 class CmcDecisionEntryAmount(models.Model):
@@ -203,7 +243,8 @@ class CmcDecisionEntryAmount(models.Model):
     def _check_entry(self):
         if any(cell.alternative_id.decision_id != cell.entry_id.decision_id for cell in self):
             raise ValidationError(self.env._("An amount and its alternative belong to the same decision."))
-        self.entry_id._check_excluded_amounts()
+        if self.env.context.get("cmc_amounts_with_entry") is not CMC_RUN_STATE:
+            self.entry_id._check_excluded_amounts()
 
 
 class CmcDecision(models.Model):

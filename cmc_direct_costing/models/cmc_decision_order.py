@@ -7,7 +7,7 @@ from odoo.tools import date_utils, float_compare
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
-from .cmc_decision_proposal import CLEARED, FIGURE_SOURCES, TYPED
+from .cmc_decision_proposal import CLEARED, FIGURE_SOURCES, OPTIONAL_FIGURES, TYPED
 from .cmc_margin_run import TOTAL_GROUPS
 
 
@@ -46,7 +46,8 @@ class CmcDecision(models.Model):
             figures = run._cmc_object_figures("product", [product.id])[product.id]
             if quantity := figures["quantity"]:
                 found.update(variable_unit=figures["variable"] / quantity, displaced_mc_unit=figures["cm1"] / quantity)
-        if analysis := self.capacity_analysis_id:
+        unit_cleared = (self.figure_origins or {}).get("capacity_per_unit") == CLEARED
+        if (analysis := self.capacity_analysis_id) and not unit_cleared:
             found.update(
                 capacity_qty=analysis.capacity_practical / self.capacity_per_unit,
                 committed_qty=analysis.capacity_actual / self.capacity_per_unit,
@@ -68,20 +69,32 @@ class CmcDecision(models.Model):
             if fname in found:
                 vals[fname], origins[fname] = found[fname], source
             elif origin == source:
+                # its source answers no more: the figure is cleared, never a silent 0
                 vals[fname] = 0.0
-                del origins[fname]
+                if fname in OPTIONAL_FIGURES:
+                    del origins[fname]
+                else:
+                    origins[fname] = CLEARED
         return {**vals, "figure_origins": origins}
 
-    def _cmc_check_cleared(self):
-        """A cost whose source went away is asked again: 0 would read as «it costs nothing»."""
-        origins = self.figure_origins or {}
-        required = ["variable_unit", *(["displaced_mc_unit"] if self._cmc_displaced_qty() else [])]
-        for fname in required:
-            if origins.get(fname) == CLEARED and not self[fname]:
-                raise UserError(self.env._(
-                    "Enter %s: the previous figure belonged to another product or source.",
-                    self._fields[fname]._description_string(self.env),
-                ))
+    def _cmc_refill_vals(self):
+        if self.decision_type != "special_order":
+            return super()._cmc_refill_vals()
+        return self._cmc_order_defaults()
+
+    def _cmc_result_figures(self, values):
+        if self.decision_type != "special_order":
+            return super()._cmc_result_figures(values)
+        origins = values.get("figure_origins", self.figure_origins) or {}
+        capacity = ["capacity_qty", "committed_qty"]
+        # with an analysis and no capacity per unit, only that is asked: the two quantities are read with it
+        if self.capacity_analysis_id and origins.get("capacity_per_unit") == CLEARED:
+            capacity = ["capacity_per_unit"]
+        unknown = any(origins.get(fname) == CLEARED for fname in capacity)
+        displaced = max(0.0, values.get("committed_qty", self.committed_qty) + self.volume - values.get("capacity_qty", self.capacity_qty))
+        return [
+            "variable_unit", *capacity, *(["displaced_mc_unit"] if unknown or displaced else []), "full_cost_unit", "markup_pct",
+        ]
 
     def _cmc_check_order(self):
         # why: 0 would read as «no capacity, everything displaced» / «a free order»: the inputs are mandatory (FS-0310)
@@ -96,6 +109,7 @@ class CmcDecision(models.Model):
         if self.decision_type != "special_order":
             return super()._cmc_proposal_lines()
         self.write(self._cmc_order_defaults())
+        self._cmc_check_cleared()
         self._cmc_check_order()
         qty = self.volume
         return [
@@ -108,6 +122,9 @@ class CmcDecision(models.Model):
     # ---- compute ------------------------------------------------------------
 
     def _cmc_compute_special_order(self):
+        # typed entries or none: nothing was proposed, the cleared figures are still read from the current sources
+        if not self._cmc_is_proposed() and CLEARED in (self.figure_origins or {}).values():
+            self.write(self._cmc_order_defaults())
         self._cmc_check_cleared()
         super()._cmc_compute_special_order()
         currency = self.currency_id

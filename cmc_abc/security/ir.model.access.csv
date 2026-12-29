@@ -92,3 +92,13 @@ access_cmc_abc_survey_line_responsible,cmc.abc.survey.line.responsible,model_cmc
 access_cmc_abc_survey_line_direction,cmc.abc.survey.line.direction,model_cmc_abc_survey_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_survey_line_user,cmc.abc.survey.line.user,model_cmc_abc_survey_line,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_abc_survey_line_manager,cmc.abc.survey.line.manager,model_cmc_abc_survey_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_count_rule_responsible,cmc.abc.count.rule.responsible,model_cmc_abc_count_rule,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_count_rule_direction,cmc.abc.count.rule.direction,model_cmc_abc_count_rule,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_count_rule_user,cmc.abc.count.rule.user,model_cmc_abc_count_rule,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_count_rule_manager,cmc.abc.count.rule.manager,model_cmc_abc_count_rule,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_intermediate_responsible,cmc.abc.intermediate.responsible,model_cmc_abc_intermediate,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_intermediate_direction,cmc.abc.intermediate.direction,model_cmc_abc_intermediate,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_intermediate_user,cmc.abc.intermediate.user,model_cmc_abc_intermediate,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_intermediate_manager,cmc.abc.intermediate.manager,model_cmc_abc_intermediate,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_count_user,cmc.abc.count.user,model_cmc_abc_count,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_abc_count_line_user,cmc.abc.count.line.user,model_cmc_abc_count_line,cmc_base.group_cmc_user,1,1,1,1

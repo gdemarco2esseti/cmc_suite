@@ -503,16 +503,27 @@ class CmcAbcRun(models.Model):
                 )
             )
         flows = []
+        # why: in a model version the odd cent goes to who is most short of cents so far, not always to the same object (FS-0404)
+        short = defaultdict(float)
+        intermediate = set(self.env["cmc.cost.object"].sudo().browse(order).filtered(lambda o: o.cost_role == "intermediate").ids)
         for oid in order:
             edges_o = out.get(oid, [])
             used = sum(e["driver_qty"] for e in edges_o)
             if float_is_zero(used, precision_rounding=DRIVER_QTY_ROUNDING):
+                if self.model_id and oid in intermediate:
+                    self._cmc_check_passed_on(oid, sum(sum(pair) for pair in acc[oid].values()))
                 continue
             held = [float_round(sum(c[i] for c in acc[oid].values()), precision_rounding=rounding) for i in (0, 1)]
             acc[oid]["forwarded"][:] = held
-            shares = {e["id"]: e["driver_qty"] for e in edges_o}
-            fixed_shares = spread(held[0], shares, rounding)
-            variable_shares = spread(held[1], shares, rounding)
+            parts = []
+            for amount in held:
+                if self.model_id:
+                    edges_o = sorted(edges_o, key=lambda e: -short[e["cost_object_id"]])
+                part = spread(amount, {e["id"]: e["driver_qty"] for e in edges_o}, rounding)
+                for edge in edges_o:
+                    short[edge["cost_object_id"]] += amount * edge["driver_qty"] / used - part[edge["id"]]
+                parts.append(part)
+            fixed_shares, variable_shares = parts
             for edge in edges_o:
                 f, v = fixed_shares[edge["id"]], variable_shares[edge["id"]]
                 acc[edge["cost_object_id"]]["object"][0] += f
@@ -522,6 +533,17 @@ class CmcAbcRun(models.Model):
                     driver_qty=edge["driver_qty"], rate=sum(held) / used,
                 ))
         return flows
+
+    def _cmc_check_passed_on(self, object_id, held):
+        """An intermediate object is no place for cost to rest."""
+        if self.currency_id.is_zero(held):
+            return
+        obj = self.env["cmc.cost.object"].sudo().browse(object_id)  # why sudo: names for the message
+        raise UserError(self.env._(
+            "Driver %(driver)s has zero quantity but cost object %(cost_object)s holds %(amount)s.",
+            driver=obj.cost_object_driver_id.name, cost_object=obj.display_name,
+            amount=formatLang(self.env, held, currency_obj=self.currency_id),
+        ))
 
     # ---- results ----------------------------------------------------------
 

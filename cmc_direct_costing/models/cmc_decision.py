@@ -118,8 +118,11 @@ class CmcDecision(models.Model):
         "capacity_qty", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct", "target_margin_pct", "capital_charge",
         "include_idle", "include_sustaining", "idle_burden_pct", "sustaining_burden_pct", "resource_available",
         "fixed_cost", "mix_ranking", "discount_rate", "inflation_rate", "tax_rate", "rate_basis", "flows_basis",
+        "center_id", "cost_object_id", "horizon_periods", "horizon_start", "assumptions", "alternative_ids", "entry_ids", "link_ids",
+        "mix_resource_ids", "mix_consumption_ids", "revenue_cap", "integer_quantities",
+        "flow_ids", "horizon_years", "flow_timing", "book_value",
     )
-    _cmc_result_fields = ("mix_result_ids", "cash_flow_result_ids")
+    _cmc_result_fields = ("mix_result_ids", "cash_flow_result_ids", "mix_resource_result_ids")
     _cmc_output_fields = OUTPUTS
 
     def write(self, vals):
@@ -276,41 +279,6 @@ class CmcDecision(models.Model):
             has_target_price=has_target, target_price=currency.round(self.full_cost_unit * (1 + self.markup_pct / 100)) if has_target else 0.0,
             price_warning=warning,
         )
-
-    def _cmc_compute_mix(self):
-        if self.resource_available <= 0:
-            raise UserError(self.env._("Enter the available quantity of the scarce resource."))
-        by_throughput = self.mix_ranking == "throughput"
-        rows = []
-        for line in self.mix_line_ids.sorted(lambda ln: (ln.sequence, ln.id)):
-            mc = line.price_unit - line.variable_unit
-            throughput = line.price_unit - line.material_unit
-            rows.append({
-                "line": line, "mc_unit": mc, "throughput_unit": throughput,
-                "mc_per_resource": mc / line.resource_per_unit,
-                "throughput_per_resource": throughput / line.resource_per_unit,
-            })
-        key = "throughput_per_resource" if by_throughput else "mc_per_resource"
-        remaining = self.resource_available
-        vals_list = []
-        for rank, row in enumerate(sorted(rows, key=lambda r: -r[key]), start=1):  # stable: ties keep line order
-            line = row["line"]
-            planned = min(line.max_demand, remaining / line.resource_per_unit) if row[key] > 0 else 0.0
-            used = planned * line.resource_per_unit
-            remaining -= used
-            vals_list.append({
-                "decision_id": self.id, "mix_line_id": line.id, "rank": rank, "mc_unit": row["mc_unit"],
-                "mc_per_resource": row["mc_per_resource"], "throughput_per_resource": row["throughput_per_resource"],
-                "planned_qty": planned, "resource_used": used, "contribution": planned * row["mc_unit"],
-                "throughput": planned * row["throughput_unit"],
-            })
-        # why sudo: users read the results, the engine writes them (one create for the whole mix)
-        self.env["cmc.decision.mix.result"].sudo().create(vals_list)
-        total_mc = sum(vals["contribution"] for vals in vals_list)
-        self.write({
-            "mix_total_mc": total_mc, "mix_total_throughput": sum(vals["throughput"] for vals in vals_list),
-            "mix_result": total_mc - self.fixed_cost, "resource_used": sum(vals["resource_used"] for vals in vals_list),
-        })
 
     def _cmc_effective_rate(self):
         """Discount rate (percent) consistent with the basis of the flows (Fisher, exact)."""

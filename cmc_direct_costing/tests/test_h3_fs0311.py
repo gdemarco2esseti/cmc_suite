@@ -94,12 +94,12 @@ class TestH3Fs0311(H3Case):
         self.assertRecordValues(decision, [{"npv": -7.26, "differential": 120.0, "verdict": "current", "verdict_label": "Keep machine"}])
 
     def test_ac07_different_horizons(self):
-        # FS-0311 AC-07: 3 years to keep against 2 of the new machine
+        # FS-0311 AC-07 / §7.2: 3 years to keep against 2 of the new machine: the warning, the figures stay
         decision = self._replacement()
         self._current(decision).horizon_years = 3
-        with self.assertRaisesRegex(UserError, HORIZON_MSG):
-            decision.action_compute()
-        self.assertEqual(decision.state, "draft")
+        decision.action_compute()
+        self.assertIn(HORIZON_MSG, decision.horizon_note or "")
+        self.assertRecordValues(decision, [{"state": "done", "differential": 120.0}])
 
     def test_ac08_printed_assumptions(self):
         # FS-0311 AC-08
@@ -173,6 +173,7 @@ class TestH3Fs0311(H3Case):
         self._flows(decision, self._current(decision), ("residual_value", 2, 100))
         decision.action_compute()
         self.assertEqual(decision.differential, 20.0)
+        self.assertFalse(decision.horizon_note)
 
     def test_flow_after_the_horizon(self):
         # a flow of year 3 on a horizon of 2 is neither counted nor dropped in silence

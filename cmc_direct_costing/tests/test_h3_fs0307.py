@@ -10,11 +10,12 @@ from datetime import date
 from lxml import html as lxml_html
 from openpyxl import load_workbook
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools import format_date
 
-from .h3_common import APPROVED_MSG, CURRENT, DAY, EVALUATION_MSG, PREPARER_MSG, YEAR_FROM, YEAR_TO, H3Case
+from .h3_common import APPROVED_MSG, APPROVER, CURRENT, DAY, EVALUATION_MSG, PREPARER_MSG, YEAR_FROM, YEAR_TO, H3Case
 
 REPORT = "cmc_direct_costing.action_report_cmc_decision"
 REASON = "external cost above the saving"
@@ -161,7 +162,8 @@ class TestH3Fs0307Criteria(Fs0307Case):
         self.assertFalse(decision.decided_by_id)
 
     def test_ac11_preparer_cannot_approve(self):
-        # FS-0307 AC-11: the Controller has the right to approve (implied group), not on his own decision
+        # FS-0307 AC-11: the Controller was also given the right to approve, not on his own decision
+        self.controller.group_ids = [Command.link(self.env.ref(APPROVER).id)]
         decision = self._complete(self._gain(1000, user=self.controller))
         decision.action_submit()
         with self.assertRaisesRegex(UserError, PREPARER_MSG):
@@ -632,6 +634,25 @@ class TestH3Fs0307Security(Fs0307Case):
                 with self.subTest(user.login, action=action), self.assertRaises(AccessError):
                     getattr(self._as(user, decision), action)(REASON)
         self.assertEqual(decision.document_state, "evaluation")
+
+    def test_analyst_without_the_right_does_not_approve(self):
+        # the Analyst implies the Direction profile but not the right to approve
+        decision = self._submitted()
+        other = self._user("h3_analyst_2", "cmc_base.group_cmc_user")
+        for user in (other, self.controller):
+            for action in ("action_approve", "action_reject"):
+                with self.subTest(user.login, action=action), self.assertRaises(AccessError):
+                    getattr(self._as(user, decision), action)(REASON)
+        with self.assertRaises(AccessError):
+            self._as(other, decision).sudo().action_approve(REASON)
+        self.assertEqual(decision.document_state, "evaluation")
+
+    def test_submission_needs_an_approver(self):
+        (self.direction | self.direction_2).group_ids = [Command.unlink(self.env.ref(APPROVER).id)]
+        decision = self._complete(self._vans())
+        with self.assertRaisesRegex(UserError, "can approve this decision"):
+            decision.action_submit()
+        self.assertEqual((decision.document_state, decision.state), ("draft", "draft"))
 
     def test_plain_user_sees_nothing(self):
         decision = self._vans()

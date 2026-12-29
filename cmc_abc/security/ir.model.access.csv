@@ -9,7 +9,7 @@ access_cmc_abc_result_user,cmc.abc.result.user,model_cmc_abc_result,cmc_base.gro
 access_cmc_abc_result_manager,cmc.abc.result.manager,model_cmc_abc_result,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abc_activity_result_user,cmc.abc.activity.result.user,model_cmc_abc_activity_result,cmc_base.group_cmc_user,1,0,1,1
 access_cmc_abc_activity_result_manager,cmc.abc.activity.result.manager,model_cmc_abc_activity_result,cmc_base.group_cmc_manager,1,1,1,1
-access_cmc_abc_resource_user,cmc.abc.resource.user,model_cmc_abc_resource,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_resource_user,cmc.abc.resource.user,model_cmc_abc_resource,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_abc_resource_manager,cmc.abc.resource.manager,model_cmc_abc_resource,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abc_driver_component_user,cmc.abc.driver.component.user,model_cmc_abc_driver_component,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abc_driver_component_manager,cmc.abc.driver.component.manager,model_cmc_abc_driver_component,cmc_base.group_cmc_manager,1,1,1,1
@@ -49,7 +49,7 @@ access_cmc_abm_benchmark_direction,cmc.abm.benchmark.direction,model_cmc_abm_ben
 access_cmc_abm_benchmark_line_direction,cmc.abm.benchmark.line.direction,model_cmc_abm_benchmark_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_model_responsible,cmc.abc.model.responsible,model_cmc_abc_model,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_model_direction,cmc.abc.model.direction,model_cmc_abc_model,cmc_base.group_cmc_direction,1,0,0,0
-access_cmc_abc_model_user,cmc.abc.model.user,model_cmc_abc_model,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_model_user,cmc.abc.model.user,model_cmc_abc_model,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_abc_model_manager,cmc.abc.model.manager,model_cmc_abc_model,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_abc_model_log_direction,cmc.abc.model.log.direction,model_cmc_abc_model_log,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_model_log_user,cmc.abc.model.log.user,model_cmc_abc_model_log,cmc_base.group_cmc_user,1,0,0,0
@@ -82,9 +82,9 @@ access_cmc_attribute_abc_responsible,cmc.attribute.abc.responsible,cmc_base.mode
 access_cmc_attribute_value_abc_responsible,cmc.attribute.value.abc.responsible,cmc_base.model_cmc_attribute_value,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_activity_responsible,cmc.abc.activity.responsible,model_cmc_abc_activity,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_resource_origin_direction,cmc.abc.resource.origin.direction,model_cmc_abc_resource_origin,cmc_base.group_cmc_direction,1,0,0,0
-access_cmc_abc_resource_origin_user,cmc.abc.resource.origin.user,model_cmc_abc_resource_origin,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_resource_origin_user,cmc.abc.resource.origin.user,model_cmc_abc_resource_origin,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_abc_resource_origin_manager,cmc.abc.resource.origin.manager,model_cmc_abc_resource_origin,cmc_base.group_cmc_manager,1,1,1,1
-access_cmc_abc_survey_responsible,cmc.abc.survey.responsible,model_cmc_abc_survey,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_survey_responsible,cmc.abc.survey.responsible,model_cmc_abc_survey,cmc_base.group_cmc_responsible,1,1,0,0
 access_cmc_abc_survey_direction,cmc.abc.survey.direction,model_cmc_abc_survey,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_survey_user,cmc.abc.survey.user,model_cmc_abc_survey,cmc_base.group_cmc_user,1,1,1,0
 access_cmc_abc_survey_manager,cmc.abc.survey.manager,model_cmc_abc_survey,cmc_base.group_cmc_manager,1,1,1,1

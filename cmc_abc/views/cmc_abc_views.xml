@@ -284,7 +284,7 @@
                     </div>
                     <div class="alert alert-info" role="alert"
                          invisible="state != 'done' or not unassigned_cost">
-                        Cost of the resource centers that no resource or direct trace picked up (reported, never charged):
+                        Cost of the resource centers not assigned: no resource or direct trace, hours not recorded or to classify (reported, never charged):
                         <field name="unassigned_cost" class="oe_inline"/>
                     </div>
                     <div class="oe_title">

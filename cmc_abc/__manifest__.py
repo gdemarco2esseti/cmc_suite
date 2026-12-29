@@ -17,6 +17,7 @@
         "views/cmc_abc_model_views.xml",
         "views/cmc_abc_driver_views.xml",
         "views/cmc_abc_driver_version_views.xml",
+        "views/cmc_abc_resource_views.xml",
         "report/report_actions.xml",
     ],
     "installable": True,

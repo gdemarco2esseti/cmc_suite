@@ -39,3 +39,4 @@ from . import test_a_oracles
 from . import test_a_fs0404
 from . import test_a_fs0405
 from . import test_a_a4_red_check
+from . import test_a_views_a2

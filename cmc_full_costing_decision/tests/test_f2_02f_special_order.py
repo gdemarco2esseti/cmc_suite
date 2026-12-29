@@ -37,6 +37,9 @@ class TestSpecialOrderLink(SheetCommon):
         # MON, 1.2 h a unit: 2,400 practical hours, 2,200 used
         self.assertAlmostEqual(decision.capacity_qty, 2400 / 1.2, 1)
         self.assertAlmostEqual(decision.committed_qty, 2200 / 1.2, 1)
+        with self.assertRaises(UserError):  # the margin of the displaced sales is not known: asked (DL-362)
+            decision.action_compute()
+        decision.action_confirm_zeros()
         decision.action_compute()
         self.assertAlmostEqual(decision.displaced_qty, 200 - 200 / 1.2, 1)
         with self.assertRaises(AccessError):
@@ -49,6 +52,9 @@ class TestSpecialOrderLink(SheetCommon):
         check.action_check()
         self.assertEqual(check.capacity_ids.filtered(lambda row: row.center_id == self.mon).free, 0)
         decision = self._open(check)
+        with self.assertRaises(UserError):  # the margin of the displaced sales is not known: asked (DL-362)
+            decision.action_compute()
+        decision.action_confirm_zeros()
         decision.action_compute()
         self.assertAlmostEqual(decision.displaced_qty, 200, 2)
 

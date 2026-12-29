@@ -23,6 +23,8 @@ FIGURES = (*FIGURE_SOURCES, "capacity_per_unit")
 OPTIONAL_FIGURES = ("full_cost_unit", "markup_pct")
 # a 0 a person may confirm as it stands; the others must be typed
 ZERO_FIGURES = ("variable_unit", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct")
+# a 0 nobody wrote, read or confirmed is a missing figure, not a figure (DL-362)
+ASKED_FIGURES = ("variable_unit", "capacity_qty", "committed_qty", "displaced_mc_unit")
 # input -> source it changes
 SOURCE_FIELDS = {
     "product_id": "product_id", "margin_run_id": "margin_run_id", "capacity_analysis_id": "capacity_analysis_id",
@@ -61,14 +63,16 @@ class CmcDecision(models.Model):
     def _compute_cleared(self):
         for decision in self:
             figures = []
-            if (decision.state == "draft" and decision.document_state == "draft"
-                    and CLEARED in (decision.figure_origins or {}).values() and decision.has_access("write")):
+            origins = decision.figure_origins or {}
+            asks = CLEARED in origins.values() or (decision._origin.id and decision.decision_type == "special_order")
+            if decision.state == "draft" and decision.document_state == "draft" and asks and decision.has_access("write"):
                 # what the next Compute reads again from a current source is not asked
                 figures = decision._cmc_cleared_figures(decision._cmc_refill_vals())
-            decision.cleared_note = self.env._(
-                "Figures of the previous product or source, cleared: %s. Enter them again before computing.",
-                decision._cmc_figure_names(figures),
-            ) if figures else False
+            if any(origins.get(fname) == CLEARED for fname in figures):
+                note = self.env._("Figures of the previous product or source, cleared: %s. Enter them again before computing.", decision._cmc_figure_names(figures))
+            else:
+                note = self.env._("Still to enter: %s.", decision._cmc_figure_names(figures)) if figures else False
+            decision.cleared_note = note
             decision.cleared_can_confirm = bool(set(figures) & set(ZERO_FIGURES))
             decision.cleared_unit = "capacity_per_unit" in figures
 
@@ -87,7 +91,8 @@ class CmcDecision(models.Model):
         # why the second test: a figure written by the engine or by another module after being cleared is a figure
         return [
             fname for fname in self._cmc_result_figures(values)
-            if origins.get(fname) == CLEARED and (fname == "capacity_per_unit" or not values.get(fname, self[fname]))
+            if (origins.get(fname) == CLEARED and (fname == "capacity_per_unit" or not values.get(fname, self[fname])))
+            or (fname in ASKED_FIGURES and fname not in origins and not values.get(fname, self[fname]))
         ]
 
     def _cmc_figure_names(self, figures):
@@ -96,6 +101,10 @@ class CmcDecision(models.Model):
     def _cmc_check_cleared(self):
         """A figure whose source went away is asked again: 0 (or 1) would read as a figure."""
         if figures := self._cmc_cleared_figures():
+            if not any((self.figure_origins or {}).get(fname) == CLEARED for fname in figures):
+                if not set(figures) & set(ZERO_FIGURES):
+                    raise UserError(self.env._("Enter %s greater than zero.", self._cmc_figure_names(figures)))
+                raise UserError(self.env._("Enter %s, or confirm the zero values.", self._cmc_figure_names(figures)))
             if not set(figures) & {*ZERO_FIGURES, "capacity_per_unit"}:
                 raise UserError(self.env._("Enter %s: the previous figures belonged to another product or source.", self._cmc_figure_names(figures)))
             raise UserError(self.env._(
@@ -228,9 +237,8 @@ class CmcDecision(models.Model):
             unfilled = decision.decision_type != "special_order" and not decision._cmc_has_items()
             if decision._cmc_is_proposed() or decision.drop_object_ids or decision.unit_cost_ids or unfilled:
                 decision._cmc_propose()
-        for decision in self.filtered(lambda d: d.state == "draft" and d.decision_type in ("generic", "replace", "quote")):
-            if not decision._cmc_has_items() and not decision.capital_charge:
-                raise UserError(self.env._("Enter the costs and the revenues of the decision before computing: without them every result is zero."))
+        for decision in self.filtered(lambda d: d.state == "draft"):
+            decision._cmc_check_entered()
         self.filtered(lambda d: d.state == "draft" and d.document_state == "draft")._cmc_recompute_rows()
         return super().action_compute()
 
@@ -240,6 +248,34 @@ class CmcDecision(models.Model):
         """Something to compare: with nothing entered a result would be read as a verdict."""
         self.ensure_one()
         return bool(self.entry_ids or self.line_ids or self.activity_ids or self.flow_ids)
+
+    def _cmc_check_entered(self):
+        """Every figure of a verdict is typed, read from a source or a confirmed zero: here the ones without an origin of their own."""
+        self.ensure_one()
+        kind, missing = self.decision_type, None
+        if kind in ("generic", "replace") or (kind == "make_or_buy" and not self._cmc_is_proposed()):
+            amounts = [
+                *self.entry_ids.amount_ids.mapped("amount"), *self.line_ids.mapped("amount_current"), *self.line_ids.mapped("amount_alternative"),
+                *self.activity_ids.mapped("quantity"), *self.flow_ids.mapped("amount"),
+            ]
+            if not any(amounts):
+                raise UserError(self.env._("Enter the costs and the revenues of the decision before computing: without them every result is zero."))
+        elif kind == "quote":
+            costs = self.line_ids.filtered(lambda line: line.line_type == "cost").mapped("amount_alternative")
+            if not any([*costs, *self.activity_ids.mapped("quantity"), self.capital_charge]):
+                raise UserError(self.env._("Enter the costs of the quote before computing."))
+            missing = "quote_price" if self.quote_price <= 0 else None
+        elif kind == "special_order":
+            missing = "quote_price" if self.quote_price <= 0 else None
+        elif kind == "make_or_buy":
+            make = self.unit_cost_ids.filtered(lambda row: row.side == "make")
+            if not any(make.mapped("unit_cost")):
+                raise UserError(self.env._("Enter the internal costs of the component."))
+            missing = "buy_price_unit" if not self.buy_price_unit and not any((self.unit_cost_ids - make).mapped("unit_cost")) else None
+        elif kind == "mix" and not self.mix_line_ids:
+            raise UserError(self.env._("Enter the products of the mix."))
+        if missing:
+            raise UserError(self.env._("Enter %s greater than zero.", self._fields[missing]._description_string(self.env)))
 
     def _cmc_is_proposed(self):
         self.ensure_one()

@@ -481,6 +481,9 @@ class TestFs0301Scheme(AlfaCase):
         for vals in ({"scheme_type": "simple"}, {"level_1_type_id": customer.id}):
             with self.subTest(vals=vals), self.assertRaisesRegex(UserError, run.name), self.env.cr.savepoint():
                 scheme.write(vals)
+        # RN-170: nor does the way its levels are read
+        with self.assertRaisesRegex(UserError, run.name), self.env.cr.savepoint():
+            scheme.level_1_type_id.with_user(self.users["controller"]).write({"read_rule": "partner"})
         scheme.write({"name": "Renamed", "scheme_type": "evolved"})
         run.action_reset_to_draft()
         scheme.write({"scheme_type": "simple"})

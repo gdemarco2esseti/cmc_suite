@@ -807,6 +807,7 @@ msgstr "Quantità spiazzata"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_product_category__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_product_product__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cost_object_type__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -849,6 +850,7 @@ msgstr "La data di fine deve essere pari o successiva alla data di inizio."
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "Enter %s greater than zero."
 msgstr "Inserire %s maggiore di zero."
 
@@ -1020,6 +1022,7 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_module_module__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_product_category__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_product_product__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cost_object_type__id
 msgid "ID"
 msgstr "ID"
 
@@ -3413,6 +3416,7 @@ msgstr "Eliminazione - %s"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "Enter the internal costs of the component."
 msgstr "Inserisci i costi interni del componente."
 
@@ -7091,3 +7095,39 @@ msgstr "Questo schema è usato da elaborazioni calcolate: %s. Crea un altro sche
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 msgid "Fixed cost and volume cannot be negative."
 msgstr "Costo fisso e volume non possono essere negativi."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Still to enter: %s."
+msgstr "Ancora da inserire: %s."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter %s, or confirm the zero values."
+msgstr "Inserisci %s, oppure conferma i valori a zero."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter the costs of the quote before computing."
+msgstr "Inserisci i costi del preventivo prima di calcolare."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter the products of the mix."
+msgstr "Inserisci i prodotti del mix."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_mix.py:0
+msgid "No variable cost on %s: the whole price counts as margin."
+msgstr "Nessun costo variabile su %s: tutto il prezzo vale come margine."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_scheme.py:0
+msgid "Computed direct costing runs read this cost object: %s. Reset those runs to draft first."
+msgstr "Questo oggetto di costo è letto da elaborazioni di direct costing calcolate: %s. Riportale prima in bozza."

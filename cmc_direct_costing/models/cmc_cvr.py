@@ -152,10 +152,13 @@ class CmcCvrAnalysis(models.Model):
         "Price and variable cost cannot be negative.",
     )
 
-    @api.constrains("fixed_cost", "volume", "source_type")
+    @api.constrains("fixed_cost", "volume", "source_type", "mode", "center_id", "date_from", "date_to")
     def _check_typed_quantities(self):
-        # why manual only: the fixed costs read from a run may hold more credits than costs
-        if self.filtered(lambda rec: rec.source_type == "manual" and (rec.fixed_cost < 0 or rec.volume < 0)):
+        # why typed only: the fixed costs read from a run or from the lines of a center may hold more credits than costs
+        def is_derived(rec):
+            return rec.mode == "consuntivo" and rec.center_id and rec.date_from and rec.date_to
+
+        if self.filtered(lambda rec: rec.source_type == "manual" and (rec.volume < 0 or (rec.fixed_cost < 0 and not is_derived(rec)))):
             raise ValidationError(self.env._("Fixed cost and volume cannot be negative."))
 
     @api.constrains("tax_rate")

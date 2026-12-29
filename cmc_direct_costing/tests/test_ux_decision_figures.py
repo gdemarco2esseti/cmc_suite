@@ -291,6 +291,39 @@ class TestNothingEntered(SourceCase):
             self._computed(decision)
         self.assertRecordValues(decision, [{"make_unit_cost": 60.0, "differential": -20000.0}])
 
+    def test_a_figure_never_written_is_asked(self):
+        """DL-362: every figure of a verdict is typed, read from a source or a confirmed zero. One row per type of decision."""
+        order = {"product_id": self.products["P1"].id, "volume": 1000, "quote_price": 35, "capacity_qty": 12000, "variable_unit": 30, "committed_qty": 10000}
+        make = {"product_id": self.products["P1"].id, "volume": 1000, "unit_cost_ids": [
+            (0, 0, {"name": "Materials", "side": "make", "cost_behavior": "variable", "unit_cost": 62})]}
+        for name, decision_type, vals, asked in (
+            ("no purchase price", "make_or_buy", make, "Buy Price"),
+            ("internal cost at zero", "make_or_buy", {**make, "buy_price_unit": 70, "unit_cost_ids": [
+                (0, 0, {"name": "Materials", "side": "make", "cost_behavior": "variable", "unit_cost": 0})]}, "internal costs"),
+            ("no variable cost", "special_order", {**order, "variable_unit": 0}, "Variable Cost"),
+            ("no committed volume", "special_order", {**order, "committed_qty": 0}, "Committed"),
+            ("no margin of the displaced sales", "special_order", {**order, "committed_qty": 11500}, "Displaced"),
+            ("no offered price", "special_order", {**order, "quote_price": 0}, "Price"),
+            ("cost of the quote at zero", "quote", {"quote_price": 1000, "line_ids": [(0, 0, {"name": "Materials", "line_type": "cost"})]}, "costs"),
+            ("no product in the mix", "mix", {"resource_available": 100}, "products"),
+        ):
+            with self.subTest(name), self.assertRaisesRegex(UserError, asked):
+                self._decision(decision_type, alternatives=(), **vals).action_compute()
+
+    def test_a_confirmed_zero_is_a_figure(self):
+        order = self._decision("special_order", alternatives=(), product_id=self.products["P1"].id, volume=1000, quote_price=35, capacity_qty=12000)
+        self.assertIn("Still to enter", order.cleared_note)
+        order.action_confirm_zeros()
+        self.assertFalse(order.cleared_note)
+        self._computed(order)
+        self.assertEqual(order.differential, 35000.0)
+
+    def test_a_product_of_the_mix_without_variable_cost_is_said(self):
+        decision = self._decision("mix", alternatives=(), resource_available=600, mix_line_ids=[
+            (0, 0, {"name": "Service", "price_unit": 50, "no_max_demand": True})])
+        self._computed(decision)
+        self.assertIn("Service", decision.unit_cost_warning)
+
     def test_an_empty_decision_has_no_verdict(self):
         for decision_type, vals in (("generic", {}), ("replace", {}), ("quote", {"quote_price": 1000})):
             with self.subTest(decision_type=decision_type), self.assertRaises(UserError):

@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 LEVEL_FIELDS = ("level_1_type_id", "level_2_type_id", "level_3_type_id")
 LEVEL_DOMAIN = "[('company_id', 'parent_of', company_id)]"
@@ -49,3 +50,22 @@ class CmcMarginScheme(models.Model):
         if self.scheme_type != "evolved":
             return []
         return [self[fname] for fname in LEVEL_FIELDS if self[fname]]
+
+
+class CmcCostObjectType(models.Model):
+    _inherit = "cmc.cost.object.type"
+
+    def write(self, vals):
+        reading = {"source", "plan_id", "read_rule"} & vals.keys()
+        before = {rec: [rec[fname] for fname in reading] for rec in self} if reading else {}
+        result = super().write(vals)
+        if changed := self.browse([rec.id for rec, values in before.items() if values != [rec[fname] for fname in reading]]):
+            # why sudo: as for the scheme, a run out of sight would move its columns too
+            schemes = self.env["cmc.margin.scheme"].sudo().with_context(active_test=False).search(
+                Domain.OR([Domain(fname, "in", changed.ids) for fname in LEVEL_FIELDS]))
+            runs = self.env["cmc.margin.run"].sudo().search([("scheme_id", "in", schemes.ids), ("state", "=", "done")], limit=5)
+            if runs:
+                raise UserError(self.env._(
+                    "Computed direct costing runs read this cost object: %s. Reset those runs to draft first.", ", ".join(runs.mapped("name")),
+                ))
+        return result

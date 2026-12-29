@@ -40,14 +40,14 @@ class TestDecisionCostSheet(SheetCommon):
 
     def test_special_order_reads_the_full_cost(self):
         sheet = self._confirmed_sheet()
-        decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, committed_qty=100)
         decision.action_propose_entries()
         self.assertAlmostEqual(decision.full_cost_unit, sheet.unit_full, 2)
 
     def test_the_sheet_read_is_a_used_source(self):
         sheet = self._confirmed_sheet()
         make = self._decision("make_or_buy", buy_price_unit=90)
-        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, committed_qty=100)
         for decision in make | order:
             decision.action_propose_entries()
             self.assertEqual(decision.cost_sheet_run_id, sheet.run_id)
@@ -59,7 +59,7 @@ class TestDecisionCostSheet(SheetCommon):
 
     def test_a_typed_full_cost_reads_no_sheet(self):
         self._confirmed_sheet()
-        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, full_cost_unit=100)
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, committed_qty=100, full_cost_unit=100)
         order.action_propose_entries()
         order.action_compute()
         self.assertFalse(order.cost_sheet_run_id)
@@ -67,13 +67,13 @@ class TestDecisionCostSheet(SheetCommon):
 
     def test_the_sheet_recorded_is_not_written_by_hand(self):
         sheet = self._confirmed_sheet()
-        decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, committed_qty=100)
         with self.assertRaisesRegex(UserError, "written by Compute only"):
             decision.write({"cost_sheet_run_id": sheet.run_id.id})
 
     def test_another_product_drops_the_figures_of_the_sheet(self):
         sheet = self._confirmed_sheet()
-        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, committed_qty=100)
         order.action_propose_entries()
         self.assertEqual(order.cost_sheet_run_id, sheet.run_id)
         order.product_id = self.env["product.product"].create({"name": "Never costed", "company_id": self.company.id})

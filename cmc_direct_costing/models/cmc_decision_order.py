@@ -123,7 +123,7 @@ class CmcDecision(models.Model):
 
     def _cmc_compute_special_order(self):
         # typed entries or none: nothing was proposed, the cleared figures are still read from the current sources
-        if not self._cmc_is_proposed() and CLEARED in (self.figure_origins or {}).values():
+        if not self._cmc_is_proposed() and (CLEARED in (self.figure_origins or {}).values() or self._cmc_cleared_figures()):
             self.write(self._cmc_order_defaults())
         self._cmc_check_cleared()
         super()._cmc_compute_special_order()

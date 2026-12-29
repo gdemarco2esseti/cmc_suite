@@ -2431,3 +2431,13 @@ dentro ogni elaborazione, cioè una seconda copia della stessa configurazione.
 da una fonte del prodotto di prima. · Scartata: azzerare anche questi.
 
 **DL-361 — Negli elenchi di redditività le percentuali non si aggregano:** la media delle percentuali non è la percentuale del gruppo.
+
+### Dopo il sesto giro di ronin (RN-169…171)
+
+**DL-362 — Ogni cifra che entra nell'esito è scritta, letta da una fonte o confermata a zero.** Una regola sola al posto dei controlli caso per caso: prezzo di acquisto,
+prezzo offerto, costo variabile, volume impegnato e margine perso non scritti si chiedono; lo zero vero si conferma con il pulsante. Nel mix un prodotto senza costo
+variabile dà un avviso, perché un servizio può non averne. · Scartata: campi obbligatori nella maschera, che uno zero soddisfa.
+
+**DL-363 — Anche il modo di leggere un oggetto di costo** (piano, attributo) **non cambia se lo leggono elaborazioni di direct costing calcolate.** Completa DL-359.
+
+**DL-364 — Nel pareggio il costo fisso negativo è rifiutato solo se scritto a mano;** quello ricavato dalle righe di un centro può avere più storni che costi.

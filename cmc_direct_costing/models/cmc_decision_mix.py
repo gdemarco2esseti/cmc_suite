@@ -94,6 +94,10 @@ class CmcDecision(models.Model):
     def _cmc_compute_mix(self):
         by_throughput = self.mix_ranking == "throughput"
         self._cmc_fill_consumptions()
+        # a service may have no variable cost: said, not refused
+        free = self.mix_line_ids.filtered(lambda line: line.price_unit and not (line.material_unit if by_throughput else line.variable_unit))
+        self.unit_cost_warning = self.env._(
+            "No variable cost on %s: the whole price counts as margin.", ", ".join(free.mapped("name"))) if free else False
         lines = list(self.mix_line_ids.sorted(lambda ln: (ln.sequence, ln.id)))
         rows = self._cmc_mix_constraints(lines)
         margin = [_exact(line.price_unit) - _exact(line.variable_unit) for line in lines]

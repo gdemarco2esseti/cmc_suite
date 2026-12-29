@@ -53,6 +53,8 @@
             <list string="Activities">
                 <field name="code"/>
                 <field name="name"/>
+                <field name="model_id" optional="show"/>
+                <field name="center_id" optional="show"/>
                 <field name="node_type"/>
                 <field name="parent_id"/>
                 <field name="cost_level" optional="show"/>
@@ -71,10 +73,13 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="model_id"/>
+                <field name="center_id"/>
                 <filter name="processes" string="Processes" domain="[('node_type', '=', 'process')]"/>
                 <filter name="activities" string="Activities" domain="[('node_type', '=', 'activity')]"/>
                 <filter name="sustaining" string="Business-sustaining" domain="[('is_sustaining', '=', True)]"/>
                 <group>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
                     <filter name="group_parent" string="Process" context="{'group_by': 'parent_id'}"/>
                     <filter name="group_level" string="Cost level" context="{'group_by': 'cost_level'}"/>
                     <filter name="group_type" string="Type" context="{'group_by': 'node_type'}"/>
@@ -89,6 +94,9 @@
         <field name="arch" type="xml">
             <form string="Activity">
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not dictionary_warning">
+                        <field name="dictionary_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -97,19 +105,34 @@
                         <group>
                             <field name="code"/>
                             <field name="node_type"/>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="process_id" options="{'no_create': True}" invisible="not model_id or node_type != 'activity'"/>
                             <field name="parent_id"
                                    domain="[('node_type', '=', 'process' if node_type == 'activity' else 'activity')]"
-                                   invisible="node_type == 'process'" required="node_type == 'task'"/>
+                                   invisible="(node_type == 'process' and not model_id) or (node_type == 'activity' and model_id)"
+                                   required="node_type == 'task'"/>
+                            <field name="center_id" options="{'no_create': True}" invisible="not model_id or node_type == 'process'"/>
+                            <field name="macro_id" context="{'default_model_id': model_id}" invisible="not model_id or node_type != 'activity'"/>
                             <field name="owner_id"/>
                         </group>
                         <group>
+                            <field name="activity_type" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="reassign_driver_id" domain="[('measure_kind', '=', 'allocation')]"
+                                   invisible="not model_id or activity_type != 'secondary'" required="model_id and activity_type == 'secondary'"/>
                             <field name="cost_level"/>
                             <field name="is_sustaining"/>
                             <field name="driver_id" domain="[('measure_kind', '=', 'allocation')]"
-                                   invisible="node_type != 'activity'"/>
+                                   invisible="node_type != 'activity' or (model_id and cost_level == 'facility' and not driver_id)"/>
+                            <field name="ideal_object_code" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="is_core" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="origin_id" invisible="not origin_id"/>
                             <field name="active"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
+                    </group>
+                    <group invisible="not model_id">
+                        <field name="description" placeholder="The tasks that make up the activity"/>
+                        <field name="cost_cause" placeholder="What causes the workload, in words"/>
                     </group>
                     <notebook>
                         <page string="Attributes" name="attributes">
@@ -121,6 +144,16 @@
                                     <field name="role"/>
                                     <field name="measure_id" domain="[('measure_kind', '=', 'statistical')]"/>
                                     <field name="target"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attribute History" name="attribute_history" invisible="not attribute_log_ids" groups="cmc_base.group_cmc_direction">
+                            <field name="attribute_log_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="attribute_id"/>
+                                    <field name="value_id"/>
+                                    <field name="user_id"/>
                                 </list>
                             </field>
                         </page>
@@ -157,6 +190,7 @@
                 <field name="code"/>
                 <field name="name"/>
                 <field name="center_id"/>
+                <field name="model_id" optional="show"/>
                 <field name="cost_element_ids" widget="many2many_tags"/>
                 <field name="driver_basis"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -177,6 +211,7 @@
                     <group>
                         <group>
                             <field name="code"/>
+                            <field name="model_id" options="{'no_create': True}"/>
                             <field name="center_id"/>
                             <field name="cost_element_ids" widget="many2many_tags"/>
                         </group>
@@ -258,6 +293,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="model_id" readonly="state == 'done'" options="{'no_create': True}"/>
                             <field name="date_from" readonly="state == 'done'"/>
                             <field name="date_to" readonly="state == 'done'"/>
                             <field name="trace_direct" readonly="state == 'done'"/>
@@ -297,8 +333,8 @@
                         <page string="Resource Drivers" name="resource_lines">
                             <field name="resource_line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="resource_id"/>
-                                    <field name="activity_id" domain="[('node_type', '=', 'activity')]"/>
+                                    <field name="resource_id" domain="[('model_id', '=', parent.model_id)]"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="percent"/>
                                     <field name="quantity"/>
                                     <field name="company_id" column_invisible="1"/>
@@ -308,9 +344,9 @@
                         <page string="Network Edges" name="lines">
                             <field name="line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="activity_id"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="source_object_id"/>
-                                    <field name="target_activity_id"/>
+                                    <field name="target_activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="cost_object_id"/>
                                     <field name="product_id" optional="hide"/>
                                     <field name="driver_id"/>
@@ -324,7 +360,7 @@
                         <page string="Practical Capacity" name="capacity">
                             <field name="capacity_line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="activity_id"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="practical_capacity"/>
                                     <field name="company_id" column_invisible="1"/>
                                 </list>
@@ -336,6 +372,10 @@
                                     <field name="process_id"/>
                                     <field name="activity_id"/>
                                     <field name="cost_level" optional="hide"/>
+                                    <field name="center_id" optional="show"/>
+                                    <field name="macro_id" optional="hide"/>
+                                    <field name="center_share" optional="hide"/>
+                                    <field name="materiality_warning" optional="show" decoration-warning="materiality_warning"/>
                                     <field name="resource_cost" sum="Total"/>
                                     <field name="received_cost" sum="Total"/>
                                     <field name="total_cost" sum="Total"/>
@@ -424,6 +464,20 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Checks" name="checks" invisible="state != 'done'">
+                            <field name="check_ids" readonly="1">
+                                <list create="false" edit="false" decoration-success="status == 'ok'" decoration-warning="status == 'warning'"
+                                      decoration-danger="status == 'error'">
+                                    <field name="label" string="Check"/>
+                                    <field name="expected"/>
+                                    <field name="actual" string="Computed"/>
+                                    <field name="difference"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-warning="status == 'warning'"
+                                           decoration-danger="status == 'error'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Reclassified" name="reclass">
                             <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
                         </page>
@@ -441,6 +495,7 @@
                 <field name="name"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
+                <field name="model_id" optional="show"/>
                 <field name="state" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
@@ -545,6 +600,10 @@
                 <field name="process_id"/>
                 <field name="activity_id"/>
                 <field name="cost_level" optional="hide"/>
+                <field name="center_id" optional="show"/>
+                <field name="macro_id" optional="hide"/>
+                <field name="center_share" optional="hide"/>
+                <field name="materiality_warning" optional="show" decoration-warning="materiality_warning"/>
                 <field name="resource_cost" sum="Total"/>
                 <field name="received_cost" sum="Total"/>
                 <field name="total_cost" sum="Total"/>

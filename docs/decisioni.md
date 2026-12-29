@@ -2494,3 +2494,6 @@ la conservazione.
 **DL-402 — Un solo modello approvato per periodo e azienda, di qualunque tipo.**
 
 **DL-403 — I giudizi di una campagna li scrive il Responsabile del centro o il Controller;** Direzione e Analista leggono.
+
+**DL-411 — «Attributi da assegnare» sta sotto Performance → Contabilità per responsabilità,** dove il Responsabile di centro arriva; la sezione ABC per quel ruolo è chiusa.
+Mostra solo le campagne aperte; il costo compare solo se la campagna non è alla cieca.

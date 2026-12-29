@@ -151,6 +151,7 @@ msgstr "ABC (riclassificato)"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_activity
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_activities
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_activity
 msgid "ABC Activities"
 msgstr "Attività ABC"
@@ -232,6 +233,7 @@ msgid "ABC Resource Driver (resource -> activity)"
 msgstr "Driver di risorsa ABC (risorsa -> attività)"
 
 #. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_resources
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_resource
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_resource
 msgid "ABC Resources"
@@ -299,8 +301,11 @@ msgid "Active"
 msgstr "Attivo"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__activity_ids
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__activity_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "Activities"
 msgstr "Attività"
 
@@ -316,6 +321,8 @@ msgstr "Attività consumate: quantità del driver x tariffa."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__activity_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__activity_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__activity_id
@@ -399,7 +406,7 @@ msgid "Activity Result"
 msgstr "Risultato per attività"
 
 #. module: cmc_abc
-#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_activity_code_uniq
+#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_activity_code_free_uniq
 msgid "Activity code must be unique per company."
 msgstr "Il codice attività deve essere univoco per azienda."
 
@@ -430,7 +437,7 @@ msgid "Activity x Center Matrix"
 msgstr "Matrice attività x centro"
 
 #. module: cmc_abc
-#. odoo-python
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_runs
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_run
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abc
 msgid "Activity-Based Costing"
@@ -458,7 +465,6 @@ msgid "Allocated Cost"
 msgstr "Costo allocato"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__amount
 msgid "Amount"
 msgstr "Importo"
@@ -622,7 +628,7 @@ msgid "Case"
 msgstr "Caso"
 
 #. module: cmc_abc
-#. odoo-javascript
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__center_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__center_id
 msgid "Center"
 msgstr "Centro"
@@ -633,6 +639,9 @@ msgid "Center the cost came from."
 msgstr "Centro da cui proviene il costo."
 
 #. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__channel
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__cost_level__channel
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__channel
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_object__object_type__channel
 msgid "Channel"
 msgstr "Canale"
@@ -654,8 +663,8 @@ msgid "Class A"
 msgstr "Classe A"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__code
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__code
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__code
 msgid "Code"
 msgstr "Codice"
@@ -675,16 +684,22 @@ msgstr ""
 "agli utenti che le vedono tutte."
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__company_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__company_id
@@ -696,7 +711,6 @@ msgid "Company"
 msgstr "Azienda"
 
 #. module: cmc_abc
-#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__traditional_basis
 msgid "Compare With"
 msgstr "Confronta con"
@@ -723,7 +737,8 @@ msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_abc
-#. odoo-python
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__center_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__center_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
@@ -750,10 +765,10 @@ msgid "Cost Level"
 msgstr "Livello di costo"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model,name:cmc_abc.model_cmc_cost_object
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__cost_object_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
 
@@ -891,14 +906,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__create_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__create_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__create_uid
@@ -911,14 +935,23 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__create_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__create_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__create_date
@@ -934,15 +967,18 @@ msgstr "Quota cumulata"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__currency_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__currency_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__currency_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__currency_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__currency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__customer
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__cost_level__customer
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__customer
@@ -1034,17 +1070,27 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_attribute__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__display_name
@@ -1062,6 +1108,7 @@ msgstr "Percentuale di distorsione"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__driver_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__driver_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__driver_id
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model_log__kind__driver
 msgid "Driver"
 msgstr "Driver"
 
@@ -1253,17 +1300,27 @@ msgstr "Livello gerarchico misurato da questo driver."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_attribute__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_object__id
@@ -1344,14 +1401,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__write_uid
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__write_uid
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__write_uid
@@ -1364,14 +1430,23 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_driver_component__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__write_date
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark_line__write_date
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__write_date
@@ -1379,6 +1454,7 @@ msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__line_ids
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__line_ids
 msgid "Lines"
 msgstr "Righe"
@@ -1411,7 +1487,6 @@ msgstr ""
 "quantità)."
 
 #. module: cmc_abc
-#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__month
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_performance_search
@@ -1425,6 +1500,9 @@ msgstr "Costo NVA"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__name
@@ -1612,7 +1690,8 @@ msgid "Percent (survey)"
 msgstr "Percentuale (indagine)"
 
 #. module: cmc_abc
-#. odoo-python
+#: model:cmc.attribute,name:cmc_abc.cmc_attribute_performance
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__performance_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__performance_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 msgid "Performance"
@@ -1625,7 +1704,6 @@ msgid "Performance Measures"
 msgstr "Misure di performance"
 
 #. module: cmc_abc
-#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__period
 msgid "Period"
 msgstr "Periodo"
@@ -1665,6 +1743,7 @@ msgstr ""
 "dati. Continuare?"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__process_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__process_id
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__node_type__process
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search
@@ -1693,7 +1772,6 @@ msgid "Processes"
 msgstr "Processi"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__product_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__product_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__product_id
@@ -1864,7 +1942,7 @@ msgid "Resource Drivers"
 msgstr "Driver di risorsa"
 
 #. module: cmc_abc
-#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_resource_code_uniq
+#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_resource_code_free_uniq
 msgid "Resource code must be unique per company."
 msgstr "Il codice risorsa deve essere univoco per azienda."
 
@@ -1884,6 +1962,8 @@ msgid "Resource to activity"
 msgstr "Da risorsa ad attività"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__resource_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_list
 msgid "Resources"
 msgstr "Risorse"
@@ -1932,6 +2012,7 @@ msgstr "Ruolo"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity__run_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__run_id
@@ -1952,6 +2033,7 @@ msgstr ""
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__run_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "Runs"
 msgstr "Elaborazioni"
 
@@ -2036,6 +2118,8 @@ msgid "Stage 1: resources and tags."
 msgstr "Fase 1: risorse ed etichette."
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__state
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__state
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__state
 msgid "State"
 msgstr "Stato"
@@ -2059,6 +2143,8 @@ msgstr ""
 "unitario = costo / unità)."
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__status
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_search
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search
 msgid "Status"
 msgstr "Stato"
@@ -2232,8 +2318,6 @@ msgid "To object"
 msgstr "Verso oggetto"
 
 #. module: cmc_abc
-#. odoo-javascript
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_pareto_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_quadrant_list
@@ -2242,6 +2326,7 @@ msgstr "Verso oggetto"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_waste_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_list
 msgid "Total"
 msgstr "Totale"
@@ -2444,8 +2529,8 @@ msgid "Volume driver"
 msgstr "Driver di volume"
 
 #. module: cmc_abc
-#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__warning
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_check__status__warning
 msgid "Warning"
 msgstr "Avviso"
 
@@ -2545,7 +2630,6 @@ msgid "CMC rate holder"
 msgstr "Titolare di tariffa CMC"
 
 #. module: cmc_abc
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"
@@ -2657,36 +2741,26 @@ msgid "%s: the validity ends before it starts."
 msgstr "%s: la validità finisce prima di iniziare."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i1
 msgid "1 - Below 5%"
 msgstr "1 - Sotto il 5%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i2
 msgid "2 - 5 to 15%"
 msgstr "2 - Dal 5 al 15%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i3
 msgid "3 - 15 to 25%"
 msgstr "3 - Dal 15 al 25%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i4
 msgid "4 - 25 to 50%"
 msgstr "4 - Dal 25 al 50%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i5
 msgid "5 - 50 to 100%"
 msgstr "5 - Dal 50 al 100%"
@@ -2792,6 +2866,7 @@ msgstr ""
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__missing_activity_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
 msgid "Activities to Judge"
 msgstr "Attività da giudicare"
 
@@ -2848,6 +2923,7 @@ msgstr "Avviso di approvazione"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__state__approved
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_search
 msgid "Approved"
 msgstr "Approvato"
 
@@ -2869,6 +2945,7 @@ msgstr "Assemblare i prodotti"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__assumptions
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "Assumptions"
 msgstr "Ipotesi"
 
@@ -2889,11 +2966,14 @@ msgstr "Attributo"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__attribute_log_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_form
 msgid "Attribute History"
 msgstr "Storia degli attributi"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_campaign_line
+#: model:ir.actions.server,name:cmc_abc.action_cmc_abc_campaign_line_open
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_campaign_line
 msgid "Attributes to Assign"
 msgstr "Attributi da assegnare"
 
@@ -2924,8 +3004,6 @@ msgid "Base Total"
 msgstr "Totale di partenza"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_below
 msgid "Below expectations"
 msgstr "Sotto le attese"
@@ -2953,16 +3031,19 @@ msgstr "Cause del carico di lavoro, a parole."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__log_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "Change Log"
 msgstr "Registro delle modifiche"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare__log_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
 msgid "Changes of the New Version"
 msgstr "Modifiche della nuova versione"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__check_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 msgid "Checks"
 msgstr "Controlli"
 
@@ -2978,14 +3059,13 @@ msgid "Collect receivables"
 msgstr "Incassare i crediti"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_variability_committed
 msgid "Committed"
 msgstr "Impegnata"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_version_compare_line__compare_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
 msgid "Compare"
 msgstr "Confronta"
 
@@ -3033,8 +3113,6 @@ msgstr ""
 "Costo dell'attività nell'ultima elaborazione calcolata della versione."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_critical
 msgid "Critical"
 msgstr "Critica"
@@ -3051,8 +3129,6 @@ msgid "Date"
 msgstr "Data"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_deferrable
 msgid "Deferrable"
 msgstr "Rinviabile"
@@ -3111,6 +3187,7 @@ msgstr "Documenta le ipotesi del modello prima di approvarlo."
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_campaign__state__draft
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__state__draft
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_search
 msgid "Draft"
 msgstr "Bozza"
 
@@ -3148,15 +3225,11 @@ msgid "Error"
 msgstr "Errore"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_essential
 msgid "Essential"
 msgstr "Essenziale"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_exceeds
 msgid "Exceeds expectations"
 msgstr "Supera le attese"
@@ -3173,8 +3246,6 @@ msgid "Facility-level activities are not charged to products and customers."
 msgstr "Le attività di struttura non si ribaltano su prodotti e clienti."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_variability_flexible
 msgid "Flexible"
 msgstr "Flessibile"
@@ -3196,8 +3267,6 @@ msgid "Ideal Object Code"
 msgstr "Codice oggetto ideale"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_importance
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__importance_id
 msgid "Importance"
@@ -3301,6 +3370,7 @@ msgstr "Lavorare i pezzi"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__macro_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "Macro-activities"
 msgstr "Macro-attività"
 
@@ -3400,8 +3470,6 @@ msgid "Measure performance"
 msgstr "Misurare le prestazioni"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_meets
 msgid "Meets expectations"
 msgstr "Soddisfa le attese"
@@ -3417,6 +3485,7 @@ msgstr "Modello"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__model_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
 msgid "Model Version"
 msgstr "Versione del modello"
 
@@ -3439,8 +3508,6 @@ msgid "Model used by confirmed runs: create a new version."
 msgstr "Modello usato da elaborazioni confermate: crea una nuova versione."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_necessary
 msgid "Necessary"
 msgstr "Necessaria"
@@ -3601,8 +3668,6 @@ msgid "Room for Improvement"
 msgstr "Margine di miglioramento"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_improvement
 msgid "Room for improvement"
 msgstr "Margine di miglioramento"
@@ -3642,8 +3707,6 @@ msgid "Ship orders"
 msgstr "Spedire gli ordini"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_variability
 msgid "Short-term variability"
 msgstr "Variabilità a breve"
@@ -3789,3 +3852,231 @@ msgstr "Pesa meno del %s%%: valuta di accorparla."
 #: code:addons/cmc_abc/models/cmc_abc.py:0
 msgid "none"
 msgstr "nessuno"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_resources
+msgid "A resource is the cost of a center that the activities consume."
+msgstr "Una risorsa è il costo di un centro che le attività consumano."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model
+msgid ""
+"A version keeps the activities and resources of a period together: copy it "
+"to change them without losing the history."
+msgstr ""
+"Una versione tiene insieme le attività e le risorse di un periodo: copiala "
+"per modificarle senza perdere la storia."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "ABC Model"
+msgstr "Modello ABC"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_model
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_model
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_list
+msgid "ABC Models"
+msgstr "Modelli ABC"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_process
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_process
+msgid "ABC Processes"
+msgstr "Processi ABC"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_attribute
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_attribute
+msgid "Activity Attributes"
+msgstr "Attributi delle attività"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_check__actual
+msgid "Actual"
+msgstr "Calcolato"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "An archived version cannot go back to draft. Continue?"
+msgstr "Una versione archiviata non torna in bozza. Continuare?"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "Archive Version"
+msgstr "Archivia la versione"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_campaign
+msgid "Ask the center responsibles to judge their activities"
+msgstr "Chiedi ai responsabili di centro di giudicare le loro attività"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
+msgid "Attribute Campaign"
+msgstr "Campagna attributi"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_campaign
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_campaign
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_list
+msgid "Attribute Campaigns"
+msgstr "Campagne attributi"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
+msgid "Check"
+msgstr "Controllo"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_campaign
+msgid ""
+"Choose a draft model version and open the campaign: each responsible finds "
+"the activities of his centers."
+msgstr ""
+"Scegli una versione del modello in bozza e apri la campagna: ogni "
+"responsabile trova le attività dei propri centri."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
+msgid "Close Campaign"
+msgstr "Chiudi la campagna"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_version_compare
+#: model:ir.actions.server,name:cmc_abc.action_cmc_abc_run_compare
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_version_compare
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_list_compare
+msgid "Compare Versions"
+msgstr "Confronto tra versioni"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
+msgid "Computed"
+msgstr "Calcolato"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "Copy to New Version"
+msgstr "Copia in una nuova versione"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
+msgid "Cost Objects"
+msgstr "Oggetti di costo"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_process
+msgid "Create a process"
+msgstr "Crea un processo"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model
+msgid "Create the first version of the ABC model"
+msgstr "Crea la prima versione del modello ABC"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
+msgid "Difference (%)"
+msgstr "Differenza (%)"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
+msgid "Judgements"
+msgstr "Giudizi"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "Load Sample Dictionary"
+msgstr "Carica il dizionario di esempio"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_activities
+msgid "No activity in this version yet"
+msgstr "Questa versione non ha ancora attività"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_resources
+msgid "No resource in this version yet"
+msgstr "Questa versione non ha ancora risorse"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_campaign_line
+msgid "Nothing to judge"
+msgstr "Niente da giudicare"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
+msgid "Open Campaign"
+msgstr "Apri la campagna"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_process
+msgid "Processes give the horizontal view: each activity sits under one."
+msgstr ""
+"I processi danno la vista orizzontale: ogni attività sta sotto uno di essi."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
+msgid ""
+"Some activities are still without one of the four judgements: they are "
+"listed below."
+msgstr ""
+"Ad alcune attività manca ancora uno dei quattro giudizi: sono elencate qui "
+"sotto."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_activities
+msgid ""
+"Start from the processes, then add the activities as verb + object, e.g. "
+"\"Set up the machine\"."
+msgstr ""
+"Parti dai processi, poi aggiungi le attività nella forma verbo + oggetto, ad"
+" es. «Attrezzare la macchina»."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_campaign_line
+msgid ""
+"The activities of your centers appear here while an attribute campaign is "
+"open."
+msgstr ""
+"Le attività dei tuoi centri compaiono qui quando è aperta una campagna "
+"attributi."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid ""
+"The assumptions of the period: they are needed to approve the model and to "
+"refresh it later."
+msgstr ""
+"Le ipotesi del periodo: servono per approvare il modello e per aggiornarlo "
+"in seguito."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_form
+msgid "The tasks that make up the activity"
+msgstr "I compiti che compongono l'attività"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_compare.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_version_compare_form
+msgid "Version Comparison"
+msgstr "Confronto tra versioni"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_form
+msgid "What causes the workload, in words"
+msgstr "Che cosa genera il carico di lavoro, a parole"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
+msgid "e.g. Model 1 - 2027"
+msgstr "ad es. Model 1 - 2027"

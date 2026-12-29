@@ -11,3 +11,4 @@ from . import cmc_profit_engine
 from . import cmc_transfer_charge
 from . import cmc_cockpit
 from . import cmc_cost_element
+from . import cmc_profit_statement

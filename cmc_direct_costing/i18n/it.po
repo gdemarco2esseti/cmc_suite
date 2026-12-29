@@ -7131,3 +7131,8 @@ msgstr "Nessun costo variabile su %s: tutto il prezzo vale come margine."
 #: code:addons/cmc_direct_costing/models/cmc_margin_scheme.py:0
 msgid "Computed direct costing runs read this cost object: %s. Reset those runs to draft first."
 msgstr "Questo oggetto di costo è letto da elaborazioni di direct costing calcolate: %s. Riportale prima in bozza."
+
+#. module: cmc_direct_costing
+#: model:ir.model,name:cmc_direct_costing.model_cmc_cost_object_type
+msgid "Cost Object Type"
+msgstr "Tipo di oggetto di costo"

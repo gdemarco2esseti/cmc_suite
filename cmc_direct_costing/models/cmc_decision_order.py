@@ -7,6 +7,7 @@ from odoo.tools import date_utils, float_compare
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
+from .cmc_decision_proposal import CLEARED, FIGURE_SOURCES, TYPED
 from .cmc_margin_run import TOTAL_GROUPS
 
 
@@ -38,23 +39,49 @@ class CmcDecision(models.Model):
         return self.env._("Accept the order")
 
     def _cmc_order_defaults(self):
-        """What the sources know of the inputs still empty; a typed value is never replaced."""
-        vals = {}
+        """The inputs the current sources give; a typed value is never replaced, a proposed one is read again."""
+        found = {}
         run, product = self.margin_run_id, self.product_id
         if run and product:
             figures = run._cmc_object_figures("product", [product.id])[product.id]
             if quantity := figures["quantity"]:
-                vals.update(variable_unit=figures["variable"] / quantity, displaced_mc_unit=figures["cm1"] / quantity)
+                found.update(variable_unit=figures["variable"] / quantity, displaced_mc_unit=figures["cm1"] / quantity)
         if analysis := self.capacity_analysis_id:
-            vals.update(
+            found.update(
                 capacity_qty=analysis.capacity_practical / self.capacity_per_unit,
                 committed_qty=analysis.capacity_actual / self.capacity_per_unit,
             )
         category = product.categ_id.with_company(self.company_id)
         while category and not category.cmc_target_markup_pct:
             category = category.parent_id
-        vals.update(markup_pct=category.cmc_target_markup_pct, full_cost_unit=self._cmc_full_cost_unit() if product else 0.0)
-        return {fname: value for fname, value in vals.items() if value and not self[fname]}
+        if markup := category.cmc_target_markup_pct:
+            found["markup_pct"] = markup
+        if full_cost := product and self._cmc_full_cost_unit():
+            found["full_cost_unit"] = full_cost
+        origins = dict(self.figure_origins or {})
+        vals = {}
+        for fname, source in FIGURE_SOURCES.items():
+            origin = origins.get(fname)
+            # why the second test: a figure older than the tracking is taken as typed
+            if fname == "reference_qty" or origin == TYPED or (origin is None and self[fname]):
+                continue
+            if fname in found:
+                vals[fname], origins[fname] = found[fname], source
+            elif origin == source:
+                vals[fname] = 0.0
+                del origins[fname]
+        return {**vals, "figure_origins": origins}
+
+    def _cmc_check_cleared(self):
+        """A cost whose source went away is asked again: 0 would read as «it costs nothing»."""
+        origins = self.figure_origins or {}
+        required = ["variable_unit", *(["displaced_mc_unit"] if self._cmc_displaced_qty() else [])]
+        for fname in required:
+            if origins.get(fname) == CLEARED and not self[fname]:
+                raise UserError(self.env._(
+                    "Enter %s: the previous figure belonged to another product or source.",
+                    self._fields[fname]._description_string(self.env),
+                ))
 
     def _cmc_check_order(self):
         # why: 0 would read as «no capacity, everything displaced» / «a free order»: the inputs are mandatory (FS-0310)
@@ -81,6 +108,7 @@ class CmcDecision(models.Model):
     # ---- compute ------------------------------------------------------------
 
     def _cmc_compute_special_order(self):
+        self._cmc_check_cleared()
         super()._cmc_compute_special_order()
         currency = self.currency_id
         if currency.compare_amounts(self.quote_price, self.variable_unit) <= 0:

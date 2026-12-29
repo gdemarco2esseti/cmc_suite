@@ -108,12 +108,14 @@ def solve_integer(values, rows, lower, upper, max_nodes):
     def rounded(quantities):
         return fill([Fraction(floor(q)) for q in quantities], range(len(values)), values, rows, upper, integer=True)
 
-    # every whole mix is worth a multiple of the common step of the values: bounds are cut down to it
+    # why apart: a product that loses money stays at its minimum, a fixed amount off the common step of the others
+    fixed = sum(v * q for v, q in zip(values, lower, strict=True) if v < 0)
+    # the rest of every whole mix is worth a multiple of the common step of the values: bounds are cut down to it
     steps = [v for v in values if v > 0]
     step = Fraction(gcd(*(v.numerator for v in steps)), lcm(*(v.denominator for v in steps))) if steps else Fraction(1)
 
     def ceiling(quantities):
-        return floor(worth(quantities) / step) * step
+        return floor((worth(quantities) - fixed) / step) * step + fixed
 
     root, _duals = solve(values, rows, lower, upper)
     best = rounded(root)

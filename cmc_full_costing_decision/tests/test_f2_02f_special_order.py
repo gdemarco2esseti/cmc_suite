@@ -60,3 +60,12 @@ class TestSpecialOrderLink(SheetCommon):
         check.sudo().sale_order_id = self.env["sale.order"].create({"partner_id": customer.id, "company_id": self.company.id})
         check.action_check()
         self.assertEqual(self._open(check).partner_id, customer)
+
+    def test_the_figures_of_the_check_leave_with_the_product(self):
+        check = self._check()
+        check.action_check()
+        decision = self._open(check)
+        decision.product_id = self.env["product.product"].create({"name": "Never costed", "company_id": self.company.id})
+        self.assertEqual(
+            (decision.variable_unit, decision.full_cost_unit, decision.capacity_qty, decision.committed_qty), (0.0, 0.0, 0.0, 0.0))
+        self.assertFalse(decision.cost_sheet_run_id)

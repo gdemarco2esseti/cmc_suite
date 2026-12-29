@@ -11,6 +11,8 @@ class TestH6RevisionDrop(Fs0308Case):
     def test_revision_of_a_drop(self):
         decision = self._case(avoidable=59000)
         self._effect(decision, "Lost sales of C", 5000)
+        # why: the run covers one month; a longer horizon asks two approvals on the amount of the horizon
+        decision.horizon_periods = 1
         self._approved(self._computed(decision))
         revision = self._as(self.analyst, self.env["cmc.decision"]).browse(decision.action_create_revision()["res_id"])
         self.assertEqual(self._rows(revision), self._rows(decision))

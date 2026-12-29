@@ -1,6 +1,8 @@
 from odoo import models
 from odoo.exceptions import UserError
 
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
+
 
 class CmcOfferCheck(models.Model):
     _inherit = "cmc.offer.check"
@@ -34,4 +36,7 @@ class CmcOfferCheck(models.Model):
             "volume": self.quantity, "quote_price": self.price, "variable_unit": costs.get("variable", 0.0), "full_cost_unit": costs.get("full", 0.0),
             "capacity_qty": capacity, "committed_qty": committed,
         })
+        # why: read for this product, not typed: they leave with it
+        figures = ("variable_unit", "full_cost_unit", "capacity_qty", "committed_qty")
+        decision.with_context(cmc_run_state=CMC_RUN_STATE).figure_origins = {fname: "offer_check" for fname in figures if decision[fname]}
         return {"type": "ir.actions.act_window", "res_model": decision._name, "res_id": decision.id, "view_mode": "form", "name": self.env._("Special Order")}

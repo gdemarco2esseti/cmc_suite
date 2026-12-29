@@ -345,7 +345,10 @@ class TestH6Fs0308Rules(Fs0308Case):
 
     def test_document_from_the_proposal_to_the_print(self):
         # FS-0308 §7.1 step 4 / §3: Analyst prepares, Controller declares, Direction approves; the signed figures are printed
-        decision = self._computed(self._case(avoidable=59000))
+        decision = self._case(avoidable=59000)
+        # why: the run covers one month; a longer horizon asks two approvals on the amount of the horizon
+        decision.horizon_periods = 1
+        self._computed(decision)
         self._submitted(decision)
         self._assert_refused(UserError, EVALUATION_MSG, lambda: self._declare(decision, 1))
         results = decision.snapshot["results"]
@@ -416,7 +419,10 @@ class TestH6Fs0308Security(Fs0308Case):
 
     def test_approval_needs_the_approver_group(self):
         # FS-0308 §3: reading as Direction is not approving
-        decision = self._submitted(self._computed(self._case()))
+        decision = self._case()
+        # why: the run covers one month; a longer horizon asks two approvals on the amount of the horizon
+        decision.horizon_periods = 1
+        self._submitted(self._computed(decision))
         with self.assertRaises(AccessError):
             self._as(self.reader, decision).action_approve("Fine")
         self._as(self.direction, decision).action_approve("Fine")

@@ -10,6 +10,18 @@ from .cmc_decision import CmcDecision as BaseDecision
 from .cmc_decision_entry import CLASSIFICATIONS
 
 PROPOSED_TYPES = ("drop_line", "make_or_buy", "special_order")
+# origin of a figure a person wrote, and of one whose source went away (any other value: the input it was read from)
+TYPED, CLEARED = "typed", "cleared"
+# figure a source can propose -> input it is read from; all of them belong to the product
+FIGURE_SOURCES = {
+    "variable_unit": "margin_run_id", "displaced_mc_unit": "margin_run_id", "capacity_qty": "capacity_analysis_id",
+    "committed_qty": "capacity_analysis_id", "markup_pct": "product_id", "full_cost_unit": "product_id", "reference_qty": "product_id",
+}
+# input -> source it changes
+SOURCE_FIELDS = {
+    "product_id": "product_id", "margin_run_id": "margin_run_id", "capacity_analysis_id": "capacity_analysis_id",
+    "capacity_per_unit": "capacity_analysis_id",
+}
 
 
 class CmcDecision(models.Model):
@@ -19,7 +31,8 @@ class CmcDecision(models.Model):
         *BaseDecision._cmc_input_fields, "margin_run_id", "product_id", "partner_id", "capacity_analysis_id", "capacity_per_unit",
         "period_revenue", "drop_dimension", "drop_object_ids", "drop_cost_ids", "drop_effect_ids", "reference_qty", "unit_cost_ids",
     )
-    _cmc_output_fields = ("source_warning",)
+    # why figure_origins among the outputs: no user writes it; Reset keeps it
+    _cmc_output_fields = ("source_warning", "figure_origins", "source_months", "period_warning")
 
     margin_run_id = fields.Many2one(
         "cmc.margin.run", string="Direct Costing Run", check_company=True, index="btree_not_null", domain="[('state', '=', 'done')]",
@@ -30,18 +43,83 @@ class CmcDecision(models.Model):
         string="Capacity per Unit", default=1.0, digits=(16, 6), help="Units of the capacity driver used by one unit of the product.",
     )
     source_warning = fields.Char(readonly=True, copy=False)
+    figure_origins = fields.Json(readonly=True, copy=False)
+    source_months = fields.Integer(string="Months of the Source", readonly=True, copy=False)
+    period_warning = fields.Char(readonly=True, copy=False)
 
     @api.constrains("capacity_per_unit")
     def _check_capacity_per_unit(self):
         if any(decision.capacity_per_unit <= 0 for decision in self):
             raise ValidationError(self.env._("The capacity used by one unit must be greater than zero."))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        engine = self._cmc_state_unlocked()
+        if not engine and ("default_figure_origins" in self.env.context or any(vals.get("figure_origins") for vals in vals_list)):
+            raise UserError(self.env._("The computed figures of a decision are written by the engine only."))
+        decisions = super().create(vals_list)
+        if not engine:
+            # why only the figures set: the web client sends every empty field as 0 on a new record
+            for decision in decisions:
+                if typed := {fname: TYPED for fname in FIGURE_SOURCES if decision[fname]}:
+                    decision.with_context(cmc_run_state=CMC_RUN_STATE).figure_origins = typed
+        return decisions
+
     def write(self, vals):
-        if "decision_type" in vals and not self._cmc_state_unlocked():
+        if self._cmc_state_unlocked():
+            return super().write(vals)
+        if "decision_type" in vals:
             # the entries proposed for another type mean nothing for the new one
             changed = self.filtered(lambda decision: decision.decision_type != vals["decision_type"])
             changed.entry_ids.filtered("is_proposed").with_context(cmc_run_state=CMC_RUN_STATE).unlink()
-        return super().write(vals)
+        watched = [fname for fname in SOURCE_FIELDS if fname in vals]
+        before = {decision.id: ({fname: decision[fname] for fname in watched}, decision.unit_cost_ids) for decision in self}
+        res = super().write(vals)
+        if watched or FIGURE_SOURCES.keys() & vals.keys():
+            for decision in self:
+                decision._cmc_track_figures(vals, *before[decision.id])
+        return res
+
+    def copy(self, default=None):
+        # why written after the copy: another source clears the figures as on any other decision
+        default = dict(default or {})
+        switched = {fname: default.pop(fname) for fname in list(default) if fname in SOURCE_FIELDS}
+        copies = super().copy(default)
+        for decision, new in zip(self, copies, strict=True):
+            new.with_context(cmc_run_state=CMC_RUN_STATE).figure_origins = decision.figure_origins
+            if switched:
+                new.write(switched)
+        return copies
+
+    def _cmc_reset_values(self):
+        return {fname: value for fname, value in super()._cmc_reset_values().items() if fname != "figure_origins"}
+
+    def _cmc_track_figures(self, vals, before, unit_costs):
+        """After a user write: what was written is typed, what was read from a source that changed is cleared."""
+        self.ensure_one()
+        origins = {**(self.figure_origins or {}), **dict.fromkeys(FIGURE_SOURCES.keys() & vals.keys(), TYPED)}
+        changed = {fname for fname, old in before.items() if self[fname] != old}
+        # the figures of another product are wrong even when typed
+        other_product = "product_id" in changed and bool(before["product_id"])
+        if other_product:
+            stale = {fname for fname in FIGURE_SOURCES if self[fname] or fname in origins}
+        else:
+            sources = {SOURCE_FIELDS[fname] for fname in changed}
+            stale = {fname for fname, origin in origins.items() if origin in sources}
+        stale -= vals.keys()
+        figures = dict.fromkeys(stale, 0.0)
+        origins.update(dict.fromkeys(stale, CLEARED))
+        if other_product and "capacity_per_unit" not in vals:
+            figures["capacity_per_unit"] = 1.0
+        if origins != (self.figure_origins or {}):
+            figures["figure_origins"] = origins
+        engine = self.with_context(cmc_run_state=CMC_RUN_STATE)
+        if figures:
+            engine.write(figures)
+        if other_product:
+            # the rows updated in this very call were written for the new product
+            updated = {command[1] for command in vals.get("unit_cost_ids", []) if command[0] == Command.UPDATE}
+            unit_costs.filtered(lambda row: row.id not in updated).with_context(cmc_run_state=CMC_RUN_STATE).exists().unlink()
 
     def action_propose_entries(self):
         """Fill alternatives and entries from the source and the inputs."""
@@ -139,6 +217,25 @@ class CmcDecision(models.Model):
             if run := decision._cmc_source_run():
                 # why sudo: the usage pins the source run whatever the user's rules show
                 decision._cmc_record_usage(run.sudo())
+                decision._cmc_check_period(run)
+
+    def _cmc_check_period(self, run):
+        """Warn when the amounts of the source cover other months than the horizon; no figure is scaled."""
+        months = (run.date_to.year - run.date_from.year) * 12 + run.date_to.month - run.date_from.month + 1
+        warning = False
+        if self.horizon_periods and months != self.horizon_periods:
+            warning = self.env._(
+                "The amounts cover %(months)s month(s), the horizon is %(horizon)s month(s): the figures are not scaled.",
+                months=months, horizon=self.horizon_periods,
+            )
+        self.write({"source_months": months, "period_warning": warning})
+
+    def _cmc_amount_at_stake(self):
+        amount = super()._cmc_amount_at_stake()
+        # why the larger one: a short source understates a long horizon, a long one never lowers the amount
+        if self.source_months and self.horizon_periods:
+            amount = max(amount, amount * self.horizon_periods / self.source_months)
+        return amount
 
     def _cmc_number(self, value):
         """A figure in a message: the separators of the user, no decimals when whole."""
@@ -154,6 +251,8 @@ class CmcDecision(models.Model):
     def _cmc_document_vals(self):
         vals = super()._cmc_document_vals()
         vals["object"] = vals["object"] or self.product_id.display_name or ""
+        if self.period_warning:
+            vals["period_warning"] = self.period_warning
         if names := self._cmc_result_names():
             vals["results"] = {name: self[name] for name in names if self._has_field_access(self._fields[name], "read")}
         return vals

@@ -70,3 +70,12 @@ class TestDecisionCostSheet(SheetCommon):
         decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
         with self.assertRaisesRegex(UserError, "written by Compute only"):
             decision.write({"cost_sheet_run_id": sheet.run_id.id})
+
+    def test_another_product_drops_the_figures_of_the_sheet(self):
+        sheet = self._confirmed_sheet()
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        order.action_propose_entries()
+        self.assertEqual(order.cost_sheet_run_id, sheet.run_id)
+        order.product_id = self.env["product.product"].create({"name": "Never costed", "company_id": self.company.id})
+        self.assertFalse(order.cost_sheet_run_id)
+        self.assertEqual((order.full_cost_unit, order.variable_unit, order.capacity_qty), (0.0, 0.0, 0.0))

@@ -26,8 +26,9 @@ class CmcAbcComparisonLine(models.Model):
     is_highlighted = fields.Boolean(string="Above the Signal")
     costing_flag = fields.Selection(
         selection=lambda self: self.env["cmc.abc.result"]._fields["costing_flag"]._description_selection(self.env), string="Traditional Costing")
-    main_activity_id = fields.Many2one("cmc.abc.activity", string="Activity with the Largest Difference")
-    main_activity_amount = fields.Monetary(string="ABC Cost of that Activity")
+    # why: the activity with the largest difference may belong to a center the Responsible does not answer for
+    main_activity_id = fields.Many2one("cmc.abc.activity", string="Activity with the Largest Difference", groups="cmc_base.group_cmc_direction")
+    main_activity_amount = fields.Monetary(string="ABC Cost of that Activity", groups="cmc_base.group_cmc_direction")
     complexity_index = fields.Float(digits="Product Price", aggregator=None, help="Batch and product level activity cost per unit.")
     quadrant = fields.Selection(
         [

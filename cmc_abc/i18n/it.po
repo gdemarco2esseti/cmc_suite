@@ -8266,3 +8266,14 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc.py:0
+msgid "While a campaign is open, only the Controller writes the judgements of an activity directly."
+msgstr "Mentre una campagna è aperta, solo il Controller scrive direttamente i giudizi di un'attività."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_res_company__cmc_abc_campaign_ids
+msgid "ABC Attribute Campaigns"
+msgstr "Campagne attributi ABC"

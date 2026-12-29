@@ -83,7 +83,8 @@ class CmcAbcCapacitySheet(models.Model):
     @api.depends("activity_id.name", "resource_id.name")
     def _compute_display_name(self):
         for sheet in self:
-            sheet.display_name = sheet.activity_id.name or sheet.resource_id.name
+            # why sudo: the Responsible reads the sheet of his center, not the resources
+            sheet.display_name = sheet.activity_id.name or sheet.resource_id.sudo().name
 
     @api.depends("company_id")
     def _compute_practical_percent(self):
@@ -221,6 +222,8 @@ class CmcAbcCapacitySheet(models.Model):
         res = super().write(vals)
         if "model_id" in vals:
             self.model_id._cmc_check_editable()
+            # why again: the record rule of the drafts must hold on the version the sheet moves to
+            self.check_access("write")
         return res
 
     def unlink(self):
@@ -255,6 +258,7 @@ class CmcAbcActivity(models.Model):
 
     def _cmc_check_model_change(self, model_id):
         super()._cmc_check_model_change(model_id)
+        # why sudo: a sheet keeps its activity whether or not the user reads it
         if self.env["cmc.abc.capacity.sheet"].sudo().search_count([("activity_id", "in", self.ids), ("model_id", "!=", model_id)], limit=1):
             raise UserError(self.env._("An activity with a capacity sheet cannot move to another model version."))
 
@@ -368,8 +372,9 @@ class CmcAbcCamReport(models.Model):
     @api.depends("resource_id", "date_from", "date_to")
     def _compute_display_name(self):
         for report in self:
+            # why sudo: the Responsible reads the report of his center, not the resources
             report.display_name = "%s (%s - %s)" % (
-                report.resource_id.name, format_date(self.env, report.date_from), format_date(self.env, report.date_to))
+                report.resource_id.sudo().name, format_date(self.env, report.date_from), format_date(self.env, report.date_to))
 
     @api.depends("resource_id", "date_from", "date_to")
     def _compute_total_cost(self):

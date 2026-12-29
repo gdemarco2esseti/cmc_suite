@@ -153,6 +153,7 @@ class CmcAbcResource(models.Model):
         # a study date enters no figure
         if vals.keys() != {"last_study_date"}:
             self.model_id._cmc_check_editable()
+        # why sudo: a run of anybody keeps its resources, whatever the user's rules show
         if "model_id" in vals and self.filtered(lambda r: r.model_id.id != vals["model_id"]) and self.env[
             "cmc.abc.resource.line"
         ].sudo().search_count([("resource_id", "in", self.ids)], limit=1):
@@ -419,7 +420,7 @@ class CmcAbcRun(models.Model):
 
     survey_ids = fields.Many2many("cmc.abc.survey", string="Time Surveys Read", readonly=True, copy=False)
     matrix_gap_cost = fields.Monetary(
-        string="Resource Matrix Gap", readonly=True, copy=False,
+        string="Resource Matrix Gap", readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
         help="Cost left out (positive) or counted over (negative) by resource lines that do not add up to 100%.",
     )
 

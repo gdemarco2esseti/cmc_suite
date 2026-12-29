@@ -162,6 +162,8 @@ class ComparisonCase(EngineCases, TransactionCase):
         for key, (name, level, _percent) in ACTIVITIES.items():
             shop.drivers[key] = cls._e_driver("%s%s" % (code, key.upper()), level, name=key)
             shop.activities[key] = cls._e_activity(name, "%s-%s" % (code, key.upper()), process, shop.plant, level, shop.drivers[key])
+            # the builder writes the center of a versioned activity only: the Responsible reads the rows of the activities of his centers
+            shop.activities[key].center_id = shop.plant
         shop.resource = cls._e_resource("Plant overhead %s" % code, "%sRES" % code, shop.plant)
         shop.pool = cls._c_pool(shop.plant, shop.drivers["hours"], monthly_capacity=2500)
         cls._e_cost(shop.plant, OVERHEAD, shop.overhead, shop.day)
@@ -170,6 +172,7 @@ class ComparisonCase(EngineCases, TransactionCase):
             shop.paint = cls._e_center("Paint %s" % code, code="PT%s" % code, cmc_manager_id=cls.users["other_chief"].id)
             shop.drivers["paint"] = cls._e_driver("%sPAINT" % code, "unit", name="paint hours")
             shop.activities["paint"] = cls._e_activity("Paint", "%s-PAINT" % code, process, shop.paint, "unit", shop.drivers["paint"])
+            shop.activities["paint"].center_id = shop.paint
             shop.paint_resource = cls._e_resource("Paint people %s" % code, "%sRPT" % code, shop.paint)
             cls._c_pool(shop.paint, shop.drivers["paint"])
             cls._e_cost(shop.paint, paint, shop.overhead, shop.day)

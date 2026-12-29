@@ -67,6 +67,15 @@ class TestRunLifecycle(TransactionCase):
         with self.assertRaises(UserError):
             self.env["cmc.closing.run"].create({**self.period, "state": "done"})
 
+    def test_confirmation_not_created_by_context_default(self):
+        analyst = new_test_user(self.env, login="cmc_lc_analyst", groups="base.group_user,cmc_base.group_cmc_user", lang="en_US")
+        Run = self.env["cmc.closing.run"].with_user(analyst)
+        self.assertFalse(Run.create({**self.period}).cmc_confirmed)
+        context = {"default_cmc_confirmed": True, "default_cmc_confirmed_by_id": self.env.uid, "default_cmc_confirmed_on": "2027-01-01 00:00:00"}
+        for name, value in context.items():
+            with self.subTest(default=name), self.assertRaisesRegex(UserError, "A run is confirmed with Confirm only."):
+                Run.with_context(**{name: value}).create({**self.period})
+
     def test_sentinel_opens_state(self):
         draft = self.env["cmc.closing.run"].create({**self.period})
         draft.with_context(cmc_run_state=CMC_RUN_STATE).write({"state": "done"})

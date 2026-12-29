@@ -2,12 +2,13 @@ import math
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import float_compare, float_round
 
 from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, month_start, qty_rounding
 
+from .cmc_abc_campaign import JUDGEMENTS
 from .cmc_abc_extend import ABC_COPY, LEVELS
 
 # Explicit precision for activity-driver quantities. A bare `if base` truthiness
@@ -260,7 +261,13 @@ class CmcAbcActivity(models.Model):
         versioned = self.filtered("model_id")
         drivers = {a.id: a.driver_id for a in versioned} if "driver_id" in vals else {}
         values = {a.id: a.cmc_attribute_value_ids for a in versioned} if "cmc_attribute_value_ids" in vals else None
+        judged = self.browse()
+        if values is not None and not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager"):
+            judged = versioned.filtered(lambda a: "open" in a.model_id.campaign_ids.mapped("state"))
+        judgements = {a.id: a._cmc_judgements() for a in judged}
         res = super().write(vals)
+        if any(a._cmc_judgements() != judgements[a.id] for a in judged):
+            raise AccessError(self.env._("While a campaign is open, only the Controller writes the judgements of an activity directly."))
         if "model_id" in vals:
             self.model_id._cmc_check_editable()
             # why again: the record rule of the drafts must hold on the version the activity moves to
@@ -307,6 +314,9 @@ class CmcAbcActivity(models.Model):
         if not driver.measure_type:
             return self.env._("none")
         return dict(driver._fields["measure_type"]._description_selection(self.env))[driver.measure_type].lower()
+
+    def _cmc_judgements(self):
+        return self.cmc_attribute_value_ids.filtered(lambda v: v.attribute_id.code in JUDGEMENTS.values())
 
     def _cmc_log_attributes(self, before):
         """One history row per attribute of a versioned activity whose value differs from ``before`` {activity id: values}."""
@@ -393,33 +403,48 @@ class CmcAbcRun(models.Model):
     performance_ids = fields.One2many("cmc.abc.activity.performance", "run_id")
     check_ids = fields.One2many("cmc.abc.check", "run_id", string="Checks")
     bill_line_ids = fields.One2many("cmc.abc.bill.line", "run_id")
-    spending_variance = fields.Monetary(readonly=True, copy=False, help="Reference spending minus actual cost: positive is favourable.")
-    volume_variance = fields.Monetary(readonly=True, copy=False, help="Charged minus reference spending: positive is favourable.")
-    segment_capacity_cost = fields.Monetary(readonly=True, copy=False, help="Peak capacity held for customers or segments and not used.")
-    rate_note = fields.Char(readonly=True, copy=False)
-    recompute_summary = fields.Text(readonly=True, copy=False, string="Changes since the Previous Compute")
-    cmc_last_figures = fields.Json(readonly=True, copy=False)
+    # DL-499: the company totals of the header, in figures or in words, are for the Direction and above
+    spending_variance = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Reference spending minus actual cost: positive is favourable.")
+    volume_variance = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Charged minus reference spending: positive is favourable.")
+    segment_capacity_cost = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Peak capacity held for customers or segments and not used.")
+    rate_note = fields.Char(readonly=True, copy=False)  # a fixed sentence, no figure: the Responsible reads it on his activity costs
+    recompute_summary = fields.Text(readonly=True, copy=False, string="Changes since the Previous Compute", groups="cmc_base.group_cmc_direction")
+    cmc_last_figures = fields.Json(readonly=True, copy=False, groups="cmc_base.group_cmc_direction")
+    cmc_input_delta = fields.Float(groups="cmc_base.group_cmc_direction")
+    cmc_reclass_json = fields.Json(groups="cmc_base.group_cmc_direction")
     flow_ids = fields.One2many("cmc.abc.flow", "run_id")
-    total_resource_cost = fields.Monetary(readonly=True, copy=False, help="Resource pools and activity tags entering the model.")
-    total_activity_cost = fields.Monetary(readonly=True, copy=False, help="Sum of the stage-1 cost of the activities.")
-    total_traced_cost = fields.Monetary(readonly=True, copy=False)
-    total_object_cost = fields.Monetary(readonly=True, copy=False, help="Cost that rests on the final cost objects.")
-    unused_capacity_cost = fields.Monetary(readonly=True, copy=False)
-    sustaining_cost = fields.Monetary(readonly=True, copy=False)
-    copq_total = fields.Monetary(readonly=True, copy=False, string="Cost of Poor Quality", help="Defect units x ABC unit cost of the objects.")
-    in_scope_cost = fields.Monetary(readonly=True, copy=False, help="Cost base of the resource centers in the period.")
+    total_resource_cost = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Resource pools and activity tags entering the model.")
+    total_activity_cost = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Sum of the stage-1 cost of the activities.")
+    total_traced_cost = fields.Monetary(readonly=True, copy=False, groups="cmc_base.group_cmc_direction")
+    total_object_cost = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Cost that rests on the final cost objects.")
+    unused_capacity_cost = fields.Monetary(readonly=True, copy=False, groups="cmc_base.group_cmc_direction")
+    sustaining_cost = fields.Monetary(readonly=True, copy=False, groups="cmc_base.group_cmc_direction")
+    copq_total = fields.Monetary(
+        readonly=True, copy=False, string="Cost of Poor Quality", groups="cmc_base.group_cmc_direction",
+        help="Defect units x ABC unit cost of the objects.")
+    in_scope_cost = fields.Monetary(
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction", help="Cost base of the resource centers in the period.")
     unassigned_cost = fields.Monetary(
-        readonly=True, copy=False, help="In-scope cost that no resource or direct trace picked up: reported, never charged."
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
+        help="In-scope cost that no resource or direct trace picked up: reported, never charged.",
     )
-    idle_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4))
-    sustaining_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4))
+    idle_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction")
+    sustaining_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction")
     sustaining_object_id = fields.Many2one("cmc.cost.object", readonly=True, copy=False)
     compute_warning = fields.Text(
-        readonly=True, copy=False, help="Warnings of the last Compute: costs or edges the model could not treat as the data suggests."
+        readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
+        help="Warnings of the last Compute: costs or edges the model could not treat as the data suggests.",
     )
     unallocated_amount = fields.Monetary(
         compute="_compute_unallocated_amount",
         string="Unallocated Activity Cost",
+        groups="cmc_base.group_cmc_direction",
         help="Cost tagged to activities the run has no driver line for. It is "
              "NOT part of the ABC cost of any object.",
     )

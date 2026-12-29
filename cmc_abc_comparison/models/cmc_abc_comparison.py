@@ -286,6 +286,7 @@ class CmcAbcComparison(models.Model):
         costing = self.costing_run_id
         if costing._cmc_is_sheet() or not self.abc_run_id.trace_direct:
             return 0.0
+        # why sudo: the transfers read the ledger of every center; the figure is the company's, not the user's share
         legs = costing._final_centers().sudo()._cmc_transfer_legs(costing.date_from, costing.date_to, costing.company_id)
         # why sudo: a certified figure must not depend on whose lines the user can see; company and period are the scope
         Line = self.env["account.analytic.line"].sudo()

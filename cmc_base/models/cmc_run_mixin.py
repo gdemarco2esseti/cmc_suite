@@ -121,15 +121,15 @@ class CmcRunMixin(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self._cmc_state_unlocked() and any(set(CMC_CONFIRM_FIELDS) & vals.keys() for vals in vals_list):
-            raise UserError(self.env._("A run is confirmed with Confirm only."))
         runs = super().create(vals_list)
-        # checked on the records: a default_state in the context fills vals
-        # only inside super().create()
-        if not self._cmc_state_unlocked() and any(run.state != "draft" for run in runs):
-            raise UserError(
-                self.env._("A run is created in draft: compute it to make it computed.")
-            )
+        # checked on the records: a default_* in the context fills vals only inside super().create()
+        if not self._cmc_state_unlocked():
+            if any(run[fname] for run in runs for fname in CMC_CONFIRM_FIELDS):
+                raise UserError(self.env._("A run is confirmed with Confirm only."))
+            if any(run.state != "draft" for run in runs):
+                raise UserError(
+                    self.env._("A run is created in draft: compute it to make it computed.")
+                )
         return runs
 
     def write(self, vals):

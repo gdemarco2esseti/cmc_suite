@@ -60,7 +60,8 @@ class CmcAbcRun(models.Model):
     branch_cost_ids = fields.One2many("cmc.abc.branch.cost", "run_id", string="Branches")
     branch_count = fields.Integer(string="Number of Branches", readonly=True, copy=False)
     branch_total_cost = fields.Monetary(
-        string="Cost of the Network", readonly=True, copy=False, help="Extrapolation to every branch, outside the conservation of the run.")
+        string="Cost of the Network", readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
+        help="Extrapolation to every branch, outside the conservation of the run.")
 
     _cmc_output_fields = ("branch_count", "branch_total_cost")
 

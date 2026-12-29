@@ -11,6 +11,11 @@ class CmcCockpit(models.TransientModel):
     _inherit = "cmc.cockpit"
 
     @api.model
+    def _cmc_dashboard_abc_readable(self):
+        # DL-499: the Responsible reads the runs, not their totals
+        return self._cmc_dashboard_readable(MODEL) and self.env.user.has_group("cmc_base.group_cmc_direction")
+
+    @api.model
     def _cmc_dashboard_abc(self, period):
         """The run of the period (AD-123): the latest done one intersecting it, else the latest overall."""
         return self._cmc_dashboard_period_run(period, self.env[MODEL], FIELDS)
@@ -18,7 +23,7 @@ class CmcCockpit(models.TransientModel):
     @api.model
     def _cmc_dashboard_kpis(self, period):
         kpis = super()._cmc_dashboard_kpis(period)
-        run = self._cmc_dashboard_readable(MODEL) and self._cmc_dashboard_abc(period)
+        run = self._cmc_dashboard_abc_readable() and self._cmc_dashboard_abc(period)
         if run:  # never any run: the tile is omitted, not a dash
             in_period = run["scope"] == "period"
             kpis.append(self._cmc_dashboard_kpi(
@@ -29,7 +34,7 @@ class CmcCockpit(models.TransientModel):
     @api.model
     def _cmc_dashboard_cards(self, period):
         cards = super()._cmc_dashboard_cards(period)
-        if self._cmc_dashboard_readable(MODEL):
+        if self._cmc_dashboard_abc_readable():
             run = self._cmc_dashboard_abc(period)
             figures = run and [
                 self._cmc_dashboard_figure("abc.object_cost", self.env._("Cost on objects"), run["total_object_cost"], "monetary"),
@@ -42,7 +47,7 @@ class CmcCockpit(models.TransientModel):
     @api.model
     def _cmc_dashboard_alerts(self, period):
         alerts = super()._cmc_dashboard_alerts(period)
-        run = self._cmc_dashboard_readable(MODEL) and self._cmc_dashboard_abc(period)
+        run = self._cmc_dashboard_abc_readable() and self._cmc_dashboard_abc(period)
         if run and run["scope"] == "period" and run["unassigned_cost"] > 0 and not float_is_zero(
                 run["unassigned_cost"], precision_rounding=self.env.company.currency_id.rounding):
             alerts.append(self._cmc_dashboard_alert(

@@ -271,18 +271,18 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-warning" role="alert"
+                    <div class="alert alert-warning" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="not unallocated_amount">
                         Some activities carry cost but have no driver line in
                         this run: that cost is NOT allocated to any cost object.
                         Unallocated:
                         <field name="unallocated_amount" class="oe_inline"/>
                     </div>
-                    <div class="alert alert-warning" role="alert"
+                    <div class="alert alert-warning" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="not compute_warning">
                         <field name="compute_warning" nolabel="1" readonly="1"/>
                     </div>
-                    <div class="alert alert-info" role="alert"
+                    <div class="alert alert-info" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="state != 'done' or not unassigned_cost">
                         Cost of the resource centers not assigned: no resource or direct trace, hours not recorded or to classify (reported, never charged):
                         <field name="unassigned_cost" class="oe_inline"/>
@@ -313,7 +313,7 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Totals" invisible="state != 'done'">
+                    <group string="Totals" invisible="state != 'done'" groups="cmc_base.group_cmc_direction">
                         <group>
                             <field name="total_resource_cost"/>
                             <field name="total_traced_cost"/>
@@ -478,7 +478,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Reclassified" name="reclass">
+                        <page string="Reclassified" name="reclass" groups="cmc_base.group_cmc_direction">
                             <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
                         </page>
                     </notebook>

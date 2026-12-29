@@ -359,7 +359,8 @@
             <field name="name">CMC ABC activity cost: perimeter of the responsible</field>
             <field name="model_id" ref="model_cmc_abc_activity_cost"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids), '!', ('run_id.model_id.campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -379,7 +380,8 @@
             <field name="name">CMC ABC flow: perimeter of the responsible</field>
             <field name="model_id" ref="model_cmc_abc_flow"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('target_activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), '!', ('run_id.model_id.campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+            <field name="domain_force">[('target_activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -399,7 +401,8 @@
             <field name="name">CMC ABC capacity sheet: perimeter of the responsible</field>
             <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">['|', ('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="domain_force">['|', ('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -419,7 +422,8 @@
             <field name="name">CMC ABC CAM-I report: perimeter of the responsible</field>
             <field name="model_id" ref="model_cmc_abc_cam_report"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="domain_force">[('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
@@ -439,7 +443,8 @@
             <field name="name">CMC ABC CAM-I hours: perimeter of the responsible</field>
             <field name="model_id" ref="model_cmc_abc_cam_line"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('report_id.resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="domain_force">[('report_id.resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>

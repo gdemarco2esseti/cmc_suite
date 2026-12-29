@@ -15,6 +15,16 @@
         <field name="binding_model_id" ref="model_cmc_direct_costing"/>
         <field name="binding_type">report</field>
     </record>
+    <record id="action_report_cmc_cvr" model="ir.actions.report">
+        <field name="name">Break-even Analysis</field>
+        <field name="model">cmc.cvr.analysis</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_direct_costing.report_cvr_analysis</field>
+        <field name="report_file">cmc_direct_costing.report_cvr_analysis</field>
+        <field name="print_report_name">'Break-even analysis - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_cmc_cvr_analysis"/>
+        <field name="binding_type">report</field>
+    </record>
     <record id="action_report_cmc_decision" model="ir.actions.report">
         <field name="name">Decision Document</field>
         <field name="model">cmc.decision</field>

@@ -6,12 +6,15 @@
         <field name="arch" type="xml">
             <list string="CVR / Break-even">
                 <field name="name"/>
-                <field name="mode"/>
-                <field name="bep_qty"/>
+                <field name="source_type"/>
+                <field name="date_to"/>
+                <field name="bep_units"/>
                 <field name="bep_revenue"/>
-                <field name="operating_leverage"/>
-                <field name="has_breakeven" widget="boolean"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="operating_result"/>
+                <field name="mos_ratio" optional="show"/>
+                <field name="operating_leverage" optional="show"/>
+                <field name="has_breakeven" widget="boolean" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -42,120 +45,320 @@
         <field name="arch" type="xml">
             <form string="CVR / Break-even Analysis">
                 <header>
-                    <button name="action_recompute" type="object" string="Recompute"/>
-                    <widget name="web_ribbon" title="No Break-even"
-                            bg_color="text-bg-danger" invisible="has_breakeven"/>
+                    <button name="action_recompute" type="object" class="btn-primary" string="Compute" groups="cmc_base.group_cmc_user"/>
+                    <button name="action_load_source" type="object" string="Load from Source" groups="cmc_base.group_cmc_user"
+                            invisible="source_type == 'manual'"/>
+                    <button name="action_open_simulator" type="object" string="Simulate / Goal Seek" groups="cmc_base.group_cmc_direction"
+                            invisible="not id or is_multiproduct"/>
                 </header>
                 <sheet>
-                    <div class="oe_button_box" name="button_box" invisible="is_multiproduct">
-                        <button name="%(action_cmc_cvr_curve)d" type="action" class="oe_stat_button"
-                                icon="fa-line-chart" string="Break-even Chart"/>
-                    </div>
-                    <div class="alert alert-warning" role="alert" invisible="not range_warning">
-                        <field name="range_warning" readonly="1" nolabel="1"/>
-                    </div>
+                    <widget name="web_ribbon" title="No Break-even" bg_color="text-bg-danger" invisible="has_breakeven"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
                     </div>
-                    <group>
-                        <group string="Inputs">
+                    <field name="currency_id" invisible="1"/>
+                    <field name="has_breakeven" invisible="1"/>
+                    <field name="source_json" invisible="1"/>
+                    <field name="show_change_reason" invisible="1"/>
+                    <group name="source">
+                        <group>
                             <field name="source_type"/>
                             <field name="version_id" invisible="source_type != 'version'" required="source_type == 'version'"/>
                             <field name="margin_run_id" invisible="source_type == 'manual'" readonly="source_type == 'version'" force_save="1"/>
+                            <field name="is_multiproduct" string="Several Products"/>
                             <field name="object_type" invisible="source_type == 'manual' or is_multiproduct"/>
                             <field name="product_id" invisible="source_type == 'manual' or is_multiproduct or object_type != 'product'"/>
                             <field name="categ_id" invisible="source_type == 'manual' or is_multiproduct or object_type != 'product_family'"/>
-                            <field name="change_reason"/>
-                            <field name="mode"/>
-                            <field name="is_multiproduct"/>
-                            <field name="center_id" invisible="mode == 'simulazione'"/>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
-                            <field name="price_unit" invisible="is_multiproduct"/>
-                            <field name="variable_unit" invisible="is_multiproduct"/>
-                            <field name="fixed_cost" readonly="mode == 'consuntivo' and source_type == 'manual'"/>
+                        </group>
+                        <group>
+                            <label for="date_from" string="Period"/>
+                            <div class="d-flex align-items-baseline">
+                                <field name="date_from" class="oe_inline"/>
+                                <i class="fa fa-long-arrow-right mx-2" title="to"/>
+                                <field name="date_to" class="oe_inline"/>
+                            </div>
+                            <field name="mode" invisible="source_type != 'manual'"/>
+                            <field name="center_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not source_warning">
+                        <field name="source_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not kept_warning">
+                        <field name="kept_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <group name="parameters" col="3">
+                        <group string="Parameters">
+                            <field name="price_unit" widget="cmc_sourced_float" options="{'min_display_digits': 2}" invisible="is_multiproduct"/>
+                            <field name="variable_unit" widget="cmc_sourced_float" options="{'min_display_digits': 2}" invisible="is_multiproduct"/>
+                            <field name="fixed_cost" widget="cmc_sourced_monetary" readonly="mode == 'consuntivo' and source_type == 'manual'"/>
+                            <field name="common_fixed_share" invisible="source_type == 'manual' and not common_fixed_share"/>
+                            <field name="volume" widget="cmc_sourced_float" invisible="is_multiproduct and (mix_basis != 'quantity')"/>
+                            <field name="planned_revenue" invisible="not is_multiproduct or mix_basis == 'quantity'"/>
+                            <field name="mix_basis" invisible="not is_multiproduct"/>
+                            <field name="change_reason" invisible="not show_change_reason" placeholder="Why the value read was changed"/>
+                        </group>
+                        <group string="Relevant Range">
+                            <field name="cost_function_id" options="{'no_create': True}"/>
+                            <field name="range_min"/>
+                            <field name="range_max"/>
+                        </group>
+                        <group string="Target" name="target">
                             <field name="target_basis" invisible="is_multiproduct"/>
                             <field name="target_profit" invisible="is_multiproduct or target_basis == 'margin_pct'"/>
                             <field name="tax_rate" invisible="is_multiproduct or target_basis != 'after_tax'"/>
                             <field name="target_margin_pct" invisible="is_multiproduct or target_basis != 'margin_pct'"/>
-                            <field name="volume" invisible="is_multiproduct"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="currency_id" invisible="1"/>
-                            <field name="has_breakeven" invisible="1"/>
-                        </group>
-                        <group string="Results">
-                            <field name="mc_unit" invisible="is_multiproduct"/>
-                            <field name="mc_ratio"/>
-                            <field name="bep_qty" invisible="not has_breakeven"/>
-                            <label for="bep_qty" invisible="has_breakeven"/>
-                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
-                            <field name="bep_revenue" invisible="not has_breakeven"/>
-                            <label for="bep_revenue" invisible="has_breakeven"/>
-                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
-                            <field name="target_profit_pretax" invisible="is_multiproduct"/>
-                            <field name="target_qty" invisible="is_multiproduct"/>
-                            <field name="target_revenue" invisible="is_multiproduct"/>
-                            <field name="margin_of_safety" invisible="not has_breakeven"/>
-                            <label for="margin_of_safety" invisible="has_breakeven"/>
-                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
-                            <field name="mos_ratio" invisible="not has_breakeven"/>
-                            <label for="mos_ratio" invisible="has_breakeven"/>
-                            <div class="text-muted" invisible="has_breakeven">n.d.</div>
-                            <field name="leverage_status"/>
-                            <field name="operating_leverage" invisible="leverage_status == 'undefined'"/>
-                            <label for="operating_leverage" invisible="leverage_status != 'undefined'"/>
-                            <div class="text-muted" invisible="leverage_status != 'undefined'">not defined</div>
+                            <field name="extra_charges"/>
                         </group>
                     </group>
-                    <group string="Assumptions" name="assumptions" invisible="not assumptions">
-                        <field name="assumptions" nolabel="1" colspan="2"/>
+                    <separator string="Results"/>
+                    <div class="alert alert-danger" role="alert" invisible="has_breakeven">
+                        No break-even: the unit margin is null or negative, or the mix cannot be read.
+                    </div>
+                    <group name="results" col="4">
+                        <group string="Break-even" invisible="not has_breakeven">
+                            <field name="bep_units" string="Units"/>
+                            <field name="bep_revenue" string="Revenue"/>
+                            <field name="extended_bep_units" string="Units with Charges" invisible="not extra_charges"/>
+                            <field name="extended_bep_revenue" string="Revenue with Charges" invisible="not extra_charges"/>
+                        </group>
+                        <group string="Target" invisible="not has_breakeven or is_multiproduct or (not target_profit and target_basis != 'margin_pct')">
+                            <field name="target_units" string="Units"/>
+                            <field name="target_revenue" string="Revenue"/>
+                            <field name="target_profit_pretax" string="Profit before Tax"/>
+                        </group>
+                        <group string="Result and Safety">
+                            <field name="operating_result" string="Operating Result"/>
+                            <field name="margin_of_safety" string="Margin of Safety" invisible="not has_breakeven"/>
+                            <field name="margin_of_safety_qty" string="In Units" options="{'digits': [16, 0]}" invisible="not has_breakeven"/>
+                            <field name="mos_ratio" string="Margin of Safety %" invisible="not has_breakeven"/>
+                        </group>
+                        <group string="Margin and Leverage">
+                            <field name="mc_unit" string="Unit Margin" invisible="is_multiproduct"/>
+                            <field name="mix_mc_unit" options="{'min_display_digits': 2}" invisible="not is_multiproduct"/>
+                            <field name="mc_ratio" string="P/V Ratio"/>
+                            <field name="leverage_status" invisible="1"/>
+                            <field name="operating_leverage" string="Operating Leverage" invisible="leverage_status == 'undefined'"/>
+                            <label for="operating_leverage" string="Operating Leverage" invisible="leverage_status != 'undefined'"/>
+                            <div invisible="leverage_status != 'undefined'">not defined (result is zero)</div>
+                            <div colspan="2" class="text-muted" invisible="leverage_status != 'below_breakeven'">Below break-even</div>
+                        </group>
                     </group>
+                    <div class="alert alert-warning" role="alert" invisible="not range_warning">
+                        <field name="range_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not mix_warning">
+                        <field name="mix_warning" readonly="1" nolabel="1"/>
+                    </div>
                     <notebook>
-                        <page string="Products (mix)" name="lines" invisible="not is_multiproduct">
+                        <page string="Chart" name="chart" invisible="is_multiproduct">
+                            <field name="graph_json" widget="cmc_cvr_chart" nolabel="1" readonly="1"/>
+                            <button name="%(action_cmc_cvr_curve)d" type="action" class="btn-link px-0" icon="fa-line-chart"
+                                    string="Open the curve as a graph" invisible="not id"/>
+                        </page>
+                        <page string="Mix" name="lines" invisible="not is_multiproduct">
                             <field name="line_ids">
                                 <list editable="bottom">
                                     <field name="product_id"/>
-                                    <field name="qty"/>
-                                    <field name="price_unit"/>
-                                    <field name="variable_unit"/>
-                                    <field name="mc_unit"/>
-                                    <field name="mix_share"/>
-                                    <field name="bep_qty"/>
-                                    <field name="bep_revenue"/>
+                                    <field name="qty" string="Quantity" optional="show"/>
+                                    <field name="price_unit" string="Price" widget="float" options="{'min_display_digits': 2}"/>
+                                    <field name="variable_unit" string="Variable Cost" widget="float" options="{'min_display_digits': 2}"/>
+                                    <field name="mc_unit" string="Unit Margin"/>
+                                    <field name="pv_ratio" options="{'digits': [16, 3]}"/>
+                                    <field name="mix_pct" options="{'digits': [16, 2]}"/>
+                                    <field name="mix_share" string="Share of Quantity" widget="percentage" optional="hide"/>
+                                    <field name="bep_revenue" string="Break-even Revenue"/>
+                                    <field name="bep_units"/>
+                                    <field name="alt_mix_pct" options="{'digits': [16, 2]}"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
-                        </page>
-                        <page string="What-if" name="whatif" invisible="is_multiproduct">
-                            <group string="Sensitivity">
-                                <field name="sens_pct"/>
+                            <group string="Alternative Mix at the Same Revenue" invisible="not alt_mc_ratio">
+                                <group>
+                                    <field name="alt_mc_ratio" string="P/V Ratio"/>
+                                    <field name="alt_bep_revenue" string="Break-even Revenue"/>
+                                </group>
+                                <group>
+                                    <field name="alt_operating_result" string="Operating Result"/>
+                                    <field name="alt_delta_result" string="Difference on the Current Mix"/>
+                                </group>
                             </group>
-                            <field name="sensitivity_html" readonly="1" nolabel="1"/>
-                            <group string="Iso-profit">
-                                <field name="iso_lever"/>
-                                <field name="iso_pct"/>
-                                <field name="iso_compensate"/>
+                            <field name="graph_json" widget="cmc_cvr_chart" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Leverage Table" name="leverage" invisible="is_multiproduct">
+                            <field name="leverage_json" widget="cmc_cvr_leverage" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Scenarios" name="scenarios" invisible="is_multiproduct">
+                            <div class="mb-2">
+                                <button name="action_recompute_scenarios" type="object" class="btn-secondary me-2" string="Recompute Scenarios"
+                                        groups="cmc_base.group_cmc_user" invisible="not scenario_ids"/>
+                                <button name="action_open_simulator" type="object" class="btn-secondary" string="Simulate / Goal Seek"
+                                        groups="cmc_base.group_cmc_direction" invisible="not id"/>
+                            </div>
+                            <field name="scenario_ids">
+                                <list decoration-warning="out_of_range or base_warning">
+                                    <field name="name"/>
+                                    <field name="changes_label"/>
+                                    <field name="operating_result"/>
+                                    <field name="delta_result"/>
+                                    <field name="delta_pct" string="Difference %"/>
+                                    <field name="out_of_range"/>
+                                    <field name="base_warning" string="Note"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                                <form string="Scenario">
+                                    <group>
+                                        <field name="name"/>
+                                    </group>
+                                    <group string="Lever Changes">
+                                        <group>
+                                            <field name="price_mode" string="Price"/>
+                                            <field name="variable_unit_mode" string="Unit Variable Cost"/>
+                                            <field name="fixed_cost_mode" string="Fixed Cost"/>
+                                            <field name="volume_mode" string="Volume"/>
+                                        </group>
+                                        <group>
+                                            <field name="price_input" string="by / to" options="{'min_display_digits': 2}"/>
+                                            <field name="variable_unit_input" string="by / to" options="{'min_display_digits': 2}"/>
+                                            <field name="fixed_cost_input" string="by / to" options="{'min_display_digits': 2}"/>
+                                            <field name="volume_input" string="by / to" options="{'min_display_digits': 2}"/>
+                                        </group>
+                                    </group>
+                                    <group string="Results (on saving)">
+                                        <group>
+                                            <field name="operating_result"/>
+                                            <field name="delta_result"/>
+                                        </group>
+                                        <group>
+                                            <field name="mos_ratio"/>
+                                            <field name="operating_leverage"/>
+                                        </group>
+                                    </group>
+                                    <field name="warning" readonly="1" nolabel="1" class="text-warning"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </form>
+                            </field>
+                            <field name="comparison_json" widget="cmc_cvr_comparison" nolabel="1" readonly="1"/>
+                            <group>
+                                <group>
+                                    <field name="declare_steps"/>
+                                </group>
+                            </group>
+                            <div invisible="not declare_steps">
+                                <p class="text-muted">Typed steps prevail; with an empty list the steps of the cost function apply.</p>
+                                <field name="step_ids">
+                                    <list editable="bottom">
+                                        <field name="qty_from"/>
+                                        <field name="qty_to"/>
+                                        <field name="fixed_cost"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </page>
+                        <page string="Sensitivity" name="whatif" invisible="is_multiproduct">
+                            <group>
+                                <group>
+                                    <field name="sens_pct" string="Change of each Lever ±%"/>
+                                </group>
+                            </group>
+                            <field name="sensitivity_json" widget="cmc_cvr_tornado" nolabel="1" readonly="1"/>
+                            <group string="Compensation">
+                                <group>
+                                    <field name="iso_lever"/>
+                                    <field name="iso_pct"/>
+                                    <field name="iso_compensate"/>
+                                </group>
                             </group>
                             <field name="iso_profit_html" readonly="1" nolabel="1"/>
-                            <group string="Cost structure comparison">
-                                <field name="alt_variable_unit"/>
-                                <field name="alt_fixed_cost"/>
+                            <group string="Cost Structure Comparison">
+                                <group>
+                                    <field name="alt_variable_unit"/>
+                                    <field name="alt_fixed_cost"/>
+                                </group>
                             </group>
-                            <field name="structure_html" readonly="1" nolabel="1"/>
+                            <field name="structure_html" readonly="1" nolabel="1" invisible="not alt_variable_unit and not alt_fixed_cost"/>
                         </page>
-                        <page string="Break-even Curve" name="curve" invisible="is_multiproduct">
-                            <field name="curve_ids" readonly="1">
+                        <page string="Assumptions" name="assumptions">
+                            <field name="declared_assumptions" widget="cmc_cvr_assumptions" nolabel="1" readonly="1"/>
+                            <group>
+                                <field name="assumption_note" placeholder="Assumptions of your own, printed with the analysis"/>
+                                <field name="assumptions" invisible="not assumptions"/>
+                            </group>
+                        </page>
+                        <page string="Change Log" name="changes" invisible="source_type == 'manual' and not change_ids">
+                            <field name="change_ids">
                                 <list>
-                                    <field name="volume"/>
-                                    <field name="revenue"/>
-                                    <field name="total_cost"/>
-                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="parameter"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="original_value" widget="float" options="{'min_display_digits': 2}"/>
+                                    <field name="new_value" widget="float" options="{'min_display_digits': 2}"/>
+                                    <field name="reason"/>
                                 </list>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_cvr_simulator_form" model="ir.ui.view">
+        <field name="name">cmc.cvr.simulator.form</field>
+        <field name="model">cmc.cvr.simulator</field>
+        <field name="arch" type="xml">
+            <form string="Simulate without Saving">
+                <field name="analysis_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="has_breakeven" invisible="1"/>
+                <p class="text-muted">Nothing is saved on the analysis.</p>
+                <group string="What if">
+                    <group>
+                        <field name="price_mode" string="Price"/>
+                        <field name="variable_unit_mode" string="Unit Variable Cost"/>
+                        <field name="fixed_cost_mode" string="Fixed Cost"/>
+                        <field name="volume_mode" string="Volume"/>
+                    </group>
+                    <group>
+                        <field name="price_input" string="by / to" options="{'min_display_digits': 2}"/>
+                        <field name="variable_unit_input" string="by / to" options="{'min_display_digits': 2}"/>
+                        <field name="fixed_cost_input" string="by / to" options="{'min_display_digits': 2}"/>
+                        <field name="volume_input" string="by / to" options="{'min_display_digits': 2}"/>
+                    </group>
+                </group>
+                <group>
+                    <group>
+                        <field name="operating_result"/>
+                        <field name="delta_result"/>
+                    </group>
+                    <group>
+                        <field name="bep_units" invisible="not has_breakeven"/>
+                        <field name="mos_ratio" invisible="not has_breakeven"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not warning">
+                    <field name="warning" nolabel="1"/>
+                </div>
+                <group string="Goal Seek">
+                    <group>
+                        <field name="lever"/>
+                        <field name="target"/>
+                    </group>
+                    <group>
+                        <field name="goal_value"/>
+                        <field name="goal_change_pct"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not goal_message">
+                    <field name="goal_message" nolabel="1"/>
+                </div>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -175,4 +378,11 @@
               parent="menu_cmc_sec_direct"
               action="action_cmc_cvr_analysis"
               sequence="20"/>
+    <!-- the Responsible has no "Analysis & Decisions" tab: the analyses of his centers, from Performance -->
+    <menuitem id="menu_cmc_cvr_perimeter"
+              name="Break-even Analyses"
+              parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_cvr_analysis"
+              groups="cmc_base.group_cmc_responsible"
+              sequence="66"/>
 </odoo>

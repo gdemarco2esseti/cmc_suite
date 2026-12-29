@@ -16,7 +16,14 @@
         "views/cmc_decision_views.xml",
         "report/report_actions.xml",
         "report/cmc_decision_report.xml",
+        "report/cmc_cvr_report.xml",
+        "views/res_config_settings_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "cmc_direct_costing/static/src/cvr/**/*",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,

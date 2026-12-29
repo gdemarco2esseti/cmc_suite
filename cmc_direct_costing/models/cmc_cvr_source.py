@@ -155,9 +155,10 @@ class CmcCvrAnalysis(models.Model):
             "volume": float_round(totals["quantity"], precision_rounding=qty_rounding(self.env)),
         }
 
-    def _cmc_sync_source(self, reason, given=(), line_given=None, header=False, lines=None, shares=False):
+    def _cmc_sync_source(self, reason, given=(), line_given=None, header=False, lines=None, shares=False, keep_corrections=False):
         """Read the source and write what was not `given` (header) or `line_given` ({product id: fields}); a parameter given with
-        another value is a change. `lines` = the lines whose price, variable cost and quantity are read."""
+        another value is a change. `lines` = the lines whose price, variable cost and quantity are read. `keep_corrections`: the source is
+        the same (only the products changed), so a logged correction of the header is not overwritten."""
         self.ensure_one()
         read = self._cmc_read_source(resolve=header)
         if not read:
@@ -167,7 +168,8 @@ class CmcCvrAnalysis(models.Model):
         if header:
             for name, figure in read["figures"].items():
                 if name not in given:
-                    values[name] = figure
+                    if not (keep_corrections and name in PARAMETERS and self._cmc_correction(name)):
+                        values[name] = figure
                 elif name in PARAMETERS and differs(self[name], figure):
                     changes.append((name, False, figure, self[name]))
             values["source_json"] = {
@@ -246,7 +248,7 @@ class CmcCvrAnalysis(models.Model):
             if rec.source_type != "manual" and (reload or (rec.is_multiproduct and lines != old["lines"])):
                 new_ids = [line_id for line_id, product_id in lines - old["lines"]]
                 rec._cmc_sync_source(
-                    reason, vals.keys(), line_given, header=True, shares=True,
+                    reason, vals.keys(), line_given, header=True, shares=True, keep_corrections=not reload,
                     lines=rec.line_ids if reload else rec.line_ids & rec.line_ids.browse(new_ids))
                 continue
             values = {}
@@ -268,6 +270,14 @@ class CmcCvrAnalysis(models.Model):
             ], reason)
             if rec.source_type != "manual" and old["basis"] != rec.mix_basis and rec.is_multiproduct:
                 rec._cmc_sync_source(reason, line_given=line_given, shares=True)
+
+    def _cmc_correction(self, name):
+        """The last logged change of a header parameter, while the value typed then is still the one of the analysis."""
+        last = self.change_ids.filtered(lambda change: change.parameter == name and not change.product_id).sorted(
+            lambda change: (change.date, change.id), reverse=True)[:1]
+        if last and not differs(last.new_value, self[name]) and differs(last.new_value, last.original_value):
+            return last
+        return last.browse()
 
     def _cmc_log(self, changes, reason):
         """`changes` = [(parameter, product id, value read, new value)]; every one needs the reason typed with it."""
@@ -319,7 +329,7 @@ class CmcCvrLine(models.Model):
         for analysis, new in lines.grouped("analysis_id").items():
             if analysis.source_type != "manual" and analysis.is_multiproduct:
                 reason = self.env.context.get("cmc_change_reason")
-                analysis._cmc_sync_source(reason, line_given=given, header=True, lines=new, shares=True)
+                analysis._cmc_sync_source(reason, line_given=given, header=True, lines=new, shares=True, keep_corrections=True)
         return lines
 
     def write(self, vals):

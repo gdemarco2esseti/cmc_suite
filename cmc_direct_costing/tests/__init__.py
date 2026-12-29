@@ -28,3 +28,4 @@ from . import test_h2_fs0305
 from . import test_h3_fs0307
 from . import test_h3_fs0306
 from . import test_h3_fs0311
+from . import test_h2_views

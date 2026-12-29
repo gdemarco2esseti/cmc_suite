@@ -17,6 +17,7 @@ from . import cmc_decision_entry
 from . import cmc_decision_document
 from . import cmc_decision_report
 from . import cmc_cvr_mix
+from . import cmc_cvr_ui
 from . import cmc_cvr_source
 from . import cmc_cvr_results
 from . import cmc_cvr_whatif

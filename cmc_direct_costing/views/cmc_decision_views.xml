@@ -59,6 +59,8 @@
                             <field name="date" readonly="state == 'done'"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
+                            <field name="center_id" readonly="state == 'done'"/>
+                            <field name="assumptions" readonly="state == 'done'"/>
                             <field name="volume" readonly="state == 'done'" invisible="decision_type not in ('make_or_buy', 'special_order')"/>
                             <field name="buy_price_unit" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
                             <field name="opportunity_cost" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
@@ -79,7 +81,7 @@
                             <field name="resource_available" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
                             <field name="fixed_cost" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
                             <field name="mix_ranking" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
-                            <field name="discount_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
+                            <field name="discount_rate" readonly="state == 'done'" invisible="decision_type not in ('investment', 'replace')"/>
                             <field name="inflation_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
                             <field name="tax_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
                             <field name="rate_basis" readonly="state == 'done'" invisible="decision_type != 'investment'"/>

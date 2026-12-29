@@ -103,7 +103,7 @@
             <field name="name">CMC profitability cmc.profit.customer: perimeter</field>
             <field name="model_id" ref="model_cmc_profit_customer"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">['|', '|', '|', ('channel_value_id', 'in', user.cmc_perimeter_channel_ids.ids), ('country_id', 'in', user.cmc_perimeter_country_ids.ids), ('country_state_id', 'in', user.cmc_perimeter_state_ids.ids), ('salesperson_ids', 'in', user.cmc_perimeter_salesperson_ids.ids)]</field>
+            <field name="domain_force">user._cmc_profit_perimeter_domain({'channel_value_id': 'profit_channel_ids', 'country_id': 'profit_country_ids', 'country_state_id': 'profit_state_ids', 'salesperson_ids': 'profit_salesperson_ids'})</field>
         </record>
         <record id="cmc_profit_customer_direction_rule" model="ir.rule">
             <field name="name">CMC profitability cmc.profit.customer: direction</field>
@@ -115,7 +115,7 @@
             <field name="name">CMC profitability cmc.profit.channel: perimeter</field>
             <field name="model_id" ref="model_cmc_profit_channel"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('channel_value_id', 'in', user.cmc_perimeter_channel_ids.ids)]</field>
+            <field name="domain_force">user._cmc_profit_perimeter_domain({'channel_value_id': 'profit_channel_ids'})</field>
         </record>
         <record id="cmc_profit_channel_direction_rule" model="ir.rule">
             <field name="name">CMC profitability cmc.profit.channel: direction</field>
@@ -127,7 +127,7 @@
             <field name="name">CMC profitability cmc.profit.area: perimeter</field>
             <field name="model_id" ref="model_cmc_profit_area"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">['|', ('country_id', 'in', user.cmc_perimeter_country_ids.ids), ('country_state_id', 'in', user.cmc_perimeter_state_ids.ids)]</field>
+            <field name="domain_force">user._cmc_profit_perimeter_domain({'country_id': 'profit_country_ids', 'country_state_id': 'profit_state_ids'})</field>
         </record>
         <record id="cmc_profit_area_direction_rule" model="ir.rule">
             <field name="name">CMC profitability cmc.profit.area: direction</field>
@@ -139,7 +139,7 @@
             <field name="name">CMC profitability cmc.profit.agent: perimeter</field>
             <field name="model_id" ref="model_cmc_profit_agent"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
-            <field name="domain_force">[('salesperson_id', 'in', user.cmc_perimeter_salesperson_ids.ids)]</field>
+            <field name="domain_force">user._cmc_profit_perimeter_domain({'salesperson_id': 'profit_salesperson_ids'})</field>
         </record>
         <record id="cmc_profit_agent_direction_rule" model="ir.rule">
             <field name="name">CMC profitability cmc.profit.agent: direction</field>

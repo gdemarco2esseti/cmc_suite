@@ -30,6 +30,54 @@ OUTPUTS = (
 )
 
 
+class CmcDecisionGuardMixin(models.AbstractModel):
+    """Row of a decision: its computed figures are the engine's, a change of it is a preparation of the decision."""
+
+    _name = "cmc.decision.guard.mixin"
+    _description = "Decision row guard"
+
+    # stored computed figures: the ORM lets a caller write them, the approver must read only the engine's
+    _cmc_engine_fields = ()
+    _cmc_is_preparation = True
+
+    def _cmc_engine(self):
+        return self.env.context.get("cmc_run_state") is CMC_RUN_STATE
+
+    def _cmc_refuse_engine_fields(self, vals_list):
+        if not self._cmc_engine() and any(
+            "default_%s" % name in self.env.context or any(name in vals for vals in vals_list) for name in self._cmc_engine_fields
+        ):
+            raise UserError(self.env._("The computed figures of a decision are written by the engine only."))
+
+    def _cmc_trace(self, decisions):
+        if self._cmc_is_preparation and not self._cmc_engine():
+            decisions.exists()._cmc_add_preparer()
+
+    def _cmc_recompute(self, *fnames):
+        for fname in fnames or self._cmc_engine_fields:
+            self.env.add_to_compute(self._fields[fname], self)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_refuse_engine_fields(vals_list)
+        rows = super().create(vals_list)
+        rows._cmc_trace(rows.decision_id)
+        return rows
+
+    def write(self, vals):
+        self._cmc_refuse_engine_fields([vals])
+        decisions = self.decision_id
+        res = super().write(vals)
+        self._cmc_trace(decisions | self.decision_id)
+        return res
+
+    def unlink(self):
+        decisions = self.decision_id
+        res = super().unlink()
+        self._cmc_trace(decisions)
+        return res
+
+
 class CmcDecision(models.Model):
     _name = "cmc.decision"
     _inherit = ["cmc.run.mixin"]
@@ -340,11 +388,12 @@ class CmcDecision(models.Model):
 
 class CmcDecisionLine(models.Model):
     _name = "cmc.decision.line"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision line (revenue / cost, current vs alternative)"
     _order = "sequence, id"
     _check_company_auto = True
     _cmc_run_field = "decision_id"
+    _cmc_engine_fields = ("relevant",)
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="decision_id.company_id", store=True, index=True)
@@ -379,7 +428,7 @@ class CmcDecisionLine(models.Model):
 
 class CmcDecisionActivity(models.Model):
     _name = "cmc.decision.activity"
-    _inherit = ["cmc.run.line.mixin", "cmc.rate.holder.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin", "cmc.rate.holder.mixin"]
     _description = "Decision activity consumption (rate x quantity)"
     _order = "id"
     _check_company_auto = True
@@ -406,7 +455,7 @@ class CmcDecisionActivity(models.Model):
 
 class CmcDecisionMixLine(models.Model):
     _name = "cmc.decision.mix.line"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision mix product"
     _order = "sequence, id"
     _check_company_auto = True
@@ -432,7 +481,7 @@ class CmcDecisionMixLine(models.Model):
 
 class CmcDecisionCashFlow(models.Model):
     _name = "cmc.decision.cash.flow"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision cash flow (one per year and kind)"
     _order = "year"
     _cmc_run_field = "decision_id"

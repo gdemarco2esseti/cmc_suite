@@ -7,6 +7,7 @@ from odoo.tools import format_date
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 from .cmc_decision_entry import EXCLUDED
+from .cmc_margin_run import TOTAL_GROUPS
 
 APPROVER = "cmc_direct_costing.group_cmc_decision_approver"
 DOCUMENT_STATES = [
@@ -15,7 +16,7 @@ DOCUMENT_STATES = [
 # written by the actions only; Reset keeps them
 WORKFLOW = (
     "document_state", "number", "snapshot", "submitted_by_id", "submitted_on", "decided_by_id", "decided_on", "decided_reason",
-    "approval_required", "revision_of_id",
+    "approval_required", "revision_of_id", "preparer_ids",
 )
 # runs a person can attach to a decision, those of the installed modules
 RUN_MODELS = (
@@ -51,13 +52,18 @@ class CmcDecision(models.Model):
     )
     link_ids = fields.One2many("cmc.decision.link", "decision_id", string="Attached Analyses")
     document_state = fields.Selection(DOCUMENT_STATES, string="Document Status", default="draft", required=True, readonly=True, copy=False)
-    snapshot = fields.Json(readonly=True, copy=False)
+    # why the group: the frozen document holds figures of the company; _cmc_document() hands the rest to the others
+    snapshot = fields.Json(readonly=True, copy=False, groups=TOTAL_GROUPS)
     submitted_by_id = fields.Many2one("res.users", string="Submitted by", readonly=True, copy=False)
     submitted_on = fields.Datetime(readonly=True, copy=False)
     decided_by_id = fields.Many2one("res.users", string="Decided by", readonly=True, copy=False)
     decided_on = fields.Datetime(readonly=True, copy=False)
     decided_reason = fields.Text(string="Reason of the Decision", readonly=True, copy=False)
     approval_required = fields.Integer(string="Approvals Required", readonly=True, copy=False)
+    preparer_ids = fields.Many2many(
+        "res.users", "cmc_decision_preparer_rel", "decision_id", "user_id", string="Prepared by", readonly=True, copy=False,
+        help="Who changed the inputs or the rows of the decision: none of them approves it.",
+    )
     approval_ids = fields.One2many("cmc.decision.approval", "decision_id", string="Approvals", copy=False)
     approval_label = fields.Char(string="Approvals Given", compute="_compute_approval_label")
     revision_of_id = fields.Many2one("cmc.decision", string="Revision of", readonly=True, copy=False, index="btree_not_null")
@@ -83,22 +89,30 @@ class CmcDecision(models.Model):
     def create(self, vals_list):
         engine = self._cmc_state_unlocked()
         refusal = self.env._("Number and workflow of a decision are written by its actions only.")
-        if not engine and any(vals.get(fname) for vals in vals_list for fname in WORKFLOW):
+        if not engine and ("default_preparer_ids" in self.env.context or any(vals.get(fname) for vals in vals_list for fname in WORKFLOW)):
             raise UserError(refusal)
         decisions = super().create(vals_list)
         # checked on the records too: a default_ in the context fills vals only inside super().create()
         if not engine and any(
-            d.document_state != "draft" or d.approval_ids or any(d[fname] for fname in WORKFLOW if fname != "document_state")
+            d.document_state != "draft" or d.approval_ids
+            or any(d[fname] for fname in WORKFLOW if fname not in ("document_state", "preparer_ids"))
             for d in decisions
         ):
             raise UserError(refusal)
         decisions._cmc_complete_document()
+        if not engine:
+            decisions._cmc_add_preparer()
         return decisions
 
     def write(self, vals):
-        if not self._cmc_state_unlocked() and set(vals) - set(self.env["mail.thread"]._fields):
+        changed = set() if self._cmc_state_unlocked() else set(vals) - set(self.env["mail.thread"]._fields)
+        if changed:
             self._cmc_check_document_open()
-        return super().write(vals)
+        res = super().write(vals)
+        # the approvals and the ex-post checks do not prepare the decision
+        if changed - {"approval_ids", "expost_ids"}:
+            self._cmc_add_preparer()
+        return res
 
     def unlink(self):
         self._cmc_check_document_open()
@@ -113,6 +127,13 @@ class CmcDecision(models.Model):
                 "rejected": self.env._("Decision rejected: create a revision."),
                 "archived": self.env._("Decision archived: create a revision."),
             }[closed[0].document_state])
+
+    def _cmc_add_preparer(self, user=None):
+        user = user or self.env.user
+        # why sudo: engine field, written on the decision the caller has just been allowed to change
+        missing = self.sudo().filtered(lambda decision: user not in decision.preparer_ids)
+        if missing:
+            missing.with_context(cmc_run_state=CMC_RUN_STATE).write({"preparer_ids": [Command.link(user.id)]})
 
     def _cmc_check_editable(self):
         # who cannot write the decision is told that, not why its inputs are locked
@@ -173,6 +194,8 @@ class CmcDecision(models.Model):
         for decision in self:
             new = super(CmcDecision, decision).copy(default)
             decision._cmc_copy_rows(new)
+            # what is copied was written by the author of the original
+            new._cmc_add_preparer(decision.create_uid)
             copies |= new
         return copies
 
@@ -302,7 +325,8 @@ class CmcDecision(models.Model):
         self.ensure_one()
         # why sudo: the approvers must be found whatever the preparer can read of the users
         users = self.env.ref(APPROVER).sudo().all_user_ids
-        preparers = self.create_uid | self.env.user
+        # why sudo: the whole set, whatever users the caller can read
+        preparers = self.create_uid | self.env.user | self.sudo().preparer_ids
         return users.filtered(lambda u: u.active and not u.share and self.company_id in u.company_ids and u not in preparers)
 
     def action_submit(self):
@@ -343,7 +367,8 @@ class CmcDecision(models.Model):
             raise UserError(self.env._("Only a decision in evaluation is approved or rejected."))
         if not (reason or "").strip():
             raise UserError(missing_reason)
-        if self.env.user in decision.create_uid | decision.submitted_by_id:
+        # why sudo: the whole set, whatever users the approver can read
+        if self.env.user in decision.create_uid | decision.submitted_by_id | decision.sudo().preparer_ids:
             raise UserError(self.env._("Who prepared the decision cannot approve it."))
         if not self.env.user.has_group(APPROVER):
             raise AccessError(self.env._("Only a user with the right «Approve decisions» approves or rejects."))
@@ -503,8 +528,11 @@ class CmcDecisionApproval(models.Model):
 
 class CmcDecisionExpost(models.Model):
     _name = "cmc.decision.expost"
+    _inherit = ["cmc.decision.guard.mixin"]
     _description = "Decision ex-post check"
     _order = "date_from, id"
+    _cmc_engine_fields = ("expected", "variance", "is_unfavorable")
+    _cmc_is_preparation = False
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="decision_id.company_id", store=True, index=True)

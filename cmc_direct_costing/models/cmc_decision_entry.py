@@ -3,7 +3,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 from .cmc_decision_replacement import INFLOWS
 
@@ -23,6 +22,7 @@ class CmcDecisionAlternative(models.Model):
     _inherit = ["cmc.decision.row.mixin"]
     _description = "Decision alternative"
     _order = "sequence, id"
+    _cmc_engine_fields = ("benefits", "costs", "differential", "total_cost", "relevant_cost", "excluded_total")
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="decision_id.company_id", store=True, index=True)
@@ -101,6 +101,7 @@ class CmcDecisionEntry(models.Model):
     _description = "Decision entry (classified revenue or cost)"
     _order = "sequence, id"
     _check_company_auto = True
+    _cmc_engine_fields = ("proposed_classification", "is_reclassified")
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="decision_id.company_id", store=True, index=True)
@@ -220,6 +221,15 @@ class CmcDecision(models.Model):
 
     def _cmc_from_flows(self):
         return self.decision_type == "replace" and bool(self.flow_ids)
+
+    def _cmc_recompute_rows(self):
+        """Every stored figure of the rows again from the inputs, whatever the columns hold."""
+        entries = self.entry_ids
+        entries._cmc_recompute("proposed_classification", "classification", "is_reclassified")
+        entries._check_reclassification()
+        entries._check_excluded_amounts()
+        for rows in (self.alternative_ids, self.line_ids, self.flow_ids, self.drop_cost_ids):
+            rows._cmc_recompute()
 
     def _cmc_alternative_figures(self):
         """{alternative id: stored figures}; one pass on the rows of the decision."""

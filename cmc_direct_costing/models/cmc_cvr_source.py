@@ -162,6 +162,8 @@ class CmcCvrAnalysis(models.Model):
         self.ensure_one()
         read = self._cmc_read_source(resolve=header)
         if not read:
+            # nothing to compare with yet: a figure typed now still moves away from the last one read
+            self._cmc_log(self._cmc_typed_changes(given, lines or (), line_given), reason)
             return
         source = read["label"]
         changes, values = [], {}
@@ -205,6 +207,41 @@ class CmcCvrAnalysis(models.Model):
         self._refresh_range_warning()
         self._build_curve()
         return True
+
+    # ---- values read from the source --------------------------------------
+
+    def _cmc_moves_source(self, vals):
+        return any(
+            self._fields[name].convert_to_write(self[name], self) != (vals[name] or False) for name in SOURCE_KEYS if name in vals)
+
+    def _cmc_typed_changes(self, given, lines=(), line_given=None):
+        """`_cmc_log` changes of the figures typed (`given` header fields, `line_given` = {product id: fields}) against the ones read."""
+        read = self.source_json or {}
+        changes = [
+            (name, False, read[name]["value"], self[name])
+            for name in PARAMETERS if name in given and name in read and differs(self[name], read[name]["value"])
+        ]
+        for line in lines:
+            read = line.source_json or {}
+            changes += [
+                (name, line.product_id.id, read[name]["value"], line[name])
+                for name in (line_given or {}).get(line.product_id.id, ()) if name in read and differs(line[name], read[name]["value"])
+            ]
+        return changes
+
+    def _cmc_check_source_json(self, given):
+        context = self.env.context
+        if given and context.get("cmc_deriving") is not _DERIVING and context.get("cmc_cvr_copy") is not _DERIVING:
+            raise UserError(self.env._("The values read from the source are written by the system only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_check_source_json("default_source_json" in self.env.context or any(vals.get("source_json") for vals in vals_list))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._cmc_check_source_json("source_json" in vals)
+        return super().write(vals)
 
     # ---- hooks of create and write ----------------------------------------
 
@@ -322,6 +359,8 @@ class CmcCvrLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self.env["cmc.cvr.analysis"]._cmc_check_source_json(
+            "default_source_json" in self.env.context or any(vals.get("source_json") for vals in vals_list))
         lines = super().create(vals_list)
         if self.env.context.get("cmc_parent") is _DERIVING:
             return lines
@@ -333,9 +372,10 @@ class CmcCvrLine(models.Model):
         return lines
 
     def write(self, vals):
+        self.env["cmc.cvr.analysis"]._cmc_check_source_json("source_json" in vals)
         context = self.env.context
         watched = [name for name in LINE_PARAMETERS if name in vals]
-        if not watched or context.get("cmc_deriving") is _DERIVING or context.get("cmc_reload"):
+        if not watched or context.get("cmc_deriving") is _DERIVING or context.get("cmc_reload") is _DERIVING:
             return super().write(vals)
         before = {(line.id, name): line[name] for line in self for name in watched}
         res = super().write(vals)

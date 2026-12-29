@@ -7,8 +7,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare
 
-from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
-
 from . import cmc_mix_solver as solver
 
 MIX_OUTPUTS = ("mix_pct_mc", "mix_pct_gain", "mix_single_mc", "mix_single_gain", "mix_note")
@@ -233,9 +231,6 @@ class CmcDecisionMixResource(models.Model):
     def _cmc_refuse_practical(self, vals_list):
         if not self._cmc_engine() and any("capacity_practical" in vals for vals in vals_list):
             raise UserError(self.env._("The practical capacity is the original value: change the capacity instead."))
-
-    def _cmc_engine(self):
-        return self.env.context.get("cmc_run_state") is CMC_RUN_STATE
 
     def _cmc_log_change(self):
         for row in self._cmc_changed():

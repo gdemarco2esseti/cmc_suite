@@ -135,13 +135,14 @@ class CmcDecision(models.Model):
         "state", "decision_type", "cmc_with_without_json", "cmc_price_levels_json", "indifference_qty", "unit_cost_ids.unit_cost",
         "volume", "buy_price_unit", "opportunity_cost",
     )
-    @api.depends_context("lang")
+    @api.depends_context("lang", "uid")
     def _compute_statement_html(self):
         for decision in self:
             saved = decision._origin
             html = False
             if saved and saved.state == "done":
-                if saved.cmc_with_without_json:
+                # the comparison of the company is of the Direction: the others get no block and no error
+                if saved._has_field_access(saved._fields["cmc_with_without_json"], "read") and saved.cmc_with_without_json:
                     html = saved._cmc_grid(saved._cmc_with_without_blocks())
                 elif saved.cmc_price_levels_json:
                     html = self.env["ir.qweb"]._render("cmc_direct_costing.decision_price_levels", {"levels": saved._cmc_price_boxes()})

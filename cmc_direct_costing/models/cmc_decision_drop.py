@@ -5,7 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
-from .cmc_margin_run import DIMENSION_MODELS
+from .cmc_margin_run import DIMENSION_MODELS, TOTAL_GROUPS
 
 ENGINE_COST_FIELDS = ("object_id", "source_key", "name", "kind", "amount")
 
@@ -28,10 +28,10 @@ class CmcDecision(models.Model):
     lost_margin = fields.Monetary(string="Lost 1st Margin", readonly=True, copy=False)
     induced_total = fields.Monetary(string="Induced Effects Total", readonly=True, copy=False)
     idle_capacity_cost = fields.Monetary(string="Capacity Left Unused", readonly=True, copy=False)
-    company_cm1 = fields.Monetary(string="Company 1st Margin", readonly=True, copy=False)
-    result_with = fields.Monetary(string="Result With the Object", readonly=True, copy=False)
-    result_without = fields.Monetary(string="Result Without the Object", readonly=True, copy=False)
-    cmc_with_without_json = fields.Json(string="With and Without", compute="_compute_cmc_with_without_json")
+    company_cm1 = fields.Monetary(string="Company 1st Margin", readonly=True, copy=False, groups=TOTAL_GROUPS)
+    result_with = fields.Monetary(string="Result With the Object", readonly=True, copy=False, groups=TOTAL_GROUPS)
+    result_without = fields.Monetary(string="Result Without the Object", readonly=True, copy=False, groups=TOTAL_GROUPS)
+    cmc_with_without_json = fields.Json(string="With and Without", compute="_compute_cmc_with_without_json", groups=TOTAL_GROUPS)
 
     @api.model
     def _cmc_drop_dimensions(self):
@@ -170,7 +170,8 @@ class CmcDecision(models.Model):
         """[{"key", "with", "without"}] of the company, with and without the objects."""
         self.ensure_one()
         self.check_access("read")
-        if self.decision_type != "drop_line" or self.state != "done" or not self._cmc_is_proposed():
+        if (not self._has_field_access(self._fields["company_cm1"], "read")
+                or self.decision_type != "drop_line" or self.state != "done" or not self._cmc_is_proposed()):
             return []
         currency = self.currency_id
         cm1 = (self.company_cm1, self.company_cm1 - self.lost_margin + self.induced_total)
@@ -300,6 +301,7 @@ class CmcDecisionDropCost(models.Model):
     _inherit = ["cmc.decision.input.mixin"]
     _description = "Fixed cost at stake of an elimination"
     _order = "kind desc, object_id, id"
+    _cmc_engine_fields = ("idle_amount",)
 
     object_id = fields.Many2one("cmc.decision.drop.object", string="Object", ondelete="cascade", index="btree_not_null")
     source_key = fields.Char(readonly=True)

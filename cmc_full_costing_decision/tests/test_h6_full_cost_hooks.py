@@ -64,3 +64,9 @@ class TestDecisionCostSheet(SheetCommon):
         order.action_compute()
         self.assertFalse(order.cost_sheet_run_id)
         self.assertFalse(order._cmc_origins())
+
+    def test_the_sheet_recorded_is_not_written_by_hand(self):
+        sheet = self._confirmed_sheet()
+        decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        with self.assertRaisesRegex(UserError, "written by Compute only"):
+            decision.write({"cost_sheet_run_id": sheet.run_id.id})

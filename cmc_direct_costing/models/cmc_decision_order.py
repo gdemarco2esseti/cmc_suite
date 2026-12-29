@@ -7,6 +7,8 @@ from odoo.tools import date_utils, float_compare
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
+from .cmc_margin_run import TOTAL_GROUPS
+
 
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
@@ -18,8 +20,8 @@ class CmcDecision(models.Model):
     price_advice = fields.Selection(
         [("accept", "Accept"), ("reject", "Reject"), ("reprice", "Reject or reprice")], readonly=True, copy=False,
     )
-    below_cost_share = fields.Float(string="Sales Below Full Cost %", readonly=True, copy=False, digits=(16, 2))
-    below_cost_warning = fields.Char(readonly=True, copy=False)
+    below_cost_share = fields.Float(string="Sales Below Full Cost %", readonly=True, copy=False, digits=(16, 2), groups=TOTAL_GROUPS)
+    below_cost_warning = fields.Char(readonly=True, copy=False, groups=TOTAL_GROUPS)
     cmc_price_levels_json = fields.Json(string="Price Levels", compute="_compute_cmc_price_levels_json")
 
     # ---- source (the full costing overrides it) -----------------------------

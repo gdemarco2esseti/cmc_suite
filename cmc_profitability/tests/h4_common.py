@@ -76,9 +76,8 @@ Quadrant keys stay (passive / carriage / bargain / aggressive), labels start wit
 
 5. PERIMETER
 ``cmc.responsibility.center`` (NEW M2m): ``profit_channel_ids`` (cmc.attribute.value), ``profit_country_ids``, ``profit_state_ids``,
-  ``profit_salesperson_ids``. ``res.users`` (NEW computed, sudo): ``cmc_perimeter_channel_ids``, ``cmc_perimeter_country_ids``,
-  ``cmc_perimeter_state_ids``, ``cmc_perimeter_salesperson_ids`` from the responsibility centers he owns; a write on those
-  fields calls ``_cmc_perimeter_reset()``.
+  ``profit_salesperson_ids``. The rules take them from the responsibility centers the user owns, each in its own company
+  (``res.users._cmc_profit_perimeter_domain``); a write on those fields calls ``_cmc_perimeter_reset()``.
 ``group_cmc_responsible`` reads ``cmc.profit.customer`` (channel, country, state or agent of the row in the perimeter) and
   ``cmc.profit.channel`` / ``area`` / ``agent`` (own key in the perimeter), nothing else: no access to the run, facts, products.
   ``cumulative_profit`` and ``cumulative_profit_pct`` have ``groups="cmc_base.group_cmc_direction"``: dividing one by the other gives the

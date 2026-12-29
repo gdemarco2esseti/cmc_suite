@@ -27,11 +27,12 @@ class CmcMarginStatement(models.TransientModel):
         "cmc.margin.run", string="Compare With", ondelete="set null",
         domain="[('state', '=', 'done'), ('id', '!=', run_id), ('company_id', '=', company_id)]",
     )
-    company_id = fields.Many2one(related="run_id.company_id")
-    currency_id = fields.Many2one(related="run_id.currency_id")
-    name = fields.Char(related="run_id.name")
-    date_from = fields.Date(related="run_id.date_from")
-    date_to = fields.Date(related="run_id.date_to")
+    # why related_sudo=False: a run id of another company must not give away its name and period
+    company_id = fields.Many2one(related="run_id.company_id", related_sudo=False)
+    currency_id = fields.Many2one(related="run_id.currency_id", related_sudo=False)
+    name = fields.Char(related="run_id.name", related_sudo=False)
+    date_from = fields.Date(related="run_id.date_from", related_sudo=False)
+    date_to = fields.Date(related="run_id.date_to", related_sudo=False)
     dimension = fields.Selection("_cmc_dimensions", required=True, default="product")
     group_by = fields.Selection("_cmc_dimensions", string="Group By")
     volume_threshold = fields.Float(help="0 = the median volume of the objects sold.")

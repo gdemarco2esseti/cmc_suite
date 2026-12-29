@@ -36,6 +36,13 @@ class ResCompany(models.Model):
         help="The manager of a cost center also sees its sub-centers.",
     )
 
+    cmc_closing_method = fields.Selection(
+        selection=[("direct", "Direct"), ("step_down", "Step-down"), ("reciprocal", "Reciprocal")], string="Closing Method",
+        required=True, default="step_down", help="Method proposed on a new closing run.",
+    )
+    cmc_closing_tolerance = fields.Float(
+        string="Closing Tolerance", default=0.01, digits=(16, 2), help="Difference between the input cost and the allocated cost a closing accepts.",
+    )
     cmc_group_natures = fields.Boolean(
         string="Group Natures", help="Every nature of the company must be linked to a group nature shared by the companies.",
     )

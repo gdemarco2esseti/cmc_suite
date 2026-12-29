@@ -239,6 +239,14 @@ class AccountAnalyticLine(models.Model):
         return Domain.OR(self._cmc_center_in_domain(fname) for fname in fnames)
 
     @api.model
+    def _cmc_unassigned_domain(self):
+        """FS-0201: the indirect costs on no center and of no cost object, the ones a localization rule may take."""
+        return (
+            Domain(self._cmc_cost_base_domain()) & self._cmc_center_domain(outside=True)
+            & Domain("cmc_directness", "!=", "direct") & Domain("cmc_cost_object_id", "=", False)
+        )
+
+    @api.model
     def _cmc_first_center_domain(self, fname):
         """RN-003: the lines whose center is the one in column `fname`, i.e. no plan column before it holds a center.
 

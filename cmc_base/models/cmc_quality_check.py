@@ -192,7 +192,8 @@ class CmcQualityCheck(models.Model):
         Line = self.env["account.analytic.line"].with_context(active_test=False)
         fnames = Line._get_plan_fnames()
         grouping = Domain.OR(
-            Domain(f"{fname}.active", "=", False) | Domain(f"{fname}.cmc_child_ids", "!=", False) | Domain(f"{fname}.cmc_is_grouping", "=", True)
+            Domain(f"{fname}.active", "=", False)
+            | (Domain(f"{fname}.cmc_child_ids", "!=", False) & Domain(f"{fname}.cmc_keeps_common_cost", "=", False)) | Domain(f"{fname}.cmc_is_grouping", "=", True)
             for fname in fnames
         )
         # a line dated after the end date of its center: the centers that end up to this month, grouped by end date (one read)

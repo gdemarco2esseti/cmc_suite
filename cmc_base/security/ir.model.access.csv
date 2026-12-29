@@ -116,3 +116,14 @@ access_cmc_cost_object_type_direction,cmc.cost.object.type.direction,model_cmc_c
 access_cmc_measure_quantity_history_direction,cmc.measure.quantity.history.direction,model_cmc_measure_quantity_history,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_cost_driver_responsible,cmc.cost.driver.responsible,model_cmc_cost_driver,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_measure_quantity_history_responsible,cmc.measure.quantity.history.responsible,model_cmc_measure_quantity_history,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_localization_rule_direction,cmc.localization.rule.direction,model_cmc_localization_rule,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_localization_rule_manager,cmc.localization.rule.manager,model_cmc_localization_rule,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_localization_rule_line_direction,cmc.localization.rule.line.direction,model_cmc_localization_rule_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_localization_rule_line_manager,cmc.localization.rule.line.manager,model_cmc_localization_rule_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_closing_rule_direction,cmc.closing.rule.direction,model_cmc_closing_rule,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_closing_rule_manager,cmc.closing.rule.manager,model_cmc_closing_rule,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_closing_rule_product_direction,cmc.closing.rule.product.direction,model_cmc_closing_rule_product,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_closing_rule_product_manager,cmc.closing.rule.product.manager,model_cmc_closing_rule_product,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_closing_quota_responsible,cmc.closing.quota.responsible,model_cmc_closing_quota,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_closing_compare_user,cmc.closing.compare.user,model_cmc_closing_compare,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_closing_compare_line_user,cmc.closing.compare.line.user,model_cmc_closing_compare_line,cmc_base.group_cmc_user,1,1,1,1

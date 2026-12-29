@@ -17,8 +17,11 @@ from . import account_analytic_account
 from . import account_analytic_account_view
 from . import account_analytic_line
 from . import cmc_allocation
+from . import cmc_allocation_rule
 from . import cmc_center_service
 from . import cmc_closing
+from . import cmc_closing_compare
+from . import cmc_closing_qac
 from . import cmc_capacity
 from . import cmc_cost_analysis
 from . import cmc_cockpit

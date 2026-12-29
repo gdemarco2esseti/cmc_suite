@@ -647,14 +647,14 @@ class CmcCockpit(models.TransientModel):
             Run, Line = self.env["cmc.closing.run"], self.env["cmc.closing.line"]
             if not self._cmc_dashboard_readable(Run, Line):
                 return None
-            run = self._cmc_dashboard_period_run(period, Run, ["name", "date_from", "date_to"])
+            run = self._cmc_dashboard_period_run(period, Run, ["name", "date_from", "date_to"], domain=[("version_id", "=", False)])
             distributed = residual = 0.0
             if run:
                 # why: the residual of a final center is its total cost by construction, not an unallocated cost
                 for center_type, dist, resid in Line._read_group(
                         [("run_id", "=", run["id"])], ["center_type"], ["cost_distributed:sum", "cost_residual:sum"]):
                     distributed += dist or 0.0
-                    residual += 0.0 if center_type == "final" else resid or 0.0
+                    residual += 0.0 if center_type in ("final", False) else resid or 0.0
             return {"run": run, "distributed": distributed, "residual": residual}
         return self._cmc_dashboard_memo(period, "base.closing", compute)
 
@@ -742,7 +742,7 @@ class CmcCockpit(models.TransientModel):
         # why a query: the closing shown is the one of the period, which may not be the latest of the company
         Run = self.env["cmc.closing.run"]
         if Run.search_count(self._cmc_dashboard_company_domain(Run) + [
-                ("state", "=", "done"), ("date_from", "<=", month_end), ("date_to", ">=", month_end)], limit=1):
+                ("state", "=", "done"), ("version_id", "=", False), ("date_from", "<=", month_end), ("date_to", ">=", month_end)], limit=1):
             return []
         month = format_date(self.env, prev_month, date_format="LLLL yyyy")
         return [self._cmc_dashboard_alert(

@@ -53,6 +53,7 @@ class CmcCostDriver(models.Model):
     use_activity_driver = fields.Boolean(string="Activity driver")
     use_center_output = fields.Boolean(string="Center output")
     use_volume_driver = fields.Boolean(string="Volume driver")
+    is_labour_hours = fields.Boolean(string="Labour Hours", help="The base counts hours of people: direct labour can go through a center that uses it.")
     period_behavior = fields.Selection(
         selection=[("flow", "Flow"), ("stock", "Stock")], required=True, default="flow",
         help="Flow: the measure of a span is the sum of its months. Stock: it is the value of the last month.",

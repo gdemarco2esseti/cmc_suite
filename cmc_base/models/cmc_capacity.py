@@ -269,7 +269,7 @@ class CmcCapacityAnalysis(models.Model):
         Returns (linked, ambiguous) counts."""
         todo = self.filtered(lambda rec: not rec.closing_run_id)
         closings = self.env["cmc.closing.run"].search(
-            [("state", "=", "done"), ("company_id", "in", todo.company_id.ids)]
+            [("state", "=", "done"), ("version_id", "=", False), ("company_id", "in", todo.company_id.ids)]
         )
         linked = ambiguous = 0
         for rec in todo:

@@ -130,6 +130,12 @@ ANCESTOR = {
 # Activity Benchmark, hidden from the Responsible by its section); the unclassified-lines menu now opens the server
 # action ``action_cmc_unclassified_queue`` (F04, group_cmc_user) instead of the window action.
 ACTIONS_RESPONSIBLE = {
+    # spec 02 (lots G1, G2): the cost analysis sheet and the charges inside the perimeter, the internal services
+    "cmc_base.action_cmc_qac",
+    "cmc_base.action_cmc_closing_quota",
+    "cmc_budget.action_cmc_capacity_booking",
+    "cmc_budget.action_cmc_internal_price",
+    "cmc_budget.action_cmc_closing_tariff",
     "cmc_budget.action_cmc_budget_bva",
     "cmc_budget.action_cmc_budget_line",
     "cmc_base.action_cmc_center_cost_report",
@@ -254,6 +260,9 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    # spec 02 (lot G1): the rules sit under Configuration
+    "cmc_base.action_cmc_localization_rule",
+    "cmc_base.action_cmc_closing_rule",
     "cmc_base.action_cmc_setup_guide",
     "cmc_base.action_cmc_quality_check",  # FS-0110 DL-103: the check catalog sits under Configuration
     # FS-0103 (lotto E1, DL-202): dated centre assignments and cost object types, manager-only configuration

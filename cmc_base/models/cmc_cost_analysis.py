@@ -328,6 +328,16 @@ class CmcCostAnalysisLine(models.Model):
         index=True,
     )
     amount = fields.Monetary()
+    amount_variable = fields.Monetary(help="Part of the amount with variable behavior.")
+    localization_rule_id = fields.Many2one(
+        "cmc.localization.rule", string="Localization Rule", index="btree_not_null", ondelete="restrict", help="Empty = the cost was booked on the center.",
+    )
+
+    def _cmc_open_cells(self):
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Cost Analysis"), "res_model": self._name, "view_mode": "list",
+            "domain": [("id", "in", self.ids)],
+        }
 
     def action_open_cost_lines(self):
         """TS-008 T3: the elementary costs of this cell; the action runs as the user (no sudo).
@@ -350,6 +360,15 @@ class CmcCostAnalysisLine(models.Model):
                 "res_model": "cmc.closing.line",
                 "view_mode": "list",
                 "domain": [("run_id", "=", run.id), ("center_id", "=", center.id)],
+            }
+        if self.localization_rule_id:
+            return {
+                "type": "ir.actions.act_window",
+                "name": "%s - %s" % (self.localization_rule_id.name, center.display_name),
+                "res_model": "cmc.closing.quota",
+                "view_mode": "list,form",
+                "domain": [("run_id", "=", run.id), ("receiver_id", "=", center.id), ("element_id", "=", self.element_id.id),
+                           ("localization_rule_id", "=", self.localization_rule_id.id)],
             }
         Line = self.env["account.analytic.line"]
         col = center.plan_id._column_name()

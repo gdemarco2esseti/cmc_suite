@@ -73,7 +73,7 @@ class CmcLabourTransfer(models.Model):
         # gross (and the capacity rate) under a certified figure
         # why sudo: the closing must be seen whatever the user's record rules show
         closing = self.env["cmc.closing.run"].sudo().search([
-            ("company_id", "=", self.company_id.id), ("state", "=", "done"),
+            ("company_id", "=", self.company_id.id), ("state", "=", "done"), ("version_id", "=", False),
             ("date_from", "<=", self.date_to), ("date_to", ">=", self.date_from),
         ], limit=1)
         if closing:

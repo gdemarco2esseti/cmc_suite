@@ -11,12 +11,17 @@ class CmcCenterService(models.Model):
     _check_company_auto = True
     _check_company_domain = models.check_company_domain_parent_of
 
+    rule_id = fields.Many2one(
+        "cmc.closing.rule", string="Closing Rule", ondelete="cascade", index="btree_not_null", readonly=True,
+        help="The provider, the unit and the validity of the service are the ones of its rule.",
+    )
     company_id = fields.Many2one(
-        "res.company", required=True, default=lambda self: self.env.company, index=True
+        "res.company", required=True, index=True, compute="_compute_from_rule", store=True, readonly=False, precompute=True,
     )
     provider_id = fields.Many2one(
         "account.analytic.account",
         string="Provider Center",
+        compute="_compute_from_rule", store=True, readonly=False, precompute=True,
         required=True,
         check_company=True,
         index=True,
@@ -57,10 +62,44 @@ class CmcCenterService(models.Model):
                     )
                 )
 
-    driver_id = fields.Many2one("cmc.cost.driver", required=True, check_company=True)
+    driver_id = fields.Many2one(
+        "cmc.cost.driver", required=True, check_company=True, compute="_compute_from_rule", store=True, readonly=False, precompute=True,
+    )
     quantity = fields.Float(string="Units of Service", required=True)
-    date_from = fields.Date(string="Valid From", help="Empty = valid since ever.")
-    date_to = fields.Date(string="Valid To", help="Empty = valid forever.")
+    date_from = fields.Date(
+        string="Valid From", help="Empty = valid since ever.", compute="_compute_from_rule", store=True, readonly=False, precompute=True,
+    )
+    date_to = fields.Date(
+        string="Valid To", help="Empty = valid forever.", compute="_compute_from_rule", store=True, readonly=False, precompute=True,
+    )
+
+    @api.depends("rule_id.provider_id", "rule_id.driver_id", "rule_id.company_id", "rule_id.date_from", "rule_id.date_to")
+    def _compute_from_rule(self):
+        for svc in self:
+            rule = svc.rule_id
+            # a service without rule keeps what the user typed
+            source = rule or svc
+            svc.company_id = source.company_id or self.env.company
+            svc.provider_id = source.provider_id
+            svc.driver_id = source.driver_id
+            svc.date_from = source.date_from
+            svc.date_to = source.date_to
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        services = super().create(vals_list)
+        services.rule_id._cmc_check_unused()
+        return services
+
+    def write(self, vals):
+        # why: the validity moves with the rule (New Validity); any other value is a figure of the confirmed runs
+        if vals.keys() - {"date_to"}:
+            self.rule_id._cmc_check_unused()
+        return super().write(vals)
+
+    def unlink(self):
+        self.rule_id._cmc_check_unused()
+        return super().unlink()
 
     @api.model
     def _cmc_period_domain(self, date_from, date_to):
@@ -89,6 +128,7 @@ class CmcCenterService(models.Model):
             for other in candidates:
                 if (
                     other != svc
+                    and other.rule_id == svc.rule_id  # the rule of a center comes before the services typed without one
                     and (other.provider_id, other.receiver_id, other.driver_id, other.company_id)
                     == (svc.provider_id, svc.receiver_id, svc.driver_id, svc.company_id)
                     and (other.date_from or date.min) <= high

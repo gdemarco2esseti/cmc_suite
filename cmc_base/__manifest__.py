@@ -1,11 +1,12 @@
 {
     "name": "CMC - Cost Management & Controlling (Base)",
-    "version": "19.0.1.23.0",
+    "version": "19.0.1.24.0",
     "category": "Accounting/Accounting",
     "summary": "Fondamenta del controllo di gestione: tassonomia dei costi e oggetto di costo",
     "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["analytic", "product"],
+    "external_dependencies": {"python": ["xlsxwriter"]},
     "data": [
         "security/cmc_security.xml",
         "security/ir.model.access.csv",
@@ -41,6 +42,7 @@
         "views/cmc_cockpit_views.xml",
         "views/cmc_analytic_line_menu.xml",
         "views/cmc_closing_views.xml",
+        "views/cmc_allocation_rule_views.xml",
         "views/cmc_capacity_views.xml",
         "views/cmc_reporting_views.xml",
         "views/cmc_group_nature_views.xml",
@@ -52,6 +54,7 @@
             "cmc_base/static/src/cockpit/**/*",
             "cmc_base/static/src/reclass/**/*",
             "cmc_base/static/src/dashboard/**/*",
+            "cmc_base/static/src/qac/**/*",
         ],
         "web.assets_tests": [
             "cmc_base/static/tests/tours/**/*",

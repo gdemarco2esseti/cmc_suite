@@ -1,0 +1,157 @@
+<odoo>
+    <record id="cmc_costing_reconciliation_view_list" model="ir.ui.view">
+        <field name="name">cmc.costing.reconciliation.view.list</field>
+        <field name="model">cmc.costing.reconciliation</field>
+        <field name="arch" type="xml">
+            <list string="Reconciliations">
+                <header>
+                    <button name="action_open_statement" type="object" string="Cumulated View"/>
+                </header>
+                <field name="name"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="version_id" placeholder="Actual" optional="show"/>
+                <field name="direct_result" sum="Total"/>
+                <field name="suspended_fixed" sum="Total"/>
+                <field name="released_fixed" sum="Total"/>
+                <field name="full_result" sum="Total"/>
+                <field name="unexplained_difference" optional="show" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="cmc_confirmed" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_costing_reconciliation_view_search" model="ir.ui.view">
+        <field name="name">cmc.costing.reconciliation.view.search</field>
+        <field name="model">cmc.costing.reconciliation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="version_id"/>
+                <filter name="computed" string="Computed" domain="[('state', '=', 'done')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="period" string="Period" date="date_from"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cmc_costing_reconciliation_view_form" model="ir.ui.view">
+        <field name="name">cmc.costing.reconciliation.view.form</field>
+        <field name="model">cmc.costing.reconciliation</field>
+        <field name="arch" type="xml">
+            <form string="Direct/Full Costing Reconciliation">
+                <header>
+                    <button name="action_compute" type="object" class="oe_highlight" string="Compute Reconciliation" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cmc_confirm" type="object" class="oe_highlight" string="Confirm" groups="cmc_base.group_cmc_manager"
+                            invisible="state != 'done' or cmc_confirmed"/>
+                    <button name="action_open_statement" type="object" string="Print View" invisible="state != 'done'"/>
+                    <button name="action_cmc_unconfirm" type="object" string="Unconfirm" groups="cmc_base.group_cmc_manager" invisible="not cmc_confirmed"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'done' or cmc_confirmed" confirm="Resetting deletes the computed results. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not cmc_upstream_changed">
+                        The data behind the two source runs changed after they were computed.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <div class="text-muted"><field name="header_text"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="version_id" readonly="state != 'draft'" invisible="state != 'draft' and not version_id" placeholder="Actual"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                            <field name="cmc_confirmed_by_id" invisible="not cmc_confirmed"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cmc_confirmed" invisible="1"/>
+                            <field name="cmc_upstream_changed" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="state != 'draft'">
+                        Choose the period: the computed runs of direct and full costing are proposed in Sources. Then compute the reconciliation.
+                    </p>
+                    <field name="reconciliation_json" widget="cmc_reclass" nolabel="1" invisible="state != 'done'"/>
+                    <notebook>
+                        <page string="Products" name="products" invisible="state != 'done'">
+                            <field name="line_ids">
+                                <list decoration-danger="difference != 0">
+                                    <field name="product_id"/>
+                                    <field name="opening_quantity" optional="hide"/>
+                                    <field name="produced_quantity" optional="hide"/>
+                                    <field name="sold_quantity" optional="hide"/>
+                                    <field name="closing_quantity"/>
+                                    <field name="opening_variable" sum="Total" optional="hide"/>
+                                    <field name="opening_industrial" sum="Total" optional="hide"/>
+                                    <field name="closing_variable" sum="Total"/>
+                                    <field name="closing_industrial" sum="Total"/>
+                                    <field name="suspended_fixed" sum="Total"/>
+                                    <field name="released_fixed" sum="Total"/>
+                                    <field name="difference" sum="Total" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Contribution Statement" name="contribution" invisible="state != 'done'">
+                            <field name="contribution_json" widget="cmc_reclass" nolabel="1"/>
+                        </page>
+                        <page string="Sources" name="sources">
+                            <group>
+                                <group>
+                                    <field name="margin_run_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                    <field name="valuation_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                </group>
+                                <group>
+                                    <field name="costing_run_id" invisible="not costing_run_id"/>
+                                    <field name="flow_criterion" invisible="not flow_criterion"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_costing_reconciliation_statement_view_form" model="ir.ui.view">
+        <field name="name">cmc.costing.reconciliation.statement.view.form</field>
+        <field name="model">cmc.costing.reconciliation.statement</field>
+        <field name="arch" type="xml">
+            <form string="Cumulated View" create="false" delete="false">
+                <header>
+                    <button name="action_print" type="object" class="oe_highlight" string="Print"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="statement_type" widget="radio" options="{'horizontal': True}"/>
+                        </group>
+                    </group>
+                    <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_costing_reconciliation" model="ir.actions.act_window">
+        <field name="name">Direct/Full Costing Reconciliation</field>
+        <field name="res_model">cmc.costing.reconciliation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Explain why direct and full costing earn different results</p>
+            <p>Compute the direct costing run, the full costing run and its inventory valuation of a period, then reconcile them.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_costing_reconciliation" name="Direct/Full Costing Reconciliation" parent="cmc_base.menu_cmc_sec_analysis"
+              action="action_cmc_costing_reconciliation" sequence="36"/>
+</odoo>

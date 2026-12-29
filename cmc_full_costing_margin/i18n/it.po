@@ -1,0 +1,658 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_full_costing_margin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 14:40+0000\n"
+"PO-Revision-Date: 2026-12-29 14:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "%(flow)s · coefficient on %(basis)s"
+msgstr "%(flow)s · coefficiente su %(basis)s"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "%s capacity"
+msgstr "capacità %s"
+
+#. module: cmc_full_costing_margin
+#: model:ir.actions.report,print_report_name:cmc_full_costing_margin.action_report_costing_reconciliation
+msgid "'Direct-full costing reconciliation'"
+msgstr "'Raccordo direct-full costing'"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "+ Fixed industrial costs suspended in the closing inventories"
+msgstr "+ Fissi industriali sospesi nelle rimanenze finali"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "= Full costing result"
+msgstr "= Risultato a full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr "Dopo il calcolo una misura del periodo è stata modificata, aggiunta o eliminata."
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_list
+msgid "Actual"
+msgstr "Consuntivo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__unused_capacity
+msgid "Already a cost of the period in both results."
+msgstr "È già un costo del periodo in entrambi i risultati."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__internal_margin
+msgid "Change of Internal Margin"
+msgstr "Variazione del margine interno"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Change of inventories at variable cost"
+msgstr "Variazione delle rimanenze a costo variabile"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid ""
+"Choose the period: the computed runs of direct and full costing are proposed"
+" in Sources. Then compute the reconciliation."
+msgstr "Scegli il periodo: in Origini vengono proposte le elaborazioni direct e full costing calcolate. Poi calcola il raccordo."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__closing_quantity
+msgid "Closing Qty"
+msgstr "Rimanenza finale (q.tà)"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__closing_industrial
+msgid "Closing at Industrial Cost"
+msgstr "Rim. finali a costo pieno industriale"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__closing_variable
+msgid "Closing at Variable Cost"
+msgstr "Rim. finali a costo variabile"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Closing inventories at industrial cost"
+msgstr "Rimanenze finali a costo pieno industriale"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Closing inventories at variable cost"
+msgstr "Rimanenze finali a costo variabile"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Closing inventories of the Odoo stock"
+msgstr "Rimanenze finali del magazzino Odoo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__company_id
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__company_id
+msgid "Company"
+msgstr "Azienda"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Compute %s first."
+msgstr "Calcola prima %s."
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Compute Reconciliation"
+msgstr "Calcola raccordo"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_margin.action_cmc_costing_reconciliation
+msgid ""
+"Compute the direct costing run, the full costing run and its inventory "
+"valuation of a period, then reconcile them."
+msgstr "Calcola l'elaborazione direct costing, quella full costing e la sua valorizzazione delle rimanenze di un periodo, poi raccordale."
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_reconciliation__state__done
+msgid "Computed"
+msgstr "Calcolato"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Confirm"
+msgstr "Conferma"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermato"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermato da"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermato il"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__contribution_json
+msgid "Contribution Json"
+msgstr "Dati conto a margine di contribuzione"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Contribution Statement"
+msgstr "Conto a margine di contribuzione"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Contribution margin"
+msgstr "Margine di contribuzione"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields.selection,name:cmc_full_costing_margin.selection__cmc_costing_reconciliation_statement__statement_type__contribution
+msgid "Contribution statement"
+msgstr "Conto a margine di contribuzione"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr "Costo che l'elaborazione leggerebbe ora meno quello letto al calcolo."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__create_uid
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__create_uid
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__create_date
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__create_date
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__create_date
+msgid "Created on"
+msgstr "Creato il"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__header_text
+msgid "Criteria"
+msgstr "Criteri"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Cumulate reconciliations of one company and one version."
+msgstr "Si cumulano raccordi di una sola azienda e di una sola versione."
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_statement_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_list
+msgid "Cumulated View"
+msgstr "Vista cumulata"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__currency_id
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__date_from
+msgid "Date From"
+msgstr "Dal"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__date_to
+msgid "Date To"
+msgstr "Al"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Difference from the Odoo stock"
+msgstr "Differenza rispetto al magazzino Odoo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__direct_result
+msgid "Direct Costing Result"
+msgstr "Risultato direct costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__margin_run_id
+msgid "Direct Costing Run"
+msgstr "Elaborazione direct costing"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Direct costing result"
+msgstr "Risultato a direct costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.actions.act_window,name:cmc_full_costing_margin.action_cmc_costing_reconciliation
+#: model:ir.model,name:cmc_full_costing_margin.model_cmc_costing_reconciliation
+#: model:ir.ui.menu,name:cmc_full_costing_margin.menu_cmc_costing_reconciliation
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Direct/Full Costing Reconciliation"
+msgstr "Raccordo direct/full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.actions.report,name:cmc_full_costing_margin.action_report_costing_reconciliation
+msgid "Direct/full costing reconciliation"
+msgstr "Raccordo direct/full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_reconciliation__state__draft
+msgid "Draft"
+msgstr "Bozza"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__version_id
+msgid "Empty = actual."
+msgstr "Vuoto = consuntivo."
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_margin.action_cmc_costing_reconciliation
+msgid "Explain why direct and full costing earn different results"
+msgstr "Spiega perché direct e full costing danno risultati diversi"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__released_fixed
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__released_fixed
+msgid "Fixed Costs Released"
+msgstr "Fissi rilasciati"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__suspended_fixed
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__suspended_fixed
+msgid "Fixed Costs Suspended"
+msgstr "Fissi sospesi"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Fixed costs"
+msgstr "Costi fissi"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__flow_criterion
+msgid "Flow"
+msgstr "Flusso"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__valuation_id
+msgid "Full Costing Inventories"
+msgstr "Rimanenze full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__full_result
+msgid "Full Costing Result"
+msgstr "Risultato full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__costing_run_id
+msgid "Full Costing Run"
+msgstr "Elaborazione full costing"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__flow_criterion
+msgid ""
+"How the opening inventories and the production of the period make the "
+"closing ones."
+msgstr "Come rimanenze iniziali e produzione del periodo formano quelle finali."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__id
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__id
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_input_delta
+msgid "Input Change"
+msgstr "Variazione dei dati di origine"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__internal_margin
+msgid "Internal services charged above their cost and still in stock."
+msgstr "Servizi interni addebitati sopra il loro costo e ancora in rimanenza."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__write_uid
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__write_uid
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__write_date
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__write_date
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure modificate"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__name
+msgid "Name"
+msgstr "Nome"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "Not on a product"
+msgstr "Non riferita a un prodotto"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__opening_quantity
+msgid "Opening Qty"
+msgstr "Rimanenza iniziale (q.tà)"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__opening_industrial
+msgid "Opening at Industrial Cost"
+msgstr "Rim. iniziali a costo pieno industriale"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__opening_variable
+msgid "Opening at Variable Cost"
+msgstr "Rim. iniziali a costo variabile"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Opening inventories at industrial cost"
+msgstr "Rimanenze iniziali a costo pieno industriale"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Opening inventories at variable cost"
+msgstr "Rimanenze iniziali a costo variabile"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Operating result"
+msgstr "Risultato operativo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "Origini modificate"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_search
+msgid "Period"
+msgstr "Periodo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__reconciliation_ids
+msgid "Periods"
+msgstr "Periodi"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_statement_view_form
+msgid "Print"
+msgstr "Stampa"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Print View"
+msgstr "Vista di stampa"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__produced_quantity
+msgid "Produced"
+msgstr "Prodotti (q.tà)"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__product_id
+msgid "Product"
+msgstr "Prodotto"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Products"
+msgstr "Prodotti"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__cmc_reclass_json
+msgid "Reclassified"
+msgstr "Riclassificato"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__reconciliation_id
+#: model:ir.model.fields.selection,name:cmc_full_costing_margin.selection__cmc_costing_reconciliation_statement__statement_type__reconciliation
+msgid "Reconciliation"
+msgstr "Raccordo"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "Reconciliation %s"
+msgstr "Raccordo %s"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__reconciliation_json
+msgid "Reconciliation Json"
+msgstr "Dati del raccordo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model,name:cmc_full_costing_margin.model_cmc_costing_reconciliation_line
+msgid "Reconciliation Line"
+msgstr "Riga di raccordo"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model,name:cmc_full_costing_margin.model_cmc_costing_reconciliation_statement
+msgid "Reconciliation Statement"
+msgstr "Prospetto di raccordo"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_list
+msgid "Reconciliations"
+msgstr "Raccordi"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Reset to Draft"
+msgstr "Riporta in bozza"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Resetting deletes the computed results. Continue?"
+msgstr "Riportando in bozza i risultati calcolati vengono eliminati. Continuare?"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Revenue"
+msgstr "Ricavi"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__sold_quantity
+msgid "Sold"
+msgstr "Venduti (q.tà)"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Sources"
+msgstr "Origini"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__state
+msgid "State"
+msgstr "Stato"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_statement__statement_type
+msgid "Statement"
+msgstr "Prospetto"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "The computed direct costing run of %(period)s (%(version)s) is missing"
+msgstr "Manca l'elaborazione direct costing calcolata di %(period)s (%(version)s)"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "The computed full costing run of %(period)s (%(version)s) is missing"
+msgstr "Manca l'elaborazione full costing calcolata di %(period)s (%(version)s)"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "The data behind the two source runs changed after they were computed."
+msgstr "I dati delle due elaborazioni di origine sono cambiati dopo il calcolo."
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "The periods overlap: a result would be counted twice."
+msgstr "I periodi si sovrappongono: un risultato verrebbe contato due volte."
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "The runs must refer to the same period and the same version"
+msgstr "Le elaborazioni devono riferirsi allo stesso periodo e alla stessa versione"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,help:cmc_full_costing_margin.field_cmc_costing_reconciliation__valuation_id
+msgid ""
+"The valuation at industrial cost of the full costing run of the period."
+msgstr "La valorizzazione a costo pieno industriale dell'elaborazione full costing del periodo."
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_list
+msgid "Total"
+msgstr "Totale"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid "Unconfirm"
+msgstr "Annulla conferma"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__unexplained_difference
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation_line__difference
+msgid "Unexplained Difference"
+msgstr "Differenza non spiegata"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Unexplained difference"
+msgstr "Differenza non spiegata"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "Unexplained difference of %s: check the products listed."
+msgstr "Differenza non spiegata di %s: verifica i prodotti elencati."
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__unused_capacity
+msgid "Unused Capacity"
+msgstr "Capacità inutilizzata"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Unused capacity, already a cost of both results"
+msgstr "Capacità inutilizzata, già costo di entrambi i risultati"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Variable commercial costs"
+msgstr "Costi variabili commerciali"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Variable cost of the goods sold"
+msgstr "Costo variabile del venduto"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "Variable production costs"
+msgstr "Costi variabili di produzione"
+
+#. module: cmc_full_costing_margin
+#: model:ir.model.fields,field_description:cmc_full_costing_margin.field_cmc_costing_reconciliation__version_id
+msgid "Version"
+msgstr "Versione"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation.py:0
+msgid "actual production"
+msgstr "produzione effettiva"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "− Fixed industrial costs released from the opening inventories"
+msgstr "− Fissi industriali rilasciati dalle rimanenze iniziali"
+
+#. module: cmc_full_costing_margin
+#. odoo-python
+#: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
+msgid "− Internal margin held in inventories"
+msgstr "− Margine interno nelle rimanenze"

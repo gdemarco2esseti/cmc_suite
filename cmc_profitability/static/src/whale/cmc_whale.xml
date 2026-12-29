@@ -2,12 +2,16 @@
 <templates xml:space="preserve">
     <t t-name="cmc_profitability.CmcWhaleCurve">
         <div class="w-100">
+            <div t-if="data.warning" class="alert alert-warning" role="alert" t-esc="data.warning"/>
+            <div t-if="data.message" class="alert alert-info" role="alert" t-esc="data.message"/>
             <table class="table table-sm align-middle mb-1">
                 <thead>
                     <tr>
-                        <th>Customer</th>
+                        <th t-if="isProduct">Product</th>
+                        <th t-else="">Customer</th>
                         <th class="text-end">Cumulative margin</th>
-                        <th class="text-end">% of operating profit</th>
+                        <th t-if="isCustomerShare" class="text-end">% of customer profit</th>
+                        <th t-else="" class="text-end">% of operating profit</th>
                         <th class="w-50">Curve</th>
                     </tr>
                 </thead>
@@ -31,6 +35,7 @@
                 </tbody>
             </table>
             <div t-foreach="data.legend" t-as="hint" t-key="hint_index" class="text-muted small" t-esc="hint"/>
+            <div t-if="data.note" class="text-muted small fst-italic mt-2" t-esc="data.note"/>
         </div>
     </t>
 </templates>

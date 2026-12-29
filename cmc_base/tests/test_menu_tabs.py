@@ -271,6 +271,9 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_profitability.action_cmc_profit_channel",
     "cmc_profitability.action_cmc_profit_customer",
     "cmc_profitability.action_cmc_profit_fact",
+    "cmc_profitability.action_cmc_profit_order",  # FS-0408
+    "cmc_profitability.action_cmc_profit_pricing",  # FS-0410 US-05
+    "cmc_profitability.action_cmc_profit_segment",  # FS-0408
     "cmc_profitability.action_cmc_profit_product",
     "cmc_profitability.action_cmc_profit_quadrant",
     "cmc_profitability.action_cmc_profit_run",

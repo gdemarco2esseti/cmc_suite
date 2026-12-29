@@ -16,6 +16,23 @@ class CmcProfitResult(models.AbstractModel):
     company_id = fields.Many2one(related="run_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="run_id.currency_id")
 
+    def _cmc_open_bill(self, objects):
+        """The flows of the ABC run that reach ``objects``: their bill of activities."""
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Bill of activities"),
+            "res_model": "cmc.abc.flow",
+            "view_mode": "list,form",
+            "domain": [
+                ("run_id", "=", self.run_id.abc_run_id.id), ("target_object_id", "in", objects.ids),
+                ("stage", "in", ("trace", "object")),
+            ],
+        }
+
+    def _cmc_value_objects(self, value):
+        return self.env["cmc.cost.object"].search(
+            [("res_model", "=", "cmc.attribute.value"), ("res_id", "=", value.id), ("company_id", "=", self.company_id.id)])
+
 
 class CmcProfitFact(models.Model):
     _name = "cmc.profit.fact"
@@ -100,16 +117,7 @@ class CmcProfitProduct(models.Model):
     def action_cmc_open_bill(self):
         """The bill of activities of the product in the ABC run."""
         self.ensure_one()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Bill of activities"),
-            "res_model": "cmc.abc.flow",
-            "view_mode": "list,form",
-            "domain": [
-                ("run_id", "=", self.run_id.abc_run_id.id), ("target_object_id", "=", self.cost_object_id.id),
-                ("stage", "in", ("trace", "object")),
-            ],
-        }
+        return self._cmc_open_bill(self.cost_object_id)
 
 
 class CmcProfitCustomer(models.Model):
@@ -220,6 +228,12 @@ class CmcProfitChannel(models.Model):
     served_margin = fields.Monetary()
     channel_cost = fields.Monetary()
     channel_margin = fields.Monetary()
+
+    def action_cmc_open_bill(self):
+        """The activities that stay on the channel."""
+        self.ensure_one()
+        return self._cmc_open_bill(self._cmc_value_objects(self.channel_value_id))
+
 
 
 class CmcProfitLayerRow(models.AbstractModel):

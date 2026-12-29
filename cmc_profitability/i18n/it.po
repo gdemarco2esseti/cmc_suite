@@ -81,6 +81,7 @@ msgstr "Conti"
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_order__activity_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__activity_cost
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
 msgid "Activity Cost"
 msgstr "Costo dell'attività"
 
@@ -205,6 +206,7 @@ msgstr "Tasso del capitale %"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_agent_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_area_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_list_abc
 msgid "Capital charge"
 msgstr "Onere del capitale"
 
@@ -554,6 +556,7 @@ msgstr "Valuta"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__customer_ids
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__partner_id
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_search
 msgid "Customer"
 msgstr "Cliente"
 
@@ -697,6 +700,7 @@ msgstr "Profitto economico"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_agent_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_area_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_list_abc
 msgid "Economic profit"
 msgstr "Profitto economico"
 
@@ -899,6 +903,7 @@ msgstr "Importo di listino"
 
 #. module: cmc_profitability
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_search
 msgid "Loss-making"
 msgstr "In perdita"
 
@@ -1176,6 +1181,8 @@ msgid "Price waterfall and capital"
 msgstr "Cascata dei prezzi e capitale"
 
 #. module: cmc_profitability
+#. odoo-javascript
+#: code:addons/cmc_profitability/static/src/whale/cmc_whale.xml:0
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__product_ids
@@ -1193,6 +1200,7 @@ msgstr "Prodotto"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_agent_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_area_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
 msgid "Product Margin"
 msgstr "Margine di prodotto"
 
@@ -1270,6 +1278,7 @@ msgstr "Redditività"
 
 #. module: cmc_profitability
 #: model:ir.ui.menu,name:cmc_profitability.menu_cmc_profit_quadrant
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
 msgid "Profitability Quadrants"
 msgstr "Quadranti di redditività"
 
@@ -1443,9 +1452,11 @@ msgstr "Risultati"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
 msgid "Revenue"
 msgstr "Ricavi"
 
@@ -1504,6 +1515,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__run_id
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
 msgid "Run"
 msgstr "Elaborazione"
@@ -2134,6 +2146,8 @@ msgstr "Paese"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_area_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_form
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_quadrant_list_abc
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
 msgid "Customer Margin"
 msgstr "Margine cliente"
 
@@ -2744,6 +2758,7 @@ msgstr "ABC"
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_full_service__abc_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__abc_cost
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_list_abc
 msgid "ABC Cost"
 msgstr "Costo ABC"
 
@@ -2754,6 +2769,7 @@ msgstr "Costo unitario ABC"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__activity_line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
 msgid "Activities"
 msgstr "Attività"
 
@@ -2792,6 +2808,10 @@ msgstr "Effettivo"
 #. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_profit_result.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_list_abc
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_list_abc
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
 msgid "Bill of activities"
 msgstr "Distinta delle attività"
 
@@ -2802,6 +2822,7 @@ msgstr "Importo di pareggio"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__check_ids
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
 msgid "Checks"
 msgstr "Controlli"
 
@@ -2835,6 +2856,7 @@ msgstr "Costo per servire"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__threshold_cost_pct
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_company__cmc_profit_threshold_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_config_settings__cmc_profit_threshold_cost
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
 msgid "Cost-to-serve Threshold %"
 msgstr "Soglia del costo per servire %"
 
@@ -2888,6 +2910,7 @@ msgstr "Differenza"
 #. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_profit_abc_result.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_activity_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_form
 msgid "Documents"
 msgstr "Documenti"
@@ -2999,6 +3022,7 @@ msgstr "A strati"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__threshold_margin_pct
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_company__cmc_profit_threshold_margin
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_config_settings__cmc_profit_threshold_margin
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
 msgid "Margin Threshold %"
 msgstr "Soglia del margine %"
 
@@ -3042,6 +3066,7 @@ msgstr "Costo dell'ordine"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_order__order_profit
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
 msgid "Order Profit"
 msgstr "Utile dell'ordine"
 
@@ -3101,11 +3126,13 @@ msgstr "Costo di processo per unità"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_order__product_cost
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_list
 msgid "Product Cost"
 msgstr "Costo dei prodotti"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__categ_id
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search_abc
 msgid "Product Family"
 msgstr "Famiglia di prodotto"
 
@@ -3140,6 +3167,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__threshold_kind
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_company__cmc_profit_threshold_kind
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_config_settings__cmc_profit_threshold_kind
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
 msgid "Quadrant Thresholds"
 msgstr "Soglie dei quadranti"
 
@@ -3182,6 +3210,7 @@ msgstr "Tasso SG&A %"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_segment__segment_cost
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
 msgid "Segment Cost"
 msgstr "Costo del segmento"
 
@@ -3192,10 +3221,12 @@ msgstr "Costi di segmento"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_segment__segment_margin
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
 msgid "Segment Margin"
 msgstr "Margine del segmento"
 
 #. module: cmc_profitability
+#: model:ir.actions.act_window,name:cmc_profitability.action_cmc_profit_segment
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_segment
 msgid "Segment Profitability"
 msgstr "Redditività per segmento"
@@ -3246,6 +3277,7 @@ msgstr ""
 "Il conto economico non quadra con il risultato d'impresa: differenza %s."
 
 #. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_activity_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_form
 msgid "Total"
 msgstr "Totale"
@@ -3337,3 +3369,144 @@ msgstr ""
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__quadrant__no_revenue
 msgid "Without revenue"
 msgstr "Senza ricavi"
+
+#. module: cmc_profitability
+#. odoo-javascript
+#: code:addons/cmc_profitability/static/src/whale/cmc_whale.xml:0
+msgid "% of customer profit"
+msgstr "% dell'utile clienti"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_pricing__available_activity_ids
+msgid "Available Activity"
+msgstr "Attività disponibili"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid "Break-even Order"
+msgstr "Ordine di pareggio"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_check_list
+msgid "Check"
+msgstr "Controllo"
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_order
+msgid ""
+"Compute a profitability run with the ABC statement on an ABC run that counts"
+" activities on the sales orders."
+msgstr ""
+"Calcola un'elaborazione di redditività con il conto economico ABC su "
+"un'elaborazione ABC che conta le attività sugli ordini di vendita."
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_segment
+msgid ""
+"Compute a profitability run with the ABC statement: the costs held for a "
+"segment of customers appear here."
+msgstr ""
+"Calcola un'elaborazione di redditività con il conto economico ABC: qui "
+"compaiono i costi trattenuti su un segmento di clienti."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
+msgid "Cost to serve from which a customer is expensive."
+msgstr "Cost-to-serve da cui un cliente è caro da servire."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
+msgid "Full service cost"
+msgstr "Costo pieno di servizio"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid "Margin and order"
+msgstr "Margine e ordine"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
+msgid "Margin from which a customer is on the high side."
+msgstr "Margine da cui un cliente sta sul lato alto."
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_order
+msgid "No order results yet"
+msgstr "Ancora nessun risultato per ordine"
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_pricing
+msgid "No pricing simulation yet"
+msgstr "Ancora nessuna simulazione di prezzo"
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_segment
+msgid "No segment results yet"
+msgstr "Ancora nessun risultato per segmento"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
+msgid "Orders"
+msgstr "Ordini"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_list
+msgid "Peak Capacity"
+msgstr "Capacità di picco"
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_pricing
+msgid ""
+"Pick a computed profitability run with the ABC statement and the activities "
+"each type of order calls for."
+msgstr ""
+"Scegli un'elaborazione di redditività calcolata con il conto economico ABC e"
+" le attività richieste da ogni tipo di ordine."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
+msgid "Product whale curve"
+msgstr "Curva della balena prodotti"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.res_config_settings_view_form
+msgid ""
+"Proposed on a new profitability run. Empty = weighted average (layered "
+"statement) or median (ABC statement)."
+msgstr ""
+"Proposte su una nuova elaborazione di redditività. Vuoto = media ponderata "
+"(conto economico a strati) o mediana (conto economico ABC)."
+
+#. module: cmc_profitability
+#: model:ir.ui.menu,name:cmc_profitability.menu_cmc_profit_segment
+msgid "Segment Margins"
+msgstr "Margini per segmento"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form_abc
+msgid "Segments"
+msgstr "Segmenti"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid "Source"
+msgstr "Origine"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid "Surcharge"
+msgstr "Sovrapprezzo"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid ""
+"The simulation computes the break-even order and the surcharge of each type "
+"of order. It never writes a price."
+msgstr ""
+"La simulazione calcola l'ordine di pareggio e il sovrapprezzo di ogni tipo "
+"di ordine. Non scrive mai un prezzo."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
+msgid "e.g. Minimum order 2027"
+msgstr "es. Ordine minimo 2027"

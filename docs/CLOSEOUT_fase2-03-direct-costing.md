@@ -12,7 +12,7 @@ Ramo `feat/specs-2026-12-fase2-03`, da `7ba74c4`. Commit locali, nessun push. Pi
 | Redditività a livelli | FS-0312 | Margini per prodotto, cliente e canale fino al costo di servizio. |
 
 Versioni: cmc_base 19.0.1.24.2, cmc_direct_costing 19.0.1.7.0, cmc_full_costing_decision 19.0.1.1.0, cmc_profitability 19.0.1.2.0, cmc_suite 19.0.1.4.0.
-Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`. Scelte: DL-285…357.
+Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`. Scelte: DL-285…364.
 
 ## Rilascio
 `-u cmc_base`, prima su una copia. L'aggiornamento installa da solo i due moduli nuovi, se le loro dipendenze sono già installate. Guide in PDF:
@@ -29,7 +29,11 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 - **Direzione:** legge conti a margini e decisioni. Approva solo chi ha il profilo.
 - **Responsabile:** vede i margini dei suoi centri e dei clienti assegnati, senza costi comuni né totali aziendali. Il suo secondo margine può quindi
   differire da quello della Direzione: una nota a schermo lo dice.
-- **Budget:** una quantità negativa è rifiutata.
+- **Chi calcola una decisione:** se manca una cifra che entra nell'esito, Calcola si ferma e la nomina. Lo zero vero si conferma con un pulsante. Anche la
+  verifica dell'offerta può chiedere una cifra in più: il margine delle vendite spostate, quando la capacità è piena.
+- **Ordini speciali rimasti in bozza:** le cifre a zero vengono chieste una volta, al primo ricalcolo.
+- **Configurazione:** tipo e livelli di uno schema, e il modo di leggere un oggetto di costo, non cambiano finché li usa un'elaborazione calcolata.
+- **Budget e pareggio:** quantità, volume e costo fisso negativi scritti a mano sono rifiutati.
 - **Elaborazioni già calcolate:** le cifre non cambiano.
 
 ## Verifiche
@@ -48,6 +52,11 @@ livelli. Nei primi secondi si vede l'avviso di scadenza del database di prova.
 ## Limiti noti
 - **Prestazioni non misurate su volumi veri.** Il dettaglio di una cella mostra al massimo 2.000 righe, e il totale è quello della pagina.
 - **Mix:** se dopo un calcolo si toglie l'unica risorsa, il consumo sulla riga torna a 1 e va riscritto (RN-168). I consumi si scrivono a mano.
+- **Make or buy creati con il motore precedente:** se si svuota il prezzo di acquisto e si ricalcola, vale zero. Quelli nuovi lo chiedono.
+- **Oggetti di costo fuori dallo schema** (per esempio «Agente»): cambiarne la regola di lettura sposta le colonne dei conti già calcolati, non il totale.
+  Se invece l'oggetto è nello schema di un'elaborazione usata da una decisione approvata, la regola resta bloccata.
+- **Eliminazione o investimento con importi tutti a zero:** l'esito esce lo stesso, «mantieni» o «indifferente».
+- **Importo mancante di un'alternativa:** nella tabella si legge 0,00 finché non si scrive; Calcola però si ferma.
 - **Sostituzione:** il sistema chiede almeno un flusso per alternativa, non può sapere se sono completi. Le imposte non entrano nel calcolo.
 - **Verifica a posteriori:** non c'è per mix e investimento (DL-346).
 - **Decisioni create prima dell'aggiornamento:** non riportano chi le ha preparate né l'origine delle cifre; i costi già proposti nel make or buy valgono

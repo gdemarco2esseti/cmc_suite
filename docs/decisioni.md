@@ -2668,3 +2668,11 @@ stampa nei suoi esempi. · Scartata: una base unica, che contraddice uno dei due
 **DL-470 — Un'elaborazione usata da una simulazione di prezzo non si cancella.**
 
 **DL-471 — Con tariffa di budget o storica le varianze di spesa e di volume finiscono nel costo non attribuito del conto economico.** Una riga propria non è nella specifica.
+
+**DL-472 — Il Responsabile ha due voci in Performance → Contabilità per responsabilità: «Costi delle mie attività» e «Capacità delle mie attività».** Vede solo i suoi centri. · Scartata: aprirgli la scheda dell'elaborazione, che contiene i risultati di tutti.
+
+**DL-473 — Un'elaborazione rifiutata si riconosce da un avviso rosso e dalla scheda «Controlli» in prima posizione;** resta in bozza e senza cifre.
+
+**DL-474 — «Capacità inutilizzata» si raggruppa per elaborazione e poi per responsabile,** così periodi diversi non si sommano. · Scartata: solo per responsabile.
+
+**DL-475 — I beneficiari del picco non si mostrano al Responsabile:** non ha diritti sugli oggetti di costo, e la scheda gli dava errore.

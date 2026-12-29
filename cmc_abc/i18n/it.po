@@ -262,6 +262,20 @@ msgid "<span invisible=\"expected_annual_saving &gt; 0\">n.a.</span>"
 msgstr "<span invisible=\"expected_annual_saving &gt; 0\">n.d.</span>"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
+msgid "<strong>Changes since the Previous Compute</strong>"
+msgstr "<strong>Variazioni dal calcolo precedente</strong>"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
+msgid ""
+"<strong>The last compute was refused by a red check: no figure was saved.</strong>\n"
+"                    Read the Checks tab below, correct the inputs and compute again."
+msgstr ""
+"<strong>L'ultimo calcolo è stato rifiutato da un controllo rosso: nessuna cifra è stata salvata.</strong>\n"
+"                    Leggi la scheda Controlli qui sotto, correggi i dati e ricalcola."
+
+#. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__pareto_class__a
 msgid "A (up to 80%)"
 msgstr "A (fino all'80%)"
@@ -392,6 +406,16 @@ msgid "A share cannot be negative."
 msgstr "Una quota non può essere negativa."
 
 #. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_capacity_sheet
+msgid ""
+"A sheet gives the practical capacity of an activity or a resource: the rate "
+"divides the cost by it and the unused part gets an owner."
+msgstr ""
+"Una scheda dà la capacità pratica di un'attività o di una risorsa: la "
+"tariffa divide il costo per quella capacità e la parte inutilizzata ha un "
+"titolare."
+
+#. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_intermediate_form
 msgid ""
 "A step between activities and final objects, e.g. an order type: it passes "
@@ -491,6 +515,8 @@ msgstr "Calcolo ABC"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_res_company__cmc_abc_tolerance
+#: model:ir.model.fields,field_description:cmc_abc.field_res_config_settings__cmc_abc_tolerance
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abc
 msgid "ABC Conservation Tolerance"
 msgstr "Tolleranza di quadratura ABC"
 
@@ -709,6 +735,7 @@ msgstr "Codici prodotto attivi"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__cmc_abc_activity_ids
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__activity_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
 msgid "Activities"
 msgstr "Attività"
 
@@ -763,6 +790,7 @@ msgstr "Attività senza i quattro attributi di giudizio."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_bill_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__activity_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_search
 msgid "Activity"
 msgstr "Attività"
 
@@ -841,6 +869,8 @@ msgstr "Performance delle attività"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__pool_amount
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_form
 msgid "Activity Pool"
 msgstr "Pool dell'attività"
 
@@ -919,6 +949,7 @@ msgstr "Matrice attività x centro"
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_run
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abc
 msgid "Activity-Based Costing"
 msgstr "Activity-Based Costing"
 
@@ -1349,18 +1380,27 @@ msgid "Bill Line"
 msgstr "Riga della distinta"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_bill_of_activities
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_bill_of_activities
 #: code:addons/cmc_abc/models/cmc_abc_result.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_pivot
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_list_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
 msgid "Bill of Activities"
 msgstr "Distinta delle attività"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_bill_of_costs
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_bill_of_costs
 #: code:addons/cmc_abc/models/cmc_abc_result.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list_bill
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
 msgid "Bill of Costs"
 msgstr "Distinta dei costi"
 
@@ -1402,6 +1442,11 @@ msgid "Budget Volume"
 msgstr "Volume di budget"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_form
+msgid "Budget and History"
+msgstr "Budget e storico"
+
+#. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form
 msgid "Business case"
 msgstr "Business case"
@@ -1436,6 +1481,9 @@ msgstr "C - Clienti"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_cam_report
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_cam_report
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_cam_report_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_cam_report_list
 msgid "CAM-I Capacity"
 msgstr "Capacità CAM-I"
 
@@ -1475,12 +1523,27 @@ msgstr ""
 " è tra 0 e 100."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_capacity
+msgid "Capacity"
+msgstr "Capacità"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__capacity_cost
 msgid "Capacity Cost"
 msgstr "Costo della capacità di picco"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_form
+msgid "Capacity Sheet"
+msgstr "Scheda di capacità"
+
+#. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_capacity_sheet
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_capacity_sheets
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_capacity_sheet
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_capacity_sheet
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_list
 msgid "Capacity Sheets"
 msgstr "Schede di capacità"
 
@@ -1778,6 +1841,11 @@ msgid "Computed"
 msgstr "Calcolato"
 
 #. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: cmc_abc
 #. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed
 msgid "Confirmed"
@@ -1900,6 +1968,7 @@ msgstr "Cruscotto controllo di gestione"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count_line__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_intermediate__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_bill_line__cost_object_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_search
 msgid "Cost Object"
 msgstr "Oggetto di costo"
 
@@ -1969,6 +2038,7 @@ msgstr ""
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_search
 msgid "Cost level"
 msgstr "Livello di costo"
 
@@ -2103,6 +2173,7 @@ msgid "Count Quantities"
 msgstr "Conta le quantità"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_count
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_count
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
@@ -2451,6 +2522,8 @@ msgstr "Differenza %"
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_res_company__cmc_abc_tolerance
+#: model:ir.model.fields,help:cmc_abc.field_res_config_settings__cmc_abc_tolerance
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abc
 msgid "Difference a run of a model version may carry and still be computed."
 msgstr ""
 "Differenza che un'elaborazione di una versione del modello può avere ed "
@@ -2523,6 +2596,7 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_cam_report__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2752,6 +2826,12 @@ msgid "Enter customer orders"
 msgstr "Inserire gli ordini cliente"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_flow_list_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
+msgid "Entries"
+msgstr "Righe"
+
+#. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity__analytic_account_id
 msgid ""
 "Entry of an analytic plan of activities: a line that carries it is charged "
@@ -2798,6 +2878,11 @@ msgstr "Risparmio annuo atteso"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__expected_driver_reduction
 msgid "Expected Reduction (%)"
 msgstr "Riduzione attesa (%)"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_form
+msgid "Extra Capacity"
+msgstr "Capacità extra"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__facility
@@ -3127,6 +3212,7 @@ msgstr "Come un oggetto intermedio ribalta il suo costo."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_cam_report__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__id
 #: model:ir.model.fields,field_description:cmc_abc.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_abc.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -3754,6 +3840,7 @@ msgstr "Modello"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__model_id
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
 msgid "Model Version"
 msgstr "Versione del modello"
 
@@ -3790,6 +3877,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_performance_search
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count_line__date
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_count_rule__date_window__period
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_cam_report_search
 msgid "Month"
 msgstr "Mese"
 
@@ -3871,9 +3959,19 @@ msgid "Next Activity Type"
 msgstr "Tipo di prossima attività"
 
 #. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_cam_report
+msgid "No CAM-I report yet"
+msgstr "Ancora nessun report CAM-I"
+
+#. module: cmc_abc
 #: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_activities
 msgid "No activity in this version yet"
 msgstr "Questa versione non ha ancora attività"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_capacity_sheet
+msgid "No capacity sheet yet"
+msgstr "Ancora nessuna scheda di capacità"
 
 #. module: cmc_abc
 #. odoo-python
@@ -4192,6 +4290,8 @@ msgstr "Proprietario"
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__responsibility_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__responsibility_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
 msgid "Owner of the Unused Capacity"
 msgstr "Titolare della capacità inutilizzata"
 
@@ -4304,6 +4404,7 @@ msgstr "Mese di picco"
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc.py:0
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_flow__stage__peak
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_flow_search_capacity
 msgid "Peak capacity held"
 msgstr "Capacità di picco riservata"
 
@@ -4402,6 +4503,11 @@ msgid "Plan the business"
 msgstr "Pianificare l'attività"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_list
+msgid "Pool"
+msgstr "Pool"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__practical_percent
 msgid "Practical (%)"
 msgstr "Pratica (%)"
@@ -4412,8 +4518,14 @@ msgstr "Pratica (%)"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__capacity_line_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__capacity_practical
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_form
 msgid "Practical Capacity"
 msgstr "Capacità pratica"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
+msgid "Practical Capacity Method"
+msgstr "Metodo della capacità pratica"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__practical_method
@@ -4674,6 +4786,11 @@ msgstr ""
 "Tariffa x quantità utilizzata: quanto viene addebitato ai consumatori."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_form
+msgid "Rates"
+msgstr "Tariffe"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__rating_ids
 msgid "Ratings"
 msgstr "Valutazioni"
@@ -4842,6 +4959,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_origin__resource_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_cam_report__resource_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_capacity_sheet__resource_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_cam_report_search
 msgid "Resource"
 msgstr "Risorsa"
 
@@ -4903,6 +5021,7 @@ msgstr "Da risorsa ad attività"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__resource_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
 msgid "Resources"
 msgstr "Risorse"
 
@@ -5249,6 +5368,15 @@ msgstr "Varianza di spesa"
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_flow__stage__spending_variance
 msgid "Spending variance"
 msgstr "Varianza di spesa"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_cam_report
+msgid ""
+"Split the theoretical hours of a resource into productive, non-productive "
+"and idle time. It does not change the ABC rate."
+msgstr ""
+"Ripartisci le ore teoriche di una risorsa in produttive, non produttive e "
+"inattive. La tariffa ABC non cambia."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__stage
@@ -5981,6 +6109,12 @@ msgstr "Ai prodotti che la causano"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_resources
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_resource_list_drivers
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_hours_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_bill_line_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_cam_report_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_list_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_unused_capacity_list
 msgid "Total"
 msgstr "Totale"
 
@@ -6172,6 +6306,7 @@ msgstr ""
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_unused_capacity
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_unused_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_unused_capacity_list
 msgid "Unused Capacity"
 msgstr "Capacità inutilizzata"
 
@@ -6297,6 +6432,11 @@ msgstr "Costo variabile"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__variable_rate
 msgid "Variable Rate"
 msgstr "Tariffa variabile"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_flow_search_capacity
+msgid "Variances"
+msgstr "Varianze"
 
 #. module: cmc_abc
 #. odoo-python
@@ -6532,3 +6672,14 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
+
+#. module: cmc_abc
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_my_pools
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_my_pools
+msgid "Costs of My Activities"
+msgstr "Costi delle mie attività"
+
+#. module: cmc_abc
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_my_capacity
+msgid "Capacity of My Activities"
+msgstr "Capacità delle mie attività"

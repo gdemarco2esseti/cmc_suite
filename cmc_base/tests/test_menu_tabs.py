@@ -160,6 +160,9 @@ ACTIONS_RESPONSIBLE = {
     # FS-0412: the attributes a responsible judges during a campaign
     "cmc_abc.action_cmc_abc_campaign_line_open",
     "cmc_abc.action_cmc_abc_survey",  # FS-0402: the time surveys of his groups
+    # FS-0404, FS-0405: the pools and the capacity of his centers
+    "cmc_abc.action_cmc_abc_my_pools",
+    "cmc_abc.action_cmc_abc_capacity_sheet",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 04 (FS-0403, FS-0412)
@@ -167,6 +170,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abc_count",
     "cmc_abc.action_cmc_abc_model",
     "cmc_abc.action_cmc_abc_version_compare",
+    "cmc_abc.action_cmc_abc_cam_report",  # FS-0405
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
     "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411

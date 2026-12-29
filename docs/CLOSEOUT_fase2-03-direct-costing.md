@@ -66,7 +66,9 @@ livelli. Nei primi secondi si vede l'avviso di scadenza del database di prova.
 - **Oggetti di costo fuori dallo schema** (per esempio «Agente»): cambiarne la regola di lettura sposta le colonne dei conti già calcolati, non il totale.
   Se invece l'oggetto è nello schema di un'elaborazione usata da una decisione approvata, la regola resta bloccata.
 - **Eliminazione o investimento con importi tutti a zero:** l'esito esce lo stesso, «mantieni» o «indifferente».
-- **Importo mancante di un'alternativa:** nella tabella si legge 0,00 finché non si scrive; Calcola però si ferma.
+- **Importo mancante di un'alternativa:** prima di Calcola si legge 0,00 e il confronto mostra già una differenza; Calcola però si ferma e lo nomina.
+- **Mix:** il consumo scritto sulla riga del prodotto prima di aggiungere la risorsa non si vede fino a Calcola, poi compare nella tabella dei consumi.
+- **Pareggi già salvati con valori negativi:** restano e si ricalcolano; il rifiuto scatta quando si salva il valore.
 - **Sostituzione:** il sistema chiede almeno un flusso per alternativa, non può sapere se sono completi. Le imposte non entrano nel calcolo.
 - **Verifica a posteriori:** non c'è per mix e investimento (DL-346).
 - **Decisioni create prima dell'aggiornamento:** non riportano chi le ha preparate né l'origine delle cifre; i costi già proposti nel make or buy valgono

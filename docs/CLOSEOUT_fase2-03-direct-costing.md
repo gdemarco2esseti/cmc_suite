@@ -36,10 +36,14 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 @@VERIFICHE@@
 
 ## Video (regola 28)
-@@VIDEO@@
+`/Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/out/t07_direct_costing.mp4` (2:51), voce di catalogo «Rossana», dati finti. Mostra il conto a
+margini, il pareggio con il prezzo obiettivo e una decisione approvata dalla Direzione. Non copre mix, preventivo, sostituzione e redditività a
+livelli. Nei primi secondi si vede l'avviso di scadenza del database di prova.
 
 ## Fuori dalla specifica, da decidere
 - **Righe di budget:** il totale in fondo alla lista somma ricavi e costi insieme. Era così già prima; non toccato.
+- **Elenchi di redditività:** il totale in fondo somma elaborazioni diverse dello stesso periodo; i totali per elaborazione sono giusti.
+- **Impostazioni della suite:** il Controller non le apre, perché Odoo le riserva agli amministratori. Soglie e tassi li cambia un amministratore.
 
 ## Limiti noti
 - **Prestazioni non misurate su volumi veri.** Il dettaglio di una cella mostra al massimo 2.000 righe, e il totale è quello della pagina.

@@ -9229,3 +9229,20 @@ msgstr "3 - Non richiesta, eliminabile cambiando processo"
 #: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_va4
 msgid "4 - Not required, removable at once"
 msgstr "4 - Non richiesta, eliminabile subito"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__cmc_is_manager
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__cmc_is_manager
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__cmc_is_manager
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__cmc_is_manager
+msgid "Is Controller"
+msgstr "È Controller"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_run_mixin.py:0
+msgid ""
+"This run is confirmed: resetting deletes its confirmed results. Continue?"
+msgstr ""
+"Questo calcolo è confermato: riportandolo in bozza si cancellano i risultati"
+" confermati. Continuare?"

@@ -8,7 +8,9 @@ class CmcAbcMacro(models.Model):
     _check_company_auto = True
 
     name = fields.Char(required=True, translate=True)
-    model_id = fields.Many2one("cmc.abc.model", required=True, ondelete="cascade", index=True, check_company=True)
+    model_id = fields.Many2one(
+        "cmc.abc.model", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="model_id.company_id", store=True, precompute=True, index=True)
     activity_ids = fields.One2many("cmc.abc.activity", "macro_id", string="Activities")
 

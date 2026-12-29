@@ -18,8 +18,8 @@ QUADRANTS = [
 class CmcAttributeValue(models.Model):
     _inherit = "cmc.attribute.value"
 
-    cmc_improvement_min = fields.Float(string="Improvement from (%)")
-    cmc_improvement_max = fields.Float(string="Improvement to (%)")
+    cmc_improvement_min = fields.Float(string="Improvement from (%)", aggregator=None)
+    cmc_improvement_max = fields.Float(string="Improvement to (%)", aggregator=None)
 
     @api.model
     def _cmc_ship_bands(self):

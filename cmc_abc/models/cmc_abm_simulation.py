@@ -219,8 +219,11 @@ class CmcAbmSimulationLine(models.Model):
          ("eliminate", "Elimination")],
         required=True,
     )
-    value = fields.Float(help="New number of executions, new time per execution or new capacity.")
-    current_value = fields.Float(string="Present Time per Execution", default=1.0)
+    value = fields.Float(
+        string="New Value (What Remains)", aggregator=None,
+        help="What is left after the intervention: the new number of executions (for a timed activity, the number of documents), "
+             "the new time per execution or the new capacity (in minutes for a timed activity).")
+    current_value = fields.Float(string="Present Time per Execution", default=1.0, aggregator=None)
     lost_revenue = fields.Monetary()
     currency_id = fields.Many2one(related="company_id.currency_id")
     resource_action = fields.Selection(
@@ -228,7 +231,7 @@ class CmcAbmSimulationLine(models.Model):
         string="Action on Resources", required=True, default="none",
     )
     resource_qty = fields.Float(
-        string="Quantity of the Action", help="Capacity left after the reduction, capacity moved, or extra volume.")
+        string="Quantity of the Action", help="Capacity left after the reduction, capacity moved, or extra volume.", aggregator=None)
     target_activity_id = fields.Many2one(
         "cmc.abc.activity", string="Receiving Activity", check_company=True, domain="[('node_type', '=', 'activity')]")
 
@@ -274,14 +277,14 @@ class CmcAbmSimulationResult(models.Model):
     currency_id = fields.Many2one(related="company_id.currency_id")
     activity_id = fields.Many2one("cmc.abc.activity")
     cost_object_id = fields.Many2one("cmc.cost.object")
-    capacity_before = fields.Float()
-    capacity_after = fields.Float()
-    used_qty_before = fields.Float(string="Used Quantity Before")
-    used_qty_after = fields.Float(string="Used Quantity After")
-    unused_qty_before = fields.Float(string="Unused Quantity Before")
-    unused_qty_after = fields.Float(string="Unused Quantity After")
-    rate_before = fields.Float(digits=(16, 6))
-    rate_after = fields.Float(digits=(16, 6))
+    capacity_before = fields.Float(aggregator=None)
+    capacity_after = fields.Float(aggregator=None)
+    used_qty_before = fields.Float(string="Used Quantity Before", aggregator=None)
+    used_qty_after = fields.Float(string="Used Quantity After", aggregator=None)
+    unused_qty_before = fields.Float(string="Unused Quantity Before", aggregator=None)
+    unused_qty_after = fields.Float(string="Unused Quantity After", aggregator=None)
+    rate_before = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
+    rate_after = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     spending_before = fields.Monetary()
     spending_after = fields.Monetary()
     used_cost_before = fields.Monetary(string="Used Cost Before")

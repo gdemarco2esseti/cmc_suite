@@ -75,6 +75,8 @@ class CmcAbcPrototype(models.Model):
         self.check_access("write")
         Survey = self.env["cmc.abc.survey"]
         for prototype in self:
+            if not prototype.group_ids.line_ids:
+                raise UserError(self.env._("%s has no activity: add the groups of people and their activities first.", prototype.display_name))
             for group in prototype.group_ids:
                 lines = group.line_ids
                 if len(lines) > MAX_ACTIVITIES_PER_GROUP:
@@ -219,12 +221,12 @@ class CmcAbcPrototypeLine(models.Model):
     company_id = fields.Many2one(related="group_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     name = fields.Char(required=True)
-    percent = fields.Float(string="Share of Time (%)")
+    percent = fields.Float(string="Share of Time (%)", aggregator=None)
     ideal_object_code = fields.Selection(selection="_selection_ideal_object_code", string="Object Served", required=True)
     driver_id = fields.Many2one("cmc.cost.driver", string="Activity Driver", check_company=True)
-    driver_qty = fields.Float(string="Estimated Quantity")
+    driver_qty = fields.Float(string="Estimated Quantity", aggregator=None)
     pool_amount = fields.Monetary(string="Pool", compute="_compute_pool_amount", store=True)
-    rate = fields.Float(digits=(16, 6), compute="_compute_rate", store=True)
+    rate = fields.Float(min_display_digits=2, digits=(16, 6), compute="_compute_rate", store=True, aggregator=None)
     warning = fields.Text(compute="_compute_warning")
     activity_id = fields.Many2one("cmc.abc.activity", readonly=True, copy=False, ondelete="set null")
 

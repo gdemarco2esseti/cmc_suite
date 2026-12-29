@@ -26,33 +26,35 @@ class CmcAbcCapacitySheet(models.Model):
     _order = "model_id, activity_id, resource_id, id"
     _check_company_auto = True
 
-    model_id = fields.Many2one("cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
+    model_id = fields.Many2one(
+        "cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="model_id.company_id", store=True, precompute=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     activity_id = fields.Many2one("cmc.abc.activity", ondelete="cascade", index=True, check_company=True)
     resource_id = fields.Many2one("cmc.abc.resource", ondelete="cascade", index=True, check_company=True)
     period_months = fields.Integer(string="Months Covered", default=1, required=True, help="Quantities and spending of the sheet cover these months.")
-    capacity_theoretical = fields.Float(string="Theoretical Capacity")
+    capacity_theoretical = fields.Float(string="Theoretical Capacity", aggregator=None)
     practical_method = fields.Selection(
         [("percent", "Percent of theoretical"), ("peak", "Peak month"), ("manual", "Manual value")], required=True, default="percent",
     )
     practical_percent = fields.Float(
-        string="Practical (%)", compute="_compute_practical_percent", store=True, readonly=False, precompute=True, copy=True)
+        string="Practical (%)", compute="_compute_practical_percent", store=True, readonly=False, precompute=True, copy=True, aggregator=None)
     capacity_practical = fields.Float(
-        string="Practical Capacity", compute="_compute_capacity_practical", store=True, readonly=False, precompute=True, copy=True)
+        string="Practical Capacity", compute="_compute_capacity_practical", store=True, readonly=False, precompute=True, copy=True, aggregator=None)
     manual_reason = fields.Char(string="Reason of the Manual Value")
     practical_peak_month = fields.Date(compute="_compute_capacity_practical", store=True, precompute=True, string="Peak Month")
     practical_peak_warning = fields.Char(compute="_compute_practical_peak_warning")
-    capacity_normal = fields.Float(string="Normal Capacity")
+    capacity_normal = fields.Float(string="Normal Capacity", aggregator=None)
     budget_version_id = fields.Many2one("cmc.plan.version", string="Budget Version", check_company=True)
     capacity_budget = fields.Float(
-        string="Budget Volume", compute="_compute_capacity_budget", store=True, readonly=False, precompute=True, copy=True)
+        string="Budget Volume", compute="_compute_capacity_budget", store=True, readonly=False, precompute=True, copy=True, aggregator=None)
     budget_cost = fields.Monetary(help="Empty: the reference spending is the actual one.")
-    historical_qty = fields.Float(string="Historical Volume")
+    historical_qty = fields.Float(string="Historical Volume", aggregator=None)
     historical_cost = fields.Monetary()
-    rate_historical = fields.Float(compute="_compute_rates", digits=(16, 6))
-    rate_budget = fields.Float(compute="_compute_rates", digits=(16, 6))
-    rate_practical = fields.Float(compute="_compute_rates", digits=(16, 6), string="Rate at Practical Capacity")
+    rate_historical = fields.Float(min_display_digits=2, compute="_compute_rates", digits=(16, 6), aggregator=None)
+    rate_budget = fields.Float(min_display_digits=2, compute="_compute_rates", digits=(16, 6), aggregator=None)
+    rate_practical = fields.Float(min_display_digits=2, compute="_compute_rates", digits=(16, 6), string="Rate at Practical Capacity", aggregator=None)
     responsibility_id = fields.Many2one("cmc.responsibility.center", string="Owner of the Unused Capacity", check_company=True)
     unused_assignment = fields.Selection(
         [("owner", "To the owner of the capacity"), ("driver", "To the products in proportion to the driver")],
@@ -63,7 +65,7 @@ class CmcAbcCapacitySheet(models.Model):
          ("seasonality", "Seasonality"), ("peak", "Peak / protective")],
         string="Reason of the Extra Capacity", required=True, default="none",
     )
-    peak_qty = fields.Float(string="Peak Capacity")
+    peak_qty = fields.Float(string="Peak Capacity", aggregator=None)
     peak_object_ids = fields.Many2many(
         "cmc.cost.object", "cmc_abc_capacity_sheet_peak_rel", "sheet_id", "object_id", string="Peak Beneficiaries",
         check_company=True, domain=[("object_type", "in", ["customer", "channel"])],
@@ -351,7 +353,9 @@ class CmcAbcCamReport(models.Model):
     _order = "date_from desc, id desc"
     _check_company_auto = True
 
-    resource_id = fields.Many2one("cmc.abc.resource", required=True, ondelete="cascade", index=True, check_company=True)
+    resource_id = fields.Many2one(
+        "cmc.abc.resource", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="resource_id.company_id", store=True, precompute=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     date_from = fields.Date(required=True)
@@ -374,7 +378,8 @@ class CmcAbcCamReport(models.Model):
         for report in self:
             # why sudo: the Responsible reads the report of his center, not the resources
             report.display_name = "%s (%s - %s)" % (
-                report.resource_id.sudo().name, format_date(self.env, report.date_from), format_date(self.env, report.date_to))
+                report.resource_id.sudo().name, format_date(self.env, report.date_from), format_date(self.env, report.date_to),
+            ) if report.resource_id else self.env._("New")
 
     @api.depends("resource_id", "date_from", "date_to")
     def _compute_total_cost(self):

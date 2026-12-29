@@ -173,6 +173,9 @@
                         </group>
                     </group>
                 </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>

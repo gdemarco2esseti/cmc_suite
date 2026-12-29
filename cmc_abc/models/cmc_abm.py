@@ -47,7 +47,7 @@ class CmcAbcActivityMeasure(models.Model):
     role = fields.Selection(
         [("output", "Output volume"), ("cycle_time", "Cycle time"), ("quality", "Quality (defects)")], required=True,
     )
-    target = fields.Float(help="Target of the measure per period.")
+    target = fields.Float(help="Target of the measure per period.", aggregator=None)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -97,11 +97,11 @@ class CmcAbcActivityPerformance(models.Model):
     activity_id = fields.Many2one("cmc.abc.activity", required=True, index=True)
     month = fields.Date(index=True, help="First day of the month of the run.")
     activity_cost = fields.Monetary()
-    output_qty = fields.Float()
-    cost_per_output = fields.Monetary()
-    cycle_time = fields.Float(help="Cycle time measure per output unit.")
-    defect_qty = fields.Float()
-    quality_rate = fields.Float(help="Defects per 100 output units.")
+    output_qty = fields.Float(aggregator="avg")
+    cost_per_output = fields.Monetary(aggregator="avg")
+    cycle_time = fields.Float(help="Cycle time measure per output unit.", aggregator=None)
+    defect_qty = fields.Float(aggregator=None)
+    quality_rate = fields.Float(help="Defects per 100 output units.", aggregator="avg")
 
 
 class CmcAbcActivity(models.Model):
@@ -342,7 +342,7 @@ class CmcAbmInitiative(models.Model):
         "cmc.abc.run", string="Review Run", check_company=True, ondelete="restrict", domain="[('state', '=', 'done')]",
         help="Run that repeats the model after the improvement, to verify the benefit.",
     )
-    expected_driver_reduction = fields.Float(string="Expected Reduction (%)")
+    expected_driver_reduction = fields.Float(string="Expected Reduction (%)", aggregator=None)
     # why the groups: with these the owner would read the cost of the activity during a blind campaign (DL-498)
     baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True, groups="cmc_base.group_cmc_direction")
     manual_saving = fields.Boolean(
@@ -354,11 +354,11 @@ class CmcAbmInitiative(models.Model):
         help="Baseline annual cost x expected reduction, unless the manual amount is set.",
     )
     one_time_cost = fields.Monetary()
-    payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4))
-    payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2))
+    payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4), aggregator=None)
+    payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2), aggregator=None)
     realized_annual_saving = fields.Monetary(compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction")
-    realization_percent = fields.Float(compute="_compute_benefit", store=True, digits=(16, 2))
-    freed_capacity_qty = fields.Float(compute="_compute_benefit", store=True)
+    realization_percent = fields.Float(compute="_compute_benefit", store=True, digits=(16, 2), aggregator=None)
+    freed_capacity_qty = fields.Float(compute="_compute_benefit", store=True, aggregator=None)
     freed_capacity_cost = fields.Monetary(
         compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction", help="Freed quantity x baseline rate: not a saving until spending falls."
     )
@@ -520,7 +520,7 @@ class CmcAbmBenchmarkLine(models.Model):
     period = fields.Date(related="run_id.date_from", store=True)
     activity_id = fields.Many2one("cmc.abc.activity", ondelete="set null")
     activity_code = fields.Char(index=True)
-    unit_cost = fields.Float(digits=(16, 4))
-    best_unit_cost = fields.Float(digits=(16, 4))
-    gap_percent = fields.Float(digits=(16, 4), help="(unit cost - best) / best x 100.")
+    unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    best_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    gap_percent = fields.Float(digits=(16, 4), help="(unit cost - best) / best x 100.", aggregator=None)
     is_best = fields.Boolean()

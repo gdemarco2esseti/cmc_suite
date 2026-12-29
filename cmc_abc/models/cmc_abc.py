@@ -49,7 +49,7 @@ class CmcAbcActivity(models.Model):
         required=True, default="activity", index=True,
         help="Process > activity > task. Only activities carry cost: a process is the roll-up of its activities.",
     )
-    parent_id = fields.Many2one("cmc.abc.activity", string="Parent", index=True, check_company=True, ondelete="restrict")
+    parent_id = fields.Many2one("cmc.abc.activity", string="Parent Node", index=True, check_company=True, ondelete="restrict")
     child_ids = fields.One2many("cmc.abc.activity", "parent_id", string="Children")
     cost_level = fields.Selection(LEVELS, help="Cost hierarchy level (Kaplan & Cooper).")
     owner_id = fields.Many2one("res.users", string="Owner")
@@ -434,8 +434,8 @@ class CmcAbcRun(models.Model):
         readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
         help="In-scope cost that no resource or direct trace picked up: reported, never charged.",
     )
-    idle_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction")
-    sustaining_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction")
+    idle_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction", aggregator=None)
+    sustaining_burden_rate = fields.Float(readonly=True, copy=False, digits=(16, 4), groups="cmc_base.group_cmc_direction", aggregator=None)
     sustaining_object_id = fields.Many2one("cmc.cost.object", readonly=True, copy=False)
     compute_warning = fields.Text(
         readonly=True, copy=False, groups="cmc_base.group_cmc_direction",
@@ -518,6 +518,8 @@ class CmcAbcRun(models.Model):
                 {"activity_id": activity.id, "cost_object_id": obj, "driver_id": driver.id, "driver_qty": qty}
                 for obj, qty in facts[activity.driver_id.id].items() if float_compare(qty, 0.0, precision_rounding=qty_step) > 0
             ]
+        if not lines and self.env.context.get("cmc_prefill_optional"):
+            return True
         if not lines:
             raise UserError(self.env._(
                 "There are no driver quantities of the activities for the period of this run: "
@@ -694,12 +696,11 @@ class CmcAbcLine(models.Model):
         help="Shortcut for the cost object of a product (v1 input).",
     )
     driver_id = fields.Many2one("cmc.cost.driver", check_company=True)
-    output_units = fields.Float(help="Units of output of the receiver; with the batch size gives the driver quantity.")
-    batch_size = fields.Float()
+    output_units = fields.Float(help="Units of output of the receiver; with the batch size gives the driver quantity.", aggregator=None)
+    batch_size = fields.Float(aggregator=None)
     driver_qty = fields.Float(
         string="Driver Quantity", required=True, compute="_compute_driver_qty", store=True, readonly=False,
-        help="Amount of the activity driver consumed by the receiver.",
-    )
+        help="Amount of the activity driver consumed by the receiver.", aggregator=None)
 
     _edge_uniq = models.UniqueIndex(
         "(run_id, COALESCE(activity_id, 0), COALESCE(source_object_id, 0),"
@@ -787,10 +788,10 @@ class CmcAbcResult(models.Model):
     forwarded_amount = fields.Monetary(help="Part of the cost passed on to other objects.")
     fixed_amount = fields.Monetary()
     variable_amount = fields.Monetary()
-    quantity = fields.Float(help="Output units of the period (output measure).")
-    unit_cost = fields.Monetary(currency_field="currency_id", help="ABC cost per output unit.")
+    quantity = fields.Float(help="Output units of the period (output measure).", aggregator=None)
+    unit_cost = fields.Monetary(currency_field="currency_id", help="ABC cost per output unit.", aggregator=None)
     traditional_cost = fields.Monetary()
-    distortion_percent = fields.Float(digits=(16, 2), help="(ABC - traditional) / traditional x 100.")
+    distortion_percent = fields.Float(digits=(16, 2), help="(ABC - traditional) / traditional x 100.", aggregator=None)
     costing_flag = fields.Selection(
         [("over", "Over-costed"), ("under", "Under-costed"), ("aligned", "Aligned")],
         help="What the traditional costing does to the object compared with ABC.",
@@ -801,7 +802,7 @@ class CmcAbcResult(models.Model):
     capacity_cost = fields.Monetary(help="Peak capacity held for this customer or segment and not used, included in the ABC cost.")
     rate_note = fields.Char(related="run_id.rate_note")
     nva_cost = fields.Monetary(string="NVA Cost", help="Part of the activity cost charged by non-value-added activities (waste).")
-    defect_qty = fields.Float(help="Defective units of the period (defect measure).")
+    defect_qty = fields.Float(help="Defective units of the period (defect measure).", aggregator=None)
     copq_amount = fields.Monetary(string="Cost of Poor Quality", help="Defect units x ABC unit cost.")
 
 
@@ -821,7 +822,7 @@ class CmcAbcActivityResult(models.Model):
     # restrict: deleting a product must not blank a computed result
     product_id = fields.Many2one("product.product", index=True, check_company=True, ondelete="restrict")
     cost_object_id = fields.Many2one("cmc.cost.object", index=True, check_company=True)
-    driver_qty = fields.Float(string="Driver Quantity")
+    driver_qty = fields.Float(string="Driver Quantity", aggregator=None)
     pool_amount = fields.Monetary(
         string="Activity Pool", help="Whole cost pool of the activity, as frozen "
                                      "when the run was computed."

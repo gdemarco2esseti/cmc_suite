@@ -83,7 +83,7 @@
     </record>
 
     <record id="action_cmc_abc_model_runs" model="ir.actions.act_window">
-        <field name="name">Activity-Based Costing</field>
+        <field name="name">ABC Computation</field>
         <field name="res_model">cmc.abc.run</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('model_id', '=', active_id)]</field>

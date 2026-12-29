@@ -162,7 +162,7 @@ ACTIONS_RESPONSIBLE = {
     "cmc_abc.action_cmc_abc_survey",  # FS-0402: the time surveys of his groups
     # FS-0404, FS-0405: the pools and the capacity of his centers
     "cmc_abc.action_cmc_abc_my_pools",
-    "cmc_abc.action_cmc_abc_capacity_sheet",
+    "cmc_abc.action_cmc_abc_my_capacity",
     # FS-0406, FS-0407: the times of his centres to validate, the detections and proposals he reads and comments
     "cmc_tdabc.action_cmc_abc_time_equation_validate",
     "cmc_tdabc.action_cmc_abc_time_detection",
@@ -170,6 +170,7 @@ ACTIONS_RESPONSIBLE = {
     "cmc_abc.action_cmc_abm_my_initiative",  # FS-0410: the actions he carries out
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    "cmc_abc.action_cmc_abc_capacity_sheet",
     # spec 04 (FS-0403, FS-0412)
     "cmc_abc.action_cmc_abc_campaign",
     "cmc_abc.action_cmc_abc_count",

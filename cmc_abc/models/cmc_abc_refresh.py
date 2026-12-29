@@ -15,8 +15,8 @@ TYPED_FIELDS = {"name", "model_id", "date_from", "date_to", "previous_run_id", "
 class CmcAbcModel(models.Model):
     _inherit = "cmc.abc.model"
 
-    headcount_change_pct = fields.Float(string="Headcount Change Threshold (%)", default=10.0)
-    object_change_pct = fields.Float(string="Object Mix Threshold (% of revenue)", default=5.0)
+    headcount_change_pct = fields.Float(string="Headcount Change Threshold (%)", default=10.0, aggregator=None)
+    object_change_pct = fields.Float(string="Object Mix Threshold (% of revenue)", default=5.0, aggregator=None)
     survey_deadline_days = fields.Integer(string="Days to Answer a Survey", default=10)
 
     def _cmc_copy_content(self, target):
@@ -35,7 +35,8 @@ class CmcAbcRefresh(models.Model):
 
     name = fields.Char(required=True)
     model_id = fields.Many2one(
-        "cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
+        "cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="model_id.company_id", store=True, index=True)
     date_from = fields.Date(required=True)
     date_to = fields.Date(required=True)
@@ -49,7 +50,7 @@ class CmcAbcRefresh(models.Model):
     test_objects = fields.Boolean(string="Object Mix Changed", readonly=True, copy=False)
     test_activities = fields.Boolean(string="Activities Added or Removed", readonly=True, copy=False)
     object_ids = fields.One2many("cmc.abc.refresh.object", "refresh_id", string="New and Removed Objects", readonly=True)
-    object_share_percent = fields.Float(string="Share of Revenue Changed (%)", readonly=True, copy=False)
+    object_share_percent = fields.Float(string="Share of Revenue Changed (%)", readonly=True, copy=False, aggregator=None)
     activity_ids = fields.One2many("cmc.abc.refresh.activity", "refresh_id", string="New and Removed Activities", readonly=True)
 
     @api.depends("model_id", "date_from")
@@ -251,7 +252,7 @@ class CmcAbcRefreshGroup(models.Model):
     center_id = fields.Many2one(related="resource_id.center_id", store=True)
     previous_headcount = fields.Float(string="People Before", readonly=True)
     headcount = fields.Float(string="People Now")
-    change_percent = fields.Float(string="Change (%)", compute="_compute_change", store=True)
+    change_percent = fields.Float(string="Change (%)", compute="_compute_change", store=True, aggregator=None)
     is_changed = fields.Boolean(string="Changed", compute="_compute_change", store=True)
     previous_spending = fields.Monetary(string="Spending Before", readonly=True)
     spending = fields.Monetary(string="Spending Now", readonly=True)
@@ -298,7 +299,7 @@ class CmcAbcRefreshObject(models.Model):
     cost_object_id = fields.Many2one("cmc.cost.object", string="Cost Object", required=True, ondelete="cascade")
     change = fields.Selection(CHANGES, required=True)
     amount = fields.Monetary(string="Revenue")
-    share_percent = fields.Float(string="Share of Revenue (%)")
+    share_percent = fields.Float(string="Share of Revenue (%)", aggregator=None)
 
 
 class CmcAbcRefreshActivity(models.Model):

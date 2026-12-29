@@ -26,7 +26,7 @@
                 </group>
                 <field name="result_ids" invisible="not result_ids">
                     <list create="false" edit="false" delete="false">
-                        <field name="cost_object_id"/>
+                        <field name="label"/>
                         <field name="base_amount" sum="Total"/>
                         <field name="new_amount" sum="Total"/>
                         <field name="difference" sum="Total"/>

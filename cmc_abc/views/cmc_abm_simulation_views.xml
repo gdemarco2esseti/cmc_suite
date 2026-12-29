@@ -39,7 +39,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="run_id" options="{'no_create': True}"/>
+                            <field name="run_id" options="{'no_create': True}" placeholder="Only confirmed runs are listed"/>
                             <field name="model_id" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
@@ -76,8 +76,8 @@
                                     <field name="used_qty_after" optional="show"/>
                                     <field name="unused_qty_before" optional="hide"/>
                                     <field name="unused_qty_after" optional="hide"/>
-                                    <field name="rate_before" optional="show"/>
-                                    <field name="rate_after" optional="show"/>
+                                    <field name="rate_before" options="{'digits': [16, 4]}" optional="show"/>
+                                    <field name="rate_after" options="{'digits': [16, 4]}" optional="show"/>
                                     <field name="used_cost_before" sum="Total"/>
                                     <field name="used_cost_after" sum="Total"/>
                                     <field name="unused_cost_before" sum="Total"/>

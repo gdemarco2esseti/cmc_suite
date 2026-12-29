@@ -260,8 +260,8 @@ class CmcAbcResourceLine(models.Model):
     company_id = fields.Many2one(related="run_id.company_id", store=True)
     resource_id = fields.Many2one("cmc.abc.resource", required=True, check_company=True, index=True)
     activity_id = fields.Many2one("cmc.abc.activity", required=True, check_company=True, index=True)
-    percent = fields.Float(help="Share of the resource used by the activity (percent-basis resources).")
-    quantity = fields.Float(help="Measured usage of the resource by the activity (quantity-basis resources).")
+    percent = fields.Float(help="Share of the resource used by the activity (percent-basis resources).", aggregator=None)
+    quantity = fields.Float(help="Measured usage of the resource by the activity (quantity-basis resources).", aggregator=None)
     assignment_mode = fields.Selection(
         ASSIGNMENT_MODES, compute="_compute_assignment_mode", store=True, readonly=False, precompute=True,
         help="Traced: a measure of the use. Allocated: a conventional share, which does not fall if the activity goes.",
@@ -296,7 +296,7 @@ class CmcAbcCapacity(models.Model):
     run_id = fields.Many2one("cmc.abc.run", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="run_id.company_id", store=True)
     activity_id = fields.Many2one("cmc.abc.activity", required=True, check_company=True)
-    practical_capacity = fields.Float(required=True, help="Driver units the activity can supply in the period.")
+    practical_capacity = fields.Float(required=True, help="Driver units the activity can supply in the period.", aggregator=None)
 
     _activity_uniq = models.Constraint(
         "UNIQUE(run_id, activity_id)", "An activity has one practical capacity per run."
@@ -356,7 +356,7 @@ class CmcAbcFlow(models.Model):
     assignment_mode = fields.Selection(ASSIGNMENT_MODES)
     source_note = fields.Char(string="Source")
     group_resource_id = fields.Many2one("cmc.abc.resource", string="Through Group", help="Group of people a superfringe went through.")
-    bill_share = fields.Float(string="Share (%)", compute="_compute_bill_share", digits=(16, 2))
+    bill_share = fields.Float(string="Share (%)", compute="_compute_bill_share", digits=(16, 2), aggregator=None)
 
     @api.depends("run_id", "target_activity_id", "amount")
     def _compute_bill_share(self):
@@ -392,10 +392,10 @@ class CmcAbcFlow(models.Model):
 class CmcAbcModel(models.Model):
     _inherit = "cmc.abc.model"
 
-    survey_step_pct = fields.Float(string="Survey Step (%)", default=5.0)
-    survey_max_pct = fields.Float(string="Maximum Share per Activity (%)", default=80.0, help="A share at this value or more is refused.")
+    survey_step_pct = fields.Float(string="Survey Step (%)", default=5.0, aggregator=None)
+    survey_max_pct = fields.Float(string="Maximum Share per Activity (%)", default=80.0, help="A share at this value or more is refused.", aggregator=None)
     coverage_min_pct = fields.Float(
-        string="Minimum Timesheet Coverage (%)", default=90.0, help="Below it the hours not recorded stay not assigned.")
+        string="Minimum Timesheet Coverage (%)", default=90.0, help="Below it the hours not recorded stay not assigned.", aggregator=None)
 
     cmc_readonly = fields.Boolean(compute="_compute_cmc_readonly")
 

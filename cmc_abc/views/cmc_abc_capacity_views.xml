@@ -13,9 +13,9 @@
                 <field name="practical_method"/>
                 <field name="capacity_practical"/>
                 <field name="capacity_budget" optional="show"/>
-                <field name="rate_historical" optional="show"/>
-                <field name="rate_budget" optional="show"/>
-                <field name="rate_practical" optional="show"/>
+                <field name="rate_historical" options="{'digits': [16, 4]}" optional="show"/>
+                <field name="rate_budget" options="{'digits': [16, 4]}" optional="show"/>
+                <field name="rate_practical" options="{'digits': [16, 4]}" optional="show"/>
                 <field name="responsibility_id" optional="show"/>
                 <field name="extra_reason" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -88,9 +88,9 @@
                     </group>
                     <group>
                         <group string="Rates">
-                            <field name="rate_historical"/>
-                            <field name="rate_budget"/>
-                            <field name="rate_practical"/>
+                            <field name="rate_historical" options="{'digits': [16, 4]}"/>
+                            <field name="rate_budget" options="{'digits': [16, 4]}"/>
+                            <field name="rate_practical" options="{'digits': [16, 4]}"/>
                         </group>
                         <group string="Extra Capacity">
                             <field name="extra_reason"/>
@@ -113,6 +113,16 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No capacity sheet yet</p>
             <p>A sheet gives the practical capacity of an activity or a resource: the rate divides the cost by it and the unused part gets an owner.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_my_capacity" model="ir.actions.act_window">
+        <field name="name">Capacity of My Activities</field>
+        <field name="res_model">cmc.abc.capacity.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No capacity sheet yet</p>
+            <p>The sheets of your activities appear here: practical capacity and who owns the unused part.</p>
         </field>
     </record>
 
@@ -246,7 +256,7 @@
                             <field name="driver_id" options="{'no_open': True}"/>
                             <field name="used_qty"/>
                             <field name="practical_capacity"/>
-                            <field name="utilization_rate"/>
+                            <field name="utilization_rate" options="{'digits': [16, 1]}"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                         <group>
@@ -255,7 +265,7 @@
                             <field name="total_cost"/>
                             <field name="fixed_cost"/>
                             <field name="variable_cost"/>
-                            <field name="rate"/>
+                            <field name="rate" options="{'digits': [16, 4]}"/>
                             <field name="charged_cost"/>
                         </group>
                     </group>
@@ -289,7 +299,7 @@
                 <field name="supplied_cost" optional="hide" sum="Total"/>
                 <field name="spending_variance" optional="hide" sum="Total"/>
                 <field name="volume_variance" optional="hide" sum="Total"/>
-                <field name="utilization_rate" optional="hide"/>
+                <field name="utilization_rate" options="{'digits': [16, 1]}" optional="hide"/>
             </field>
         </field>
     </record>
@@ -310,32 +320,33 @@
         <field name="model">cmc.abc.activity.cost</field>
         <field name="priority">20</field>
         <field name="arch" type="xml">
-            <list string="Unused Capacity" create="false" edit="false" delete="false">
+            <list string="Unused Capacity of the Activities" create="false" edit="false" delete="false">
                 <field name="run_id"/>
                 <field name="responsibility_id"/>
                 <field name="activity_id"/>
                 <field name="unused_planned_cost" sum="Total"/>
                 <field name="unused_unplanned_cost" sum="Total"/>
                 <field name="unused_cost" sum="Total"/>
-                <field name="utilization_rate"/>
-                <field name="practical_capacity" optional="show"/>
-                <field name="used_qty" optional="show"/>
-                <field name="rate" optional="hide"/>
+                <field name="utilization_rate" options="{'digits': [16, 1]}"/>
+                <field name="practical_capacity" optional="hide"/>
+                <field name="driver_id" optional="show"/>
+                <field name="used_qty" optional="hide"/>
+                <field name="rate" options="{'digits': [16, 4]}" optional="hide"/>
                 <field name="supplied_cost" optional="hide" sum="Total"/>
                 <field name="spending_variance" optional="hide" sum="Total"/>
-                <field name="rate_note" optional="show"/>
+                <field name="rate_note" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
     </record>
 
     <record id="action_cmc_abc_unused_capacity" model="ir.actions.act_window">
-        <field name="name">Unused Capacity</field>
+        <field name="name">Unused Capacity of the Activities</field>
         <field name="res_model">cmc.abc.activity.cost</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_cmc_abc_unused_capacity_list"/>
         <field name="domain">[('unused_cost', '!=', 0)]</field>
-        <field name="context">{'group_by': ['run_id', 'responsibility_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id', 'responsibility_id']}</field>
     </record>
 
     <!-- the record rules keep the centers of the reader -->
@@ -344,7 +355,7 @@
         <field name="res_model">cmc.abc.activity.cost</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('run_id.model_id', '!=', False)]</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
     </record>
 
     <!-- ===== Bill of activities (FS-0404) ===== -->
@@ -359,7 +370,7 @@
                 <field name="cost_element_id"/>
                 <field name="cost_level"/>
                 <field name="driver_qty"/>
-                <field name="rate"/>
+                <field name="rate" options="{'digits': [16, 4]}"/>
                 <field name="amount" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>
                 <button name="action_cmc_open_pool" type="object" string="Pool" icon="fa-folder-open-o" invisible="not activity_id"/>
@@ -386,7 +397,7 @@
                         </group>
                         <group>
                             <field name="driver_qty"/>
-                            <field name="rate"/>
+                            <field name="rate" options="{'digits': [16, 4]}"/>
                             <field name="amount"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
@@ -512,9 +523,7 @@
                 <field name="supplied_cost" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
                 <field name="spending_variance" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
                 <field name="volume_variance" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
-                <field name="utilization_rate" optional="show" column_invisible="not parent.model_id"/>
-                <button name="action_cmc_bill_of_costs" type="object" string="Bill of Costs" icon="fa-sitemap"
-                        column_invisible="not parent.model_id"/>
+                <field name="utilization_rate" options="{'digits': [16, 1]}" optional="show" column_invisible="not parent.model_id"/>
             </xpath>
             <xpath expr="//field[@name='result_ids']/list/field[@name='object_cost']" position="after">
                 <field name="capacity_cost" optional="show" sum="Total" column_invisible="not parent.segment_capacity_cost"/>
@@ -548,7 +557,7 @@
     </record>
 
     <!-- ===== Menus ===== -->
-    <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity" parent="menu_cmc_sec_abc"
+    <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity of the Activities" parent="menu_cmc_sec_abc"
               action="action_cmc_abc_unused_capacity" sequence="60"/>
     <menuitem id="menu_cmc_abc_capacity_sheet" name="Capacity Sheets" parent="menu_cmc_sec_abc"
               action="action_cmc_abc_capacity_sheet" sequence="62"/>
@@ -557,7 +566,7 @@
     <menuitem id="menu_cmc_abc_my_pools" name="Costs of My Activities" parent="cmc_base.menu_cmc_sec_responsibility"
               action="action_cmc_abc_my_pools" groups="cmc_base.group_cmc_responsible" sequence="94"/>
     <menuitem id="menu_cmc_abc_my_capacity" name="Capacity of My Activities" parent="cmc_base.menu_cmc_sec_responsibility"
-              action="action_cmc_abc_capacity_sheet" groups="cmc_base.group_cmc_responsible" sequence="96"/>
+              action="action_cmc_abc_my_capacity" groups="cmc_base.group_cmc_responsible" sequence="96"/>
     <menuitem id="menu_cmc_cfg_abc_capacity_sheet" name="Capacity Sheets" parent="menu_cmc_cfg_abc"
               action="action_cmc_abc_capacity_sheet" sequence="35"/>
 </odoo>

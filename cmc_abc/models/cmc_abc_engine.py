@@ -3,7 +3,7 @@ from collections import defaultdict
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_is_zero, float_round, formatLang
+from odoo.tools import float_compare, float_is_zero, float_round, format_date, formatLang
 
 from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_range, month_start, qty_rounding, solve_linear, spread
 
@@ -299,8 +299,11 @@ class CmcAbcRun(models.Model):
     def _cmc_warnings(self):
         """Texts stored in ``compute_warning``, read after the results. Extension point."""
         edges = self.line_ids.read(["activity_id", "driver_id"], load=False)
+        empty = self.currency_id.is_zero(self.total_resource_cost + self.total_traced_cost) and self.env._(
+            "No cost in the period from %(start)s to %(end)s: check the dates and the cost entries.",
+            start=format_date(self.env, self.date_from), end=format_date(self.env, self.date_to))
         # out of the validity a warning only: two versions are compared on the same period (FS-0412 US-02)
-        return [warning for warning in (self._cmc_edge_driver_warning(edges), self._cmc_outside_version()) if warning]
+        return [warning for warning in (empty, self._cmc_edge_driver_warning(edges), self._cmc_outside_version()) if warning]
 
     def _cmc_materiality(self, rows):
         """Weight of each activity on the cost of its center; a macro-activity counts as one (DL-375)."""

@@ -2818,3 +2818,17 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-521 — La misura senza un termine scelto si confronta con l'equazione intera, e la proposta sposta solo la base della differenza.** I termini restano. Se la base diventasse negativa non nasce una proposta: il messaggio dice di misurare i termini. · Scartata: durata del documento al posto della base, che contava due volte i termini.
 
 **DL-522 — I giorni senza una versione valida dell'equazione si segnalano nell'elaborazione,** e l'eliminazione dell'ultima versione restituisce il periodo alla precedente.
+
+**DL-523 — I report ABC e ABM si aprono sull'ultima elaborazione confermata dell'azienda,** o sull'ultima calcolata se nessuna è confermata. Il filtro si può togliere. · Scartata: somma di tutte le elaborazioni, che mostrava 2.117.400 € per un'elaborazione da 322.200.
+
+**DL-524 — Tariffe, percentuali e quantità di driver diversi non hanno un totale.**
+
+**DL-525 — «Calcola» su una versione del modello senza archi inseriti prende le quantità dai fatti del periodo.** Se il driver non ha quantità, il messaggio dice mese e menu. Le elaborazioni senza versione non cambiano.
+
+**DL-526 — Ogni elaborazione confermata porta il nastro «Confermata»; la riporta in bozza solo il Controller,** con un avviso che nomina la perdita dei risultati confermati. Vale per tutta la suite.
+
+**DL-527 — Compilatore del questionario: responsabile del centro, poi titolare del centro di responsabilità, poi il Controller.** Cambiando il compilatore si sposta il da-fare.
+
+**DL-528 — La vecchia scala di valore aggiunto (VA, BVA, NVA) resta leggibile sulle attività senza versione e non si propone più nelle campagne.** I giudizi sono campi separati nella scheda attività.
+
+**DL-529 — Per il Responsabile i link a schede che non può aprire sono testo semplice.**

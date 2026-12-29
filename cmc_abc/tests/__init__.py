@@ -47,3 +47,4 @@ from . import test_a_views_a2
 from . import test_a_a8_measures
 from . import test_a_views_a8
 from . import test_a_security
+from . import test_a_ux1

@@ -13,7 +13,7 @@ NEGLIGIBLE = 1e-7
 class CmcAbcModel(models.Model):
     _inherit = "cmc.abc.model"
 
-    sensitivity_pct = fields.Float(string="Sensitivity Change (%)", default=10.0)
+    sensitivity_pct = fields.Float(string="Sensitivity Change (%)", default=10.0, aggregator=None)
 
     def _cmc_copy_content(self, target):
         super()._cmc_copy_content(target)
@@ -79,17 +79,21 @@ class CmcAbcSensitivity(models.TransientModel):
                     received[target[1]] += moved
                 pending[target] += moved
         money = self.currency_id.round
-        vals_list = []
-        for object_id, result in results.items():
-            base, difference = result.amount, money(received[object_id])
-            vals_list.append(Command.create({
-                "cost_object_id": object_id, "base_amount": base, "new_amount": base + difference, "difference": difference,
-                "difference_percent": difference / base * 100.0 if base else 0.0,
-            }))
-        base_total = sum(result.amount - result.forwarded_amount for result in results.values())
+        # what each object keeps: a cost passed on is counted by who receives it, so the rows add up to the totals
+        kept = {object_id: (result.amount - result.forwarded_amount, money(received[object_id] - forwarded[object_id]), False)
+                for object_id, result in results.items()}
+        for flow in run.flow_ids.filtered(lambda f: f.stage == "sustaining"):
+            object_id = flow.target_object_id.id
+            base = kept.get(object_id, (0.0,))[0] + flow.amount
+            kept[object_id] = (base, money(received[object_id]), self.env._("Business-sustaining activities"))
+        vals_list = [Command.create({
+            "cost_object_id": object_id, "label": label or self.env["cmc.cost.object"].browse(object_id).display_name,
+            "base_amount": base, "new_amount": base + difference, "difference": difference,
+            "difference_percent": difference / base * 100.0 if base else 0.0,
+        }) for object_id, (base, difference, label) in kept.items()]
         self.write({
-            "result_ids": [Command.clear(), *vals_list], "base_total": base_total,
-            "new_total": base_total + money(sum(received.values()) - sum(forwarded.values())),
+            "result_ids": [Command.clear(), *vals_list], "base_total": sum(base for base, _difference, _label in kept.values()),
+            "new_total": sum(base + difference for base, difference, _label in kept.values()),
         })
         return {
             "type": "ir.actions.act_window", "name": self.display_name, "res_model": self._name, "res_id": self.id, "view_mode": "form",
@@ -102,7 +106,7 @@ class CmcAbcSensitivityLine(models.TransientModel):
 
     sensitivity_id = fields.Many2one("cmc.abc.sensitivity", required=True, ondelete="cascade")
     activity_id = fields.Many2one("cmc.abc.activity", required=True, ondelete="cascade")
-    change_percent = fields.Float(string="Change (%)")
+    change_percent = fields.Float(string="Change (%)", aggregator=None)
 
 
 class CmcAbcSensitivityResult(models.TransientModel):
@@ -113,7 +117,8 @@ class CmcAbcSensitivityResult(models.TransientModel):
     sensitivity_id = fields.Many2one("cmc.abc.sensitivity", required=True, ondelete="cascade")
     currency_id = fields.Many2one(related="sensitivity_id.currency_id")
     cost_object_id = fields.Many2one("cmc.cost.object", string="Cost Object", ondelete="cascade")
+    label = fields.Char(string="Cost Object or Work")
     base_amount = fields.Monetary(string="Cost Before")
     new_amount = fields.Monetary(string="Cost After")
     difference = fields.Monetary()
-    difference_percent = fields.Float(string="Difference (%)")
+    difference_percent = fields.Float(string="Difference (%)", aggregator=None)

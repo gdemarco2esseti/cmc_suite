@@ -6,7 +6,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Simulate an improvement</p>
-            <p>Start from a confirmed run: spending falls only with an action on the resources.</p>
+            <p>Only confirmed runs can be chosen as a start: confirm a computed run first. Spending falls only with an action on the resources.</p>
         </field>
     </record>
     <record id="action_cmc_abm_variance" model="ir.actions.act_window">
@@ -18,9 +18,22 @@
             <p>Choose the run of a period: the departments over the threshold stand out.</p>
         </field>
     </record>
+    <record id="view_cmc_abc_process_cost_search" model="ir.ui.view">
+        <field name="name">cmc.abc.process.cost.search</field>
+        <field name="model">cmc.abc.process.cost</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="process_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('run_id.cmc_is_reference', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_abm_process_cost" model="ir.actions.act_window">
         <field name="name">Cost of the Processes</field>
         <field name="res_model">cmc.abc.process.cost</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
         <field name="view_mode">list,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No process cost yet</p>
@@ -31,6 +44,7 @@
         <field name="name">Action Plan Summary</field>
         <field name="res_model">cmc.abm.plan.summary</field>
         <field name="view_mode">form</field>
+        <field name="target">new</field>
     </record>
     <record id="action_cmc_abc_prototype" model="ir.actions.act_window">
         <field name="name">Rapid Prototype</field>

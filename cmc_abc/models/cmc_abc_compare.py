@@ -56,4 +56,4 @@ class CmcAbcVersionCompareLine(models.TransientModel):
     base_amount = fields.Monetary()
     new_amount = fields.Monetary()
     difference = fields.Monetary()
-    difference_percent = fields.Float(digits=(16, 2))
+    difference_percent = fields.Float(digits=(16, 2), aggregator=None)

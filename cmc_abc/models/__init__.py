@@ -29,3 +29,5 @@ from . import cmc_abc_refresh
 from . import cmc_abc_aging
 from . import cmc_cockpit
 from . import cmc_rate_holder
+from . import cmc_abc_links
+from . import cmc_abc_attribute

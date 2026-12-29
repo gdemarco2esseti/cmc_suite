@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
@@ -22,7 +22,7 @@ class CmcAbcActivityCost(models.Model):
     cost_level = fields.Selection(LEVELS)
     center_id = fields.Many2one("account.analytic.account", string="Center", index=True)
     macro_id = fields.Many2one("cmc.abc.macro", string="Macro-activity", index=True)
-    center_share = fields.Float(string="Share of the Center (%)", digits=(16, 4), aggregator="sum")
+    center_share = fields.Float(string="Share of the Center (%)", digits=(16, 4), aggregator=None)
     materiality_warning = fields.Char()
     driver_id = fields.Many2one("cmc.cost.driver")
     driver_type = fields.Selection(
@@ -33,11 +33,11 @@ class CmcAbcActivityCost(models.Model):
     total_cost = fields.Monetary()
     fixed_cost = fields.Monetary()
     variable_cost = fields.Monetary()
-    used_qty = fields.Float()
-    practical_capacity = fields.Float()
-    rate = fields.Float(digits=(16, 6))
-    fixed_rate = fields.Float(digits=(16, 6))
-    variable_rate = fields.Float(digits=(16, 6))
+    used_qty = fields.Float(aggregator=None)
+    practical_capacity = fields.Float(aggregator=None)
+    rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
+    fixed_rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
+    variable_rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     charged_cost = fields.Monetary(help="Rate x used quantity: what the consumers are charged.")
     unused_cost = fields.Monetary(help="Unused practical capacity x fixed rate: reported, never charged.")
     period = fields.Date(related="run_id.date_from", store=True, string="Period")
@@ -53,9 +53,9 @@ class CmcAbcActivityCost(models.Model):
     va_class_value_id = fields.Many2one("cmc.attribute.value", string="Value-Added Class", index=True)
     coq_value_id = fields.Many2one("cmc.attribute.value", string="Cost of Quality", index=True)
     efficiency_value_id = fields.Many2one("cmc.attribute.value", string="Efficiency")
-    pareto_rank = fields.Integer(help="1 = costliest activity of the run (stage-1 cost).")
-    cost_share = fields.Float(digits=(16, 4), help="% of the total activity cost.")
-    cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.")
+    pareto_rank = fields.Integer(help="1 = costliest activity of the run (stage-1 cost).", aggregator=None)
+    cost_share = fields.Float(digits=(16, 4), help="% of the total activity cost.", aggregator=None)
+    cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.", aggregator=None)
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
 
 
@@ -92,8 +92,8 @@ class CmcAbcFlow(models.Model):
     source_object_id = fields.Many2one("cmc.cost.object")
     target_activity_id = fields.Many2one("cmc.abc.activity", index=True)
     target_object_id = fields.Many2one("cmc.cost.object", index=True)
-    driver_qty = fields.Float()
-    rate = fields.Float(digits=(16, 6))
+    driver_qty = fields.Float(aggregator=None)
+    rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     amount = fields.Monetary()
     fixed_amount = fields.Monetary()
     variable_amount = fields.Monetary()
@@ -125,6 +125,33 @@ class CmcAbcFlow(models.Model):
         }
 
 
+class CmcAbcRun(models.Model):
+    _inherit = "cmc.abc.run"
+
+    cmc_is_reference = fields.Boolean(
+        string="Last Run", compute="_compute_cmc_is_reference", search="_search_cmc_is_reference",
+        help="The last confirmed run of the company, the last computed one while none is confirmed.",
+    )
+
+    @api.model
+    def _cmc_reference_run(self):
+        company = [("company_id", "=", self.env.company.id)]
+        order = "date_to desc, id desc"
+        return (self.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
+                or self.search(company + [("state", "=", "done")], order=order, limit=1))
+
+    @api.depends_context("uid", "company")
+    def _compute_cmc_is_reference(self):
+        reference = self._cmc_reference_run()
+        for run in self:
+            run.cmc_is_reference = run == reference
+
+    def _search_cmc_is_reference(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        return [("id", "in", self._cmc_reference_run().ids)]
+
+
 class CmcAbcResult(models.Model):
     _inherit = "cmc.abc.result"
 
@@ -151,8 +178,8 @@ class CmcAbcBillLine(models.Model):
     activity_id = fields.Many2one("cmc.abc.activity", index=True)
     cost_element_id = fields.Many2one("cmc.cost.element", help="Direct costs only.")
     cost_level = fields.Selection(LEVELS)
-    driver_qty = fields.Float(string="Driver Quantity")
-    rate = fields.Float(digits=(16, 6))
+    driver_qty = fields.Float(string="Driver Quantity", aggregator=None)
+    rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     amount = fields.Monetary()
 
     def action_cmc_open_pool(self):

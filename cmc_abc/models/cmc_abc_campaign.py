@@ -6,6 +6,8 @@ from odoo.fields import Command
 
 _logger = logging.getLogger(__name__)
 
+# the value-added scale of before the specification: readable on old records, never offered for a model version
+OLD_VALUE_ADDED = ("VA", "BVA", "NVA")
 # line field -> code of the shipped attribute it judges
 JUDGEMENTS = {"value_added_id": "VA_CLASS", "importance_id": "IMPORTANCE", "performance_id": "PERFORMANCE", "efficiency_id": "IMPROVEMENT"}
 
@@ -71,7 +73,9 @@ class CmcAbcCampaign(models.Model):
     _check_company_auto = True
 
     name = fields.Char(required=True)
-    model_id = fields.Many2one("cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
+    model_id = fields.Many2one(
+        "cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="model_id.company_id", store=True, precompute=True, index=True)
     blind = fields.Boolean(default=True, help="The Responsible judges without seeing the cost of the activities.")
     state = fields.Selection([("draft", "Draft"), ("open", "Open"), ("closed", "Closed")], required=True, default="draft", readonly=True, copy=False)
@@ -80,6 +84,23 @@ class CmcAbcCampaign(models.Model):
         "cmc.abc.activity", string="Activities to Judge", compute="_compute_missing_activity_ids",
         help="Activities without the four judgement attributes.",
     )
+
+    missing_judgement_count = fields.Integer(string="Missing Judgements", compute="_compute_missing_judgement_count")
+
+    @api.depends("line_ids.activity_id.cmc_attribute_value_ids")
+    def _compute_missing_judgement_count(self):
+        codes = set(JUDGEMENTS.values())
+        for campaign in self:
+            campaign.missing_judgement_count = sum(
+                len(codes - set(line.activity_id.cmc_attribute_value_ids.attribute_id.mapped("code"))) for line in campaign.line_ids)
+
+    def action_cmc_ask_close(self):
+        self.ensure_one()
+        self._cmc_check_controller()
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Close Campaign"), "res_model": self._name, "res_id": self.id,
+            "views": [(self.env.ref("cmc_abc.view_cmc_abc_campaign_close_form").id, "form")], "target": "new",
+        }
 
     @api.depends("line_ids.activity_id.cmc_attribute_value_ids")
     def _compute_missing_activity_ids(self):
@@ -125,7 +146,7 @@ class CmcAbcCampaignLine(models.Model):
     blind = fields.Boolean(related="campaign_id.blind")
     value_added_id = fields.Many2one(
         "cmc.attribute.value", string="Value Added", compute="_compute_judgements", readonly=False,
-        domain=[("attribute_id.code", "=", "VA_CLASS")],
+        domain=[("attribute_id.code", "=", "VA_CLASS"), ("code", "not in", OLD_VALUE_ADDED)],
     )
     importance_id = fields.Many2one(
         "cmc.attribute.value", string="Importance", compute="_compute_judgements", readonly=False,

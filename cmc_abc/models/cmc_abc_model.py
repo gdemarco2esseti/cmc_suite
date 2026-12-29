@@ -18,7 +18,7 @@ class CmcAbcModel(models.Model):
         [("prototype", "Prototype"), ("strategic", "Strategic"), ("operational", "Operational")], required=True, default="strategic",
     )
     maturity = fields.Selection(
-        [("repeatable", "Repeatable Base"), ("integrated", "Integrated System")], string="Stage", required=True, default="repeatable",
+        [("repeatable", "Repeatable Base"), ("integrated", "Integrated System")], string="Maturity Stage", required=True, default="repeatable",
         help="A repeatable base is computed again every period; an integrated system also feeds budgets, prices and decisions.")
     date_from = fields.Date(string="Valid From", required=True)
     date_to = fields.Date(string="Valid To", required=True)
@@ -27,7 +27,7 @@ class CmcAbcModel(models.Model):
     )
     origin_id = fields.Many2one("cmc.abc.model", string="Copied From", readonly=True, copy=False, index=True, check_company=True)
     assumptions = fields.Text(help="Assumptions of the period, needed to approve the model and to refresh it later.")
-    materiality_pct = fields.Float(string="Materiality Threshold (%)", default=5.0)
+    materiality_pct = fields.Float(string="Materiality Threshold (%)", default=5.0, aggregator=None)
     max_driver_count = fields.Integer(string="Recommended Drivers", default=25)
     max_activity_count = fields.Integer(string="Recommended Activities", compute="_compute_max_activity_count", store=True, readonly=False)
     approval_warning = fields.Text(compute="_compute_approval_warning")
@@ -250,11 +250,21 @@ class CmcAbcModel(models.Model):
         processes = [(code, name) for code, name, _activities in SAMPLE if code not in existing]
         created = Activity.create([{**base, "code": code, "name": str(name), "node_type": "process"} for code, name in processes])
         process_of = {**{code: record.id for code, record in existing.items()}, **{record.code: record.id for record in created}}
-        Activity.create([
+        loaded = Activity.create([
             {**base, "code": code, "name": str(name), "cost_level": level, "parent_id": process_of[process]}
             for process, _name, activities in SAMPLE for code, name, level in activities if code not in existing
         ])
-        return True
+        drivers = loaded.driver_id
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {
+                "message": self.env._(
+                    "Sample dictionary loaded: %(processes)s processes, %(activities)s activities and %(drivers)s activity drivers assigned. "
+                    "Choose the drivers among the ready-made ones in Activity Drivers.",
+                    processes=len(created), activities=len(loaded), drivers=len(drivers)),
+                "type": "success", "next": {"type": "ir.actions.act_window_close"},
+            },
+        }
 
 
 class CmcAbcModelLog(models.Model):

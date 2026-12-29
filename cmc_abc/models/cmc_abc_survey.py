@@ -17,7 +17,9 @@ class CmcAbcSurvey(models.Model):
     _check_company_auto = True
 
     name = fields.Char(string="Campaign", required=True)
-    model_id = fields.Many2one("cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
+    model_id = fields.Many2one(
+        "cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True,
+        domain="[('company_id', 'in', allowed_company_ids)]")
     company_id = fields.Many2one(related="model_id.company_id", store=True, index=True)
     resource_id = fields.Many2one(
         "cmc.abc.resource", string="Group of People", required=True, ondelete="cascade", index=True, check_company=True,
@@ -33,7 +35,7 @@ class CmcAbcSurvey(models.Model):
         [("to_fill", "To fill in"), ("filled", "Filled in"), ("approved", "Approved")], required=True, default="to_fill", readonly=True, copy=False,
     )
     line_ids = fields.One2many("cmc.abc.survey.line", "survey_id", string="Shares")
-    total_percent = fields.Float(string="Total (%)", compute="_compute_total_percent", store=True)
+    total_percent = fields.Float(string="Total (%)", compute="_compute_total_percent", store=True, aggregator=None)
     # what the form lets this user touch; the server rules are in write and in the actions
     cmc_prepares = fields.Boolean(compute="_compute_cmc_profile")
     cmc_approves = fields.Boolean(compute="_compute_cmc_profile")
@@ -72,7 +74,7 @@ class CmcAbcSurvey(models.Model):
         resources = Resource.browse([vals["resource_id"] for vals in vals_list])
         for vals, resource in zip(vals_list, resources):
             if not vals.get("user_id"):
-                vals["user_id"] = resource.center_id.cmc_manager_id.id or self.env.uid
+                vals["user_id"] = self._cmc_default_compiler(resource).id
         self._cmc_propose_lines(vals_list, resources)
         quiet = self.with_context(mail_create_nolog=True, mail_create_nosubscribe=True, tracking_disable=True)
         surveys = super(CmcAbcSurvey, quiet).create(vals_list).with_env(self.env)
@@ -90,7 +92,30 @@ class CmcAbcSurvey(models.Model):
             raise AccessError(self.env._("You fill in the shares only: the rest of the survey is prepared by Controlling."))
         if {"resource_id", "model_id", "date_from", "date_to", "line_ids"} & vals.keys():
             self._cmc_check_open()
-        return super().write(vals)
+        moved = self.filtered(lambda s: s.state == "to_fill" and s.user_id.id != vals["user_id"]) if vals.get("user_id") else self.browse()
+        result = super().write(vals)
+        if moved:
+            # why sudo: the to-do of the former compiler is moved by the system
+            moved.sudo().activity_reschedule(["mail.mail_activity_data_todo"], new_user_id=vals["user_id"])
+        return result
+
+    @api.model
+    def _cmc_default_compiler(self, resource):
+        """The manager of the center, else the owner of the responsibility center that holds it, else the Controller."""
+        center = resource.center_id
+        if center.cmc_manager_id:
+            return center.cmc_manager_id
+        # why sudo: who answers for the center, whatever the responsibility centers the preparer reads
+        holder = self.env["cmc.responsibility.center"].sudo().search(
+            [("center_ids", "in", center.ids), ("company_id", "=", resource.company_id.id)], limit=1)
+        if holder:
+            return holder.owner_id
+        manager = self.env.ref("cmc_base.group_cmc_manager")
+        if self.env.user.has_group("cmc_base.group_cmc_manager"):
+            return self.env.user
+        return self.env["res.users"].sudo().search(
+            [("all_group_ids", "in", manager.ids), ("company_ids", "in", resource.company_id.ids), ("share", "=", False)],
+            order="id", limit=1) or self.env.user
 
     def unlink(self):
         self._cmc_check_unread()
@@ -202,8 +227,8 @@ class CmcAbcSurveyLine(models.Model):
     survey_id = fields.Many2one("cmc.abc.survey", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="survey_id.company_id", store=True, index=True)
     activity_id = fields.Many2one("cmc.abc.activity", required=True, ondelete="cascade", index=True, check_company=True)
-    percent = fields.Float(string="Share of Time (%)")
-    previous_percent = fields.Float(string="Previous Period (%)", readonly=True)
+    percent = fields.Float(string="Share of Time (%)", aggregator=None)
+    previous_percent = fields.Float(string="Previous Period (%)", readonly=True, aggregator=None)
     ideal_driver = fields.Char(string="Suggested Driver")
     ideal_object_code = fields.Selection(selection="_selection_ideal_object_code", string="Suggested Object")
 

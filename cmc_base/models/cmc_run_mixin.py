@@ -1,4 +1,7 @@
 from collections import defaultdict
+from copy import deepcopy
+
+from lxml.builder import E
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -116,6 +119,33 @@ class CmcRunMixin(models.AbstractModel):
         for usage in usages:
             if (usage.origin_model, usage.origin_id) in changed:
                 runs.browse(usage.consumer_id).cmc_upstream_changed = True
+
+    # ---- views ------------------------------------------------------------
+
+    cmc_is_manager = fields.Boolean(string="Is Controller", compute="_compute_cmc_is_manager")
+
+    @api.depends_context("uid")
+    def _compute_cmc_is_manager(self):
+        self.cmc_is_manager = self.env.user.has_group("cmc_base.group_cmc_manager")
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Every run form says that the run is confirmed, and offers the reset of a confirmed run to the Controller only,
+        with a confirmation that names what is lost."""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == "form" and self._cmc_has_register:
+            for sheet in arch.iter("sheet"):
+                sheet.insert(0, E.widget(name="web_ribbon", title=self.env._("Confirmed"), bg_color="text-bg-success", invisible="not cmc_confirmed"))
+            for button in arch.xpath("//header//button[@name='action_reset_to_draft']"):
+                hidden = button.get("invisible")
+                if "cmc_confirmed" in (hidden or ""):
+                    continue
+                confirmed = deepcopy(button)
+                confirmed.set("invisible", "%snot cmc_confirmed or not cmc_is_manager" % ("(%s) or " % hidden if hidden else ""))
+                confirmed.set("confirm", self.env._("This run is confirmed: resetting deletes its confirmed results. Continue?"))
+                button.set("invisible", "%scmc_confirmed" % ("(%s) or " % hidden if hidden else ""))
+                button.addnext(confirmed)
+        return arch, view
 
     # ---- CRUD -----------------------------------------------------------
 

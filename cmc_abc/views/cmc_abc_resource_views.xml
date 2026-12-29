@@ -129,7 +129,7 @@
                             <field name="model_id" options="{'no_create': True}" readonly="id"/>
                             <field name="resource_id" options="{'no_create': True}" groups="cmc_base.group_cmc_direction"
                                    readonly="not cmc_prepares or state != 'to_fill'"/>
-                            <field name="group_name" invisible="not id"/>
+                            <field name="group_name" invisible="not id" groups="!cmc_base.group_cmc_direction"/>
                             <field name="center_id" invisible="not id"/>
                             <field name="headcount" readonly="not cmc_prepares"/>
                         </group>
@@ -316,7 +316,7 @@
             <field name="source_object_id" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </field>
-            <field name="rate" position="attributes">
+            <field name="rate" options="{'digits': [16, 4]}" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </field>
         </field>

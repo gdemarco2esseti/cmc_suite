@@ -17,7 +17,7 @@ class CmcAbcModel(models.Model):
     _inherit = "cmc.abc.model"
 
     study_max_months = fields.Integer(string="Maximum Age of a Study (months)", default=12)
-    aging_variance_pct = fields.Float(string="Aging Variance Threshold (%)", default=15.0)
+    aging_variance_pct = fields.Float(string="Aging Variance Threshold (%)", default=15.0, aggregator=None)
 
     def _cmc_copy_content(self, target):
         super()._cmc_copy_content(target)
@@ -103,5 +103,5 @@ class CmcAbcAgingLine(models.TransientModel):
     center_id = fields.Many2one("account.analytic.account", string="Center")
     last_study_date = fields.Date(string="Last Study")
     study_months = fields.Integer(string="Months since the Study")
-    variance_percent = fields.Float(string="Average ABM Variance (%)")
+    variance_percent = fields.Float(string="Average ABM Variance (%)", aggregator=None)
     verdict = fields.Selection(VERDICTS)

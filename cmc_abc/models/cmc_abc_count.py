@@ -4,7 +4,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
-from odoo.tools import float_compare, float_round, formatLang
+from odoo.tools import float_compare, float_round, format_date, formatLang
 
 from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_end, month_range, month_start, qty_rounding
 
@@ -29,7 +29,7 @@ class CmcAbcCountRule(models.Model):
         string="What to Count", required=True, default="documents",
     )
     sum_field = fields.Char(string="Field to Add Up")
-    divisor = fields.Float(default=1.0, help="Unit conversion of the sum: 60 turns minutes into hours.")
+    divisor = fields.Float(default=1.0, help="Unit conversion of the sum: 60 turns minutes into hours.", aggregator=None)
     date_window = fields.Selection(
         [("period", "Month"), ("year", "From 1 January")], string="Window", required=True, default="period",
     )
@@ -167,9 +167,9 @@ class CmcAbcCountLine(models.TransientModel):
     driver_id = fields.Many2one("cmc.cost.driver", required=True)
     cost_object_id = fields.Many2one("cmc.cost.object", required=True)
     date = fields.Date(string="Month")
-    previous_quantity = fields.Float(digits="Product Unit")
-    quantity = fields.Float(digits="Product Unit")
-    difference = fields.Float(digits="Product Unit")
+    previous_quantity = fields.Float(digits="Product Unit", aggregator=None)
+    quantity = fields.Float(digits="Product Unit", aggregator=None)
+    difference = fields.Float(digits="Product Unit", aggregator=None)
     is_changed = fields.Boolean(string="Changed")
 
 
@@ -458,16 +458,23 @@ class CmcAbcRun(models.Model):
         return {}
 
     def _cmc_compute(self):
+        if self.model_id and not self.line_ids and self.date_from and self.date_to:
+            # no edge typed: the same as the button, without its refusal when nothing was measured
+            self.with_context(cmc_prefill_optional=True).action_cmc_prefill_lines()
         done = super()._cmc_compute()
         if not self.model_id or done is False:
             return done
         idle = self.flow_ids.filtered(lambda f: f.stage == "unallocated").source_activity_id
         for row in self.activity_cost_ids.filtered(lambda r: r.activity_id in idle and r.driver_id and not r.used_qty):
-            raise UserError(self.env._(
+            months = [format_date(self.env, day, date_format="MMMM yyyy") for day in (self.date_from, self.date_to)]
+            raise UserError("%s %s" % (self.env._(
                 "Driver %(driver)s has zero quantity but activity %(activity)s costs %(amount)s.",
                 driver=row.driver_id.name, activity=row.activity_id.name,
                 amount=formatLang(self.env, row.total_cost, currency_obj=self.currency_id),
-            ))
+            ), self.env._(
+                "No quantity in %(period)s: enter it in Cost Base > Driver Quantities or use Count from Odoo on the run, then compute again.",
+                period=months[0] if months[0] == months[1] else " - ".join(months),
+            )))
 
     def _cmc_edge_driver_warning(self, edges):
         # an edge counted in the substitute of a wish-list driver is the expected one, not a mismatch

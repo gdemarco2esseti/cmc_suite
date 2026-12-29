@@ -1,10 +1,13 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.translate import LazyTranslate
 
 # why: state and origin of a version move through its actions only; an object() cannot travel over RPC
 ABC_STATE = object()
 # why: set while a version is copied, so that the copy is not logged as a change of the new version
 ABC_COPY = object()
+_lt = LazyTranslate(__name__)
+
 LEVELS = [
     ("unit", "Unit"),
     ("batch", "Batch"),
@@ -24,6 +27,10 @@ _WORKORDERS = {
 }
 _ORDER_LINES = {
     "document_model": "sale.order.line", "date_field": "order_id.date_order", "object_path": "product_id", "object_type": "product",
+}
+# the app that brings each document of the shipped counting rules
+DOCUMENT_APPS = {
+    "sale": _lt("Sales"), "stock": _lt("Inventory"), "purchase": _lt("Purchase"), "account": _lt("Invoicing"), "mrp": _lt("Manufacturing"),
 }
 # the counting rule of each shipped driver (FS-0403 par. 5.4); the filter is adapted by the Controller
 SAMPLE_RULES = {
@@ -116,12 +123,24 @@ class CmcCostDriver(models.Model):
         if vals.get("in_wish_list"):
             vals = {**vals, "active": False}
         if vals.get("active"):
+            self._cmc_check_count_app(vals.get("source"))
             self._cmc_ship_count_rules(self)
         return super().write(vals)
 
     def _cmc_effective_driver(self):
         """The driver whose quantities feed the edges."""
         return self.substitute_driver_id if self.in_wish_list and self.substitute_driver_id else self
+
+    def _cmc_check_count_app(self, source=None):
+        """A shipped driver whose documents belong to a missing app says which app is needed."""
+        for xmlid, vals in SAMPLE_RULES.items():
+            driver = self.env.ref("cmc_abc.%s" % xmlid, raise_if_not_found=False)
+            document = vals["document_model"]
+            if driver and driver in self and document not in self.env and (source or driver.source) == "documents" and not driver.count_rule_ids:
+                raise UserError("%s %s" % (self.env._("Define what to count and which cost object to attribute it to."), self.env._(
+                    "The driver %(driver)s counts documents of type %(document)s: install the %(app)s app first, "
+                    "or change the source of the driver to Manual.",
+                    driver=driver.name, document=document, app=str(DOCUMENT_APPS[document.split(".")[0]]))))
 
     @api.model
     def _cmc_ship_count_rules(self, only=None):
@@ -159,7 +178,7 @@ class CmcAbcDriverComponent(models.Model):
     component_driver_id = fields.Many2one(
         "cmc.cost.driver", string="Component", required=True, check_company=True, ondelete="restrict"
     )
-    weight = fields.Float(default=1.0)
+    weight = fields.Float(default=1.0, aggregator=None)
     company_id = fields.Many2one(related="driver_id.company_id", store=True, index=True)
 
     _component_uniq = models.Constraint(

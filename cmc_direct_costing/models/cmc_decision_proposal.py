@@ -89,7 +89,7 @@ class CmcDecision(models.Model):
         other = self.alternative_ids - current
         if len(other) > 1:
             raise UserError(self.env._("A proposal compares the current situation with one alternative only."))
-        run = self.margin_run_id
+        run = self._cmc_source_run()
         if run and run.state != "done":
             raise UserError(run._cmc_not_computed_message())
         # access and editability are checked: from here on the engine writes, the rows of the proposal included
@@ -118,6 +118,10 @@ class CmcDecision(models.Model):
         engine.entry_ids.unlink()
         engine.env["cmc.decision.entry"].create(vals_list)
 
+    def _cmc_source_run(self):
+        """Run the proposal reads its figures from (extension point)."""
+        return self.margin_run_id
+
     def _cmc_alternative_name(self):
         """Name of the alternative the proposal creates."""
         raise NotImplementedError
@@ -130,9 +134,10 @@ class CmcDecision(models.Model):
 
     def _cmc_compute(self):
         super()._cmc_compute()
-        for decision in self.filtered(lambda d: d.margin_run_id and d.decision_type in ("drop_line", "special_order")):
-            # why sudo: the usage pins the source run whatever the user's rules show
-            decision._cmc_record_usage(decision.margin_run_id.sudo())
+        for decision in self.filtered(lambda d: d.decision_type in ("drop_line", "special_order")):
+            if run := decision._cmc_source_run():
+                # why sudo: the usage pins the source run whatever the user's rules show
+                decision._cmc_record_usage(run.sudo())
 
     def _cmc_number(self, value):
         """A figure in a message: the separators of the user, no decimals when whole."""

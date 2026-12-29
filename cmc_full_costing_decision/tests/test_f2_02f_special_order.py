@@ -31,6 +31,7 @@ class TestSpecialOrderLink(SheetCommon):
         check.action_check()
         decision = self._open(check)
         self.assertEqual((decision.decision_type, decision.volume, decision.quote_price), ("special_order", 200, 120))
+        self.assertEqual((decision.product_id, decision.cost_sheet_run_id), (self.p2, check.result_id.run_id))
         self.assertAlmostEqual(decision.variable_unit, 67.44, 2)
         self.assertAlmostEqual(decision.full_cost_unit, 134.68, 2)
         # MON, 1.2 h a unit: 2,400 practical hours, 2,200 used
@@ -50,3 +51,12 @@ class TestSpecialOrderLink(SheetCommon):
         decision = self._open(check)
         decision.action_compute()
         self.assertAlmostEqual(decision.displaced_qty, 200, 2)
+
+    def test_the_customer_of_the_quotation(self):
+        check = self._check()
+        if "sale_order_id" not in check._fields:
+            self.skipTest("cmc_full_costing_sale is not installed")
+        customer = self.env["res.partner"].create({"name": "Quoted customer"})
+        check.sudo().sale_order_id = self.env["sale.order"].create({"partner_id": customer.id, "company_id": self.company.id})
+        check.action_check()
+        self.assertEqual(self._open(check).partner_id, customer)

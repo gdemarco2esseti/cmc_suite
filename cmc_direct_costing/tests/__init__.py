@@ -29,3 +29,4 @@ from . import test_h6_fs0308
 from . import test_h6_fs0309
 from . import test_h6_fs0310
 from . import test_h6_revision
+from . import test_h6_display

@@ -17,6 +17,15 @@ WORKFLOW = (
     "document_state", "number", "snapshot", "submitted_by_id", "submitted_on", "decided_by_id", "decided_on", "decided_reason",
     "approval_required", "revision_of_id",
 )
+# runs a person can attach to a decision, those of the installed modules
+RUN_MODELS = (
+    "cmc.plan.version", "cmc.closing.run", "cmc.allocation", "cmc.coge.reconciliation", "cmc.labour.transfer", "cmc.costing.run",
+    "cmc.inventory.valuation", "cmc.joint.run", "cmc.process.run", "cmc.job.cost.run", "cmc.evm.run", "cmc.abc.run",
+    "cmc.tdabc.run", "cmc.abb.run", "cmc.abb.variance.run", "cmc.standard.variance.run", "cmc.margin.run", "cmc.profit.run",
+    "cmc.transfer.charge", "cmc.target.cost", "cmc.lcc.model", "cmc.kaizen.target", "cmc.feature.costing",
+    "cmc.budget.variance.run", "cmc.budget.cash.run", "cmc.scenario.comparison", "cmc.scenario.simulation",
+    "cmc.scenario.consolidation", "cmc.fin.analysis", "cmc.kpi.run",
+)
 # inputs copied row by row by copy() and revisions; alternatives, entries and mix rows are remapped apart
 COPIED_ROWS = ("line_ids", "activity_ids", "cash_flow_ids", "link_ids")
 
@@ -433,11 +442,39 @@ class CmcDecisionLink(models.Model):
     res_model = fields.Char(required=True)
     res_id = fields.Many2oneReference(model_field="res_model", required=True)
     name = fields.Char(compute="_compute_name")
+    run_ref = fields.Reference(selection="_cmc_run_models", string="Analysis", compute="_compute_run_ref", readonly=False)
+
+    @api.model
+    def _cmc_run_models(self):
+        return [(model, self.env["ir.model"]._get(model).name) for model in RUN_MODELS if model in self.env]
+
+    @api.depends("res_model", "res_id")
+    def _compute_run_ref(self):
+        for link in self:
+            known = link.res_model in RUN_MODELS and link.res_model in self.env and link.res_id
+            link.run_ref = "%s,%s" % (link.res_model, link.res_id) if known else False
 
     @api.depends("res_model", "res_id")
     def _compute_name(self):
         for link in self:
             link.name = self.env[link.res_model].browse(link.res_id).display_name if link.res_model in self.env else False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([self._cmc_ref_vals(vals) for vals in vals_list])
+
+    def write(self, vals):
+        return super().write(self._cmc_ref_vals(vals))
+
+    def _cmc_ref_vals(self, vals):
+        """«Analysis» is how a person writes the two stored columns."""
+        if "run_ref" not in vals:
+            return vals
+        vals = dict(vals)
+        ref = self._fields["run_ref"].convert_to_cache(vals.pop("run_ref"), self)
+        model, _sep, res_id = (ref or "").partition(",")
+        vals.update(res_model=model or False, res_id=int(res_id or 0))
+        return vals
 
     @api.constrains("res_model", "res_id", "decision_id")
     def _check_target(self):

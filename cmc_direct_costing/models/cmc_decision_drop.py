@@ -31,6 +31,7 @@ class CmcDecision(models.Model):
     company_cm1 = fields.Monetary(string="Company 1st Margin", readonly=True, copy=False)
     result_with = fields.Monetary(string="Result With the Object", readonly=True, copy=False)
     result_without = fields.Monetary(string="Result Without the Object", readonly=True, copy=False)
+    cmc_with_without_json = fields.Json(string="With and Without", compute="_compute_cmc_with_without_json")
 
     @api.model
     def _cmc_drop_dimensions(self):
@@ -176,6 +177,14 @@ class CmcDecision(models.Model):
         result = (self.result_with, self.result_without)
         rows = (("cm1", cm1), ("fixed", (cm1[0] - result[0], cm1[1] - result[1])), ("result", result))
         return [{"key": key, "with": currency.round(now), "without": currency.round(then)} for key, (now, then) in rows]
+
+    @api.depends("decision_type", "state", "company_cm1", "lost_margin", "induced_total", "result_with", "result_without")
+    @api.depends_context("lang")
+    def _compute_cmc_with_without_json(self):
+        labels = {"cm1": self.env._("1st Margin"), "fixed": self.env._("Fixed costs"), "result": self.env._("Result")}
+        for decision in self:
+            rows = decision._cmc_with_without()
+            decision.cmc_with_without_json = [{**row, "label": labels[row["key"]]} for row in rows] or False
 
     def _cmc_check_complete(self):
         super()._cmc_check_complete()

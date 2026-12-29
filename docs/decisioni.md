@@ -2365,3 +2365,13 @@ lista dei costi, che serve altre schermate.
 
 **DL-340 — Il direct costing funziona anche senza Contabilità.** Il prodotto sulla registrazione arriva con quel modulo: se manca, si legge dall'oggetto di costo. ·
 Scartata: la dipendenza da `account`, che lo installerebbe da chi non lo usa.
+
+**DL-341 — Un costo digitato senza natura e che scende in un'alternativa è proposto «Costo cessante».** Con una natura decide la natura, come dice la specifica. Un
+importo non ancora scritto non vale zero. · Scartata: «Irrilevante» per tutti, che impediva di salvare la voce più comune.
+
+**DL-342 — Una decisione con voci proposte non si stampa e non mostra il confronto finché non è calcolata.** · Scartata: un avviso sopra le cifre vecchie.
+
+**DL-343 — Mix, preventivo e investimento: la seconda alternativa la crea il calcolo** («Adottare il mix migliore», «Presentare l'offerta», «Investire»). Prima non
+si potevano inviare in valutazione: servono due alternative e la maschera non permette di scriverle.
+
+**DL-344 — Ipotesi, orizzonte, centro e oggetto si completano anche dopo il calcolo.** Non cambiano le cifre; l'avviso sui mesi si aggiorna.

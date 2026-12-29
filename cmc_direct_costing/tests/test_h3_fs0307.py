@@ -504,6 +504,21 @@ class TestH3Fs0307Rules(Fs0307Case):
         )
         self.assertRecordValues(check, [{"expected": 1000.0, "variance": 200.0}])
 
+    def test_ex_post_is_recorded_on_screen(self):
+        # the row not saved yet knows neither its decision nor its currency: it could not be added at all
+        decision = self._gain(2000)
+        self._approved(decision, self._other(decision))
+        action = self.env["ir.actions.act_window"]._for_xml_id("cmc_direct_costing.action_cmc_decision_expost")
+        self.assertIn("default_decision_id", action["context"])
+        Check = self._as(self.controller, self.env["cmc.decision.expost"])
+        with Form(Check.with_context(default_decision_id=decision.id), "cmc_direct_costing.view_cmc_decision_expost_list") as row:
+            row.date_from, row.date_to = YEAR_FROM, date(2027, 6, 30)
+            self.assertEqual(row.expected, 1000.0)
+            row.actual = 900.0
+            self.assertTrue(row.is_unfavorable)
+            row.comment = "Late start"
+        self.assertRecordValues(decision.expost_ids, [{"expected": 1000.0, "actual": 900.0, "variance": -100.0}])
+
     def test_ex_post_only_on_approved_decisions(self):
         with self.assertRaises(UserError):
             self._as(self.controller, self.env["cmc.decision.expost"]).create(

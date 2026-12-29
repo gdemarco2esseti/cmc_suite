@@ -217,7 +217,8 @@ class CmcCapacityAnalysis(models.Model):
             groups[(rec.date_from, rec.date_to, rec.company_id, rec.closing_run_id)] |= rec
         for (date_from, date_to, company, closing), recs in groups.items():
             by_center = recs.center_id._cmc_fixed_variable_pools(date_from, date_to, company, closing_run=closing)
-            pools.update({rec.id: by_center[rec.center_id.id] for rec in recs})
+            # a new analysis on screen has no center yet
+            pools.update({rec.id: by_center[rec.center_id.id] if rec.center_id else (0.0, 0.0) for rec in recs})
         return pools
 
     @api.constrains("closing_run_id", "company_id", "date_from", "date_to")

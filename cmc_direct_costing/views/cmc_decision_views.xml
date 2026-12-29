@@ -60,6 +60,8 @@
         <field name="model">cmc.decision.expost</field>
         <field name="arch" type="xml">
             <list string="Ex-post Checks" editable="bottom">
+                <!-- needed by the expected figure of a row not saved yet -->
+                <field name="decision_id" column_invisible="True"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="expected"/>

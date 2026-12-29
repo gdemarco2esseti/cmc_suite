@@ -594,7 +594,9 @@ class CmcDecisionExpost(models.Model):
     def _compute_variance(self):
         for check in self:
             check.variance = check.actual - check.expected
-            check.is_unfavorable = check.currency_id.compare_amounts(check.variance, 0.0) < 0
+            # why the fallback: a row just added on screen may not know its decision yet
+            currency = check.currency_id or check.env.company.currency_id
+            check.is_unfavorable = currency.compare_amounts(check.variance, 0.0) < 0
 
     @api.constrains("decision_id")
     def _check_approved(self):

@@ -736,6 +736,9 @@ msgstr "Fattore di attualizzazione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__discount_rate
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__cmc_discount_rate
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__cmc_discount_rate
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Discount Rate %"
 msgstr "Tasso di attualizzazione %"
 
@@ -800,6 +803,10 @@ msgstr "Quantità spiazzata"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_row_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_report_cmc_direct_costing_report_cmc_decision__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_product_category__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_product_product__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1009,6 +1016,10 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_row_mixin__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_report_cmc_direct_costing_report_cmc_decision__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_attachment__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_module_module__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_product_category__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_product_product__id
 msgid "ID"
 msgstr "ID"
 
@@ -2476,6 +2487,7 @@ msgstr "Crea un'elaborazione direct costing"
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__partner_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__partner_id
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Customer"
 msgstr "Cliente"
 
@@ -3639,6 +3651,7 @@ msgstr "% vendite sotto il costo pieno"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__cmc_below_full_cost_threshold
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__cmc_below_full_cost_threshold
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Sales Below Full Cost Threshold %"
 msgstr "Soglia % vendite sotto il costo pieno"
 
@@ -3652,6 +3665,7 @@ msgstr "Seleziona le colonne di singoli oggetti: un gruppo o un totale non si pu
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_company__cmc_below_full_cost_threshold
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_config_settings__cmc_below_full_cost_threshold
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Share of the revenue of the month sold below the full cost beyond which the Controllers are warned."
 msgstr "Quota del fatturato del mese venduta sotto il costo pieno oltre la quale i Controller sono avvisati."
 
@@ -4424,6 +4438,7 @@ msgstr "Risultato differenziale (alternativa - attuale)"
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_company__cmc_decision_approval_threshold
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_config_settings__cmc_decision_approval_threshold
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Amount from which a decision needs a second approval: the differential result in absolute value, brought to the horizon when its source covers fewer months; for a mix, its total contribution."
 msgstr "Importo da cui serve una seconda approvazione: il risultato differenziale in valore assoluto, riportato all'orizzonte se la fonte copre meno mesi; per un mix, il suo margine totale."
 
@@ -5023,6 +5038,7 @@ msgstr "Classificazione proposta"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__proposed_alternative_id
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
 msgid "Proposed Outcome"
 msgstr "Esito proposto"
 
@@ -5030,6 +5046,7 @@ msgstr "Esito proposto"
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_company__cmc_discount_rate
 #: model:ir.model.fields,help:cmc_direct_costing.field_res_config_settings__cmc_discount_rate
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Proposed on a replacement decision; 0 = none."
 msgstr "Proposto su una decisione di sostituzione; 0 = nessuno."
 
@@ -5244,6 +5261,7 @@ msgstr "Saturazione %"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__cmc_decision_approval_threshold
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__cmc_decision_approval_threshold
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_res_config_settings_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
 msgid "Second Approval Threshold"
 msgstr "Soglia per la seconda approvazione"
 

@@ -108,8 +108,8 @@ class TestAbbSecurity(AbbCase):
         with self.assertRaises(UserError):
             self._abb_run(source_version_id=self.fc27_b.id)
 
-    def test_rules_are_global_parent_of(self):
-        # AD-115: one global company rule per new model, not noupdate
+    def test_rules_are_global_company(self):
+        # AD-115 + RF-BAS-031 (DL-003): one global company rule per new model, not noupdate
         for model in NEW_MODELS:
             rules = self.env["ir.rule"].search([("model_id.model", "=", model), ("global", "=", True)])
-            self.assertTrue(rules.filtered(lambda r: "parent_of" in (r.domain_force or "")), model)
+            self.assertTrue(rules.filtered(lambda r: "company_ids" in (r.domain_force or "")), model)

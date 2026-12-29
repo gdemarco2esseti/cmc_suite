@@ -27,12 +27,20 @@
             <form string="Capacity Analysis">
                 <header>
                     <button name="action_recompute" type="object" string="Recompute"/>
+                    <button name="action_cmc_collect_actual" groups="cmc_base.group_cmc_user" type="object"
+                            string="Collect Actual"/>
                     <button name="action_estimate_practical" type="object" string="Estimate Practical"
                             invisible="not downtime_rate"/>
                 </header>
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not fv_split_warning">
                         <field name="fv_split_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not practical_peak_warning">
+                        <field name="practical_peak_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not capacity_warning">
+                        <field name="capacity_warning" nolabel="1"/>
                     </div>
                     <group>
                         <group>
@@ -50,10 +58,15 @@
                         <group>
                             <field name="capacity_theoretical"/>
                             <field name="downtime_rate"/>
+                            <field name="practical_method"/>
+                            <field name="practical_percent" invisible="practical_method != 'percent'"/>
                             <field name="capacity_practical"/>
+                            <field name="practical_peak_month" invisible="practical_method != 'peak'"/>
+                            <field name="reference_level"/>
                             <field name="capacity_normal"/>
                             <field name="capacity_budget"/>
                             <field name="capacity_actual"/>
+                            <field name="capacity_unused_practical"/>
                             <field name="utilization_rate"/>
                         </group>
                         <group string="Cost of Capacity">

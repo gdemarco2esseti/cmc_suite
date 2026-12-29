@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_run_register_list" model="ir.ui.view">
+        <field name="name">cmc.run.register.list</field>
+        <field name="model">cmc.run.register</field>
+        <field name="arch" type="xml">
+            <list string="Run Register" create="0" edit="0" delete="0"
+                  decoration-warning="reopen_note" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="method_label"/>
+                <field name="run_display_name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="version_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'done'" decoration-success="state == 'confirmed'"/>
+                <field name="confirmed_by_id" optional="show"/>
+                <field name="confirmed_on" optional="show"/>
+                <field name="snapshot_total" optional="hide"/>
+                <field name="input_delta" optional="hide"/>
+                <field name="upstream_changed" optional="hide"/>
+                <field name="measures_changed" optional="hide"/>
+                <field name="reopen_note" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_run_register_form" model="ir.ui.view">
+        <field name="name">cmc.run.register.form</field>
+        <field name="model">cmc.run.register</field>
+        <field name="arch" type="xml">
+            <form string="Run Register" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight"
+                            invisible="state != 'done'" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_unconfirm" type="object" string="Remove Confirmation"
+                            invisible="state != 'confirmed'" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_open_run" type="object" string="Open Run" invisible="not res_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not reopen_note">
+                        <field name="reopen_note"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Not computed yet"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="method_label"/>
+                            <field name="run_display_name"/>
+                            <field name="version_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="res_model" invisible="1"/>
+                            <field name="res_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="computed_by_id"/>
+                            <field name="computed_on"/>
+                            <field name="confirmed_by_id" invisible="state != 'confirmed'"/>
+                            <field name="confirmed_on" invisible="state != 'confirmed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="snapshot" string="Input Snapshot">
+                            <field name="snapshot_ids" readonly="1">
+                                <list>
+                                    <field name="center_id"/>
+                                    <field name="element_id"/>
+                                    <field name="driver_id"/>
+                                    <field name="quantity"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="assumptions" string="Assumptions">
+                            <field name="assumptions" readonly="1"/>
+                        </page>
+                        <page name="upstream" string="Upstream Runs">
+                            <field name="upstream_register_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="method_label"/>
+                                    <field name="run_display_name"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_run_register_search" model="ir.ui.view">
+        <field name="name">cmc.run.register.search</field>
+        <field name="model">cmc.run.register</field>
+        <field name="arch" type="xml">
+            <search string="Run Register">
+                <field name="name"/>
+                <field name="run_display_name"/>
+                <field name="method"/>
+                <field name="version_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Computed" domain="[('state', '=', 'done')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter name="reopened" string="Period Reopened" domain="[('reopen_note', '!=', False)]"/>
+                <group>
+                    <filter name="group_method" string="Method" context="{'group_by': 'method'}"/>
+                    <filter name="group_period" string="Period" context="{'group_by': 'date_from:month'}"/>
+                    <filter name="group_version" string="Plan Version" context="{'group_by': 'version_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_run_register" model="ir.actions.act_window">
+        <field name="name">Run Register</field>
+        <field name="res_model">cmc.run.register</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No computed run yet</p>
+            <p>Every computation of the suite is listed here, with the cost it read. Confirm it to freeze it.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_run_register"
+              name="Run Register"
+              parent="menu_cmc_sec_analysis"
+              action="action_cmc_run_register"
+              sequence="5"/>
+</odoo>

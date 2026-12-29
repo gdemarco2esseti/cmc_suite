@@ -292,7 +292,7 @@ class CmcProcessRun(models.Model):
         domain = Domain([
             ("company_id", "in", [False, self.company_id.id]), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
             (self.center_id.plan_id._column_name(), "=", self.center_id.id),
-        ]) & Domain(Line._cmc_cost_base_domain())  # AD-124: revenues are not conversion cost
+        ]) & Line._cmc_first_center_domain(self.center_id.plan_id._column_name()) & Domain(Line._cmc_cost_base_domain())  # AD-124: revenues are not conversion cost
         materials = conversion = 0.0
         for element, cost in Line._cmc_cost_read_group(domain, ["cmc_cost_element_id"]):
             if element == mp:

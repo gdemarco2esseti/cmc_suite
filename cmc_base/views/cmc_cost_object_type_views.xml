@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_cost_object_type_list" model="ir.ui.view">
+        <field name="name">cmc.cost.object.type.list</field>
+        <field name="model">cmc.cost.object.type</field>
+        <field name="arch" type="xml">
+            <list string="Cost Object Types">
+                <field name="object_type"/>
+                <field name="source"/>
+                <field name="plan_id" optional="show"/>
+                <field name="read_rule" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_cost_object_type_form" model="ir.ui.view">
+        <field name="name">cmc.cost.object.type.form</field>
+        <field name="model">cmc.cost.object.type</field>
+        <field name="arch" type="xml">
+            <form string="Cost Object Type">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="object_type"/>
+                            <field name="source"/>
+                            <field name="plan_id" invisible="source != 'plan'"
+                                   required="source == 'plan'"/>
+                            <field name="read_rule" invisible="source != 'attribute'"
+                                   required="source == 'attribute'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_cost_object_type" model="ir.actions.act_window">
+        <field name="name">Cost Object Types</field>
+        <field name="res_model">cmc.cost.object.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_cmc_cost_object_type"
+              name="Cost Object Types"
+              parent="menu_cmc_cfg_master"
+              action="action_cmc_cost_object_type"
+              sequence="25"/>
+</odoo>

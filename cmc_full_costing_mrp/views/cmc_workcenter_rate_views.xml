@@ -1,0 +1,78 @@
+<odoo>
+    <record id="cmc_workcenter_rate_view_list" model="ir.ui.view">
+        <field name="name">cmc.workcenter.rate.view.list</field>
+        <field name="model">cmc.workcenter.rate</field>
+
+        <field name="arch" type="xml">
+            <list string="Hourly Cost Proposals" create="false">
+                <field name="workcenter_id"/>
+                <field name="pool_id"/>
+                <field name="current_cost"/>
+                <field name="proposed_cost"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="approved_by_id"/>
+                <field name="approved_on"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_workcenter_rate_view_form" model="ir.ui.view">
+        <field name="name">cmc.workcenter.rate.view.form</field>
+        <field name="model">cmc.workcenter.rate</field>
+
+        <field name="arch" type="xml">
+            <form string="Hourly Cost Proposal" create="false">
+                <header>
+                    <button name="action_approve" type="object" class="oe_highlight" string="Approve" groups="cmc_base.group_cmc_manager"
+                            invisible="state != 'proposed'" confirm="The hourly cost of the work center changes to the proposed one. Continue?"/>
+                    <button name="action_refuse" type="object" string="Refuse" groups="cmc_base.group_cmc_manager" invisible="state != 'proposed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="workcenter_id"/>
+                            <field name="pool_id"/>
+                            <field name="capacity_id"/>
+                        </group>
+                        <group>
+                            <field name="current_cost"/>
+                            <field name="proposed_cost"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_workcenter_rate" model="ir.actions.act_window">
+        <field name="name">Hourly Cost Proposals</field>
+        <field name="res_model">cmc.workcenter.rate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No proposal yet</p>
+            <p>Open a cost pool linked to a work center and press Propose Hourly Cost.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_workcenter_rate" name="Hourly Cost Proposals" parent="cmc_full_costing.menu_cmc_sec_full" action="action_cmc_workcenter_rate" sequence="40"/>
+
+    <record id="cmc_full_costing_cmc_cost_pool_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.full.costing.cmc.cost.pool.view.form.inherit</field>
+        <field name="model">cmc.cost.pool</field>
+        <field name="inherit_id" ref="cmc_full_costing.cmc_cost_pool_view_form"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_new_validity']" position="before">
+                <button name="action_propose_hourly_cost" type="object" string="Propose Hourly Cost" groups="cmc_base.group_cmc_manager" invisible="not workcenter_id"/>
+            </xpath>
+
+            <xpath expr="//field[@name='consumption_source']" position="after">
+                <field name="workcenter_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

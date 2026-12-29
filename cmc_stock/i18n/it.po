@@ -1,0 +1,423 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_stock
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 18:29+0000\n"
+"PO-Revision-Date: 2026-10-09 23:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__product_category__cmc_consumption_timing__delivery
+msgid "At customer delivery"
+msgstr "Alla consegna al cliente"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__product_category__cmc_consumption_timing__pick
+msgid "At picking"
+msgstr "Al prelievo"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_move__cmc_stock_line_ids
+msgid "CMC Consumption Lines"
+msgstr "Righe di consumo CdG"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_res_company
+msgid "Companies"
+msgstr "Aziende"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_res_config_settings
+msgid "Config Settings"
+msgstr "Impostazioni di configurazione"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_product_category__cmc_consumption_element_id
+msgid "Consumption Nature"
+msgstr "Natura di consumo"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_product_category__cmc_consumption_timing
+msgid "Consumption Timing"
+msgstr "Momento del consumo"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/cmc_coge_statement.py:0
+msgid "Consumptions from operational sources"
+msgstr "Consumi dalle fonti operative"
+
+#. module: cmc_stock
+#: model_terms:ir.ui.view,arch_db:cmc_stock.stock_product_category_form_view_inherit_inherit
+msgid "Cost Management"
+msgstr "Controllo di gestione"
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_stock_picking__cmc_center_id
+msgid "Cost center that bears the cost of what is picked."
+msgstr "Centro di costo che sostiene il costo di ciò che viene prelevato."
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_res_company__cmc_inventory_center_id
+#: model:ir.model.fields,help:cmc_stock.field_res_config_settings__cmc_inventory_center_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid "Cost center that receives scraps and inventory adjustments."
+msgstr "Centro di costo che riceve scarti e rettifiche d'inventario."
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_res_company__cmc_goods_center_id
+#: model:ir.model.fields,help:cmc_stock.field_res_config_settings__cmc_goods_center_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid "Cost center that receives the goods delivered to customers."
+msgstr "Centro di costo che riceve le merci consegnate ai clienti."
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__account_analytic_line__cmc_stock_source__delivery
+msgid "Delivery"
+msgstr "Consegna"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking__cmc_center_id
+msgid "Destination Cost Center"
+msgstr "Centro di costo di destinazione"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_coge_statement__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_operational_anomaly__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_product_category__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_move__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking_type__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__display_name
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_measure_quantity__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_coge_statement
+msgid "General / Analytic Accounting Reconciliation"
+msgstr "Riconciliazione contabilità generale / analitica"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_res_company__cmc_goods_center_id
+#: model:ir.model.fields,field_description:cmc_stock.field_res_config_settings__cmc_goods_center_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid "Goods Center"
+msgstr "Centro delle merci"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_coge_statement__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_operational_anomaly__id
+#: model:ir.model.fields,field_description:cmc_stock.field_product_category__id
+#: model:ir.model.fields,field_description:cmc_stock.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_stock.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_move__id
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking__id
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking_type__id
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_move_line__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_cost_element__id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_measure_quantity__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/stock_picking.py:0
+msgid "Indicate the destination cost center of the internal pick"
+msgstr "Indica il centro di costo di destinazione del prelievo interno"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking_type__cmc_center_pick
+#: model:stock.picking.type,name:cmc_stock.picking_type_internal_pick_center
+msgid "Internal Pick for Center"
+msgstr "Prelievo interno per centro"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_res_company__cmc_inventory_center_id
+#: model:ir.model.fields,field_description:cmc_stock.field_res_config_settings__cmc_inventory_center_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid "Inventory Differences Center"
+msgstr "Centro delle differenze d'inventario"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_res_company__cmc_inventory_element_id
+#: model:ir.model.fields,field_description:cmc_stock.field_res_config_settings__cmc_inventory_element_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid "Inventory Differences Nature"
+msgstr "Natura delle differenze d'inventario"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__account_analytic_line__cmc_stock_source__inventory
+msgid "Inventory adjustment"
+msgstr "Rettifica d'inventario"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_stock_picking__cmc_job_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Job"
+msgstr "Commessa"
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_stock_picking__cmc_job_id
+msgid ""
+"Job (analytic account) that bears the cost of what is picked, instead of a "
+"cost center."
+msgstr ""
+"Commessa (conto analitico) che sostiene il costo di ciò che viene prelevato,"
+" al posto di un centro di costo."
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_res_company__cmc_inventory_element_id
+#: model:ir.model.fields,help:cmc_stock.field_res_config_settings__cmc_inventory_element_id
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+msgid ""
+"Nature of scraps and inventory adjustments. Empty: they are not booked."
+msgstr "Natura di scarti e rettifiche d'inventario. Vuoto: non si registrano."
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_product_category__cmc_consumption_element_id
+msgid ""
+"Nature of the cost when the products of the category are consumed. Empty: "
+"the category is not booked."
+msgstr ""
+"Natura del costo quando si consumano i prodotti della categoria. Vuoto: la "
+"categoria non si registra."
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
+msgid "No stock consumption"
+msgstr "Nessun consumo di magazzino"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_operational_anomaly
+msgid "Operational Source Anomaly"
+msgstr "Anomalia delle fonti operative"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__account_analytic_line__cmc_stock_source__pick
+msgid "Pick"
+msgstr "Prelievo"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_stock_picking_type
+msgid "Picking Type"
+msgstr "Tipo di operazione"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
+msgid ""
+"Picks, deliveries, scraps, inventory adjustments and materials of production"
+" orders appear here."
+msgstr ""
+"Qui compaiono prelievi, consegne, scarti, rettifiche d'inventario e "
+"materiali degli ordini di produzione."
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_product_category
+msgid "Product Category"
+msgstr "Categoria prodotto"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__account_analytic_line__cmc_stock_source__scrap
+msgid "Scrap"
+msgstr "Scarto"
+
+#. module: cmc_stock
+#. odoo-python
+#: model:ir.ui.menu,name:cmc_stock.menu_cmc_stock_consumption
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_list_stock
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_base_res_config_settings_view_form_cmc_inherit
+#: code:addons/cmc_stock/models/account_analytic_line.py:0
+#: model:ir.actions.server,name:cmc_stock.action_cmc_stock_consumption
+msgid "Stock Consumptions"
+msgstr "Consumi di magazzino"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_stock_move
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_stock_move_id
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_operational_anomaly__stock_move_id
+msgid "Stock Move"
+msgstr "Movimento di magazzino"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_stock_source
+msgid "Stock Source"
+msgstr "Fonte di magazzino"
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_account_analytic_line__cmc_stock_move_id
+msgid ""
+"Stock move this consumption was booked from (or adopted for); the link "
+"prevents double imputation."
+msgstr ""
+"Movimento di magazzino da cui è stato registrato (o adottato) questo "
+"consumo; il collegamento impedisce la doppia imputazione."
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/stock_move.py:0
+msgid ""
+"The consumption of %(product)s in %(reference)s has no cost center: set the "
+"center in the Controlling settings"
+msgstr ""
+"Il consumo di %(product)s in %(reference)s non ha un centro di costo: "
+"imposta il centro nelle impostazioni del controllo di gestione"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/stock_move.py:0
+msgid "The product %(product)s was picked with cost 0: check the stock cost"
+msgstr ""
+"Il prodotto %(product)s è stato prelevato con costo 0: controlla il costo di"
+" magazzino"
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_stock_picking_type__cmc_center_pick
+msgid "The validation asks for the destination cost center (or the job)."
+msgstr ""
+"La convalida chiede il centro di costo di destinazione (o la commessa)."
+
+#. module: cmc_stock
+#. odoo-javascript
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_list_stock
+msgid "Total"
+msgstr "Totale"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_stock_picking
+msgid "Transfer"
+msgstr "Trasferimento"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "Conto analitico"
+
+#. module: cmc_stock
+#: model_terms:ir.ui.view,arch_db:cmc_stock.cmc_account_cmc_operational_anomaly_view_form_inherit
+msgid "Book Again"
+msgstr "Registra di nuovo"
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_cmc_operational_anomaly__kind
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: cmc_stock
+#: model:ir.model.fields.selection,name:cmc_stock.selection__cmc_operational_anomaly__kind__not_valued
+msgid "Not valued"
+msgstr "Non valorizzato"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Movimenti prodotto (riga movimento di magazzino)"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/cmc_operational_anomaly.py:0
+msgid "Still not bookable, correct first: %s"
+msgstr "Ancora non registrabile, correggi prima: %s"
+
+#. module: cmc_stock
+#: model:ir.model.fields,help:cmc_stock.field_cmc_operational_anomaly__kind
+msgid "The bridges that produce anomalies add their kind."
+msgstr "I ponti che producono anomalie aggiungono il loro tipo."
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/stock_move.py:0
+msgid ""
+"The move of %(product)s in %(reference)s is not valued by the stock: nothing"
+" is booked on the cost center"
+msgstr ""
+"Il movimento di %(product)s in %(reference)s non è valorizzato dal "
+"magazzino: sul centro di costo non si registra niente"
+
+#. module: cmc_stock
+#. odoo-python
+#: code:addons/cmc_stock/models/stock_picking_type.py:0
+msgid ""
+"The type %s picks for a cost center: its default destination must be a "
+"location that is not valued (not internal), or the consumption would not be "
+"booked."
+msgstr ""
+"Il tipo %s preleva per un centro di costo: la sua destinazione predefinita "
+"deve essere un'ubicazione non valorizzata (non interna), altrimenti il "
+"consumo non si registra."
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_cost_element
+msgid "Cost Element (nature)"
+msgstr "Elemento di costo (natura)"
+
+#. module: cmc_stock
+#: model:ir.actions.act_window,name:cmc_stock.action_cmc_stock_consumption_job
+#: model:ir.ui.menu,name:cmc_stock.menu_cmc_stock_consumption_job
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Consumptions by Job"
+msgstr "Consumi per commessa"
+
+#. module: cmc_stock
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Month"
+msgstr "Mese"
+
+#. module: cmc_stock
+#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption_job
+msgid "No consumption on a job"
+msgstr "Nessun consumo su commessa"
+
+#. module: cmc_stock
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
+msgid "Product"
+msgstr "Prodotto"
+
+#. module: cmc_stock
+#: model_terms:ir.actions.act_window,help:cmc_stock.action_cmc_stock_consumption_job
+msgid "Stock consumptions booked on a job, not on a cost center, appear here."
+msgstr ""
+"Qui compaiono i consumi di magazzino imputati a una commessa, non a un "
+"centro di costo."
+
+#. module: cmc_stock
+#: model:ir.model.fields,field_description:cmc_stock.field_account_analytic_line__cmc_core_move_ids
+msgid "Core Stock Moves"
+msgstr "Movimenti di magazzino (Odoo)"
+
+#. module: cmc_stock
+#: model:ir.model,name:cmc_stock.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_stock
+#: model:cmc.cost.driver,name:cmc_stock.cmc_measure_stock_moves
+msgid "Stock moves"
+msgstr "Movimenti di magazzino"

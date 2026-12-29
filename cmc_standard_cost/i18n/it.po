@@ -96,6 +96,7 @@ msgid "Absorption"
 msgstr "Assorbimento"
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
 msgid "Actual"
 msgstr "Consuntivo"
@@ -149,6 +150,7 @@ msgid "Actual minus standard, natural sign: positive is favourable."
 msgstr "Effettivo meno standard, segno naturale: positivo = favorevole."
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card_line__amount
 msgid "Amount"
 msgstr "Importo"
@@ -184,6 +186,7 @@ msgid "Basis"
 msgstr "Base"
 
 #. module: cmc_standard_cost
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card_line__behavior
 msgid "Behavior"
 msgstr "Comportamento"
@@ -256,11 +259,13 @@ msgid "Card vs Valuation"
 msgstr "Scheda vs valorizzazione"
 
 #. module: cmc_standard_cost
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_rate__center_id
 msgid "Center"
 msgstr "Centro"
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_absorption_line__company_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card__company_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card_line__company_id
@@ -310,6 +315,7 @@ msgid "Cost Cards"
 msgstr "Schede di costo"
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_absorption_line__center_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card_line__center_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__center_id
@@ -406,6 +412,8 @@ msgstr "Differenza x quantità disponibile."
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard_line__display_name
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_workorder__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -458,6 +466,8 @@ msgstr "Tariffa fissa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard__id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_wizard_line__id
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_mrp_workorder__id
 msgid "ID"
 msgstr "ID"
 
@@ -728,6 +738,7 @@ msgid "Predetermined rate x standard base."
 msgstr "Tariffa predeterminata x base standard."
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_prefill_wizard_form
 msgid "Prefill"
 msgstr "Precompila"
@@ -766,6 +777,7 @@ msgid "Price Variance"
 msgstr "Scostamento di prezzo"
 
 #. module: cmc_standard_cost
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_card__product_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_price__product_id
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_std_push_line__product_id
@@ -1055,6 +1067,8 @@ msgid "The rate table of the version is replaced. Continue?"
 msgstr "La tabella delle tariffe della versione viene sostituita. Continuare?"
 
 #. module: cmc_standard_cost
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_card_form
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_card_reconciliation
 #: model_terms:ir.ui.view,arch_db:cmc_standard_cost.view_cmc_standard_variance_run_form
@@ -1200,3 +1214,59 @@ msgstr "Resa"
 #: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_line__yield_variance
 msgid "Yield Variance"
 msgstr "Scostamento di resa"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_variance_run__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_standard_cost
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,help:cmc_standard_cost.field_cmc_standard_variance_run__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_standard_cost
+#: model:ir.model.fields,field_description:cmc_standard_cost.field_cmc_standard_variance_run__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_standard_cost
+#: model:ir.model,name:cmc_standard_cost.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr "Utilizzo centro di lavoro"
+
+#. module: cmc_standard_cost
+#: model:ir.model,name:cmc_standard_cost.model_mrp_workorder
+msgid "Work Order"
+msgstr "Ordine di lavoro"

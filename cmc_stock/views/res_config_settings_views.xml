@@ -1,0 +1,25 @@
+<odoo>
+    <record id="cmc_base_res_config_settings_view_form_cmc_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.res.config.settings.view.form.cmc.inherit.cmc.stock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <block name="cmc_measures_setting_container" position="before">
+                <block title="Stock Consumptions" name="cmc_stock_setting_container">
+                    <setting id="cmc_inventory_center_setting" string="Inventory Differences Center"
+                             help="Cost center that receives scraps and inventory adjustments.">
+                        <field name="cmc_inventory_center_id"/>
+                    </setting>
+                    <setting id="cmc_inventory_element_setting" string="Inventory Differences Nature"
+                             help="Nature of scraps and inventory adjustments. Empty: they are not booked.">
+                        <field name="cmc_inventory_element_id"/>
+                    </setting>
+                    <setting id="cmc_goods_center_setting" string="Goods Center"
+                             help="Cost center that receives the goods delivered to customers.">
+                        <field name="cmc_goods_center_id"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

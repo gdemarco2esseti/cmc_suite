@@ -1,0 +1,15 @@
+<odoo>
+    <record id="res_config_settings_view_form_cmc_timesheet_grid" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cmc.timesheet.grid</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_hr_timesheet.res_config_settings_view_form_cmc_hr_timesheet"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='cmc_labour_setting_container']" position="inside">
+                <setting id="cmc_labour_validated_only_setting" company_dependent="1"
+                         help="The labour transfer reads the validated timesheets only.">
+                    <field name="cmc_labour_validated_only"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_category_cmc_manager,product.category.cmc.manager,product.model_product_category,cmc_base.group_cmc_manager,1,1,0,0
+access_stock_picking_cmc_user,stock.picking cmc user (read the source of an anomaly),stock.model_stock_picking,cmc_base.group_cmc_user,1,0,0,0
+access_stock_move_cmc_user,stock.move cmc user (read the source of an anomaly),stock.model_stock_move,cmc_base.group_cmc_user,1,0,0,0
+access_stock_picking_cmc_direction,stock.picking cmc direction (read the source of an anomaly),stock.model_stock_picking,cmc_base.group_cmc_direction,1,0,0,0
+access_stock_move_cmc_direction,stock.move cmc direction (read the source of an anomaly),stock.model_stock_move,cmc_base.group_cmc_direction,1,0,0,0

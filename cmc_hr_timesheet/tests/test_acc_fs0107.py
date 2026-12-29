@@ -1366,7 +1366,8 @@ class TestAccFs0107LabourTransfer(TransactionCase):
         self.assertAlmostEqual(self._posted_on(run, self.mon), 19200.0, 2)
         mentions = [text for text in (run.compute_warning or "").splitlines() if "Gino" in text]
         self.assertTrue(mentions, "the warning must name the employee without center: %r" % run.compute_warning)
-        self.assertIn("10", mentions[0])
+        # FS-0107 (lotto E6): §7.2 words the anomaly without the hours
+        self.assertEqual(mentions[0], "The employee Gino Senzacentro has no cost center: their hours cannot be taken off any center")
 
     def test_l3_rn002_employee_center_change_is_tracked(self):
         """L3-RN-002 (minimal): M. Rossi moves from MON to VER; the employee's chatter keeps the change of center with

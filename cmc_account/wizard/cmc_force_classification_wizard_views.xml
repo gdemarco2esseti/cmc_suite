@@ -1,0 +1,36 @@
+<odoo>
+    <record id="cmc_force_classification_wizard_view_form" model="ir.ui.view">
+        <field name="name">cmc.force.classification.wizard.view.form</field>
+        <field name="model">cmc.force.classification.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Force the Classification">
+                <group>
+                    <group>
+                        <field name="item_id" invisible="True"/>
+                        <field name="move_line_id" readonly="item_id"/>
+                        <field name="destination_id"/>
+                        <field name="element_id"/>
+                    </group>
+                    <group>
+                        <field name="cmc_behavior"/>
+                        <field name="cmc_directness"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="reason" placeholder="Why the cost goes there" required="True"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Force" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_force_classification" model="ir.actions.act_window">
+        <field name="name">Force the Classification</field>
+        <field name="res_model">cmc.force.classification.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

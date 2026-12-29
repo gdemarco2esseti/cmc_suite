@@ -12,6 +12,7 @@
                 <field name="cmc_cost_amount" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="date"/>
+                <field name="cmc_competence_date" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -28,6 +29,7 @@
                             <field name="cmc_center_id" required="context.get('cmc_manual_entry')"/>
                             <field name="name" string="Description"/>
                             <field name="date"/>
+                            <field name="cmc_competence_date" invisible="not cmc_competence_date"/>
                         </group>
                         <group>
                             <field name="cmc_cost_amount" help="Enter the cost as a positive figure."/>
@@ -50,10 +52,12 @@
         <field name="arch" type="xml">
             <search string="Cost Entries">
                 <field name="name" string="Description"/>
+                <field name="cmc_center_id"/>
                 <field name="account_id"/>
                 <field name="cmc_cost_element_id"/>
                 <field name="date"/>
                 <filter name="cmc_to_classify" string="To Classify" domain="[('cmc_behavior', '=', False)]"/>
+                <filter name="other_month_competence" string="Competence of Another Month" domain="[('cmc_competence_date', '!=', False)]"/>
             </search>
         </field>
     </record>

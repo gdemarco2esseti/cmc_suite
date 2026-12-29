@@ -1,0 +1,18 @@
+<odoo>
+    <record id="account_view_move_form_inherit" model="ir.ui.view">
+        <field name="name">account.view.move.form.inherit.cmc.account</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='analytic_distribution']" position="after">
+                <field name="cmc_accrual_date_from" string="Accrual from" optional="hide"/>
+                <field name="cmc_accrual_date_to" string="Accrual to" optional="hide"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/list/field[@name='analytic_distribution']" position="after">
+                <field name="cmc_accrual_date_from" string="Accrual from" optional="hide"/>
+                <field name="cmc_accrual_date_to" string="Accrual to" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

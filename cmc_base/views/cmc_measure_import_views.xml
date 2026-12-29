@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_measure_import_form" model="ir.ui.view">
+        <field name="name">cmc.measure.import.form</field>
+        <field name="model">cmc.measure.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Measures">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="date" readonly="imported_count or rejected_count"/>
+                        <field name="version_id" readonly="imported_count or rejected_count"/>
+                    </group>
+                    <group>
+                        <field name="file" filename="filename" readonly="imported_count or rejected_count"
+                               options="{'accepted_file_extensions': '.csv,.xlsx'}"/>
+                        <field name="filename" invisible="1"/>
+                    </group>
+                </group>
+                <p class="text-muted" invisible="imported_count or rejected_count">
+                    CSV file (UTF-8, comma) or .xlsx file (first sheet) with the header driver_code,center_code,quantity,note.
+                </p>
+                <group invisible="not imported_count and not rejected_count">
+                    <field name="imported_count"/>
+                    <field name="rejected_count"/>
+                    <field name="log" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"
+                            invisible="imported_count or rejected_count" data-hotkey="q"/>
+                    <button string="Close" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_measure_import" model="ir.actions.act_window">
+        <field name="name">Import Measures</field>
+        <field name="res_model">cmc.measure.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_cmc_measure_missing" model="ir.actions.server">
+        <field name="name">Missing Measures</field>
+        <field name="model_id" ref="model_cmc_measure_quantity"/>
+        <field name="state">code</field>
+        <field name="code">
+missing = model._cmc_missing_measures(env.company, datetime.date.today())
+action = {
+    "type": "ir.actions.act_window",
+    "name": env._("Missing Measures"),
+    "res_model": "cmc.measure.quantity",
+    "view_mode": "list,form",
+    "domain": [("id", "in", missing.ids)],
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_measure_import"
+              name="Import Measures"
+              parent="menu_cmc_sec_base"
+              action="action_cmc_measure_import"
+              sequence="32"/>
+    <menuitem id="menu_cmc_measure_missing"
+              name="Missing Measures"
+              parent="menu_cmc_sec_base"
+              action="action_cmc_measure_missing"
+              sequence="34"/>
+</odoo>

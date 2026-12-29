@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cmc_measure_sale_orders" model="cmc.cost.driver">
+        <field name="name">Sales orders</field>
+        <field name="code">SALE_ORDERS</field>
+        <field name="company_id" eval="False"/>
+        <field name="measure_kind">statistical</field>
+        <field name="measure_type">transaction</field>
+        <field name="source">feeder</field>
+        <field name="feeder_key">sale_orders</field>
+    </record>
+</odoo>

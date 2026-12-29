@@ -17,3 +17,12 @@ access_cmc_tdabc_result_user,cmc.tdabc.result.user,model_cmc_tdabc_result,cmc_ba
 access_cmc_tdabc_result_manager,cmc.tdabc.result.manager,model_cmc_tdabc_result,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_tdabc_capacity_result_user,cmc.tdabc.capacity.result.user,model_cmc_tdabc_capacity_result,cmc_base.group_cmc_user,1,0,1,1
 access_cmc_tdabc_capacity_result_manager,cmc.tdabc.capacity.result.manager,model_cmc_tdabc_capacity_result,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_tdabc_characteristic_direction,cmc.tdabc.characteristic.direction,model_cmc_tdabc_characteristic,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_char_value_direction,cmc.tdabc.char.value.direction,model_cmc_tdabc_char_value,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_resource_direction,cmc.tdabc.resource.direction,model_cmc_tdabc_resource,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_activity_direction,cmc.tdabc.activity.direction,model_cmc_tdabc_activity,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_term_direction,cmc.tdabc.term.direction,model_cmc_tdabc_term,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_run_direction,cmc.tdabc.run.direction,model_cmc_tdabc_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_run_line_direction,cmc.tdabc.run.line.direction,model_cmc_tdabc_run_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_result_direction,cmc.tdabc.result.direction,model_cmc_tdabc_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_tdabc_capacity_result_direction,cmc.tdabc.capacity.result.direction,model_cmc_tdabc_capacity_result,cmc_base.group_cmc_direction,1,0,0,0

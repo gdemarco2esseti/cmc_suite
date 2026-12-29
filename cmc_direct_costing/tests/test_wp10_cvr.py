@@ -171,8 +171,9 @@ class TestWp10CvrRangeWarning(TransactionCase):
         Function = cls.env["cmc.cost.function"]
         cls.function = Function.create({"name": "G1 press line", "center_id": cls.center.id, "driver_id": driver.id,
                                         "fixed_amount": 6000, "variable_rate": 4, "range_min": 500, "range_max": 3000})
+        cls.function.action_approve()  # FS-0102 (lotto E3)
         Function.create({"name": "G1 elsewhere", "center_id": cls.other.id, "driver_id": driver.id,
-                         "range_min": 1, "range_max": 2})
+                         "range_min": 1, "range_max": 2}).action_approve()  # FS-0102 (lotto E3)
 
     def _cvr(self, volume):
         # CF derived 6,000; p 10, v 4 -> Q* = 1,000 (inside 500-3,000)

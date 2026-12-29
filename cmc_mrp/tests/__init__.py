@@ -6,3 +6,9 @@ from . import test_produced_feeder
 from . import test_backfill
 from . import test_fx_stress_2026_10
 from . import test_fix_course_c5
+from . import test_f2_01_closed_period_mrp
+from . import test_f2_01i_production_statement
+from . import test_e5_workorder_pair
+from . import test_e5_statement_qc
+from . import test_fs0112_closed_month
+from . import test_fs0112_migration

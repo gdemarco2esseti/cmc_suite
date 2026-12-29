@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <data noupdate="1">
+        <record id="res_groups_privilege_cmc_accountant" model="res.groups.privilege">
+            <field name="name">Controlling Accountant</field>
+            <field name="category_id" ref="cmc_base.module_category_cmc"/>
+            <field name="sequence">91</field>
+        </record>
+
+        <record id="group_cmc_accountant" model="res.groups">
+            <field name="name">Controlling Accountant</field>
+            <field name="privilege_id" ref="res_groups_privilege_cmc_accountant"/>
+            <field name="implied_ids" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        </record>
+    </data>
+
     <!-- record rules live OUTSIDE noupdate: a domain fix must be able to
          reach databases that already have the module installed -->
     <data>
@@ -11,6 +25,12 @@
         </record>
         <!-- satellite of account.move.line: same `in company_ids` domain as the
              core journal item rule, so it sees exactly the items the user sees -->
+        <record id="cmc_figurative_setting_company_rule" model="ir.rule">
+            <field name="name">CMC figurative cost setting: multi-company</field>
+            <field name="model_id" ref="model_cmc_figurative_setting"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
         <record id="cmc_manual_classification_company_rule" model="ir.rule">
             <field name="name">CMC manual classification: multi-company</field>
             <field name="model_id" ref="model_cmc_manual_classification"/>
@@ -21,7 +41,49 @@
             <field name="name">CMC COGE reconciliation: multi-company</field>
             <field name="model_id" ref="model_cmc_coge_reconciliation"/>
             <field name="global" eval="True"/>
-            <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_account_mapping_company_rule" model="ir.rule">
+            <field name="name">CMC account mapping: multi-company</field>
+            <field name="model_id" ref="model_cmc_account_mapping"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_rule_split_company_rule" model="ir.rule">
+            <field name="name">CMC classification rule split: multi-company</field>
+            <field name="model_id" ref="model_cmc_classification_rule_split"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_operational_anomaly_company_rule" model="ir.rule">
+            <field name="name">CMC operational anomaly: multi-company</field>
+            <field name="model_id" ref="model_cmc_operational_anomaly"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_unclassified_item_company_rule" model="ir.rule">
+            <field name="name">CMC unclassified item: multi-company</field>
+            <field name="model_id" ref="model_cmc_unclassified_item"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_gl_month_balance_company_rule" model="ir.rule">
+            <field name="name">CMC GL month balance: multi-company</field>
+            <field name="model_id" ref="model_cmc_gl_month_balance"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_configuration_summary_company_rule" model="ir.rule">
+            <field name="name">CMC configuration summary: multi-company</field>
+            <field name="model_id" ref="model_cmc_configuration_summary"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_coge_statement_company_rule" model="ir.rule">
+            <field name="name">CMC COGE statement: multi-company</field>
+            <field name="model_id" ref="model_cmc_coge_statement"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
     </data>
 </odoo>

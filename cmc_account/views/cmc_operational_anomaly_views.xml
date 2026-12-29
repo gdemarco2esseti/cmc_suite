@@ -1,0 +1,89 @@
+<odoo>
+    <record id="cmc_operational_anomaly_view_list" model="ir.ui.view">
+        <field name="name">cmc.operational.anomaly.view.list</field>
+        <field name="model">cmc.operational.anomaly</field>
+        <field name="arch" type="xml">
+            <list string="Anomalies of the Operational Sources" create="false">
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="name"/>
+                <field name="product_id" optional="show"/>
+                <field name="quantity" optional="show"/>
+                <field name="amount" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="res_model" column_invisible="True"/>
+                <field name="res_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_operational_anomaly_view_form" model="ir.ui.view">
+        <field name="name">cmc.operational.anomaly.view.form</field>
+        <field name="model">cmc.operational.anomaly</field>
+        <field name="arch" type="xml">
+            <form string="Anomaly of the Operational Sources" create="false">
+                <header>
+                    <button name="action_open_source" type="object" string="Open Source Document"
+                            invisible="not res_model or not res_id"/>
+                    <field name="res_model" invisible="True"/>
+                    <field name="res_id" invisible="True"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Solved" bg_color="text-bg-success" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="kind"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="True"/>
+                            <field name="active" invisible="True"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_operational_anomaly_view_search" model="ir.ui.view">
+        <field name="name">cmc.operational.anomaly.view.search</field>
+        <field name="model">cmc.operational.anomaly</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <filter name="open" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="solved" string="Solved" domain="[('active', '=', False)]"/>
+                <group name="groupby">
+                    <filter name="g_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_operational_anomaly" model="ir.actions.act_window">
+        <field name="name">Anomalies of the Operational Sources</field>
+        <field name="res_model">cmc.operational.anomaly</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cmc_operational_anomaly_view_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No anomaly</p>
+            <p>What the operational sources could not book (zero cost, missing center) waits here. Archive an anomaly once solved.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_operational_anomaly"
+              name="Anomalies of the Operational Sources"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_operational_anomaly"
+              sequence="25"
+              groups="cmc_base.group_cmc_user"/>
+</odoo>

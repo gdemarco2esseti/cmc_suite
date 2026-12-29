@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_cmc" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.cmc</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Cost Management" string="Cost Management" name="cmc_base" groups="cmc_base.group_cmc_manager">
+                    <block title="Driver Measures" name="cmc_measures_setting_container">
+                        <setting id="cmc_measure_carry_forward_setting" string="Carry Measures Forward"
+                                 help="Propose the manual measures of the previous month when nobody typed them.">
+                            <field name="cmc_measure_carry_forward"/>
+                        </setting>
+                        <setting id="cmc_measure_due_workday_setting" string="Measures Due Working Day"
+                                 help="Working day of the following month by which the manual measures are confirmed.">
+                            <field name="cmc_measure_due_workday"/>
+                        </setting>
+                    </block>
+                    <block title="Closing of the Centers" name="cmc_closing_setting_container">
+                        <setting id="cmc_closing_method_setting" string="Closing Method" company_dependent="1"
+                                 help="Proposed on a new closing run. Reciprocal is advised when the auxiliary centers serve each other for more than 10% of their base.">
+                            <field name="cmc_closing_method"/>
+                        </setting>
+                        <setting id="cmc_closing_tolerance_setting" string="Closing Tolerance" company_dependent="1"
+                                 help="Difference between the input cost and the allocated cost a closing accepts.">
+                            <field name="cmc_closing_tolerance"/>
+                        </setting>
+                    </block>
+                    <block title="Capacity" name="cmc_capacity_setting_container">
+                        <setting id="cmc_practical_capacity_percent_setting" string="Practical Capacity %"
+                                 help="Share of the theoretical capacity proposed as practical.">
+                            <field name="cmc_practical_capacity_percent"/>
+                        </setting>
+                        <setting id="cmc_peak_months_setting" string="Peak Months"
+                                 help="Months before the period read to find the peak month.">
+                            <field name="cmc_peak_months"/>
+                        </setting>
+                    </block>
+                    <block title="Model Review" name="cmc_review_setting_container">
+                        <setting id="cmc_model_review_date_setting" string="Last Model Review">
+                            <field name="cmc_model_review_date"/>
+                        </setting>
+                        <setting id="cmc_model_review_threshold_setting" string="Review Threshold %"
+                                 help="Change of the headcount of a center since the last review that asks for a review of the model.">
+                            <field name="cmc_model_review_threshold"/>
+                        </setting>
+                    </block>
+                    <block title="Responsibility Accounting" name="cmc_responsibility_setting_container">
+                        <setting id="cmc_figurative_in_responsibility_setting" string="Figurative Costs in Responsibility Reports"
+                                 company_dependent="1"
+                                 help="Show the figurative costs in the responsibility reports. It applies to past months too.">
+                            <field name="cmc_figurative_in_responsibility"/>
+                        </setting>
+                    </block>
+                    <block title="Cost Functions" name="cmc_cost_function_setting_container">
+                        <setting id="cmc_cost_function_min_months_setting" string="Minimum Months"
+                                 help="Months with cost and measure needed to estimate a cost function.">
+                            <field name="cmc_cost_function_min_months"/>
+                        </setting>
+                        <setting id="cmc_cost_function_r2_threshold_setting" string="R2 Threshold"
+                                 help="Below it an estimated cost function is proposed with a warning.">
+                            <field name="cmc_cost_function_r2_threshold"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -3,3 +3,5 @@ access_cmc_process_run_user,cmc.process.run.user,model_cmc_process_run,cmc_base.
 access_cmc_process_run_manager,cmc.process.run.manager,model_cmc_process_run,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_process_run_line_user,cmc.process.run.line.user,model_cmc_process_run_line,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_process_run_line_manager,cmc.process.run.line.manager,model_cmc_process_run_line,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_process_run_direction,cmc.process.run.direction,model_cmc_process_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_process_run_line_direction,cmc.process.run.line.direction,model_cmc_process_run_line,cmc_base.group_cmc_direction,1,0,0,0

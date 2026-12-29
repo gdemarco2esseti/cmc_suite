@@ -23,3 +23,15 @@ access_cmc_decision_mix_result_user,cmc.decision.mix.result.user,model_cmc_decis
 access_cmc_decision_mix_result_manager,cmc.decision.mix.result.manager,model_cmc_decision_mix_result,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_decision_cash_flow_result_user,cmc.decision.cash.flow.result.user,model_cmc_decision_cash_flow_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_decision_cash_flow_result_manager,cmc.decision.cash.flow.result.manager,model_cmc_decision_cash_flow_result,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_cvr_direction,cmc.cvr.analysis.direction,model_cmc_cvr_analysis,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_cvr_line_direction,cmc.cvr.line.direction,model_cmc_cvr_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_cvr_curve_direction,cmc.cvr.curve.direction,model_cmc_cvr_curve,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_dc_direction,cmc.direct.costing.direction,model_cmc_direct_costing,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_dc_line_direction,cmc.direct.costing.line.direction,model_cmc_direct_costing_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_direction,cmc.decision.direction,model_cmc_decision,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_line_direction,cmc.decision.line.direction,model_cmc_decision_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_activity_direction,cmc.decision.activity.direction,model_cmc_decision_activity,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_mix_line_direction,cmc.decision.mix.line.direction,model_cmc_decision_mix_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_cash_flow_direction,cmc.decision.cash.flow.direction,model_cmc_decision_cash_flow,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_mix_result_direction,cmc.decision.mix.result.direction,model_cmc_decision_mix_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_decision_cash_flow_result_direction,cmc.decision.cash.flow.result.direction,model_cmc_decision_cash_flow_result,cmc_base.group_cmc_direction,1,0,0,0

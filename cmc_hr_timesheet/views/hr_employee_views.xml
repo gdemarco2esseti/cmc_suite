@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <field name="parent_id" position="after">
                 <field name="cmc_center_id" groups="cmc_base.group_cmc_user"/>
+                <field name="cmc_monthly_hours" groups="cmc_base.group_cmc_user"/>
             </field>
         </field>
     </record>

@@ -43,8 +43,8 @@
         <field name="arch" type="xml">
             <form string="Scenario Comparison">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -222,11 +222,11 @@
         <field name="arch" type="xml">
             <form string="Simulation">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
                     <button name="action_cmc_add_uncertain_inputs" type="object" string="Add uncertain inputs" invisible="state == 'done'"/>
                     <button name="action_rerun_without_dominant" type="object" string="Re-run without Dominant Inputs" invisible="state == 'draft' or not rerun_possible"/>
                     <field name="rerun_possible" invisible="1"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -353,8 +353,8 @@
         <field name="arch" type="xml">
             <form string="Version Consolidation">
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft" confirm="Resetting deletes the computed results. Continue?" invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -410,7 +410,7 @@
                     </list>
                 </field>
                 <footer>
-                    <button name="action_confirm" type="object" string="Add" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_confirm" groups="cmc_base.group_cmc_user" type="object" string="Add" class="btn-primary" data-hotkey="q"/>
                     <button special="cancel" string="Cancel" data-hotkey="x"/>
                 </footer>
             </form>

@@ -1,0 +1,71 @@
+<odoo>
+    <!-- FS-0108 AC-13: by general account, never through the journal items (the Analyst has no accounting rights) -->
+    <!-- priority 99: these views serve their action only, never the default list of the analytic lines -->
+    <record id="view_cmc_revenue_line_list" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.cmc.revenue</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Revenues and quantities" create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="date"/>
+                <field name="partner_id" string="Customer"/>
+                <field name="product_id"/>
+                <field name="product_category" string="Product Family"/>
+                <field name="cmc_salesperson_id"/>
+                <field name="cmc_state_id"/>
+                <field name="cmc_country_id" optional="hide"/>
+                <field name="unit_amount" sum="Quantity"/>
+                <field name="product_uom_id" optional="hide"/>
+                <field name="amount" sum="Total"/>
+                <!-- the core appends the columns of the other plans after this one -->
+                <field name="account_id" optional="show"/>
+                <field name="cmc_origin"/>
+                <field name="name" optional="hide"/>
+                <field name="general_account_id" optional="hide"/>
+                <field name="cmc_competence_date" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_revenue_line_search" model="ir.ui.view">
+        <field name="name">account.analytic.line.search.cmc.revenue</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Revenues and quantities">
+                <field name="partner_id" string="Customer"/>
+                <field name="cmc_salesperson_id"/>
+                <field name="cmc_state_id"/>
+                <field name="product_id"/>
+                <field name="product_category" string="Product Family"/>
+                <filter name="month" string="Month" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_salesperson" string="Salesperson" context="{'group_by': 'cmc_salesperson_id'}"/>
+                    <filter name="group_state" string="Customer State" context="{'group_by': 'cmc_state_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_family" string="Product Family" context="{'group_by': 'product_category'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_revenue_lines" model="ir.actions.act_window">
+        <field name="name">Revenues and quantities</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cmc_revenue_line_list"/>
+        <field name="search_view_id" ref="view_cmc_revenue_line_search"/>
+        <field name="domain">[('general_account_id.account_type', 'in', ['income', 'income_other']), ('cmc_excluded', '=', False)]</field>
+    </record>
+
+    <menuitem id="menu_cmc_revenue_lines"
+              name="Revenues and quantities"
+              parent="cmc_base.menu_cmc_tab_recording"
+              action="action_cmc_revenue_lines"
+              groups="cmc_base.group_cmc_user"
+              sequence="15"/>
+</odoo>

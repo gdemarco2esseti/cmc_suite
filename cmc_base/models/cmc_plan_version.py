@@ -1,3 +1,5 @@
+import re
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -15,6 +17,10 @@ class CmcPlanVersion(models.Model):
     # parent_id is the copy lineage, written once by copy(): an input, not an engine output
     _cmc_input_fields = ("date_from", "date_to", "version_type", "company_id", "currency_id", "currency_rate", "parent_id")
     _cmc_rates_are_inputs = True
+    _cmc_has_register = False
+    # lineage flags: written by the approval only
+    _cmc_revision_fields = ("revision", "is_reference", "superseded")
+    _cmc_editable_when_done = _cmc_revision_fields
 
     # why: same keys as the run mixin (the lock logic reads them); only the label differs
     state = fields.Selection(selection=[("draft", "Draft"), ("done", "Approved")])
@@ -31,6 +37,13 @@ class CmcPlanVersion(models.Model):
         ],
         required=True,
         default="budget",
+    )
+    revision = fields.Integer(readonly=True, copy=False, default=0)
+    is_reference = fields.Boolean(readonly=True, copy=False, help="The approved version of its lineage that counts.")
+    superseded = fields.Boolean(string="Superseded by Revision", readonly=True, copy=False, help="Replaced by a later approved revision of the same lineage.")
+    status = fields.Selection(
+        selection=[("draft", "Draft"), ("approved", "Approved"), ("superseded", "Superseded")],
+        compute="_compute_status", store=True,
     )
     parent_id = fields.Many2one("cmc.plan.version", string="Copied From", copy=False, readonly=True, index=True)
     assumption_ids = fields.One2many("cmc.plan.version.assumption", "version_id", copy=True)
@@ -52,6 +65,11 @@ class CmcPlanVersion(models.Model):
         help="Company currency units per 1 unit of the version currency.",
     )
 
+    @api.depends("state", "superseded")
+    def _compute_status(self):
+        for version in self:
+            version.status = "draft" if version.state != "done" else "superseded" if version.superseded else "approved"
+
     @api.depends("company_id")
     def _compute_currency_id(self):
         for version in self:
@@ -67,9 +85,32 @@ class CmcPlanVersion(models.Model):
         if any(v.currency_rate <= 0 for v in self):
             raise ValidationError(self.env._("The currency rate must be positive."))
 
+    def write(self, vals):
+        if not self._cmc_state_unlocked() and not set(self._cmc_revision_fields).isdisjoint(vals):
+            raise UserError(self.env._("The revision of a version is set by copying and approving it."))
+        return super().write(vals)
+
+    def _cmc_origin_version(self):
+        self.ensure_one()
+        root = self
+        while root.parent_id:
+            root = root.parent_id
+        return root
+
+    def _cmc_revisions(self):
+        """Every version descending from the root of this one (itself included)."""
+        lineage = root = self._cmc_origin_version()
+        while root:
+            # why sudo: a lineage is whole whatever the user's rules show
+            root = self.sudo().search([("parent_id", "in", root.ids), ("id", "not in", lineage.ids)])
+            lineage |= root
+        return lineage.sudo()
+
     def copy(self, default=None):
         self.ensure_one()
-        default = {"name": self.env._("%s (copy)", self.name), **(default or {}), "parent_id": self.id}
+        root_name = re.sub(r" (rev\.\d+|\(copy\))$", "", self.name)
+        revision = max(self._cmc_revisions().mapped("revision")) + 1
+        default = {"name": "%s rev.%s" % (root_name, revision), "revision": revision, **(default or {}), "parent_id": self.id}
         new = super().copy(default)
         copied = [("cmc.measure.quantity", [("version_id", "=", self.id)], "version_id")]
         if not self._cmc_rates_are_outputs():
@@ -89,11 +130,38 @@ class CmcPlanVersion(models.Model):
 
     def action_compute(self):
         self._cmc_check_manager()
-        return super().action_compute()
+        res = super().action_compute()
+        self._cmc_supersede()
+        return res
+
+    def _cmc_supersede(self):
+        """The approved version is the reference of its lineage; the other approved ones are superseded."""
+        unlocked = self.with_context(cmc_run_state=CMC_RUN_STATE).sudo()
+        for version in self:
+            others = version._cmc_revisions().filtered(lambda other: other != version and other.state == "done")
+            unlocked.browse(others.ids).write({"superseded": True, "is_reference": False})
+            unlocked.browse(version.id).write({"superseded": False, "is_reference": True})
+
+    def action_cmc_confirm(self):
+        raise UserError(self.env._("A plan version is approved, not confirmed."))
+
+    def _cmc_is_confirmed(self):
+        return self.state == "done"
+
+    def _cmc_check_period_open(self, recompute=False):
+        # approving a version is not recomputing a period
+        return
 
     def action_reset_to_draft(self):
         self._cmc_check_manager()
         res = super().action_reset_to_draft()
+        self.with_context(cmc_run_state=CMC_RUN_STATE).sudo().write({"is_reference": False, "superseded": False})
+        for version in self:
+            approved = version._cmc_revisions().filtered(lambda other: other.state == "done")
+            if approved and not approved.filtered("is_reference"):
+                # the lineage keeps a reference: the latest approved revision
+                latest = max(approved, key=lambda other: (other.revision, other.id))
+                latest.with_context(cmc_run_state=CMC_RUN_STATE).sudo().write({"is_reference": True, "superseded": False})
         outputs = self._cmc_rates_are_outputs()
         if outputs:
             # why sudo + sentinel: the rates of a standard are engine results (same as a run reset)
@@ -109,7 +177,7 @@ class CmcPlanVersion(models.Model):
         return self.env._("%(versions)s is not approved: approve the plan version first.", versions=", ".join(self.mapped("display_name")))
 
     def _cmc_locked_message(self):
-        return self.env._("Version %(versions)s is approved. Reset it to draft before changing it.")
+        return self.env._("Version %(versions)s is approved: copy it into a new revision to change it.")
 
     def _cmc_compute(self):
         """An approved version has no results: approving only locks it."""

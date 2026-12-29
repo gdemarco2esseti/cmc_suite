@@ -35,6 +35,7 @@ K1 card ``fin_analysis.analysis`` through ``_cmc_dashboard_period_run`` (span = 
     ``scope = "out_of_period"`` and NO ratio alert (alerts only for ``scope == "period"``).
 """
 
+import gc
 from datetime import date
 
 from lxml import etree
@@ -264,6 +265,8 @@ class TestFixC7Warnings(FixC7Common):
         def queries(run):
             self.env.flush_all()
             self.env.invalidate_all()
+            # why: a sudo env is weakly referenced; collecting here makes both runs rebuild it, not only the one after a GC
+            gc.collect()
             before = self.env.cr.sql_log_count
             run.action_compute()
             return self.env.cr.sql_log_count - before

@@ -58,6 +58,7 @@ msgid "ABC Coverage %"
 msgstr "Copertura ABC %"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__abc_run_id
 msgid "ABC Run"
 msgstr "Elaborazione ABC"
@@ -93,6 +94,7 @@ msgid "Aggressive (low margin, high cost-to-serve)"
 msgstr "Aggressivo (margine basso, costo di servizio al cliente alto)"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__amount
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_waterfall_list
 msgid "Amount"
@@ -304,11 +306,13 @@ msgid "Closing COIN less net financial position."
 msgstr "COIN di chiusura meno posizione finanziaria netta."
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__code
 msgid "Code"
 msgstr "Codice"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__company_id
@@ -375,6 +379,7 @@ msgid "Contribution Total"
 msgstr "Contributo totale"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_transfer_charge_form
 msgid "Cost"
 msgstr "Costo"
@@ -395,6 +400,7 @@ msgid "Cost Management Cockpit"
 msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__cost_object_id
@@ -493,6 +499,7 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__customer_ids
@@ -600,6 +607,7 @@ msgstr "Importo dello sconto"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_line__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -631,6 +639,7 @@ msgid "Fact"
 msgstr "Fatto"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__fin_analysis_id
 msgid "Financial Analysis"
 msgstr "Analisi di bilancio"
@@ -653,6 +662,7 @@ msgid "Full Unit Cost"
 msgstr "Costo unitario pieno"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_transfer_charge__criterion__full
 msgid "Full cost"
 msgstr "Costo pieno"
@@ -687,6 +697,7 @@ msgstr "Ricavi da contabilità generale"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_line__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__id
 msgid "ID"
 msgstr "ID"
 
@@ -852,6 +863,7 @@ msgid "Markup Percent"
 msgstr "Percentuale di ricarico"
 
 #. module: cmc_profitability
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 msgid "Month"
 msgstr "Mese"
@@ -1054,6 +1066,7 @@ msgid "Price waterfall and capital"
 msgstr "Cascata dei prezzi e capitale"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__product_ids
@@ -1241,6 +1254,7 @@ msgid "Receivers"
 msgstr "Riceventi"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Reconciliation"
 msgstr "Riconciliazione"
@@ -1709,6 +1723,7 @@ msgid "Variable Unit Cost"
 msgstr "Costo unitario variabile"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
 msgid "Variable cost"
 msgstr "Costo variabile"
@@ -1795,3 +1810,62 @@ msgstr "da Redditività"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__growth
 msgid "g %"
 msgstr "g %"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_transfer_charge__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_profitability
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__cmc_input_delta
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_transfer_charge__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_cost_element
+msgid "Cost Element (nature)"
+msgstr "Elemento di costo (natura)"

@@ -29,7 +29,7 @@ class CmcCostingRun(models.Model):
         string="Closing Run",
         required=True,
         check_company=True,
-        domain="[('state', '=', 'done')]",
+        domain="[('state', '=', 'done'), ('version_id', '=', False)]",
         help="Source of the indirect cost landed on final centers.",
     )
     base = fields.Selection(
@@ -103,6 +103,11 @@ class CmcCostingRun(models.Model):
         """The costing window must equal the closing run window: a Q1 closing must not be combined with Q3 period costs."""
         for run in self:
             closing = run.closing_run_id
+            if closing.version_id:
+                raise ValidationError(self.env._(
+                    "The closing run %(closing)s holds the planned costs of %(version)s: a costing reads the actual ones.",
+                    closing=closing.name, version=closing.version_id.name,
+                ))
             if run.date_from < closing.date_from:
                 raise ValidationError(
                     self.env._(
@@ -156,6 +161,8 @@ class CmcCostingRun(models.Model):
                 run.date_to = run.date_to or run.closing_run_id.date_to
 
     # ---- reclassified (transposed) report --------------------------------
+
+    figurative_overlap_warning = fields.Char(compute="_compute_figurative_overlap_warning")
 
     def _cmc_reclass(self):
         self.ensure_one()
@@ -272,13 +279,13 @@ class CmcCostingRun(models.Model):
             ("date", "<=", self.date_to),
             ("cmc_cost_object_id.res_model", "=", "product.product"),
             ("cmc_cost_object_id.company_id", "=", self.company_id.id),
-        ])
+        ]) & ~Line._cmc_figurative_domain()  # AD-207: they are in the figurative pool, never in the prime cost
         costs = defaultdict(float)
         for plan, accounts in centers.grouped("plan_id").items():
             if not plan:
                 continue
             col = plan._column_name()
-            rows = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids), [col, "cmc_cost_object_id", "cmc_behavior"])
+            rows = Line._cmc_cost_read_group(base & Domain(col, "in", accounts.ids) & Line._cmc_first_center_domain(col), [col, "cmc_cost_object_id", "cmc_behavior"])
             for center, obj, behavior, cost in rows:
                 costs[(center.id, obj.id, behavior)] += cost
         return costs
@@ -328,7 +335,8 @@ class CmcCostingRun(models.Model):
         stamped = self._cmc_object_products(obj for _c, obj, _b in direct)
         # scope = declared products and any product consuming a driver (so no indirect quota is computed
         # without a matching result row: conservation); stamped-only products join it in actual mode only (L2-RN-003)
-        products = self.product_ids | self.line_ids.product_id
+        # why sudo: engine figures of the closing of the run company
+        products = self.product_ids | self.line_ids.product_id | self.closing_run_id.sudo().quota_ids.product_id
         if self.prime_cost_source == "actual":
             products |= self.env["product.product"].browse(set(stamped.values())).exists()
         objects = self._product_objects(products)
@@ -348,6 +356,7 @@ class CmcCostingRun(models.Model):
             center_map, capacity_vals = self._practical_capacity(self._center_map(pools), center_map, legs)
         indirect, indirect_variable, quotas = self._indirect_quotas(center_map)
         prod_units = self._plant_units()
+        self._cmc_add_product_charges(indirect, indirect_variable, quotas)
         # TS-006: commercial/administrative period costs allocated to products
         period_total, period_variable = self._period_pool()
         comm_admin = self._spread_by_units(period_total, prod_units)
@@ -430,7 +439,7 @@ class CmcCostingRun(models.Model):
         rounding = self.company_id.currency_id.rounding
         Center = self.env["account.analytic.account"]
         # why sudo: engine, scoped by the closing of the run
-        others = self.closing_run_id.sudo().line_ids.filtered(lambda l: l.center_type != "final").center_id.sudo()
+        others = self.closing_run_id.sudo().line_ids.filtered(lambda l: l.center_type in ("auxiliary", "intermediate")).center_id.sudo()
         # a center without a leg is not a transfer: the legs of every center come back, zero ones too
         legs = {c: v for c, v in legs.items() if v[0] or v[1] or v[2]}
         for center, (leg_total, leg_variable, hours) in others._cmc_transfer_legs(self.date_from, self.date_to, self.company_id).items():
@@ -697,6 +706,19 @@ class CmcCostingRun(models.Model):
                 )
         return indirect, indirect_variable, quotas
 
+    def _cmc_add_product_charges(self, indirect, indirect_variable, quotas):
+        """The centers the closing charged straight to the products (two stages) join their industrial cost."""
+        # why sudo: engine figures of the closing of the run company
+        for charge in self.closing_run_id.sudo().quota_ids.filtered("product_id"):
+            p = charge.product_id.id
+            indirect[p] += charge.amount
+            indirect_variable[p] += charge.amount_variable
+            quotas[p].append({
+                "center_id": charge.provider_id.id, "driver_id": charge.driver_id.id, "coefficient": charge.coefficient,
+                "driver_qty": charge.base_value, "amount": charge.amount, "amount_fixed": charge.amount - charge.amount_variable,
+                "amount_variable": charge.amount_variable,
+            })
+
     def _spread_by_units(self, pool, prod_units):
         """{product_id: share of pool by units}; empty without a pool. A pool
         with no driver units to spread it on fails loud, as a center cost
@@ -794,9 +816,14 @@ class CmcCostingRun(models.Model):
         return res_vals
 
     def _period_pool(self):
-        """Commercial/administrative period costs (total, variable part): analytic lines on centers
-        flagged as period (outside the closing/ribaltamento pool)."""
+        """Commercial/administrative period costs (total, variable part): what the closing leaves on the centers flagged as
+        period, the localized costs included."""
         self.ensure_one()
+        # why sudo: engine figures of the closing of the run company
+        lines = self.closing_run_id.sudo().line_ids.filtered(lambda line: not line.center_type)
+        if lines:
+            return sum(lines.mapped("cost_residual")), sum(lines.mapped("cost_residual_variable"))
+        # a closing computed before it held the period centers
         centers = self.env["account.analytic.account"].search(
             [("cmc_is_period", "=", True),
              ("company_id", "in", [False] + self.company_id.ids)]
@@ -807,17 +834,48 @@ class CmcCostingRun(models.Model):
         variable = centers._cmc_cost_groups(self.date_from, self.date_to, behavior="variable", company=self.company_id)
         return sum(total.values()), sum(variable.values())
 
-    def _figurative_costs(self, products, prod_units):
-        """Figurative costs (economico-tecnico only): direct ones map to their
-        product, indirect ones are spread by units. Conserves the pool."""
-        self.ensure_one()
+    def _cmc_legacy_figuratives(self):
+        """The figurative costs typed here that overlap the run period (undated = always applicable)."""
         domain = [("company_id", "in", [False] + self.company_id.ids)]
-        # only figuratives overlapping the run period (undated = always applicable)
         if self.date_from:
             domain += ["|", ("date_to", "=", False), ("date_to", ">=", self.date_from)]
         if self.date_to:
             domain += ["|", ("date_from", "=", False), ("date_from", "<=", self.date_to)]
-        figs = self.env["cmc.figurative.cost"].search(domain)
+        return self.env["cmc.figurative.cost"].search(domain)
+
+    def _cmc_figurative_line_costs(self):
+        """[(nature, cost)] of the figurative analytic lines of the run company and window: one grouped read."""
+        # why sudo: a certified figure must not depend on whose lines the user can see
+        Line = self.env["account.analytic.line"].sudo()
+        return Line._cmc_cost_read_group(
+            Domain("company_id", "=", self.company_id.id) & Domain("cmc_excluded", "=", False) & Line._cmc_figurative_domain()
+            & Domain("date", ">=", self.date_from) & Domain("date", "<=", self.date_to), ["cmc_cost_element_id"],
+        )
+
+    @api.depends("company_id", "date_from", "date_to")
+    def _compute_figurative_overlap_warning(self):
+        for run in self:
+            natures = self.env["cmc.cost.element"]
+            if run.date_from and run.date_to:
+                posted = natures.browse(element.id for element, _cost in run._cmc_figurative_line_costs())
+                natures = run._cmc_legacy_figuratives().cost_element_id & posted
+            run.figurative_overlap_warning = "\n".join(self.env._(
+                "The nature %(nature)s has both a figurative cost and figurative lines in the period: it is counted twice",
+                nature=nature.display_name,
+            ) for nature in natures) or False
+
+    def _figurative_costs(self, products, prod_units):
+        """Figurative costs (economico-tecnico only): direct ones map to their
+        product, indirect ones are spread by units. Conserves the pool."""
+        result, indirect_pool = self._cmc_figurative_amounts(products)
+        for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
+            result[p] += amount
+        return result
+
+    def _cmc_figurative_amounts(self, products):
+        """({product id: direct figurative cost}, indirect figurative cost) of the period."""
+        self.ensure_one()
+        figs = self._cmc_legacy_figuratives()
         result = defaultdict(float)
         indirect_pool = 0.0
         prod_ids = set(products.ids)
@@ -842,9 +900,8 @@ class CmcCostingRun(models.Model):
                 result[ref.id] += amount
             else:
                 indirect_pool += amount
-        for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
-            result[p] += amount
-        return result
+        indirect_pool += sum(cost for _element, cost in self._cmc_figurative_line_costs())
+        return result, indirect_pool
 
     def _reference_prices(self, products):
         """Reference unit price per product, resolved ONCE for the whole set

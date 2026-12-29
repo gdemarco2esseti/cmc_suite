@@ -95,7 +95,9 @@ class CmcPlanVersion(models.Model):
 
     def _cmc_std_boms(self, products):
         """{product: bom} of the products and, recursively, of every component that has a BoM (one search per level)."""
-        Bom = self.env["mrp.bom"]
+        # why sudo: the controlling user needs no manufacturing rights (AD-115); the scope is the company of the version,
+        # by the domain for the BoMs and by the context key for the work orders that time an operation (mrp_routing.py)
+        Bom = self.env["mrp.bom"].sudo().with_context(cmc_std_company_id=self.company_id.id)
         pairs, seen, level = {}, set(), products
         while level:
             seen.update(level.ids)

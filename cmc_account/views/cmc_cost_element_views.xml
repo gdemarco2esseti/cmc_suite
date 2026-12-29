@@ -1,0 +1,16 @@
+<odoo>
+    <record id="cmc_base_cmc_cost_element_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.cmc.cost.element.view.form.inherit</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="inherit_id" ref="cmc_base.cmc_cost_element_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="%(action_cmc_account_mapping)d" type="action" class="oe_stat_button" icon="fa-link"
+                        invisible="not id" groups="cmc_base.group_cmc_user"
+                        context="{'search_default_element_id': id, 'default_element_id': id}">
+                    <field name="cmc_mapping_count" widget="statinfo" string="Mapped Accounts"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

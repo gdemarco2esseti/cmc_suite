@@ -4,16 +4,68 @@
         <field name="name">cmc.measure.quantity.list</field>
         <field name="model">cmc.measure.quantity</field>
         <field name="arch" type="xml">
-            <list string="Measure Quantities" editable="bottom">
+            <list string="Measure Quantities" editable="bottom" open_form_view="True">
                 <field name="date"/>
                 <field name="driver_id"/>
                 <field name="version_id"/>
                 <field name="center_id"/>
                 <field name="cost_object_id"/>
                 <field name="quantity" sum="Total"/>
+                <field name="origin" decoration-warning="origin == 'carried_forward'" readonly="origin != 'automatic'"/>
+                <field name="note" required="origin == 'manual' and not version_id" optional="show"/>
+                <field name="author_id" optional="show"/>
+                <field name="entered_on" optional="hide"/>
                 <field name="feeder_key" readonly="1" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_measure_quantity_form" model="ir.ui.view">
+        <field name="name">cmc.measure.quantity.form</field>
+        <field name="model">cmc.measure.quantity</field>
+        <field name="arch" type="xml">
+            <form string="Measure Quantity">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not confirmed_run_warning">
+                        <field name="confirmed_run_warning" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="driver_id"/>
+                            <field name="date"/>
+                            <field name="version_id"/>
+                            <field name="center_id"/>
+                            <field name="cost_object_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="quantity"/>
+                            <field name="origin" readonly="origin != 'automatic'"/>
+                            <field name="note" required="origin == 'manual' and not version_id"
+                                   placeholder="e.g. floor plan, meter reading"/>
+                            <field name="author_id"/>
+                            <field name="entered_on"/>
+                            <field name="feeder_key" invisible="not feeder_key"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="History" name="history">
+                            <field name="history_ids" readonly="1">
+                                <list>
+                                    <field name="changed_on"/>
+                                    <field name="user_id"/>
+                                    <field name="quantity_before"/>
+                                    <field name="quantity_after"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Used by runs" name="runs" invisible="not used_by_register_ids">
+                            <field name="used_by_register_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
         </field>
     </record>
 
@@ -40,6 +92,8 @@
                 <field name="cost_object_id"/>
                 <field name="feeder_key"/>
                 <filter name="actual" string="Actual" domain="[('version_id', '=', False)]"/>
+                <filter name="manual" string="Manual" domain="[('origin', '=', 'manual')]"/>
+                <filter name="carried" string="Carried forward" domain="[('origin', '=', 'carried_forward')]"/>
                 <filter name="planned" string="Planned" domain="[('version_id', '!=', False)]"/>
                 <group>
                     <filter name="group_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
@@ -54,7 +108,7 @@
     <record id="action_cmc_measure_quantity" model="ir.actions.act_window">
         <field name="name">Measure Quantities</field>
         <field name="res_model">cmc.measure.quantity</field>
-        <field name="view_mode">list,pivot</field>
+        <field name="view_mode">list,form,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Record a driver quantity</p>
             <p>Actual quantities are fed automatically or entered by hand;
@@ -67,4 +121,11 @@
               parent="menu_cmc_sec_base"
               action="action_cmc_measure_quantity"
               sequence="30"/>
+    <!-- RN-135: the Responsible does not see the Cost Recording tab -->
+    <menuitem id="menu_cmc_measure_quantity_responsible"
+              name="Driver Quantities"
+              parent="menu_cmc_sec_responsibility"
+              action="action_cmc_measure_quantity"
+              groups="cmc_base.group_cmc_responsible"
+              sequence="50"/>
 </odoo>

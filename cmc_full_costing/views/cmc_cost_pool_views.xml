@@ -1,0 +1,174 @@
+<odoo>
+    <record id="cmc_cost_pool_view_list" model="ir.ui.view">
+        <field name="name">cmc.cost.pool.view.list</field>
+        <field name="model">cmc.cost.pool</field>
+
+        <field name="arch" type="xml">
+            <list string="Cost Pools">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="center_id"/>
+                <field name="base_type"/>
+                <field name="driver_id"/>
+                <field name="reference_capacity"/>
+                <field name="unused_level" optional="show"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_cost_pool_view_form" model="ir.ui.view">
+        <field name="name">cmc.cost.pool.view.form</field>
+        <field name="model">cmc.cost.pool</field>
+
+        <field name="arch" type="xml">
+            <form string="Cost Pool">
+                <header>
+                    <button name="action_new_validity" type="object" string="New Validity" groups="cmc_base.group_cmc_manager"
+                            confirm="This pool ends with its last confirmed period, or this month, and a copy opens from the next month. Continue?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="center_id" options="{'no_create': True}"/>
+                            <field name="element_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All the natures of the center"/>
+                            <field name="base_type"/>
+                            <field name="driver_id" invisible="base_type != 'quantity'" required="base_type == 'quantity'"/>
+                            <field name="consumption_source" invisible="base_type != 'quantity'"/>
+                        </group>
+                        <group string="Validity" name="validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="confirmed_until" invisible="not confirmed_until"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="criterion" required="1"/>
+                        <field name="rationale" required="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Capacity" name="capacity" invisible="base_type != 'quantity'">
+                            <group>
+                                <group>
+                                    <field name="reference_capacity"/>
+                                    <field name="capacity_rationale" required="reference_capacity != 'practical'" invisible="reference_capacity == 'practical'"/>
+                                    <field name="monthly_capacity" invisible="reference_capacity == 'actual'"/>
+                                </group>
+                                <group>
+                                    <field name="unused_level"/>
+                                    <field name="unused_categ_id" invisible="unused_level != 'product_line'" required="unused_level == 'product_line'"/>
+                                    <field name="unused_partner_id" invisible="unused_level != 'customer'" required="unused_level == 'customer'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Standard Use" name="standard" invisible="consumption_source != 'standard' or base_type != 'quantity'">
+                            <field name="standard_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Applies To" name="versions">
+                            <group>
+                                <field name="use_actual"/>
+                                <field name="use_budget"/>
+                                <field name="use_forecast"/>
+                                <field name="use_standard"/>
+                                <field name="use_simulation"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_cost_pool" model="ir.actions.act_window">
+        <field name="name">Cost Pools and Bases</field>
+        <field name="res_model">cmc.cost.pool</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Say how each productive center reaches the products</p>
+            <p>A pool is a center, or some of its natures, with its base (machine hours, labour hours, a value) and the capacity its fixed cost is divided by.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_cost_pool" name="Cost Pools and Bases" parent="cmc_base.menu_cmc_cfg_master" action="action_cmc_cost_pool" sequence="37"/>
+
+    <record id="cmc_cost_configuration_view_list" model="ir.ui.view">
+        <field name="name">cmc.cost.configuration.view.list</field>
+        <field name="model">cmc.cost.configuration</field>
+
+        <field name="arch" type="xml">
+            <list string="Cost Configurations">
+                <field name="name"/>
+                <field name="is_default"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_cost_configuration_view_form" model="ir.ui.view">
+        <field name="name">cmc.cost.configuration.view.form</field>
+        <field name="model">cmc.cost.configuration</field>
+
+        <field name="arch" type="xml">
+            <form string="Cost Configuration">
+                <sheet>
+                    <div class="oe_title"><label for="name"/><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="is_default"/>
+                        <field name="period_center_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="line_ids">
+                        <list string="Levels">
+                            <field name="level"/>
+                            <field name="element_ids" widget="many2many_tags"/>
+                            <field name="center_ids" widget="many2many_tags"/>
+                            <field name="base"/>
+                            <field name="use_note"/>
+                        </list>
+                        <form string="Level">
+                            <group>
+                                <group>
+                                    <field name="level"/>
+                                    <field name="use_note"/>
+                                    <field name="company_id" invisible="1"/>
+                                </group>
+                                <group>
+                                    <field name="center_ids" widget="many2many_tags" options="{'no_create': True}" invisible="level not in ('commercial', 'full', 'economic')"/>
+                                    <field name="base" invisible="level not in ('commercial', 'full', 'economic')"/>
+                                    <field name="driver_id" invisible="base != 'driver'" required="base == 'driver'"/>
+                                    <field name="element_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                    <field name="period_natures_confirmed" invisible="level not in ('prime', 'conversion', 'industrial')"/>
+                                </group>
+                            </group>
+                        </form>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_cost_configuration" model="ir.actions.act_window">
+        <field name="name">Cost Configurations</field>
+        <field name="res_model">cmc.cost.configuration</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Say what each cost level contains</p>
+            <p>Prime, industrial, full, economic-technical: which natures and centers enter, on which base, and what the level is for.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_cost_configuration" name="Cost Configurations" parent="cmc_base.menu_cmc_cfg_master" action="action_cmc_cost_configuration" sequence="38"/>
+</odoo>

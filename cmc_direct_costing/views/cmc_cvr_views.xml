@@ -101,6 +101,9 @@
                             <div class="text-muted" invisible="leverage_status != 'undefined'">not defined</div>
                         </group>
                     </group>
+                    <group string="Assumptions" name="assumptions" invisible="not assumptions">
+                        <field name="assumptions" nolabel="1" colspan="2"/>
+                    </group>
                     <notebook>
                         <page string="Products (mix)" name="lines" invisible="not is_multiproduct">
                             <field name="line_ids">

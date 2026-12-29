@@ -10,6 +10,18 @@
                              help="How the labour transfer values the hours: at the cost of the employee or at the approved rate of the center.">
                         <field name="cmc_labour_rate_mode"/>
                     </setting>
+                    <setting id="cmc_labour_rate_base_setting" company_dependent="1"
+                             help="Where the personnel cost of a proposed center labour rate comes from: the approved Budget version or the actual of the month.">
+                        <field name="cmc_labour_rate_base"/>
+                    </setting>
+                    <setting id="cmc_labour_project_scope_setting" company_dependent="1"
+                             help="Marked: projects whose timesheet usage is Job. Jobs plan: projects whose analytic account is on the plan of the cost object type Job. Excluded projects are never read.">
+                        <field name="cmc_labour_project_scope"/>
+                    </setting>
+                    <setting id="cmc_hours_tolerance_setting" company_dependent="1"
+                             help="Hours logged above the available ones by more than this percentage are reported as an anomaly.">
+                        <field name="cmc_hours_tolerance"/>
+                    </setting>
                 </block>
             </xpath>
         </field>

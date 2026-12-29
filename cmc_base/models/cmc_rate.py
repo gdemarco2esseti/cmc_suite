@@ -25,6 +25,10 @@ class CmcRate(models.Model):
     currency_id = fields.Many2one(related="company_id.currency_id")
     origin_model = fields.Char(required=True)
     origin_id = fields.Many2oneReference(model_field="origin_model", required=True)
+    plan_version_id = fields.Many2one(
+        "cmc.plan.version", index="btree_not_null", readonly=True, ondelete="cascade",
+        help="Set on the predetermined rates a run computes on a plan version: they are never read as actual rates.",
+    )
 
     # why COALESCE: NULLs are distinct in a unique index (same pattern as mail_alias)
     _rate_uniq = models.UniqueIndex(
@@ -78,6 +82,7 @@ class CmcRate(models.Model):
             "value": row["value"],
             "origin_model": origin._name,
             "origin_id": origin.id,
+            "plan_version_id": origin._cmc_run_version().id if hasattr(origin, "_cmc_run_version") and origin._name != "cmc.plan.version" else False,
             "company_id": origin.company_id.id,
         }
 
@@ -120,7 +125,7 @@ class CmcRate(models.Model):
         if origin:
             domain += [("origin_model", "=", origin._name), ("origin_id", "=", origin.id)]
         else:
-            domain.append(("origin_model", "!=", "cmc.plan.version"))
+            domain += [("origin_model", "!=", "cmc.plan.version"), ("plan_version_id", "=", False)]
         return self.search(domain, order="id desc", limit=1)
 
     @api.model
@@ -143,7 +148,7 @@ class CmcRate(models.Model):
         if origin:
             domain += [("origin_model", "=", origin._name), ("origin_id", "=", origin.id)]
         else:
-            domain.append(("origin_model", "!=", "cmc.plan.version"))
+            domain += [("origin_model", "!=", "cmc.plan.version"), ("plan_version_id", "=", False)]
         latest = {}
         for rate in self.search(domain, order="id desc"):
             latest.setdefault((rate.holder_model, rate.holder_id, rate.driver_id.id, rate.date, rate.component), rate)

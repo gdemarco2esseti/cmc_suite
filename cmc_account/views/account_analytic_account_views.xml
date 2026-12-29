@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The core invoice counters read journal items: CdG profiles without accounting rights could not open a centre -->
+    <record id="account_analytic_account_view_form_cmc_counters" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.cmc.counters</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="account.account_analytic_account_view_form_inherit"/>
+        <field name="arch" type="xml">
+            <button name="action_view_invoice" position="attributes">
+                <attribute name="groups">account.group_account_readonly,account.group_account_invoice</attribute>
+            </button>
+            <button name="action_view_vendor_bill" position="attributes">
+                <attribute name="groups">account.group_account_readonly,account.group_account_invoice</attribute>
+            </button>
+        </field>
+    </record>
+
+    <record id="account_analytic_account_view_form_cmc_rule_warning" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.cmc.rule.warning</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <div name="project" position="before">
+                <!-- groups on the banner too: its condition reads a field of the controlling groups -->
+                <div class="alert alert-warning" role="alert" invisible="not cmc_rule_warning" groups="cmc_base.group_cmc_direction">
+                    <field name="cmc_rule_warning" nolabel="1"/>
+                </div>
+            </div>
+        </field>
+    </record>
+</odoo>

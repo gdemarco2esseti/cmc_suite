@@ -62,7 +62,7 @@ class TestFixCourseC1AbcEngine(Abc2Case):
                 "name": "C1 energy fn %s" % suffix, "company_id": self.company_a.id, "center_id": center.id,
                 "element_id": semi.id, "driver_id": self.mhours.id, "behavior": "semi_variable",
                 "fixed_amount": 0.0, "variable_rate": 2.0,
-            })
+            }).action_approve()  # FS-0102 (lotto E3)
             # actual fact of the center driver in the month (AD-105: monthly bucket on the 1st)
             env["cmc.measure.quantity"].create({
                 "driver_id": self.mhours.id, "date": D_FROM, "company_id": self.company_a.id,
@@ -208,7 +208,7 @@ class TestFixCourseC1AbcEngine(Abc2Case):
             {"name": "C1 vol fn %s" % i, "company_id": company.id, "center_id": c.id, "element_id": semi.id,
              "driver_id": hours.id, "behavior": "semi_variable", "variable_rate": 1.0}
             for i, c in enumerate(centers)
-        ])
+        ]).action_approve()  # FS-0102 (lotto E3)
         env["cmc.measure.quantity"].create([
             {"driver_id": hours.id, "date": D_FROM, "company_id": company.id, "center_id": c.id, "quantity": 10.0}
             for c in centers

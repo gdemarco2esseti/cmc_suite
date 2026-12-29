@@ -2784,3 +2784,9 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-504 — Il prototipo lo apre il Controller e lo compila l'Analista.** I gruppi di clienti profilati li scrive solo «Genera»: cancellarne uno sposterebbe il costo su altri clienti.
 
 **DL-505 — Il costo della qualità mostra conformità e non conformità, con le percentuali nella scheda dell'elaborazione;** il potenziale di miglioramento mostra accanto la ripartizione per centro.
+
+**DL-506 — Con la regola della DL-500 cadono anche i filtri su messaggi, follower e attività dei documenti,** e i campi che copiano un dato di una persona.
+
+**DL-507 — Il Responsabile commenta una proposta di aggiornamento dei tempi senza vederne l'effetto in euro;** legge i gruppi di tempo dei suoi centri senza costo né tariffa, e non apre le varianti di processo.
+
+**DL-508 — Una rilevazione che ha già le cifre non cambia misura né periodo:** se ne crea un'altra.

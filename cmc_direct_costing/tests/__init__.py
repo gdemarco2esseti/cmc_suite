@@ -21,3 +21,6 @@ from . import test_acc_fs0310
 from . import test_rn_l4
 from . import test_rn003_multi_center
 from . import test_f4_cvr_assumptions
+from . import test_h3_fs0307
+from . import test_h3_fs0306
+from . import test_h3_fs0311

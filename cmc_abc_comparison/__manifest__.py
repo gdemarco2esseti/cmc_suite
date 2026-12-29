@@ -6,7 +6,10 @@
     "license": "LGPL-3",
     "author": "Giulia De Marco",
     "depends": ["cmc_abc", "cmc_full_costing"],
-    "data": [],
+    "data": [
+        "security/cmc_abc_comparison_security.xml",
+        "security/ir.model.access.csv",
+    ],
     "installable": True,
     "auto_install": True,
 }

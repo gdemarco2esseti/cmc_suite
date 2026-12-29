@@ -69,6 +69,7 @@ msgstr "Utile dopo le imposte"
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__verdict__alternative
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_activity__side__alternative
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Alternative"
 msgstr "Alternativa"
 
@@ -93,10 +94,12 @@ msgid "Alternative Unit Variable Cost"
 msgstr "Costo variabile unitario dell'alternativa"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__amount
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Amount"
 msgstr "Importo"
 
@@ -173,6 +176,8 @@ msgstr "Ricavo di pareggio"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "Buy"
 msgstr "Acquista"
 
@@ -249,6 +254,7 @@ msgstr "CBR"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Change"
 msgstr "Variazione"
 
@@ -482,6 +488,7 @@ msgid "Date To"
 msgstr "Data fine"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__decision_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__decision_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__decision_id
@@ -489,6 +496,7 @@ msgstr "Data fine"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__decision_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__decision_id
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Decision"
 msgstr "Decisione"
 
@@ -538,6 +546,7 @@ msgstr "Risultato del mix decisionale"
 #: model:ir.actions.act_window,name:cmc_direct_costing.action_cmc_decision
 #: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_decision
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "Decisions"
 msgstr "Decisioni"
 
@@ -679,12 +688,15 @@ msgstr "La data di fine deve essere pari o successiva alla data di inizio."
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
 msgid "Enter %s greater than zero."
 msgstr "Inserire %s maggiore di zero."
 
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_mix.py:0
 msgid "Enter the available quantity of the scarce resource."
 msgstr "Inserire la quantità disponibile della risorsa scarsa."
 
@@ -715,8 +727,10 @@ msgid "Fixed Cost (CF)"
 msgstr "Costo fisso (CF)"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__fixed_cost
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__fixed_cost
+#: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
 msgid "Fixed cost"
 msgstr "Costo fisso"
 
@@ -968,7 +982,9 @@ msgstr "Ultimo aggiornamento il"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
 msgid "Lever"
 msgstr "Leva"
 
@@ -1012,12 +1028,15 @@ msgstr "Rapporto MC"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Make"
 msgstr "Produci"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__make_or_buy
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "Make or Buy"
 msgstr "Make or buy"
 
@@ -1184,8 +1203,10 @@ msgstr "VAN"
 
 #. module: cmc_direct_costing
 #. odoo-javascript
+#. odoo-python
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__object
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Object"
 msgstr "Oggetto"
 
@@ -1212,8 +1233,11 @@ msgstr "Leva operativa (corrente / alternativa)"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
+#: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.js:0
 msgid "Operating result"
 msgstr "Risultato operativo"
 
@@ -1331,6 +1355,7 @@ msgstr "Quantità"
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__quantity
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__quantity
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -1458,9 +1483,13 @@ msgstr "Risorsa utilizzata"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__result
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_dc_list
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
 msgid "Result"
 msgstr "Risultato"
 
@@ -1471,12 +1500,14 @@ msgstr "Risultati"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__revenue
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__revenue
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__line_type__revenue
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_margin_fact__bucket__revenue
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
 msgid "Revenue"
 msgstr "Ricavo"
 
@@ -1596,6 +1627,7 @@ msgstr "Costi fissi specifici"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
 msgid "Specific fixed costs"
 msgstr "Costi fissi specifici"
 
@@ -1736,7 +1768,9 @@ msgid "Totally variable cost (materials) of the throughput accounting view."
 msgstr "Costo totalmente variabile (materiali) nella visione del throughput accounting."
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Type"
 msgstr "Tipo"
 
@@ -1771,8 +1805,10 @@ msgid "Unit Variable Cost (v)"
 msgstr "Costo variabile unitario (v)"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__variable_unit
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__variable_unit
+#: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
 msgid "Unit variable cost"
 msgstr "Costo variabile unitario"
 
@@ -1818,11 +1854,14 @@ msgstr "Esito"
 
 #. module: cmc_direct_costing
 #. odoo-javascript
+#. odoo-python
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__volume
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__volume
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__volume
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__volume
+#: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
 msgid "Volume"
 msgstr "Volume"
 
@@ -1854,7 +1893,9 @@ msgid "n.d."
 msgstr "n.d."
 
 #. module: cmc_direct_costing
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.js:0
 msgid "not defined"
 msgstr "non definita"
 
@@ -1911,8 +1952,10 @@ msgid "Origins Changed"
 msgstr "A monte con input cambiati"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Assumptions"
 msgstr "Ipotesi"
 
@@ -2266,6 +2309,8 @@ msgstr "Specificità del costo fisso"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: code:addons/cmc_direct_costing/models/cmc_cvr_results.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
 msgid "Fixed costs"
 msgstr "Costi fissi"
 
@@ -2804,6 +2849,7 @@ msgstr "es. Novembre 2026"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: code:addons/cmc_direct_costing/models/cmc_decision_mix.py:0
 msgid "revenue"
 msgstr "fatturato"
 
@@ -2892,7 +2938,9 @@ msgid "Printed on %(date)s by %(user)s"
 msgstr "Stampato il %(date)s da %(user)s"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_margin_statement
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 msgid "Item"
 msgstr "Voce"
 
@@ -3485,7 +3533,9 @@ msgid "This decision has entries typed by hand: remove them before proposing fro
 msgstr "La decisione ha voci inserite a mano: rimuovile prima di proporre dai dati."
 
 #. module: cmc_direct_costing
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
+#: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
 msgid "Total cost"
 msgstr "Costo totale"
 
@@ -6444,7 +6494,7 @@ msgid "Perimeter Margin Statement"
 msgstr "Conto a margini del perimetro"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_decision_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Advantage (present value)"
 msgstr "Vantaggio (valore attuale)"
 
@@ -6462,6 +6512,7 @@ msgstr "I valori calcolati di una decisione sono scritti solo dal motore di calc
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr_source.py:0
+#: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 msgid "The values read from the source are written by the system only."
 msgstr "I valori letti dalla fonte sono scritti solo dal sistema."
 
@@ -6485,3 +6536,23 @@ msgstr "Protezione delle righe della decisione"
 #: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
 msgid "The sales below the full cost exceed the threshold of the company: open the decision for the figures."
 msgstr "Le vendite sotto il costo pieno superano la soglia dell'azienda: apri la decisione per le cifre."
+
+#. module: cmc_direct_costing
+#: model:ir.actions.report,print_report_name:cmc_direct_costing.action_report_margin_statement
+msgid "'Margin statement - %s' % object.name"
+msgstr "'Conto a margini - %s' % object.name"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
+msgid "Advantage:"
+msgstr "Vantaggio:"
+
+#. module: cmc_direct_costing
+#: model:ir.model,name:cmc_direct_costing.model_ir_attachment
+msgid "Attachment"
+msgstr "Allegato"
+
+#. module: cmc_direct_costing
+#: model:ir.model,name:cmc_direct_costing.model_ir_module_module
+msgid "Module"
+msgstr "Modulo"

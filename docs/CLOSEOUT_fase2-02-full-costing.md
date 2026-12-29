@@ -14,7 +14,7 @@ Ramo `feat/specs-2026-12-fase2-02`, da `44af08a` (Lotto F). Commit locali, nessu
 
 Versioni: cmc_base 19.0.1.24.0, cmc_budget 19.0.1.7.0, cmc_full_costing 19.0.1.8.0, cmc_hr_timesheet 19.0.1.12.0, cmc_suite 19.0.1.3.0.
 Moduli nuovi, 19.0.1.0.0: `cmc_full_costing_mrp`, `cmc_full_costing_stock`, `cmc_full_costing_sale`, `cmc_full_costing_decision`.
-Scelte: DL-250…283.
+Scelte: DL-250…284.
 
 ## Rilascio
 `-u cmc_base`, prima su una copia. L'aggiornamento installa da solo i ponti le cui dipendenze sono già installate. Guide in PDF:
@@ -43,7 +43,7 @@ Popolazione dei clienti **non misurata**: prima del rilascio contare, su una cop
   aprono in 1,4–1,8 secondi a server caldo, 7 al primo accesso, su dati di prova piccoli: **non misurato** su volumi veri.
 - Stampa PDF del conto economico generata e guardata.
 - Revisione di sicurezza: 7 rilievi, 6 corretti (DL-278…280) e 1 accettato (DL-281).
-- Ronin, primo giro: RN-150…152, tutte accolte (DL-276…278).
+- Ronin, primo giro: RN-150…152, tutte accolte (DL-276…278). Secondo giro sulle correzioni: RN-153…155, tutte accolte (DL-284).
 - Non girati: ruff e pre-commit (non installati su questa macchina).
 
 ## Video (regola 28)

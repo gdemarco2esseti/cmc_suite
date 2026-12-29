@@ -13,22 +13,40 @@ class TestSpecialOrderLink(SheetCommon):
         super().setUpClass()
         cls._functional()
 
-    def test_prefilled_special_order(self):
+    def _check(self, quantity=200):
         run = self._costing()
         run.closing_run_id.with_user(self.users["controller"]).action_cmc_confirm()
         run.with_user(self.users["controller"]).action_cmc_confirm()
         check = self.env["cmc.offer.check"].with_user(self.users["analyst"]).create(
-            {"product_id": self.p2.id, "quantity": 200, "price": 120, "company_id": self.company.id})
+            {"product_id": self.p2.id, "quantity": quantity, "price": 120, "company_id": self.company.id})
+        return check
+
+    def _open(self, check):
+        return self.env["cmc.decision"].with_user(self.users["analyst"]).browse(check.action_cmc_open_special_order()["res_id"])
+
+    def test_prefilled_special_order(self):
+        check = self._check()
         with self.assertRaises(UserError):
             check.action_cmc_open_special_order()
         check.action_check()
-        decision = self.env["cmc.decision"].with_user(self.users["analyst"]).browse(check.action_cmc_open_special_order()["res_id"])
+        decision = self._open(check)
         self.assertEqual((decision.decision_type, decision.volume, decision.quote_price), ("special_order", 200, 120))
         self.assertAlmostEqual(decision.variable_unit, 67.44, 2)
         self.assertAlmostEqual(decision.full_cost_unit, 134.68, 2)
-        # MON: 200 free hours against the 240 asked for 200 units
-        self.assertAlmostEqual(decision.capacity_qty, 200 / 240 * 200, 1)
+        # MON, 1.2 h a unit: 2,400 practical hours, 2,200 used
+        self.assertAlmostEqual(decision.capacity_qty, 2400 / 1.2, 1)
+        self.assertAlmostEqual(decision.committed_qty, 2200 / 1.2, 1)
         decision.action_compute()
-        self.assertGreater(decision.displaced_qty, 0)
+        self.assertAlmostEqual(decision.displaced_qty, 200 - 200 / 1.2, 1)
         with self.assertRaises(AccessError):
             check.with_user(self.users["direction"]).action_cmc_open_special_order()
+
+    def test_a_full_center_displaces_the_whole_order(self):
+        # RN-154: no free hour is the case the analysis is for
+        self.capacity["MON"].capacity_practical = 2200
+        check = self._check()
+        check.action_check()
+        self.assertEqual(check.capacity_ids.filtered(lambda row: row.center_id == self.mon).free, 0)
+        decision = self._open(check)
+        decision.action_compute()
+        self.assertAlmostEqual(decision.displaced_qty, 200, 2)

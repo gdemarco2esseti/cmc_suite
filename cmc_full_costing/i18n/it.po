@@ -1224,6 +1224,7 @@ msgstr "Punto della curva del costo unitario"
 
 #. module: cmc_full_costing
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.view_cmc_costing_capacity_list
+#: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_offer_check_capacity__practical
 msgid "Practical Capacity"
 msgstr "Capacità pratica"
 
@@ -4257,6 +4258,7 @@ msgstr "Valorizzazione"
 #. module: cmc_full_costing
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_costing_run__value_base
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_inventory_valuation_line__value
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing.cmc_inventory_valuation_view_form
 msgid "Value"
 msgstr "Valore"
 

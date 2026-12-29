@@ -34,7 +34,8 @@ class SaleOrder(models.Model):
     def _cmc_forget_outcome(self):
         """An outcome holds for the quantities and prices it was read on."""
         # why sudo: the outcome is hidden from the salespeople without the profile, their change makes it old all the same
-        orders = self.sudo().filtered("cmc_offer_outcome")
+        # once confirmed, the outcome stays as the record of what was known: a down payment adds lines too
+        orders = self.sudo().filtered(lambda order: order.cmc_offer_outcome and order.state in ("draft", "sent"))
         if orders:
             orders.write(dict.fromkeys(OUTCOME_FIELDS, False))
 

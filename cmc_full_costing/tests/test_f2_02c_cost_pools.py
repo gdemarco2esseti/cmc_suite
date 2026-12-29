@@ -154,6 +154,11 @@ class TestCostPools(SheetCommon):
         self.assertIn("53841.76", wizard.estimate_warning)
         self.assertIn("72399.93", wizard.estimate_warning)
 
+    def test_curve_of_another_center(self):
+        row = self._row(self._costing(), self.mon)
+        with self.assertRaises(AccessError):
+            self.env["cmc.costing.curve"].with_user(self.users["tag"]).create({"capacity_id": row.id})
+
     def test_unused_goes_to_the_product_line(self):
         line = self.env["product.category"].create({"name": "Special profiles"})
         with self.assertRaises(ValidationError), self.env.cr.savepoint():

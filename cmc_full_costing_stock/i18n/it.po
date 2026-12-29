@@ -484,3 +484,17 @@ msgstr ""
 "Il costo primo di %s è il suo costo standard, non i costi registrati: "
 "aggiornare lo standard con questo valore aggiungerebbe di nuovo i costi dei "
 "centri ogni mese."
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid "%s was not produced in the period: its cost comes from an earlier one."
+msgstr ""
+"%s non è stato prodotto nel periodo: il suo costo viene da un periodo "
+"precedente."
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid "Products not proposed"
+msgstr "Prodotti non proposti"

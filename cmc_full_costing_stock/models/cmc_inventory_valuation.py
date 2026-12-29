@@ -43,8 +43,18 @@ class CmcInventoryValuation(models.Model):
             and not line.proposal_ids.filtered(lambda proposal: proposal.state in ("proposed", "done")))
         if not lines:
             raise UserError(self.env._("No product at standard cost differs by more than %g%%, or its update is already proposed.", threshold))
-        lines._cmc_propose()
-        return self.action_open_proposals()
+        refused = [reason for reason in lines.mapped(lambda line: line._cmc_origin_refusal()) if reason]
+        good = lines.filtered(lambda line: not line._cmc_origin_refusal())
+        if not good:
+            raise UserError("\n".join(refused))
+        good._cmc_propose()
+        action = self.action_open_proposals()
+        if not refused:
+            return action
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {"type": "warning", "sticky": True, "title": self.env._("Products not proposed"), "message": "\n".join(refused), "next": action},
+        }
 
     def action_reset_to_draft(self):
         # why sudo: an open proposal rests on figures the reset deletes; the decided ones stay
@@ -74,6 +84,18 @@ class CmcInventoryValuationLine(models.Model):
         # why sudo: the cost method and the cost of the product in the run company, for who has no right on stock
         return self.product_id.sudo().with_company(self.company_id)
 
+    def _cmc_origin_refusal(self):
+        """Why the unit cost of the line cannot become a standard cost, or False."""
+        self.ensure_one()
+        result = self.result_id.sudo()  # why sudo: engine figures of the run company
+        name = self.product_id.display_name
+        if not result.produced_qty:
+            return self.env._("%s was not produced in the period: its cost comes from an earlier one.", name)
+        if result.prime_cost_origin != "actual":
+            return self.env._(
+                "The prime cost of %s is its standard cost, not the costs booked: updating the standard with it would add the center costs again every month.", name)
+        return False
+
     def _cmc_propose(self):
         if not self.env.user.has_group("cmc_base.group_cmc_user"):
             raise AccessError(self.env._("Only an analyst proposes a standard cost."))
@@ -87,11 +109,9 @@ class CmcInventoryValuationLine(models.Model):
                 ))
             if not line.unit_cost:
                 raise UserError(self.env._("%s has no management unit cost in this period.", product.display_name))
-            # why sudo: engine figure of the run company
-            if line.result_id.sudo().prime_cost_origin != "actual":
-                raise UserError(self.env._(
-                    "The prime cost of %s is its standard cost, not the costs booked: updating the standard with it would add the center costs again every month.",
-                    product.display_name))
+            refusal = line._cmc_origin_refusal()
+            if refusal:
+                raise UserError(refusal)
             vals_list.append({
                 "line_id": line.id, "valuation_id": line.valuation_id.id, "company_id": line.company_id.id, "product_id": product.id, "current_cost": product.standard_price, "proposed_cost": line.currency_id.round(line.unit_cost),
             })

@@ -242,7 +242,7 @@ class CmcOfferCheck(models.Model):
                 continue
             practical = row.capacity_practical if row.reference_level == "practical" else row.pool_id._cmc_reference_capacity(run, "practical")
             free = max(practical - row.capacity_used, 0.0)
-            result.append({"name": center.display_name, "center_id": center.id, "driver_id": driver.id, "required": required, "free": free, "missing": max(required - free, 0.0)})
+            result.append({"name": center.display_name, "center_id": center.id, "driver_id": driver.id, "required": required, "practical": practical, "free": free, "missing": max(required - free, 0.0)})
         return result
 
 
@@ -272,5 +272,6 @@ class CmcOfferCheckCapacity(models.Model):
     center_id = fields.Many2one("account.analytic.account", string="Center", ondelete="cascade")
     driver_id = fields.Many2one("cmc.cost.driver", string="Base", ondelete="cascade")
     required = fields.Float()
+    practical = fields.Float(string="Practical Capacity")
     free = fields.Float()
     missing = fields.Float()

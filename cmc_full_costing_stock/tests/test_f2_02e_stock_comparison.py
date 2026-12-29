@@ -79,6 +79,15 @@ class TestStockComparison(SheetCommon):
             self._line(valuation, self.p1).action_propose_standard_cost()
         self.assertEqual(self.p1.with_company(self.company).standard_price, 50)
 
+    def test_one_refused_product_does_not_stop_the_others(self):
+        # RN-153
+        self.env["account.analytic.line"].search([("cmc_cost_object_id", "=", self.objects[self.p2].id)]).unlink()
+        valuation = self._valued()
+        self.assertIn("No direct cost booked in the period for P2", valuation.warning_text)
+        action = valuation.action_propose_standard_costs()
+        self.assertEqual(valuation.proposal_ids.product_id, self.p1)
+        self.assertIn("The prime cost of P2 is its standard cost", action["params"]["message"])
+
     def test_nobody_changes_a_proposal(self):
         valuation = self._valued()
         valuation.action_propose_standard_costs()

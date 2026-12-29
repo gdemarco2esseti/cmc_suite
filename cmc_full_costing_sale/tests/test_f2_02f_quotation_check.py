@@ -80,10 +80,21 @@ class TestQuotationCheck(SheetCommon):
         order.order_line = [(0, 0, {"product_id": self.p1.id, "product_uom_qty": 1, "price_unit": 1})]
         self.assertFalse(order.cmc_offer_outcome)
 
+    def test_another_pricelist_drops_the_outcome(self):
+        self._confirm_costing()
+        order = self._quotation((self.p2, 100, 140))
+        order.action_cmc_check_offer()
+        order.pricelist_id = self.env["product.pricelist"].sudo().create({"name": "Other", "company_id": self.company.id})
+        self.assertFalse(order.cmc_offer_outcome)
+
     def test_only_a_quotation(self):
         self._confirm_costing()
         order = self._quotation((self.p2, 1, 140))
+        order.action_cmc_check_offer()
         order.action_confirm()
+        # RN-155: a line added later (a down payment) keeps the outcome the order was confirmed with
+        order.order_line = [(0, 0, {"product_id": self.p1.id, "product_uom_qty": 1, "price_unit": 1})]
+        self.assertEqual(order.cmc_offer_outcome, "green")
         with self.assertRaisesRegex(UserError, "Only a quotation can be checked"):
             order.action_cmc_check_offer()
 

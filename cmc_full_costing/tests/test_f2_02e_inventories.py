@@ -90,7 +90,7 @@ class TestInventoryValuation(StatementCommon):
         february = self._valuation(self._costing(closing=closing, **span))
         self.assertIn("the opening inventory is zero", february.warning_text)
 
-    def test_standard_prime_cost_is_told(self):
+    def test_no_warning_on_actual_costs(self):
         self.assertFalse(self._valuation(self._costing()).warning_text)
 
     def test_sold_more_than_available(self):

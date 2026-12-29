@@ -6,7 +6,7 @@ Versione del modulo: 19.0.1.0.0 · Guida aggiornata al 29/12/2026.
 ## 1. Cosa fa il modulo e cosa non fa
 
 **Cosa fa.** Dalla verifica di un'offerta apre l'**analisi dell'ordine speciale**, con quantità, prezzo, costo variabile, costo pieno e
-capacità libera già scritti.
+capacità già scritti.
 
 **Cosa non fa.** Non calcola da solo la decisione: costi dedicati all'ordine e margine delle vendite sacrificate li scrive l'Analista.
 
@@ -49,7 +49,7 @@ Eseguire sul database di prova.
    ![Analisi dell'ordine speciale](img/01-ordine-speciale.png)
 3. Completare i costi dedicati e premere **Calcola**.
 
-La capacità pratica scritta è quella **ancora libera**, in unità del prodotto, sul centro più stretto. Il volume impegnato resta zero.
+**Capacità pratica** e **volume già impegnato** sono in unità del prodotto, sul centro con meno ore libere. Il volume impegnato comprende le altre righe dello stesso preventivo.
 
 ## 6. Come si spegne o si disinstalla
 

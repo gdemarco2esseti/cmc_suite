@@ -70,7 +70,7 @@ Eseguire sul database di prova.
 2. **Analisi e decisioni → Analisi dei costi → Confronto con il costo di magazzino**: ogni prodotto ha i due costi e la differenza.
 
    ![Confronto](img/02-confronto.png)
-3. Dalla valorizzazione premere **Proponi costi standard**, poi aprire una proposta e controllare la **rivalutazione attesa**.
+3. Dalla valorizzazione premere **Proponi costi standard**: i prodotti saltati sono elencati con il motivo. Poi aprire una proposta e controllare la **rivalutazione attesa**.
 4. Come Controller premere **Approva** e confermare: il costo del prodotto cambia e la proposta diventa «Applicata».
 
 Esempio: 200 pezzi a 50,00 €, costo gestionale 52,97 €. Il valore passa da 10.000,00 € a 10.594,00 €.

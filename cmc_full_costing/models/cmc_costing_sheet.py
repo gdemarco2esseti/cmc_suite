@@ -682,12 +682,25 @@ class CmcCostingCurve(models.TransientModel):
 
     capacity_id = fields.Many2one("cmc.costing.capacity", required=True, ondelete="cascade")
     currency_id = fields.Many2one(related="capacity_id.currency_id")
-    volume_from = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
-    volume_to = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
-    step = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
+    volume_from = fields.Float(compute="_compute_range", store=True, readonly=False)
+    volume_to = fields.Float(compute="_compute_range", store=True, readonly=False)
+    step = fields.Float(compute="_compute_range", store=True, readonly=False)
     estimate_volume = fields.Float(help="Volume you want the total cost of.")
     estimate_warning = fields.Char(compute="_compute_estimate_warning")
     line_ids = fields.One2many("cmc.costing.curve.line", "wizard_id")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        wizards = super().create(vals_list)
+        # the stored volumes are computed in sudo: the reader must follow the center they come from
+        wizards.capacity_id.check_access("read")
+        return wizards
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "capacity_id" in vals:
+            self.capacity_id.check_access("read")
+        return result
 
     @api.depends("capacity_id")
     def _compute_range(self):

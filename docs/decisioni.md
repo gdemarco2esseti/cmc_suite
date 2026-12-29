@@ -2161,7 +2161,7 @@ messaggio senza importi, nemmeno la perdita del rosso, che rivelerebbe il costo.
 i servizi si saltano.
 
 **DL-274 — Collegamento all'analisi dell'ordine speciale:** modulo nuovo `cmc_full_costing_decision`. L'analisi esiste già in
-`cmc_direct_costing`; la verifica la apre con quantità, prezzo, costo variabile, costo pieno e capacità libera già scritti.
+`cmc_direct_costing`; la verifica la apre con quantità, prezzo, costo variabile, costo pieno, capacità pratica e volume impegnato già scritti.
   · Scartata: aspettare la specifica 03. Era la prima scelta, basata su una premessa falsa: ronin ha trovato l'analisi già pronta.
 
 **DL-275 — Prezzo cost-plus su una scheda a capacità effettiva:** avviso e prezzo ricalcolato accanto sulla capacità richiesta dalla politica.
@@ -2194,3 +2194,11 @@ Chi usa la prima non usi la seconda: l'ultima approvata vince. Scritto nella gui
 
 **DL-283 — Consolidamento proposto da ronin, non fatto qui:** ritiro del motore vecchio per le elaborazioni nuove, una sola verifica di prezzo, un
 solo punto che scrive il costo standard. Da quotare a parte.
+
+**DL-284 — Secondo giro di ronin (RN-153…155, 29/12), tutte accolte.**
+- RN-153: un prodotto non proponibile non ferma più gli altri. «Proponi costi standard» lo salta e dice perché: costo primo preso dallo standard, oppure
+  nessuna produzione nel periodo.
+- RN-154: l'ordine speciale riceve capacità pratica e volume impegnato, non solo le ore libere. Con un centro saturo la capacità libera valeva zero e
+  l'analisi non si calcolava.
+- RN-155: dopo la conferma dell'ordine l'esito resta com'era, anche se una fattura d'acconto aggiunge righe. Precisa DL-278.
+- Simulatore dei costi: il Responsabile non legge più la capacità di un centro altrui.

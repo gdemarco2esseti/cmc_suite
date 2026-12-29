@@ -91,7 +91,8 @@ class CmcInventoryValuation(models.Model):
                 "No computed inventory valuation closes on %s: the opening inventory is zero. Compute the period before, or type the opening inventory.",
                 format_date(self.env, self.date_from - timedelta(days=1)),
             ))
-        fallback = run.sudo().result_ids.filtered(lambda result: result.prime_cost_origin == "standard_fallback")  # why sudo: engine figures of the run company
+        # why sudo: engine figures of the run company
+        fallback = run.sudo().result_ids.filtered(lambda result: result.prime_cost_origin == "standard_fallback" and result.produced_qty)
         if fallback:
             warnings.append(self.env._(
                 "No direct cost booked in the period for %s: the prime cost is the standard cost of the product, and the reconciliation does not see it.",

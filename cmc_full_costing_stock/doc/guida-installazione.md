@@ -64,14 +64,14 @@ I dati sono separati per azienda. Nessuno scrive a mano il costo proposto.
 Eseguire sul database di prova.
 
 1. **Controllo di gestione → Calcolo costi → Costo pieno (full costing) → Valorizzazione delle rimanenze**: creare una valorizzazione su
-   un'elaborazione di costing confermata e premere **Valorizza**.
+   un'elaborazione di costing confermata e premere **Calcola**.
 
    ![Valorizzazione con il confronto](img/01-valorizzazione.png)
 2. **Analisi e decisioni → Analisi dei costi → Confronto con il costo di magazzino**: ogni prodotto ha i due costi e la differenza.
 
    ![Confronto](img/02-confronto.png)
 3. Dalla valorizzazione premere **Proponi costi standard**, poi aprire una proposta e controllare la **rivalutazione attesa**.
-4. Come Controller premere **Approva**: il costo del prodotto cambia e la proposta diventa «Applicata».
+4. Come Controller premere **Approva** e confermare: il costo del prodotto cambia e la proposta diventa «Applicata».
 
 Esempio: 200 pezzi a 50,00 €, costo gestionale 52,97 €. Il valore passa da 10.000,00 € a 10.594,00 €.
 

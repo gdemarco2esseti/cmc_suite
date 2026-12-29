@@ -296,9 +296,20 @@ class CmcAbcRun(models.Model):
         """Quantity of the activity row for a number of executions: the same number, unless it is measured in time. Extension point."""
         return executions
 
-    def _cmc_row_executions(self, row):
-        """Executions of an activity while the results are being stored (``row``: its values). Extension point."""
-        return row["used_qty"]
+    def _cmc_consumption(self):
+        """([{activity_id, cost_object_id, driver_qty}] in driver units, activities whose minutes have no driver unit)."""
+        self.ensure_one()
+        edges = self.line_ids.filtered(lambda e: e.activity_id and e.cost_object_id).read(["activity_id", "cost_object_id", "driver_qty"], load=False)
+        timed = {row.activity_id.id: row for row in self.activity_cost_ids if row.in_minutes and row.used_qty}
+        for flow in self.flow_ids.filtered(lambda f: f.stage == "object" and f.source_activity_id.id in timed and f.target_object_id):
+            row = timed[flow.source_activity_id.id]
+            if row.driver_unit_qty and flow.driver_qty:
+                edges.append({
+                    "activity_id": row.activity_id.id, "cost_object_id": flow.target_object_id.id,
+                    "driver_qty": flow.driver_qty * row.driver_unit_qty / row.used_qty,
+                })
+        mute = self.env["cmc.abc.activity"].browse([act for act, row in timed.items() if not row.driver_unit_qty])
+        return edges, mute
 
     def _cmc_prefill_activities(self, activities):
         """The activities whose edges are prefilled from the driver quantities. Extension point."""
@@ -773,15 +784,16 @@ class CmcAbcRun(models.Model):
         return unused / base * 100.0, sustaining / base * 100.0
 
     def _cmc_publish_rates(self, rows, results):
-        """Activity rates and unit costs to the registry, for every month of the run (AD-108, M129)."""
+        """Activity rates and unit costs to the registry, for every month of the run (AD-108, M129).
+        A rate is published per unit of its driver: minutes that have no driver unit publish none."""
         if not self.date_from:
             return
         Activity, Driver, Object = self.env["cmc.abc.activity"], self.env["cmc.cost.driver"], self.env["cmc.cost.object"]
         components = (("total", "rate", "unit_cost"), ("fixed", "fixed_rate", "fixed_amount"), ("variable", "variable_rate", "variable_amount"))
         published = [
             {"holder": Activity.browse(row["activity_id"]), "driver": Driver.browse(row["driver_id"]), "component": component,
-             "value": row[rate_field]}
-            for row in rows if row["driver_id"] and row["used_qty"]
+             "value": row[rate_field] * (row["used_qty"] / row["driver_unit_qty"] if row.get("in_minutes") else 1.0)}
+            for row in rows if row["driver_id"] and row["used_qty"] and (not row.get("in_minutes") or row["driver_unit_qty"])
             for component, rate_field, _unit in components
         ]
         if self.output_measure_id:

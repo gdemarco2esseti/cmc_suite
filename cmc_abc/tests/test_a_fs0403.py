@@ -481,6 +481,37 @@ class TestFs0403Drivers(Fs0403Case):
         self.assertNotIn(c10, run.result_ids.cost_object_id)
         self.assertAlmostEqual(run.total_object_cost, 12000.0, places=2)
 
+    def test_computed_again_reads_the_corrected_quantities(self):
+        # RN-177: edges read from the quantities follow them; an edge the user touched is the user's
+        orders = self._a_driver("Orders", "F204RO", "transaction", "customer")
+        (c1, c2) = (self._a_customer(name)[1] for name in ("R1", "R2"))
+        facts = self._enter(orders, {c1: 50, c2: 50})
+        model, _activity = self._pool_model([("Handle the orders", orders, 10000, "customer")])
+        run = self._pool_run(model)
+        self._assert_costs(run, {c1: 5000.0, c2: 5000.0})
+        self.assertTrue(all(run.line_ids.mapped("prefilled")))
+        facts[0].quantity, facts[1].quantity = 90, 30
+        run.action_reset_to_draft()
+        run.action_compute()
+        self._assert_costs(run, {c1: 7500.0, c2: 2500.0})
+        run.action_reset_to_draft()
+        run.line_ids.filtered(lambda ln: ln.cost_object_id == c1).driver_qty = 10
+        run.action_compute()
+        self._assert_costs(run, {c1: 2500.0, c2: 7500.0})
+        run.action_reset_to_draft()
+        run.action_cmc_prefill_lines()
+        run.line_ids.filtered(lambda ln: ln.cost_object_id == c1).unlink()
+        run.action_compute()
+        self._assert_costs(run, {c2: 10000.0})
+
+    def test_computed_again_refreshes_the_intermediate_objects(self):
+        model, urgent, (c08, c09, _c10) = self._urgencies()
+        run = self._pool_run(model)
+        self.env["cmc.measure.quantity"].search([("cost_object_id", "=", c09.id), ("driver_id.code", "=", "F204UO")]).quantity = 20
+        run.action_reset_to_draft()
+        run.action_compute()
+        self._assert_costs(run, {urgent: 12000.0, c08: 6000.0, c09: 6000.0})
+
     def test_ac12_prefill_twice_keeps_the_edges(self):
         # FS-0403 AC-12: the object -> object edges are replaced, not appended
         run = self._pool_run(self._urgencies()[0], compute=False)

@@ -2833,12 +2833,29 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 
 **DL-529 — Per il Responsabile i link a schede che non può aprire sono testo semplice.**
 
-**DL-530 — Un confronto fra elaborazioni legge esecuzioni quando una sola delle due misura l'attività a tempo;** se sono tutte e due a tempo resta in minuti. Vale per iniziative, scostamenti ABM, confronto fra unità e calibrazione del budget. Gli indicatori di prestazione contano i documenti. · Scartata: minuti contro esecuzioni, che davano risparmi e scostamenti falsi.
+**DL-530 — Un confronto fra elaborazioni legge unità del driver quando una sola delle due misura l'attività in minuti;** se sono tutte e due in minuti resta in minuti.
+Vale per iniziative, scostamenti ABM, confronto fra unità e calibrazione del budget. · Scartata: minuti contro documenti, che davano risparmi e scostamenti falsi.
 
-**DL-531 — La tariffa pubblicata di un'attività a tempo con driver di transazione è per documento medio.** Prezzi, servizio completo e costo di processo la leggono allo stesso modo. · Scartata: tariffa al minuto letta come un ordine.
+**DL-531 — La tariffa pubblicata è sempre per una unità del driver.** Prezzi, servizio completo e costo di processo contano invece un documento medio.
 
 **DL-532 — Nel cruscotto la capacità inutilizzata viene dall'elaborazione ABC del periodo se contiene tempi;** il vecchio TDABC autonomo resta per chi non usa il modello ibrido.
 
 **DL-533 — «Elimina prodotto, cliente o canale» è un solo tipo di decisione;** lo sconto negativo si legge «Maggiorazione sul listino».
 
 **DL-534 — Il nome della versione accanto all'attività compare solo dove si sceglie fra copie;** documenti di più tipi per lo stesso cliente aprono l'elenco dei costi per documento.
+
+**DL-535 — L'unità della quantità usata la decide il motore una volta sola e la salva sulla riga di costo dell'attività** (`in_minutes`, `driver_unit_qty`); chi legge non la deduce.
+Nasce da RN-176, seconda obiezione sullo stesso punto. · Scartata: un'altra correzione lettore per lettore.
+
+| Attività | Driver | Quantità usata | In unità del driver | Tariffa pubblicata |
+|---|---|---|---|---|
+| Senza equazione, o secondaria con equazione | qualsiasi | unità del driver | la stessa | per unità del driver |
+| Primaria con equazione | transazione, o nessuno | minuti | documenti | per documento medio |
+| Primaria con equazione | durata, in un'unità di tempo | minuti | minuti convertiti (ore) | per ora |
+| Primaria con equazione | durata senza unità di tempo, o intensità | minuti | non esiste | nessuna, con avviso |
+
+**DL-536 — La distinta del budget prende anche le attività a tempo,** in unità del driver; quelle senza unità le nomina in un avviso. · Scartata: solo gli archi, che perdeva in silenzio
+il costo delle attività a tempo.
+
+**DL-537 — Gli archi letti dalle quantità sono segnati «Dalle quantità» e «Calcola» li rilegge ogni volta, finché l'utente non ne cambia o elimina uno:** da lì gli archi di quell'attività
+sono suoi. Precisa la DL-525 (RN-177). Gli archi già presenti prima dell'aggiornamento restano come sono. · Scartata: riempirli solo la prima volta, che lasciava cifre vecchie senza dirlo.

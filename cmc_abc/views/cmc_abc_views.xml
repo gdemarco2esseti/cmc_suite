@@ -368,6 +368,7 @@
                                     <field name="output_units" optional="hide"/>
                                     <field name="batch_size" optional="hide"/>
                                     <field name="driver_qty"/>
+                                    <field name="prefilled" optional="show"/>
                                     <field name="company_id" column_invisible="1"/>
                                 </list>
                             </field>

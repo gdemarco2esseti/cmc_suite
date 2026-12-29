@@ -22,6 +22,10 @@ DRIVER_QTY_ROUNDING = 1e-6
 def _batches(units, batch_size):
     """A started batch is a whole batch."""
     return math.ceil(float_round(units / batch_size, precision_digits=6))
+# what makes an edge the user's: a change of one of these stops Compute from reading it again
+TYPED_EDGE_FIELDS = {
+    "activity_id", "source_object_id", "target_activity_id", "cost_object_id", "product_id", "driver_id", "output_units", "batch_size", "driver_qty",
+}
 
 
 class CmcAbcActivity(models.Model):
@@ -509,25 +513,27 @@ class CmcAbcRun(models.Model):
             ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
             ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
         ])
-        measured = self._cmc_prefill_activities(activities)
+        # Compute refreshes the edges read from the quantities and leaves those the user touched
+        auto = self.env.context.get("cmc_prefill_auto")
+        typed = self.line_ids.filtered(lambda ln: auto and not ln.prefilled and ln.cost_object_id).activity_id
+        measured = self._cmc_prefill_activities(activities) - typed
         facts = self._cmc_edge_quantities(measured.driver_id)
         qty_step = qty_rounding(self.env)
         lines = []
         for activity in measured:
             driver = activity.driver_id._cmc_effective_driver()
             lines += [
-                {"activity_id": activity.id, "cost_object_id": obj, "driver_id": driver.id, "driver_qty": qty}
+                {"activity_id": activity.id, "cost_object_id": obj, "driver_id": driver.id, "driver_qty": qty, "prefilled": True}
                 for obj, qty in facts[activity.driver_id.id].items() if float_compare(qty, 0.0, precision_rounding=qty_step) > 0
             ]
-        if not lines and self.env.context.get("cmc_prefill_optional"):
-            return True
-        if not lines and measured:
+        if not lines and measured and not auto:
             raise UserError(self.env._(
                 "There are no driver quantities of the activities for the period of this run: "
                 "enter them in Cost Base > Driver Quantities, then prefill again. The current edges are unchanged."
             ))
-        replaced = self.line_ids.filtered(lambda ln: ln.activity_id in activities and ln.cost_object_id)
-        self.line_ids = [Command.delete(ln.id) for ln in replaced] + [Command.create(vals) for vals in lines]
+        replaced = self.line_ids.filtered(lambda ln: ln.activity_id and ln.cost_object_id and (
+            ln.prefilled and ln.activity_id not in typed if auto else ln.activity_id in activities))
+        self.with_context(cmc_edges_from_facts=True).line_ids = [Command.delete(ln.id) for ln in replaced] + [Command.create(vals) for vals in lines]
         return True
 
     def _cmc_edge_quantities(self, drivers):
@@ -702,6 +708,9 @@ class CmcAbcLine(models.Model):
     driver_qty = fields.Float(
         string="Driver Quantity", required=True, compute="_compute_driver_qty", store=True, readonly=False,
         help="Amount of the activity driver consumed by the receiver.", aggregator=None)
+    prefilled = fields.Boolean(
+        string="From Quantities", readonly=True, copy=False,
+        help="Read from the driver quantities of the period: Compute reads it again until someone changes the edge.")
 
     _edge_uniq = models.UniqueIndex(
         "(run_id, COALESCE(activity_id, 0), COALESCE(source_object_id, 0),"
@@ -759,6 +768,8 @@ class CmcAbcLine(models.Model):
         return super().create(self._cmc_complete_vals(vals_list))
 
     def write(self, vals):
+        if TYPED_EDGE_FIELDS & set(vals):
+            vals = {**vals, "prefilled": False}
         if vals.get("product_id") and "cost_object_id" not in vals:
             for company, lines in self.grouped(lambda ln: ln.run_id.company_id).items():
                 product = self.env["product.product"].browse(vals["product_id"])
@@ -766,6 +777,14 @@ class CmcAbcLine(models.Model):
                 super(CmcAbcLine, lines).write({**vals, "cost_object_id": obj.id})
             return True
         return super().write(vals)
+
+    def unlink(self):
+        if not self.env.context.get("cmc_edges_from_facts"):
+            # an edge deleted by hand: the others of its sender are the user's choice too, or Compute would bring it back
+            origins = self.filtered("prefilled")
+            (origins.run_id.line_ids - self).filtered(lambda ln: ln.prefilled and (ln.run_id, ln.activity_id, ln.source_object_id) in {
+                (origin.run_id, origin.activity_id, origin.source_object_id) for origin in origins}).prefilled = False
+        return super().unlink()
 
 
 class CmcAbcResult(models.Model):

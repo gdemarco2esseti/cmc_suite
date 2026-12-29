@@ -432,7 +432,10 @@ class CmcAbcRun(models.Model):
     def action_cmc_prefill_lines(self):
         """Adds the object -> object edges of the intermediate objects the activity edges (or another intermediate) feed."""
         res = super().action_cmc_prefill_lines()
+        auto = self.env.context.get("cmc_prefill_auto")
         old = self.line_ids.filtered(lambda ln: ln.source_object_id.cost_role == "intermediate")
+        kept = old.filtered(lambda ln: auto and not ln.prefilled)  # by an automatic refresh, the edges the user touched
+        old -= kept
         seen = self.env["cmc.cost.object"]
         pending = self.line_ids.filtered("activity_id").cost_object_id.filtered(lambda o: o.cost_role == "intermediate")
         families = self._cmc_intermediate_members()
@@ -441,16 +444,17 @@ class CmcAbcRun(models.Model):
             seen |= pending
             quantities = self._cmc_edge_quantities(pending.cost_object_driver_id)
             edges = [
-                {"source_object_id": source.id, "cost_object_id": target, "driver_id": driver.id, "driver_qty": qty}
-                for source in pending for driver in source.cost_object_driver_id._cmc_effective_driver()
+                {"source_object_id": source.id, "cost_object_id": target, "driver_id": driver.id, "driver_qty": qty, "prefilled": True}
+                for source in pending - kept.source_object_id for driver in source.cost_object_driver_id._cmc_effective_driver()
                 for target, qty in quantities.get(source.cost_object_driver_id.id, {}).items()
                 if target != source.id and (source.id not in families or target in families[source.id])
             ]
             lines += edges
             targets = self.env["cmc.cost.object"].browse([edge["cost_object_id"] for edge in edges])
+            targets |= kept.filtered(lambda ln: ln.source_object_id in pending).cost_object_id
             pending = targets.filtered(lambda o: o.cost_role == "intermediate") - seen
         if lines or old:
-            self.line_ids = [Command.delete(ln.id) for ln in old] + [Command.create(vals) for vals in lines]
+            self.with_context(cmc_edges_from_facts=True).line_ids = [Command.delete(ln.id) for ln in old] + [Command.create(vals) for vals in lines]
         return res
 
     def _cmc_intermediate_members(self):
@@ -458,9 +462,9 @@ class CmcAbcRun(models.Model):
         return {}
 
     def _cmc_compute(self):
-        if self.model_id and not self.line_ids and self.date_from and self.date_to:
-            # no edge typed: the same as the button, without its refusal when nothing was measured
-            self.with_context(cmc_prefill_optional=True).action_cmc_prefill_lines()
+        if self.model_id and self.date_from and self.date_to and (not self.line_ids or any(self.line_ids.mapped("prefilled"))):
+            # no edge typed, or edges read from the quantities: the same as the button, without its refusal when nothing was measured
+            self.with_context(cmc_prefill_auto=True).action_cmc_prefill_lines()
         done = super()._cmc_compute()
         if not self.model_id or done is False:
             return done

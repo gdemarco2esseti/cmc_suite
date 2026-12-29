@@ -3220,3 +3220,15 @@ msgstr "Costo delle attività ABC (risultati di fase)"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_is_manager
 msgid "Is Controller"
 msgstr "È Controller"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_run.py:0
+msgid ""
+"Minutes cannot be told in the unit of the driver of these activities: no "
+"rate is published for them. Use a driver that counts documents, or a "
+"duration driver in hours: %s"
+msgstr ""
+"Per queste attività i minuti non si possono esprimere nell'unità del driver:"
+" la loro tariffa non viene pubblicata. Usare un driver che conta i documenti"
+" o un driver di durata in ore: %s"

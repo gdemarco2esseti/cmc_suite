@@ -213,7 +213,7 @@ class CmcAbcRun(models.Model):
             if not roles:
                 continue
             fact = {role: facts.get((row["activity_id"], measure), 0.0) for role, measure in roles.items()}
-            output = fact.get("output", 0.0) if "output" in roles else self._cmc_row_executions(row)
+            output = fact.get("output", 0.0) if "output" in roles else row["driver_unit_qty"] if row.get("in_minutes") else row["used_qty"]
             vals.append({
                 "run_id": self.id, "activity_id": row["activity_id"], "month": month, "activity_cost": row["total_cost"],
                 "output_qty": output, "cost_per_output": row["total_cost"] / output if output else 0.0,
@@ -488,15 +488,16 @@ class CmcAbmBenchmark(models.Model):
             if bench.run_ids.filtered(lambda run: run.state != "done"):
                 raise UserError(self.env._("Only computed runs can be benchmarked."))
             costs = self.env["cmc.abc.activity.cost"].search([("run_id", "in", bench.run_ids.ids), ("used_qty", ">", 0)])
-            # one execution each: a run may rate the activity per minute, another per execution
-            unit = {cost: cost.rate * cost.run_id._cmc_executions_qty(cost, 1) for cost in costs}
+            # one unit of the driver each: a run may rate the activity per minute, another per driver unit
+            unit = {cost: cost._cmc_unit_cost() for cost in costs}
+            # a cost per minute without a driver unit is compared with its like only
+            key = {cost: (cost.activity_id.code, bool(cost._cmc_driver_qty())) for cost in costs}
             best = {}
             for cost in costs:
-                code = cost.activity_id.code
-                best[code] = min(best.get(code, unit[cost]), unit[cost])
+                best[key[cost]] = min(best.get(key[cost], unit[cost]), unit[cost])
             vals = []
             for cost in costs:
-                top = best[cost.activity_id.code]
+                top = best[key[cost]]
                 vals.append({
                     "benchmark_id": bench.id, "run_id": cost.run_id.id, "activity_id": cost.activity_id.id,
                     "activity_code": cost.activity_id.code, "unit_cost": unit[cost], "best_unit_cost": top,

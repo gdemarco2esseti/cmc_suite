@@ -134,7 +134,7 @@ class CmcRunMixin(models.AbstractModel):
         with a confirmation that names what is lost."""
         arch, view = super()._get_view(view_id, view_type, **options)
         if view_type == "form" and self._cmc_has_register:
-            for sheet in arch.iter("sheet"):
+            for sheet in arch.iter("sheet") if not arch.xpath("//widget[@name='web_ribbon'][@invisible='not cmc_confirmed']") else ():
                 sheet.insert(0, E.widget(name="web_ribbon", title=self.env._("Confirmed"), bg_color="text-bg-success", invisible="not cmc_confirmed"))
             for button in arch.xpath("//header//button[@name='action_reset_to_draft']"):
                 hidden = button.get("invisible")

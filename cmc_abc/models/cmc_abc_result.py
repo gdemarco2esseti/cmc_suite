@@ -34,6 +34,11 @@ class CmcAbcActivityCost(models.Model):
     fixed_cost = fields.Monetary()
     variable_cost = fields.Monetary()
     used_qty = fields.Float(aggregator=None)
+    # the unit of used_qty and of the rates is decided once, by the engine (table of the cases in DL-535)
+    in_minutes = fields.Boolean(help="The used quantity is in minutes and the rate is per minute; otherwise both are in units of the activity driver.")
+    driver_unit_qty = fields.Float(
+        string="Used Quantity in Driver Units", aggregator=None,
+        help="For an activity in minutes only: the same quantity in units of its driver. Empty when minutes cannot be told in that unit.")
     practical_capacity = fields.Float(aggregator=None)
     rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     fixed_rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
@@ -58,19 +63,19 @@ class CmcAbcActivityCost(models.Model):
     cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.", aggregator=None)
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
 
-    def _cmc_timed(self):
-        """Whether the used quantity is in minutes. Extension point."""
-        return False
+    def _cmc_driver_qty(self):
+        """The used quantity in units of the activity driver; 0 for minutes that have no driver unit."""
+        return self.driver_unit_qty if self.in_minutes else self.used_qty
 
-    def _cmc_executions(self):
-        """Executions of the activity: the used quantity, unless it is measured in time."""
-        self.ensure_one()
-        return self.used_qty / (self.run_id._cmc_executions_qty(self, 1) or 1.0)
+    def _cmc_unit_cost(self):
+        """Cost of one unit of the activity driver; of one minute when minutes have no driver unit."""
+        quantity = self._cmc_driver_qty()
+        return self.rate * self.used_qty / quantity if quantity else self.rate
 
     def _cmc_comparable_qty(self, other):
-        """The used quantities of the activity in two runs, in one unit: executions when only one of them is in minutes."""
-        if self and other and self._cmc_timed() != other._cmc_timed():
-            return self._cmc_executions(), other._cmc_executions()
+        """The used quantities of the activity in two runs, in one unit: driver units when only one of them is in minutes."""
+        if self and other and self.in_minutes != other.in_minutes:
+            return self._cmc_driver_qty(), other._cmc_driver_qty()
         return self.used_qty, other.used_qty
 
 
@@ -151,7 +156,7 @@ class CmcAbcRun(models.Model):
     @api.model
     def _cmc_reference_run(self):
         company = [("company_id", "=", self.env.company.id)]
-        order = "date_to desc, id desc"
+        order = "date_to desc nulls last, id desc"
         return (self.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
                 or self.search(company + [("state", "=", "done")], order=order, limit=1))
 

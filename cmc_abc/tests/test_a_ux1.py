@@ -51,6 +51,10 @@ class TestUx1Screens(A8Case):
         self.assertEqual(costs.search(domain).run_id, first, "the confirmed run wins over a newer computed one")
         first.with_user(self.controller).action_reset_to_draft()
         self.assertEqual(costs.search(domain).run_id, second, "none confirmed: the last computed one")
+        no_period = self.env["cmc.abc.run"].create({"name": "No period", "company_id": self.company_a.id})
+        self.env.cr.execute("UPDATE cmc_abc_run SET state = 'done' WHERE id = %s", [no_period.id])
+        self.env.invalidate_all()
+        self.assertEqual(costs.env["cmc.abc.run"]._cmc_reference_run(), second, "a run without a period is not the last one")
         action = self.env.ref("cmc_abc.action_cmc_abc_process_costs")
         self.assertIn("search_default_reference_run", action.context)
 

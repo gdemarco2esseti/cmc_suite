@@ -238,8 +238,6 @@ class CmcProfitRun(models.Model):
         customer_row = {row.partner_id.id: row.id for row in self.customer_ids.filtered("partner_id")}
         source = self.abc_run_id
         costs = {row.activity_id: row for row in source.activity_cost_ids}
-        # why the guard: the time equations come with cmc_tdabc; their quantities are minutes, not executions
-        timed = source.time_cost_ids.activity_id if "time_cost_ids" in source._fields else self.env["cmc.abc.activity"]
         per_execution = {
             activity: source._cmc_executions_qty(costs[activity], 1) if activity in costs else 1.0
             for activity in {activity for _partner, activity in totals}
@@ -263,7 +261,7 @@ class CmcProfitRun(models.Model):
                 "customer_row_id": customer_row[partner], "partner_id": partner, "activity_id": activity.id,
                 "process_id": activity.process_id.id,
                 "layer": "distribution" if activity.cmc_profit_layer == "distribution" else "service",
-                "driver_qty": quantity, "rate": rate, "per_minute": activity in timed, "amount": -self._cmc_round(amount),
+                "driver_qty": quantity, "rate": rate, "per_minute": activity in costs and costs[activity].in_minutes, "amount": -self._cmc_round(amount),
                 "process_unit_cost": unit_cost(own[partner, activity.process_id.id], activity.process_id.id),
                 "process_unit_cost_company": unit_cost(company[activity.process_id.id], activity.process_id.id),
             }

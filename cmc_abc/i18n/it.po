@@ -8998,3 +8998,45 @@ msgstr ""
 #: model:ir.model,name:cmc_abc.model_cmc_abc_links_mixin
 msgid "Links Closed to the Responsible"
 msgstr "Collegamenti chiusi al Responsabile"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__driver_unit_qty
+msgid ""
+"For an activity in minutes only: the same quantity in units of its driver. "
+"Empty when minutes cannot be told in that unit."
+msgstr ""
+"Solo per un'attività in minuti: la stessa quantità in unità del suo driver. "
+"Vuota quando i minuti non si possono esprimere in quell'unità."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__prefilled
+msgid "From Quantities"
+msgstr "Dalle quantità"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__in_minutes
+msgid "In Minutes"
+msgstr "In minuti"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_line__prefilled
+msgid ""
+"Read from the driver quantities of the period: Compute reads it again until "
+"someone changes the edge."
+msgstr ""
+"Letto dalle quantità dei driver del periodo: Calcola lo rilegge ogni volta, "
+"finché qualcuno non cambia l'arco."
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__in_minutes
+msgid ""
+"The used quantity is in minutes and the rate is per minute; otherwise both "
+"are in units of the activity driver."
+msgstr ""
+"La quantità usata è in minuti e la tariffa è al minuto; altrimenti tutte e "
+"due sono in unità del driver di attività."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__driver_unit_qty
+msgid "Used Quantity in Driver Units"
+msgstr "Quantità usata in unità del driver"

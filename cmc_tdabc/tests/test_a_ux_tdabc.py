@@ -115,24 +115,6 @@ class TestUxRatePerExecution(UxCase):
             ("holder_model", "=", "cmc.abc.activity"), ("holder_id", "=", self.pick.id), ("driver_id", "=", driver.id), ("component", "=", "total")], limit=1)
         self.assertAlmostEqual(rate.value, row.rate * 3.0, places=4)
 
-    def test_executions_of_a_timed_activity(self):
-        # 2 documents of 3 minutes: performance and comparisons between runs read 2 executions, not 6
-        self.pick.driver_id = self._a_driver("Picks", "UXPICK", "transaction")
-        errors = self._a_driver("Errors", "UXERR", "transaction")
-        errors.measure_kind = "statistical"
-        self.env["cmc.abc.activity.measure"].create({"activity_id": self.pick.id, "role": "quality", "measure_id": errors.id})
-        self._timed()
-        self._t_jobs("Pick", count=2, quantity=3)
-        run = self._t_run()
-        row = run.activity_cost_ids.filtered(lambda r: r.activity_id == self.pick)
-        self.assertAlmostEqual(row.used_qty, 6.0)
-        self.assertAlmostEqual(row._cmc_executions(), 2.0)
-        performance = self.env["cmc.abc.activity.performance"].search([("run_id", "=", run.id), ("activity_id", "=", self.pick.id)])
-        self.assertAlmostEqual(performance.output_qty, 2.0)
-        untimed = self.env["cmc.abc.activity.cost"].new({"run_id": self.env["cmc.abc.run"].new({}), "activity_id": self.pick.id, "used_qty": 5.0})
-        self.assertEqual(row._cmc_comparable_qty(row), (row.used_qty, row.used_qty))
-        self.assertEqual(row._cmc_comparable_qty(untimed), (2.0, 5.0))
-
     def test_dashboard_shows_the_unused_capacity_of_the_hybrid_model(self):
         self._timed()
         self._t_jobs("Pick", count=2, quantity=3)
@@ -173,3 +155,79 @@ class TestUxProposalAfterTheVersion(fs0407.Fs0407Case):
         with self.assertRaises(UserError) as caught:
             proposal.with_user(self.controller).action_cmc_approve()
         self.assertEqual(str(caught.exception), "%s The version %s already holds this equation: type the time there." % (message, new.name))
+
+
+@tagged("post_install", "-at_install")
+class TestUnitOfTheUsedQuantity(UxCase):
+    """DL-535: who reads the used quantity of an activity knows its unit; one test per case of the table."""
+
+    def _row(self, run, activity=None):
+        return run.activity_cost_ids.filtered(lambda r: r.activity_id == (activity or self.pick))
+
+    def _published(self, driver):
+        return self.env["cmc.rate"].sudo().search([
+            ("holder_model", "=", "cmc.abc.activity"), ("holder_id", "=", self.pick.id), ("driver_id", "=", driver.id), ("component", "=", "total")], limit=1)
+
+    def _timed_run(self, mtype, uom=False):
+        """2 documents of 3 minutes: 6 minutes."""
+        driver = self._a_driver("Work", "UXWORK", mtype)
+        driver.uom_id = uom
+        self.pick.driver_id = driver
+        self._timed()
+        self._t_jobs("Pick", count=2, quantity=3)
+        run = self._t_run()
+        row = self._row(run)
+        self.assertTrue(row.in_minutes)
+        self.assertAlmostEqual(row.used_qty, 6.0)
+        return run, row, driver
+
+    def test_transaction_driver_counts_documents(self):
+        run, row, driver = self._timed_run("transaction")
+        self.assertAlmostEqual(row.driver_unit_qty, 2.0)
+        self.assertAlmostEqual(self._published(driver).value, row.rate * 3.0, places=4)
+        self.assertAlmostEqual(row._cmc_unit_cost(), row.rate * 3.0, places=4)
+        edges, mute = run._cmc_consumption()
+        self.assertEqual([(e["activity_id"], e["cost_object_id"], round(e["driver_qty"], 6)) for e in edges], [(self.pick.id, self.obj_a.id, 2.0)])
+        self.assertFalse(mute)
+
+    def test_duration_driver_in_hours(self):
+        _run, row, driver = self._timed_run("duration", self.env.ref("uom.product_uom_hour"))
+        self.assertAlmostEqual(row.driver_unit_qty, 0.1)
+        self.assertAlmostEqual(self._published(driver).value, row.rate * 60.0, places=4)
+
+    def test_driver_without_a_unit_of_time_publishes_no_rate(self):
+        run, row, driver = self._timed_run("duration", self.env.ref("uom.product_uom_kgm"))
+        self.assertFalse(row.driver_unit_qty)
+        self.assertFalse(self._published(driver))
+        self.assertIn("no rate is published", run.compute_warning)
+        self.assertEqual(run._cmc_consumption(), ([], self.pick))
+
+    def test_quantities_of_two_runs(self):
+        run, row, _driver = self._timed_run("transaction")
+        other = self.env["cmc.abc.activity.cost"].new({"activity_id": self.pick.id, "used_qty": 5.0})
+        self.assertEqual(row._cmc_comparable_qty(row), (row.used_qty, row.used_qty), "both in minutes")
+        self.assertEqual(row._cmc_comparable_qty(other), (2.0, 5.0), "one in minutes: units of the driver")
+
+    def test_performance_reads_driver_units(self):
+        errors = self._a_driver("Errors", "UXERR", "transaction")
+        errors.measure_kind = "statistical"
+        self.env["cmc.abc.activity.measure"].create({"activity_id": self.pick.id, "role": "quality", "measure_id": errors.id})
+        run, _row, _driver = self._timed_run("transaction")
+        performance = self.env["cmc.abc.activity.performance"].search([("run_id", "=", run.id), ("activity_id", "=", self.pick.id)])
+        self.assertAlmostEqual(performance.output_qty, 2.0)
+
+    def test_secondary_activity_stays_in_its_driver_units(self):
+        support = self._a_driver("Support units", "UXSUP", "transaction")
+        orders = self._a_driver("Orders", "UXORD", "transaction")
+        order = self._t_activity("Order", "UX-ORD", center=self._a_center("Desk"), driver_id=orders.id)
+        self.pick.write({"activity_type": "secondary", "reassign_driver_id": support.id, "driver_id": False})
+        self._timed()
+        self._t_jobs("Pick", count=9, quantity=3)
+        run = self.env(user=self.analyst)["cmc.abc.run"].create(self._t_run_vals(line_ids=[
+            Command.create({"activity_id": self.pick.id, "target_activity_id": order.id, "driver_qty": 5}),
+            Command.create({"activity_id": order.id, "cost_object_id": self.obj_a.id, "driver_qty": 10}),
+        ]))
+        run.action_compute()
+        row = self._row(run)
+        self.assertFalse(row.in_minutes)
+        self.assertEqual((row.used_qty, row._cmc_driver_qty(), run._cmc_executions_qty(row, 1)), (5.0, 5.0, 1), "5 support units, not 9 documents")

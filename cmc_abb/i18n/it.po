@@ -1759,3 +1759,13 @@ msgstr "A monte con input cambiati"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_is_manager
 msgid "Is Controller"
 msgstr "È Controller"
+
+#. module: cmc_abb
+#. odoo-python
+#: code:addons/cmc_abb/models/cmc_abb_run.py:0
+msgid ""
+"Bill filled, without these activities: their minutes cannot be told in the "
+"unit of their driver. Add them by hand: %s"
+msgstr ""
+"Distinta compilata, senza queste attività: i loro minuti non si possono "
+"esprimere nell'unità del driver. Vanno aggiunte a mano: %s"

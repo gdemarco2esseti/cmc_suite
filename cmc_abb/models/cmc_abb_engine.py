@@ -305,7 +305,7 @@ class CmcAbbRun(models.Model):
     # ---- calibration (BUD-06 extrapolation warnings) ----------------------------------
 
     def _cmc_calibration(self, months):
-        """({activity id: calibration run executions scaled to the span}, {cost object ids costed by the run})."""
+        """({activity id: used quantity of the calibration run in driver units, scaled to the span}, {cost object ids costed by the run})."""
         calibration = self.calibration_run_id
         if not calibration:
             return {}, set()
@@ -313,7 +313,7 @@ class CmcAbbRun(models.Model):
         # why sudo: certified results of the calibration run, whoever presses Compute
         used = self.env["cmc.abc.activity.cost"].sudo().search([("run_id", "=", calibration.id)])
         costed = self.env["cmc.abc.result"].sudo()._read_group([("run_id", "=", calibration.id)], ["cost_object_id"])
-        return {row.activity_id.id: row._cmc_executions() * scale for row in used}, {obj.id for (obj,) in costed}
+        return {row.activity_id.id: row._cmc_driver_qty() * scale for row in used}, {obj.id for (obj,) in costed}
 
     def _cmc_warnings(self, activities, demand, calibration_qty, costed, volume, billed):
         deviation, new = {}, set()

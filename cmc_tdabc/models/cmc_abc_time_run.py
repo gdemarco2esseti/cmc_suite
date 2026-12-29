@@ -97,7 +97,8 @@ class CmcAbcRun(models.Model):
                 if minutes:
                     rates[act_id] = row["total_cost"] / minutes
                     row.update(used_qty=minutes, rate=rates[act_id], fixed_rate=row["fixed_cost"] / minutes,
-                               variable_rate=row["variable_cost"] / minutes)
+                               variable_rate=row["variable_cost"] / minutes, in_minutes=True,
+                               driver_unit_qty=self._cmc_minutes_in_driver_units(plan, row, minutes))
         for flow in flows:
             act_id = flow.get("source_activity_id")
             if act_id in rates and flow["stage"] == "object":
@@ -119,37 +120,31 @@ class CmcAbcRun(models.Model):
         timed = self.env["cmc.abc.time.equation"].search([("group_id", "in", groups.ids)]).activity_id
         return super()._cmc_prefill_activities(activities) - self._cmc_direct(timed)
 
-    def _cmc_row_executions(self, row):
-        plan = self._cmc_time_plan()
-        documents = {(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]} if plan else ()
-        return len(documents) or super()._cmc_row_executions(row)
-
-    def _cmc_publish_rates(self, rows, results):
-        """The rate of a timed activity is per minute; a driver that counts executions is worth the average minutes of one."""
-        plan = self._cmc_time_plan()
-        if plan:
-            documents = defaultdict(set)
-            for cost in plan.costs:
-                documents[cost["activity_id"]].add((cost["document_model"], cost["document_id"]))
-            direct = set(self._cmc_direct(self.env["cmc.abc.activity"].browse(list(documents))).ids)
-            published = []
-            for row in rows:
-                act_id = row["activity_id"]
-                if act_id in direct and self.env["cmc.cost.driver"].browse(row["driver_id"]).measure_type == "transaction":
-                    minutes = row["used_qty"] / len(documents[act_id])
-                    row = dict(row, **{fname: row[fname] * minutes for fname in ("rate", "fixed_rate", "variable_rate")})
-                published.append(row)
-            rows = published
-        return super()._cmc_publish_rates(rows, results)
+    def _cmc_minutes_in_driver_units(self, plan, row, minutes):
+        """Documents for a transaction driver or no driver, time for a duration driver in a unit of time, else 0 (DL-535)."""
+        driver = self.env["cmc.cost.driver"].browse(row["driver_id"] or [])
+        if driver.measure_type == "duration" and driver.uom_id:
+            hour = self.env.ref("uom.product_uom_hour")
+            return hour._compute_quantity(minutes / 60.0, driver.uom_id, round=False) if driver.uom_id._has_common_reference(hour) else 0.0
+        if driver and driver.measure_type != "transaction":
+            return 0.0
+        return len({(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]})
 
     def _cmc_warnings(self):
         warnings = super()._cmc_warnings()
         plan = self._cmc_time_plan()
-        return warnings + plan.warnings if plan else warnings
+        if not plan:
+            return warnings
+        mute = self.activity_cost_ids.filtered(lambda r: r.in_minutes and r.driver_id and r.used_qty and not r.driver_unit_qty).activity_id
+        if mute:
+            warnings.append(self.env._(
+                "Minutes cannot be told in the unit of the driver of these activities: no rate is published for them. "
+                "Use a driver that counts documents, or a duration driver in hours: %s", ", ".join(mute.mapped("name"))))
+        return warnings + plan.warnings
 
     def _cmc_executions_qty(self, row, executions):
         # the used quantity of a timed activity is in minutes: fewer executions keep the average minutes of a document
-        rows = self.time_cost_ids.filtered(lambda r: r.activity_id == row.activity_id)
+        rows = self.time_cost_ids.filtered(lambda r: r.activity_id == row.activity_id) if row.in_minutes else self.time_cost_ids.browse()
         documents = len({(r.document_model, r.document_id) for r in rows})
         return executions * row.used_qty / documents if documents else super()._cmc_executions_qty(row, executions)
 
@@ -384,10 +379,3 @@ class CmcAbcTimeCapacity(models.Model):
     over_minutes = fields.Float(string="Over-use (min)")
     gap_note = fields.Char(string="Gap")
     difference = fields.Monetary(help="Supplied - used - unused (+ over-use): zero.")
-
-
-class CmcAbcActivityCost(models.Model):
-    _inherit = "cmc.abc.activity.cost"
-
-    def _cmc_timed(self):
-        return self.activity_id in self.run_id.time_cost_ids.activity_id or super()._cmc_timed()

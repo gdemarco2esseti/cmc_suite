@@ -15,3 +15,4 @@ from . import test_run_output_contract
 from . import test_acc_fs0312
 from . import test_rn_l4
 from . import test_h4_fs0312
+from . import test_h4_drop

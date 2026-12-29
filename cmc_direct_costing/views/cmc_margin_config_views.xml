@@ -95,21 +95,4 @@
             </field>
         </field>
     </record>
-
-    <record id="cmc_base_res_config_settings_view_form_cmc_inherit" model="ir.ui.view">
-        <field name="name">cmc.base.res.config.settings.view.form.cmc.inherit</field>
-        <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
-        <field name="arch" type="xml">
-            <app name="cmc_base" position="inside">
-                <!-- the other settings of direct costing and decisions join this block -->
-                <block title="Direct Costing and Decisions" name="cmc_direct_costing_setting_container">
-                    <setting id="cmc_margin_tolerance_setting" string="Margin Statement Tolerance" company_dependent="1"
-                             help="Difference between the classified total and the input total a direct costing run accepts.">
-                        <field name="cmc_margin_tolerance"/>
-                    </setting>
-                </block>
-            </app>
-        </field>
-    </record>
 </odoo>

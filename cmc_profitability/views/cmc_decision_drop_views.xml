@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_profit_customer_list_drop" model="ir.ui.view">
+        <field name="name">cmc.profit.customer.list.drop</field>
+        <field name="model">cmc.profit.customer</field>
+        <field name="inherit_id" ref="view_cmc_profit_customer_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <button name="action_cmc_evaluate_drop" type="object" string="Evaluate Dropping" icon="fa-scissors"
+                        groups="cmc_base.group_cmc_user" invisible="not partner_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_channel_list_drop" model="ir.ui.view">
+        <field name="name">cmc.profit.channel.list.drop</field>
+        <field name="model">cmc.profit.channel</field>
+        <field name="inherit_id" ref="view_cmc_profit_channel_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <button name="action_cmc_evaluate_drop" type="object" string="Evaluate Dropping" icon="fa-scissors"
+                        groups="cmc_base.group_cmc_user" invisible="not channel_value_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_decision_form_profit" model="ir.ui.view">
+        <field name="name">cmc.decision.form.profit</field>
+        <field name="model">cmc.decision</field>
+        <field name="inherit_id" ref="cmc_direct_costing.view_cmc_decision_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='drop_inputs']/field[@name='margin_run_id']" position="attributes">
+                <attribute name="invisible">decision_type != 'drop_line' or profit_run_id</attribute>
+            </xpath>
+
+            <xpath expr="//group[@name='drop_inputs']/field[@name='margin_run_id']" position="after">
+                <field name="profit_run_id" readonly="state == 'done' or document_state != 'draft'"
+                       invisible="decision_type != 'drop_line' or margin_run_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

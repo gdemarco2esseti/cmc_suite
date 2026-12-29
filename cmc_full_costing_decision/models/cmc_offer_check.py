@@ -24,7 +24,12 @@ class CmcOfferCheck(models.Model):
             raise UserError(self.env._("Check the offer first."))
         costs = {level.level: level.unit_cost for level in self.level_ids}
         capacity, committed = self._cmc_tightest_center()
+        # why a soft test: the quotation is known only where cmc_full_costing_sale is installed
+        order = self.sale_order_id if "sale_order_id" in self._fields else False
         decision = self.env["cmc.decision"].create({
+            "product_id": self.product_id.id, "cost_sheet_run_id": self.result_id.sudo().run_id.id,  # why sudo: see action_check
+            # why sudo: the analyst needs no sales right to know whom the order is for
+            "partner_id": order.sudo().partner_id.id if order else False,
             "name": self.env._("Special order: %s", self.display_name), "company_id": self.company_id.id, "decision_type": "special_order",
             "volume": self.quantity, "quote_price": self.price, "variable_unit": costs.get("variable", 0.0), "full_cost_unit": costs.get("full", 0.0),
             "capacity_qty": capacity, "committed_qty": committed,

@@ -5,7 +5,11 @@
         <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
         <field name="arch" type="xml">
             <xpath expr="//app[@name='cmc_base']" position="inside">
-                <block title="Decision Analysis" name="cmc_decision_setting_container">
+                <block title="Direct Costing and Decisions" name="cmc_direct_costing_setting_container">
+                    <setting id="cmc_margin_tolerance_setting" string="Margin Statement Tolerance" company_dependent="1"
+                             help="Difference between the classified total and the input total a direct costing run accepts.">
+                        <field name="cmc_margin_tolerance"/>
+                    </setting>
                     <setting id="cmc_target_tax_rate_setting" string="Tax Rate for Net Target Profit %" company_dependent="1"
                              help="Proposed on a break-even analysis with an after-tax target profit.">
                         <field name="cmc_target_tax_rate"/>
@@ -13,6 +17,18 @@
                     <setting id="cmc_cvr_mix_basis_setting" string="Sales Mix Basis" company_dependent="1"
                              help="Proposed on a multi-product break-even analysis.">
                         <field name="cmc_cvr_mix_basis"/>
+                    </setting>
+                    <setting id="cmc_decision_approval_threshold_setting" string="Second Approval Threshold" company_dependent="1"
+                             help="Differential result, in absolute value, from which a decision needs a second approval.">
+                        <field name="cmc_decision_approval_threshold"/>
+                    </setting>
+                    <setting id="cmc_discount_rate_setting" string="Discount Rate %" company_dependent="1"
+                             help="Proposed on a replacement decision; 0 = none.">
+                        <field name="cmc_discount_rate"/>
+                    </setting>
+                    <setting id="cmc_below_full_cost_threshold_setting" string="Sales Below Full Cost Threshold %" company_dependent="1"
+                             help="Share of the revenue of the month sold below the full cost beyond which the Controllers are warned.">
+                        <field name="cmc_below_full_cost_threshold"/>
                     </setting>
                 </block>
             </xpath>

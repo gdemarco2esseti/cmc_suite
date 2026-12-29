@@ -15,6 +15,55 @@
                             <tr><th>Assumptions</th><td t-out="doc['assumptions']"/></tr>
                             <tr t-if="o.method_statement"><th>Method</th><td><span t-field="o.method_statement"/></td></tr>
                         </table>
+                        <p class="h5" t-if="o.state == 'done' and o.verdict_label">
+                            <strong>Verdict:</strong> <span t-field="o.verdict_label"/> -
+                            <strong t-if="o.has_npv">Advantage (present value):</strong><strong t-else="">Advantage:</strong> <span t-field="o.verdict_amount"/>
+                        </p>
+                        <p t-if="o.state == 'done' and o.quote_cost">
+                            <strong>Quote cost:</strong> <span t-field="o.quote_cost"/> -
+                            <strong>Margin:</strong> <span t-field="o.quote_margin"/>
+                        </p>
+                        <t t-if="o.mix_result_ids">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Product</th><th class="text-end">Unit contribution</th><th class="text-end">Planned quantity</th><th class="text-end">Contribution</th></tr>
+                                </thead>
+                                <tr t-foreach="o.mix_result_ids" t-as="row">
+                                    <td t-out="row.mix_line_id.name"/>
+                                    <td class="text-end"><span t-field="row.mc_unit"/></td>
+                                    <td class="text-end"><span t-field="row.planned_qty"/></td>
+                                    <td class="text-end"><span t-field="row.contribution"/></td>
+                                </tr>
+                            </table>
+                            <table class="table table-sm" t-if="o.mix_resource_result_ids">
+                                <thead>
+                                    <tr><th>Constraint</th><th class="text-end">Capacity</th><th class="text-end">Used</th><th class="text-end">Saturation %</th><th class="text-end">Value of one more unit</th></tr>
+                                </thead>
+                                <tr t-foreach="o.mix_resource_result_ids" t-as="row">
+                                    <td t-out="row.resource_id.name or 'Revenue cap'"/>
+                                    <td class="text-end"><span t-field="row.capacity"/></td>
+                                    <td class="text-end"><span t-field="row.used_qty"/></td>
+                                    <td class="text-end"><span t-field="row.saturation"/></td>
+                                    <td class="text-end"><span t-out="row.shadow_price" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                            </table>
+                            <p><strong>Total contribution of the mix:</strong> <span t-field="o.mix_total_mc"/> -
+                                <strong>Contribution ranking on one constraint:</strong> <span t-field="o.mix_single_mc"/></p>
+                        </t>
+                        <t t-if="o.cash_flow_result_ids">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Year</th><th class="text-end">Differential flow</th><th class="text-end">Present value</th><th class="text-end">Cumulative present value</th></tr>
+                                </thead>
+                                <tr t-foreach="o.cash_flow_result_ids" t-as="row">
+                                    <td t-out="row.year"/>
+                                    <td class="text-end"><span t-field="row.net_flow"/></td>
+                                    <td class="text-end"><span t-field="row.present_value"/></td>
+                                    <td class="text-end"><span t-field="row.cumulative_pv"/></td>
+                                </tr>
+                            </table>
+                            <p t-if="o.has_irr"><strong>Indifference rate %:</strong> <span t-out="o.irr" t-options="{'widget': 'float', 'precision': 2}"/></p>
+                        </t>
                         <table class="table table-sm" t-if="doc['entries']">
                             <thead>
                                 <tr>
@@ -34,7 +83,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-sm">
+                        <table class="table table-sm" t-if="len(doc['alternatives']) > 1">
                             <thead>
                                 <tr>
                                     <th>Alternative</th>
@@ -69,9 +118,9 @@
                             <h5>Attached analyses</h5>
                             <ul><li t-foreach="doc['links']" t-as="link" t-out="link['name']"/></ul>
                         </t>
-                        <h5>Qualitative aspects</h5>
-                        <p t-out="doc['qualitative_aspects']"/>
-                        <p><strong>Proposed outcome:</strong> <span t-out="doc['proposed_outcome']"/></p>
+                        <h5 t-if="doc['qualitative_aspects']">Qualitative aspects</h5>
+                        <p t-if="doc['qualitative_aspects']" t-out="doc['qualitative_aspects']"/>
+                        <p t-if="doc['proposed_outcome']"><strong>Proposed outcome:</strong> <span t-out="doc['proposed_outcome']"/></p>
                         <t t-if="o.approval_ids">
                             <h5>Approvals</h5>
                             <table class="table table-sm">

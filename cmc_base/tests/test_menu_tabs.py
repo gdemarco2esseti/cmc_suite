@@ -154,6 +154,8 @@ ACTIONS_RESPONSIBLE = {
     "cmc_direct_costing.action_cmc_margin_statement",
     # FS-0303: the break-even analyses of the own centers
     "cmc_direct_costing.action_cmc_cvr_analysis",
+    # FS-0307 §9: the Responsible reads the decisions of the centers of his perimeter
+    "cmc_direct_costing.action_cmc_decision",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 03 (FS-0302)

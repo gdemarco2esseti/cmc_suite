@@ -92,6 +92,8 @@ class TestH3Fs0311(H3Case):
         decision.discount_rate = 15.0
         decision.action_compute()
         self.assertRecordValues(decision, [{"npv": -7.26, "differential": 120.0, "verdict": "current", "verdict_label": "Keep machine"}])
+        # the amount next to the verdict is the one the verdict rests on, not the undiscounted +120
+        self.assertAlmostEqual(decision.verdict_amount, 7.26, places=2)
 
     def test_ac07_different_horizons(self):
         # FS-0311 AC-07 / §7.2: 3 years to keep against 2 of the new machine: the warning, the figures stay

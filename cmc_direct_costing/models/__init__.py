@@ -21,3 +21,8 @@ from . import cmc_cvr_ui
 from . import cmc_cvr_source
 from . import cmc_cvr_results
 from . import cmc_cvr_whatif
+from . import cmc_decision_proposal
+from . import cmc_decision_drop
+from . import cmc_decision_make_buy
+from . import cmc_decision_order
+from . import cmc_decision_display

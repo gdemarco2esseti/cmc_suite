@@ -631,6 +631,7 @@ msgstr "Importo dello sconto"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_users__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -734,6 +735,7 @@ msgstr "Ricavi da contabilità generale"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_users__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__id
 msgid "ID"
 msgstr "ID"
 
@@ -1200,6 +1202,7 @@ msgstr "Quadranti di redditività"
 #. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_run
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__profit_run_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__profit_run_id
 msgid "Profitability Run"
 msgstr "Elaborazione di redditività"
 
@@ -2571,3 +2574,64 @@ msgstr "Costi variabili di prodotto"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
 msgid "Margin %"
 msgstr "Margine %"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid ""
+"A decision reads its figures from one source: remove the direct costing run "
+"or the profitability run."
+msgstr "Una decisione legge i dati da una sola fonte: togliere l'elaborazione direct costing o quella di redditività."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "A profitability run gives the figures of customers and channels only."
+msgstr "Un'elaborazione di redditività fornisce i dati solo di clienti e canali."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "Choose the objects to drop."
+msgstr "Scegliere gli oggetti da eliminare."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "Customer service costs"
+msgstr "Costi di servizio al cliente"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "Distribution costs"
+msgstr "Costi di distribuzione"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "Elimination - %s"
+msgstr "Eliminazione - %s"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_list_drop
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list_drop
+msgid "Evaluate Dropping"
+msgstr "Valuta eliminazione"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "Specific channel costs"
+msgstr "Costi specifici del canale"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_decision.py:0
+msgid "The objects to drop do not belong to the chosen dimension."
+msgstr "Gli oggetti da eliminare non appartengono alla dimensione scelta."
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_decision
+msgid "Decision (differential analysis)"
+msgstr "Decisione (analisi differenziale)"

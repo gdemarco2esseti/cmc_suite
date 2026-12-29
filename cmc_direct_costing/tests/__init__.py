@@ -29,3 +29,8 @@ from . import test_h3_fs0307
 from . import test_h3_fs0306
 from . import test_h3_fs0311
 from . import test_h2_views
+from . import test_h6_fs0308
+from . import test_h6_fs0309
+from . import test_h6_fs0310
+from . import test_h6_revision
+from . import test_h6_display

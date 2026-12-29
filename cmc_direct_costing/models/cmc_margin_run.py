@@ -26,6 +26,8 @@ READ_FIELDS = {
 }
 # dimensions offered without a configured type (an inactive type switches them off)
 DEFAULT_DIMENSIONS = {"product": "product_id", "product_family": "categ_id", "customer": "partner_id"}
+# fact key -> model of the objects, for the dimensions that are not analytic plans or attributes of the lines
+DIMENSION_MODELS = {"product_id": "product.product", "categ_id": "product.category", "partner_id": "res.partner"}
 
 
 def dimension_value(fact, ref):

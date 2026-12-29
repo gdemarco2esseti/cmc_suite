@@ -17,6 +17,15 @@ WORKFLOW = (
     "document_state", "number", "snapshot", "submitted_by_id", "submitted_on", "decided_by_id", "decided_on", "decided_reason",
     "approval_required", "revision_of_id",
 )
+# runs a person can attach to a decision, those of the installed modules
+RUN_MODELS = (
+    "cmc.plan.version", "cmc.closing.run", "cmc.allocation", "cmc.coge.reconciliation", "cmc.labour.transfer", "cmc.costing.run",
+    "cmc.inventory.valuation", "cmc.joint.run", "cmc.process.run", "cmc.job.cost.run", "cmc.evm.run", "cmc.abc.run",
+    "cmc.tdabc.run", "cmc.abb.run", "cmc.abb.variance.run", "cmc.standard.variance.run", "cmc.margin.run", "cmc.profit.run",
+    "cmc.transfer.charge", "cmc.target.cost", "cmc.lcc.model", "cmc.kaizen.target", "cmc.feature.costing",
+    "cmc.budget.variance.run", "cmc.budget.cash.run", "cmc.scenario.comparison", "cmc.scenario.simulation",
+    "cmc.scenario.consolidation", "cmc.fin.analysis", "cmc.kpi.run",
+)
 # inputs copied row by row by copy() and revisions; alternatives, entries and mix rows are remapped apart
 COPIED_ROWS = ("line_ids", "activity_ids", "cash_flow_ids", "link_ids")
 
@@ -177,7 +186,9 @@ class CmcDecision(models.Model):
             rows = self[fname]
             if rows:
                 rows.create([{**vals, "decision_id": new.id} for vals in rows.copy_data()])
-        self.env["cmc.decision.entry"].create([{
+        # why engine: a revision keeps the proposed entries as such
+        self.env["cmc.decision.entry"].with_context(cmc_run_state=CMC_RUN_STATE).create([{
+            "is_proposed": entry.is_proposed, "engine_classification": entry.engine_classification,
             "decision_id": new.id, "sequence": entry.sequence, "name": entry.name, "entry_type": entry.entry_type,
             "element_id": entry.element_id.id, "minimum_commitment": entry.minimum_commitment,
             "chosen_classification": entry.chosen_classification, "classification_reason": entry.classification_reason,
@@ -275,13 +286,16 @@ class CmcDecision(models.Model):
             raise UserError(self.env._("Enter the proposed outcome and the qualitative aspects before submitting for evaluation."))
         horizon = ("horizon_years",) if self.decision_type == "replace" else ("horizon_periods",)
         missing = [fname for fname in (*horizon, "horizon_start", "assumptions") if not self[fname]]
-        if not (self.center_id or self.cost_object_id):
+        if not self._cmc_has_object():
             missing.insert(0, "center_id")
         if missing:
             labels = self.fields_get(missing, ["string"])
             raise UserError(self.env._(
                 "Enter %s before submitting for evaluation.", ", ".join(labels[fname]["string"] for fname in missing)
             ))
+
+    def _cmc_has_object(self):
+        return bool(self.center_id or self.cost_object_id)
 
     def _cmc_approvers(self):
         """Users of the company who may approve this decision: who prepared it may not."""
@@ -428,11 +442,39 @@ class CmcDecisionLink(models.Model):
     res_model = fields.Char(required=True)
     res_id = fields.Many2oneReference(model_field="res_model", required=True)
     name = fields.Char(compute="_compute_name")
+    run_ref = fields.Reference(selection="_cmc_run_models", string="Analysis", compute="_compute_run_ref", readonly=False)
+
+    @api.model
+    def _cmc_run_models(self):
+        return [(model, self.env["ir.model"]._get(model).name) for model in RUN_MODELS if model in self.env]
+
+    @api.depends("res_model", "res_id")
+    def _compute_run_ref(self):
+        for link in self:
+            known = link.res_model in RUN_MODELS and link.res_model in self.env and link.res_id
+            link.run_ref = "%s,%s" % (link.res_model, link.res_id) if known else False
 
     @api.depends("res_model", "res_id")
     def _compute_name(self):
         for link in self:
             link.name = self.env[link.res_model].browse(link.res_id).display_name if link.res_model in self.env else False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([self._cmc_ref_vals(vals) for vals in vals_list])
+
+    def write(self, vals):
+        return super().write(self._cmc_ref_vals(vals))
+
+    def _cmc_ref_vals(self, vals):
+        """«Analysis» is how a person writes the two stored columns."""
+        if "run_ref" not in vals:
+            return vals
+        vals = dict(vals)
+        ref = self._fields["run_ref"].convert_to_cache(vals.pop("run_ref"), self)
+        model, _sep, res_id = (ref or "").partition(",")
+        vals.update(res_model=model or False, res_id=int(res_id or 0))
+        return vals
 
     @api.constrains("res_model", "res_id", "decision_id")
     def _check_target(self):

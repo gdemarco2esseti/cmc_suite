@@ -17,6 +17,10 @@ class ResCompany(models.Model):
     cmc_target_tax_rate = fields.Float(string="Tax Rate for Net Target Profit %", default=24.0, digits=(16, 2))
     cmc_cvr_mix_basis = fields.Selection(
         [("revenue", "By revenue"), ("quantity", "By quantity")], string="Sales Mix Basis", default="revenue", required=True)
+    cmc_below_full_cost_threshold = fields.Float(
+        string="Sales Below Full Cost Threshold %", default=10.0, digits=(16, 2),
+        help="Share of the revenue of the month sold below the full cost beyond which the Controllers are warned.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -58,3 +62,4 @@ class ResConfigSettings(models.TransientModel):
     cmc_discount_rate = fields.Float(related="company_id.cmc_discount_rate", readonly=False)
     cmc_target_tax_rate = fields.Float(related="company_id.cmc_target_tax_rate", readonly=False)
     cmc_cvr_mix_basis = fields.Selection(related="company_id.cmc_cvr_mix_basis", readonly=False)
+    cmc_below_full_cost_threshold = fields.Float(related="company_id.cmc_below_full_cost_threshold", readonly=False)

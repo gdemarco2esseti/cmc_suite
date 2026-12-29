@@ -1,0 +1,82 @@
+<odoo>
+    <template id="report_cmc_decision_h6" inherit_id="cmc_direct_costing.report_cmc_decision">
+        <xpath expr="//t[@t-if=&quot;doc['links']&quot;]" position="before">
+            <t t-set="results" t-value="doc.get('results')"/>
+            <t t-if="results and 'result_with' in results">
+                <table class="table table-sm" t-if="doc.get('with_without')">
+                    <thead>
+                        <tr><th/><th class="text-end">With the object</th><th class="text-end">Without the object</th></tr>
+                    </thead>
+                    <tr t-foreach="doc['with_without']" t-as="row">
+                        <th>
+                            <t t-if="row['key'] == 'cm1'">1st contribution margin</t>
+                            <t t-if="row['key'] == 'fixed'">Fixed costs</t>
+                            <t t-if="row['key'] == 'result'">Result</t>
+                        </th>
+                        <td class="text-end"><span t-out="row['with']" t-options="money"/></td>
+                        <td class="text-end"><span t-out="row['without']" t-options="money"/></td>
+                    </tr>
+                </table>
+                <table class="table table-sm" t-if="doc.get('drop_costs')">
+                    <thead>
+                        <tr><th>Fixed cost at stake</th><th class="text-end">Amount</th><th class="text-end">Avoidable</th><th>Reason</th></tr>
+                    </thead>
+                    <tr t-foreach="doc.get('drop_costs', [])" t-as="cost">
+                        <td t-out="cost['name']"/>
+                        <td class="text-end"><span t-out="cost['amount']" t-options="money"/></td>
+                        <td class="text-end"><span t-out="cost['avoidable_amount']" t-options="money"/></td>
+                        <td t-out="cost['avoidable_reason']"/>
+                    </tr>
+                </table>
+                <table class="table table-sm table-borderless">
+                    <tr><th>Lost 1st margin</th><td class="text-end"><span t-out="results['lost_margin']" t-options="money"/></td></tr>
+                    <tr><th>Induced effects</th><td class="text-end"><span t-out="results['induced_total']" t-options="money"/></td></tr>
+                    <tr><th>Result with the object</th><td class="text-end"><span t-out="results['result_with']" t-options="money"/></td></tr>
+                    <tr><th>Result without the object</th><td class="text-end"><span t-out="results['result_without']" t-options="money"/></td></tr>
+                    <tr><th>Capacity left unused</th><td class="text-end"><span t-out="results['idle_capacity_cost']" t-options="money"/></td></tr>
+                </table>
+                <p t-if="results['caution_warning']"><span t-out="results['caution_warning']"/> <span t-out="results['caution_reason']"/></p>
+            </t>
+            <t t-if="results and 'make_unit_cost' in results">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Alternative</th><th class="text-end">Total cost</th></tr>
+                    </thead>
+                    <tr t-foreach="doc['alternatives']" t-as="alternative">
+                        <td t-out="alternative['name']"/>
+                        <td class="text-end"><span t-out="alternative['total_cost']" t-options="money"/></td>
+                    </tr>
+                </table>
+                <table class="table table-sm table-borderless">
+                    <tr><th>Make cost per unit</th><td class="text-end"><span t-out="results['make_unit_cost']" t-options="money"/></td></tr>
+                    <tr><th>Buy cost per unit</th><td class="text-end"><span t-out="results['buy_unit_cost']" t-options="money"/></td></tr>
+                    <tr t-if="results['has_indifference']">
+                        <th>Indifference quantity</th>
+                        <td class="text-end"><span t-out="results['indifference_qty']" t-options="{'widget': 'float', 'precision': 0}"/></td>
+                    </tr>
+                </table>
+                <p t-if="results['indifference_note']" t-out="results['indifference_note']"/>
+                <p t-if="results['capacity_warning']" t-out="results['capacity_warning']"/>
+            </t>
+            <t t-if="doc.get('price_levels')">
+                <h5>Price levels</h5>
+                <table class="table table-sm">
+                    <tr t-foreach="doc['price_levels']" t-as="level">
+                        <th>
+                            <t t-if="level['key'] == 'min'">Minimum price</t>
+                            <t t-if="level['key'] == 'offered'">Offered price</t>
+                            <t t-if="level['key'] == 'full'">Full cost</t>
+                            <t t-if="level['key'] == 'target'">Target price</t>
+                        </th>
+                        <td class="text-end">
+                            <span t-if="level['available']" t-out="level['price']" t-options="money"/>
+                            <span t-else="">Not available</span>
+                        </td>
+                    </tr>
+                </table>
+                <p t-if="results['price_warning']" t-out="results['price_warning']"/>
+                <p t-if="results['below_cost_warning']" t-out="results['below_cost_warning']"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -55,7 +55,8 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 
 ## Dove provarlo
 In locale: `bash /Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/prep/t07/gira.sh server`, poi `http://127.0.0.1:8178`. Utente `h1_controller`, password
-nello stesso script. A ogni avvio i dati tornano a quelli di partenza. Non c'è ancora un ambiente condiviso: serve il push.
+nello stesso script. Menu «Controllo di gestione > Analisi e decisioni»: «Elaborazioni direct costing», «CVR / punto di pareggio», «Decisioni».
+A ogni avvio i dati tornano a quelli di partenza. Non c'è ancora un ambiente condiviso: serve il push.
 
 ## Video (regola 28)
 `/Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/out/t07_direct_costing.mp4` (2:51), voce di catalogo «Rossana», dati finti. Mostra il conto a

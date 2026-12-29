@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cmc_base_view_cmc_responsibility_center_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.view.cmc.responsibility.center.form.inherit</field>
+        <field name="model">cmc.responsibility.center</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_responsibility_center_form"/>
+
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Commercial Perimeter" name="commercial_perimeter">
+                    <p class="text-muted">The owner sees the customer margins of these channels, areas and agents.</p>
+                    <group>
+                        <group>
+                            <field name="profit_channel_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="profit_salesperson_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="profit_country_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="profit_state_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

@@ -63,7 +63,7 @@ class TestFloorDirectCosting(ProfitCase):
         ])
 
     def test_direct_costing_by_customer(self):
-        # DC-02: by customer the specific fixed costs are product-sustaining + cost-to-serve + channel share
+        # DC-02: by customer the specific fixed costs are product-sustaining + cost-to-serve; the channel cost is common (FS-0312)
         run = self._run()
         dc = run.action_cmc_generate_direct_costing(dimension="customer")
         lines = {line.name: line for line in dc.line_ids}
@@ -71,11 +71,11 @@ class TestFloorDirectCosting(ProfitCase):
         # off-invoice amount sits in revenue_adjustment on the customer's own line (was M103: revenue = pocket,
         # C1 1740, C3 460). Pocket = revenue + revenue_adjustment is unchanged, so are results.
         self.assertRecordValues(lines[self.c1.display_name] | lines[self.c2.display_name] | lines[self.c3.display_name], [
-            {"revenue": 1800.0, "revenue_adjustment": -60.0, "variable_cost": 760.0, "specific_fixed_cost": 540.0},
-            {"revenue": 1000.0, "revenue_adjustment": 0.0, "variable_cost": 400.0, "specific_fixed_cost": 400.0},
-            {"revenue": 500.0, "revenue_adjustment": -40.0, "variable_cost": 200.0, "specific_fixed_cost": 600.0},
+            {"revenue": 1800.0, "revenue_adjustment": -60.0, "variable_cost": 760.0, "specific_fixed_cost": 490.0},
+            {"revenue": 1000.0, "revenue_adjustment": 0.0, "variable_cost": 400.0, "specific_fixed_cost": 300.0},
+            {"revenue": 500.0, "revenue_adjustment": -40.0, "variable_cost": 200.0, "specific_fixed_cost": 550.0},
         ])
-        self.assertAlmostEqual(dc.common_fixed_cost, 205.0)
+        self.assertAlmostEqual(dc.common_fixed_cost, 405.0)
         self.assertAlmostEqual(dc.operating_result, 295.0)
 
     def test_direct_costing_by_segment(self):
@@ -86,7 +86,7 @@ class TestFloorDirectCosting(ProfitCase):
         # RN-001 ronin L4, changed on purpose: SME invoiced = C2 1000 + C3 500, off-invoice -40 (pocket 1460 as before)
         self.assertAlmostEqual(lines[self.seg_sme.display_name].revenue, 1500.0)
         self.assertAlmostEqual(lines[self.seg_sme.display_name].revenue_adjustment, -40.0)
-        self.assertAlmostEqual(lines[self.seg_sme.display_name].specific_fixed_cost, 1000.0)
+        self.assertAlmostEqual(lines[self.seg_sme.display_name].specific_fixed_cost, 850.0)
         self.assertAlmostEqual(dc.operating_result, 295.0)
 
     def test_direct_costing_needs_computed_run(self):

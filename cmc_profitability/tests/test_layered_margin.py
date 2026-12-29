@@ -5,8 +5,8 @@ off-invoice price elements - freight, rebates - reduce the net revenue, so custo
 variable_cost and the run contribution_total = revenue_total + off-invoice + variable_cost_total; ``revenue``
 stays the invoice revenue, which still reconciles to the GL); M2 product margin = M1 +
 product-sustaining (ABC product-level flows, spread by quantity); M3 served margin = M2 + cost-to-serve (ABC
-customer objects); M4 customer profit = M3 + channel cost (ABC channel objects spread over the channel
-customers pro rata revenue); business-sustaining stays at company level: operating profit = sum M4 +
+customer objects); M4 customer profit = M3 (FS-0312: the channel cost, ABC channel objects, stays on the
+channel row); business-sustaining stays at company level: operating profit = sum M4 + channel cost +
 sustaining; capital charge = -AR balance at date_to x capital_rate / 100 x months / 12; economic profit =
 operating profit + capital charge. Costs negative (AD-112). Reconciliation: sum of customers = sum of products
 = sum of channels = GL revenue; assigned cost <= ledger cost (fail loud otherwise); the run records the usage
@@ -41,14 +41,14 @@ class TestLayeredMargin(ProfitCase):
             [
                 # M103: C1 pocket 1740 (freight -60), C3 pocket 460 (rebate -40): M1..M4 start from the pocket
                 {"revenue": 1800.0, "variable_cost": -760.0, "contribution_margin": 980.0, "product_sustaining_cost": -190.0,
-                 "product_margin": 790.0, "cost_to_serve": -300.0, "served_margin": 490.0, "channel_cost": -50.0,
-                 "customer_profit": 440.0},
+                 "product_margin": 790.0, "cost_to_serve": -300.0, "served_margin": 490.0, "channel_cost": 0.0,
+                 "customer_profit": 490.0},
                 {"revenue": 1000.0, "variable_cost": -400.0, "contribution_margin": 600.0, "product_sustaining_cost": -100.0,
-                 "product_margin": 500.0, "cost_to_serve": -200.0, "served_margin": 300.0, "channel_cost": -100.0,
-                 "customer_profit": 200.0},
+                 "product_margin": 500.0, "cost_to_serve": -200.0, "served_margin": 300.0, "channel_cost": 0.0,
+                 "customer_profit": 300.0},
                 {"revenue": 500.0, "variable_cost": -200.0, "contribution_margin": 260.0, "product_sustaining_cost": -50.0,
-                 "product_margin": 210.0, "cost_to_serve": -500.0, "served_margin": -290.0, "channel_cost": -50.0,
-                 "customer_profit": -340.0},
+                 "product_margin": 210.0, "cost_to_serve": -500.0, "served_margin": -290.0, "channel_cost": 0.0,
+                 "customer_profit": -290.0},
             ],
         )
 
@@ -77,9 +77,9 @@ class TestLayeredMargin(ProfitCase):
             self._customer(run, self.c1) | self._customer(run, self.c2) | self._customer(run, self.c3),
             [
                 # M103: economic profit = pocket-based M4 + capital charge
-                {"receivable_balance": 1800.0, "capital_charge": -18.0, "economic_profit": 422.0},
-                {"receivable_balance": 1000.0, "capital_charge": -10.0, "economic_profit": 190.0},
-                {"receivable_balance": 500.0, "capital_charge": -5.0, "economic_profit": -345.0},
+                {"receivable_balance": 1800.0, "capital_charge": -18.0, "economic_profit": 472.0},
+                {"receivable_balance": 1000.0, "capital_charge": -10.0, "economic_profit": 290.0},
+                {"receivable_balance": 500.0, "capital_charge": -5.0, "economic_profit": -295.0},
             ],
         )
 
@@ -93,7 +93,7 @@ class TestLayeredMargin(ProfitCase):
             "business_sustaining_cost": -205.0, "operating_profit": 295.0, "capital_charge_total": -33.0,
             "economic_profit": 262.0,
         }])
-        self.assertAlmostEqual(sum(run.customer_ids.mapped("customer_profit")) + run.business_sustaining_cost, run.operating_profit)
+        self.assertAlmostEqual(sum(run.customer_ids.mapped("customer_profit")) + run.channel_cost_total + run.business_sustaining_cost, run.operating_profit)
 
     def test_product_layers(self):
         # PRF-01: product P&L - M1 and M2 per product, unassigned row included
@@ -157,6 +157,6 @@ class TestLayeredMargin(ProfitCase):
 
     def test_without_abc_run_layers_are_empty(self):
         # PRF-01: the ABC run is optional - without it only M1 is computed, every ABC layer is 0 (M103: pocket M1)
-        run = self._run(abc_run_id=False)
+        run = self._run(abc_run_id=False, without_service_costs=True)
         self.assertRecordValues(run, [{"contribution_total": 2040.0, "cost_to_serve_total": 0.0, "operating_profit": 2040.0,
                                        "assigned_cost": 0.0, "ledger_cost": -2105.0}])

@@ -38,3 +38,16 @@ access_cmc_profit_sbu_direction,cmc.profit.sbu.direction,model_cmc_profit_sbu,cm
 access_cmc_transfer_charge_direction,cmc.transfer.charge.direction,model_cmc_transfer_charge,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_transfer_charge_line_direction,cmc.transfer.charge.line.direction,model_cmc_transfer_charge_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_transfer_charge_result_direction,cmc.transfer.charge.result.direction,model_cmc_transfer_charge_result,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_area_user,cmc.profit.area.user,model_cmc_profit_area,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_profit_area_manager,cmc.profit.area.manager,model_cmc_profit_area,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_profit_area_direction,cmc.profit.area.direction,model_cmc_profit_area,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_area_responsible,cmc.profit.area.responsible,model_cmc_profit_area,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_profit_agent_user,cmc.profit.agent.user,model_cmc_profit_agent,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_profit_agent_manager,cmc.profit.agent.manager,model_cmc_profit_agent,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_profit_agent_direction,cmc.profit.agent.direction,model_cmc_profit_agent,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_agent_responsible,cmc.profit.agent.responsible,model_cmc_profit_agent,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_profit_customer_responsible,cmc.profit.customer.responsible,model_cmc_profit_customer,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_profit_channel_responsible,cmc.profit.channel.responsible,model_cmc_profit_channel,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_profit_service_pool_user,cmc.profit.service.pool.user,model_cmc_profit_service_pool,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_profit_service_pool_manager,cmc.profit.service.pool.manager,model_cmc_profit_service_pool,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_profit_service_pool_direction,cmc.profit.service.pool.direction,model_cmc_profit_service_pool,cmc_base.group_cmc_direction,1,0,0,0

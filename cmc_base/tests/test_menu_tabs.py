@@ -152,6 +152,8 @@ ACTIONS_RESPONSIBLE = {
     "cmc_profitability.action_cmc_profit_customer",
     # FS-0301: the margin statement of the own perimeter
     "cmc_direct_costing.action_cmc_margin_statement",
+    # FS-0303: the break-even analyses of the own centers
+    "cmc_direct_costing.action_cmc_cvr_analysis",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 03 (FS-0302)

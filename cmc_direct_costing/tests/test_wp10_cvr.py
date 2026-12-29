@@ -188,6 +188,15 @@ class TestWp10CvrRangeWarning(TransactionCase):
         self.assertAlmostEqual(cvr.bep_qty, 1000.0, places=2)
         self.assertFalse(cvr.range_warning)
 
+    def test_mix_is_not_measured_on_the_range_of_a_center_function(self):
+        # FS-0305: the units of a mix add different products, the range of one line says nothing about them
+        cvr = self.env["cmc.cvr.analysis"].create({
+            "name": "G1 mix", "is_multiproduct": True, "center_id": self.center.id, "fixed_cost": 90000,
+            "line_ids": [(0, 0, {"name": "A", "qty": 20000, "price_unit": 10, "variable_unit": 6}),
+                         (0, 0, {"name": "B", "qty": 10000, "price_unit": 20, "variable_unit": 12})],
+        })
+        self.assertNotIn("G1 press line", cvr.range_warning or "")
+
     def test_volume_outside_range_warns(self):
         # G-1: volume 8,000 above 3,000 -> warning naming the function
         cvr = self._cvr(8000)

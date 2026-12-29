@@ -1,0 +1,8 @@
+// the widgets hold tables and charts: take the whole line
+.o_field_widget.o_field_cmc_cvr_chart,
+.o_field_widget.o_field_cmc_cvr_leverage,
+.o_field_widget.o_field_cmc_cvr_tornado,
+.o_field_widget.o_field_cmc_cvr_comparison,
+.o_field_widget.o_field_cmc_cvr_assumptions {
+    width: 100%;
+}

@@ -5,7 +5,7 @@
     "summary": "Contribution margin, break-even (CVR), operating leverage, decisions",
     "author": "Giulia De Marco",
     "license": "LGPL-3",
-    "depends": ["cmc_base", "product"],
+    "depends": ["cmc_base", "mail", "product"],
     "data": [
         "security/cmc_direct_costing_security.xml",
         "security/ir.model.access.csv",
@@ -14,7 +14,9 @@
         "views/cmc_direct_costing_views.xml",
         "views/cmc_decision_views.xml",
         "report/report_actions.xml",
+        "report/cmc_decision_report.xml",
     ],
+    "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,
     "auto_install": False,

@@ -480,7 +480,7 @@ class CmcCvrAnalysis(models.Model):
         vals_list = [self._cmc_complete_vals(vals) for vals in vals_list]
         reasons = [(vals.pop("change_reason", False) or "").strip() for vals in vals_list]
         records = super(CmcCvrAnalysis, self.with_context(cmc_parent=_DERIVING)).create(vals_list).with_env(self.env)
-        if not self.env.context.get("cmc_cvr_copy"):
+        if self.env.context.get("cmc_cvr_copy") is not _DERIVING:
             records._cmc_after_create(vals_list, reasons)
         # explicit fixed_cost wins; create preserves vals order. A fixed_cost
         # coming only from context (default_fixed_cost) is not in vals_list and is
@@ -494,7 +494,15 @@ class CmcCvrAnalysis(models.Model):
 
     def copy(self, default=None):
         # why: a duplicate keeps the figures and their source as they are, it reads nothing again
-        return super(CmcCvrAnalysis, self.with_context(cmc_cvr_copy=True)).copy(default).with_env(self.env)
+        default = dict(default or {})
+        if {"source_json", "line_ids"} & default.keys():
+            raise UserError(self.env._("The values read from the source are written by the system only."))
+        reason = (default.pop("change_reason", False) or "").strip()
+        copies = super(CmcCvrAnalysis, self.with_context(cmc_cvr_copy=_DERIVING)).copy(default).with_env(self.env)
+        # a figure given to the duplicate in place of the one read is a change as any other
+        for record in copies.filtered(lambda record: record.source_type != "manual"):
+            record._cmc_log(record._cmc_typed_changes(default), reason)
+        return copies
 
     def write(self, vals):
         if self.env.context.get("cmc_deriving") is _DERIVING:
@@ -506,7 +514,8 @@ class CmcCvrAnalysis(models.Model):
         if vals.get("cost_function_id"):
             vals = self._cmc_propose_range(vals)
         before = self._cmc_before_write()
-        reload = bool(set(SOURCE_KEYS) & vals.keys())
+        # the lines typed with a new source are compared after it: a sentinel, and only when the source really moves
+        reload = _DERIVING if self and all(rec._cmc_moves_source(vals) for rec in self) else False
         res = super(CmcCvrAnalysis, self.with_context(cmc_parent=_DERIVING, cmc_change_reason=reason, cmc_reload=reload)).write(vals)
         self._cmc_after_write(before, vals, reason)
         derived = None

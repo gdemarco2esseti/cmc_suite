@@ -5,7 +5,7 @@ import io
 
 import xlsxwriter
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools import format_date
 
 
@@ -16,7 +16,14 @@ class CmcDecision(models.Model):
         """What is printed: the frozen figures once submitted, the current ones for a draft."""
         self.ensure_one()
         self.check_access("read")
-        return self.snapshot or self._cmc_document_vals()
+        # why sudo: the frozen document is of the Direction, the figures of the company are left out below for the others
+        document = self.sudo().snapshot or self._cmc_document_vals()
+        if self._has_field_access(self._fields["snapshot"], "read"):
+            return document
+        results = {
+            name: value for name, value in document.get("results", {}).items() if self._has_field_access(self._fields[name], "read")
+        }
+        return {key: value for key, value in {**document, "results": results}.items() if key != "with_without"}
 
     def _cmc_classification_labels(self):
         return dict(self.env["cmc.decision.entry"]._fields["classification"]._description_selection(self.env))
@@ -73,11 +80,18 @@ class CmcDecision(models.Model):
         name = "%s.xlsx" % self.number
         # why sudo: the Direction reads the decision and cannot write it, and an attachment asks for write access
         Attachment = self.env["ir.attachment"].sudo()
-        Attachment.search([("res_model", "=", self._name), ("res_id", "=", self.id), ("name", "=", name)]).unlink()
+        # only the earlier export: a file of the user may carry the same name
+        Attachment.search([("res_model", "=", self._name), ("res_id", "=", self.id), ("cmc_decision_export", "=", True)]).unlink()
         attachment = Attachment.create(
-            {"name": name, "res_model": self._name, "res_id": self.id, "datas": base64.b64encode(content)}
+            {"name": name, "res_model": self._name, "res_id": self.id, "datas": base64.b64encode(content), "cmc_decision_export": True}
         )
         return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
+
+
+class IrAttachment(models.Model):
+    _inherit = "ir.attachment"
+
+    cmc_decision_export = fields.Boolean(string="Decision Export", readonly=True, copy=False)
 
 
 class ReportCmcDecision(models.AbstractModel):

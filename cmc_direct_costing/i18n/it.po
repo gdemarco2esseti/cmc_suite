@@ -4669,6 +4669,7 @@ msgstr "Quantità pianificata"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__preparer_ids
 msgid "Prepared by"
 msgstr "Preparata da"
 
@@ -6451,3 +6452,30 @@ msgstr "Vantaggio (valore attuale)"
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Advantage (present value):"
 msgstr "Vantaggio (valore attuale):"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "The computed figures of a decision are written by the engine only."
+msgstr "I valori calcolati di una decisione sono scritti solo dal motore di calcolo."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cvr_source.py:0
+msgid "The values read from the source are written by the system only."
+msgstr "I valori letti dalla fonte sono scritti solo dal sistema."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__preparer_ids
+msgid "Who changed the inputs or the rows of the decision: none of them approves it."
+msgstr "Chi ha modificato i dati o le righe della decisione: nessuno di loro la approva."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_attachment__cmc_decision_export
+msgid "Decision Export"
+msgstr "Esportazione della decisione"
+
+#. module: cmc_direct_costing
+#: model:ir.model,name:cmc_direct_costing.model_cmc_decision_guard_mixin
+msgid "Decision row guard"
+msgstr "Protezione delle righe della decisione"

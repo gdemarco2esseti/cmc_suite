@@ -182,6 +182,7 @@ class CmcDecisionFlow(models.Model):
     _inherit = ["cmc.decision.row.mixin"]
     _description = "Decision flow (per alternative and year)"
     _order = "year, id"
+    _cmc_engine_fields = ("relevant",)
     _check_company_auto = True
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)

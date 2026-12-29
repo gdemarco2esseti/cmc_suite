@@ -59,6 +59,7 @@ class CmcDecision(models.Model):
         for decision in self.filtered(lambda d: d.state == "draft" and d.decision_type in PROPOSED_TYPES):
             if decision._cmc_is_proposed() or decision.drop_object_ids or decision.unit_cost_ids:
                 decision._cmc_propose()
+        self.filtered(lambda d: d.state == "draft" and d.document_state == "draft")._cmc_recompute_rows()
         return super().action_compute()
 
     # ---- proposal ----------------------------------------------------------
@@ -154,7 +155,7 @@ class CmcDecision(models.Model):
         vals = super()._cmc_document_vals()
         vals["object"] = vals["object"] or self.product_id.display_name or ""
         if names := self._cmc_result_names():
-            vals["results"] = {name: self[name] for name in names}
+            vals["results"] = {name: self[name] for name in names if self._has_field_access(self._fields[name], "read")}
         return vals
 
 

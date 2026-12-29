@@ -2,7 +2,7 @@
     <template id="report_cmc_decision_h6" inherit_id="cmc_direct_costing.report_cmc_decision">
         <xpath expr="//t[@t-if=&quot;doc['links']&quot;]" position="before">
             <t t-set="results" t-value="doc.get('results')"/>
-            <t t-if="results and 'result_with' in results">
+            <t t-if="results and 'lost_margin' in results">
                 <table class="table table-sm" t-if="doc.get('with_without')">
                     <thead>
                         <tr><th/><th class="text-end">With the object</th><th class="text-end">Without the object</th></tr>
@@ -31,8 +31,8 @@
                 <table class="table table-sm table-borderless">
                     <tr><th>Lost 1st margin</th><td class="text-end"><span t-out="results['lost_margin']" t-options="money"/></td></tr>
                     <tr><th>Induced effects</th><td class="text-end"><span t-out="results['induced_total']" t-options="money"/></td></tr>
-                    <tr><th>Result with the object</th><td class="text-end"><span t-out="results['result_with']" t-options="money"/></td></tr>
-                    <tr><th>Result without the object</th><td class="text-end"><span t-out="results['result_without']" t-options="money"/></td></tr>
+                    <tr t-if="'result_with' in results"><th>Result with the object</th><td class="text-end"><span t-out="results['result_with']" t-options="money"/></td></tr>
+                    <tr t-if="'result_without' in results"><th>Result without the object</th><td class="text-end"><span t-out="results['result_without']" t-options="money"/></td></tr>
                     <tr><th>Capacity left unused</th><td class="text-end"><span t-out="results['idle_capacity_cost']" t-options="money"/></td></tr>
                 </table>
                 <p t-if="results['caution_warning']"><span t-out="results['caution_warning']"/> <span t-out="results['caution_reason']"/></p>
@@ -75,7 +75,7 @@
                     </tr>
                 </table>
                 <p t-if="results['price_warning']" t-out="results['price_warning']"/>
-                <p t-if="results['below_cost_warning']" t-out="results['below_cost_warning']"/>
+                <p t-if="results.get('below_cost_warning')" t-out="results['below_cost_warning']"/>
             </t>
         </xpath>
     </template>

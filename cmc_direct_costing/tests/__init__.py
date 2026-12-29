@@ -35,3 +35,4 @@ from . import test_h6_fs0310
 from . import test_h6_revision
 from . import test_h6_display
 from . import test_h1_fs0301_gaps
+from . import test_security_audit_spec03

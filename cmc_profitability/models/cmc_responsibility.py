@@ -1,6 +1,7 @@
 from odoo import fields, models
 
-from .res_users import PROFIT_PERIMETER
+# the keys of the profitability perimeter: the rules embed their values (res.users._cmc_profit_perimeter_domain)
+PERIMETER_FIELDS = ("profit_channel_ids", "profit_country_ids", "profit_state_ids", "profit_salesperson_ids")
 
 
 class CmcResponsibilityCenter(models.Model):
@@ -22,6 +23,6 @@ class CmcResponsibilityCenter(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if set(PROFIT_PERIMETER.values()) & vals.keys():
+        if set(PERIMETER_FIELDS) & vals.keys():
             self.env["res.users"]._cmc_perimeter_reset()
         return res

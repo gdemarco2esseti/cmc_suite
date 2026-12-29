@@ -8,16 +8,23 @@ from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
 
+    # written by the engine and by the offer check only; Reset keeps it
+    _cmc_output_fields = ("cost_sheet_run_id",)
+
     cost_sheet_run_id = fields.Many2one(
         "cmc.costing.run", string="Cost Sheet Run", readonly=True, check_company=True, index="btree_not_null",
         help="Full costing run whose cost sheet feeds this decision.",
     )
 
     def write(self, vals):
+        res = super().write(vals)
         if {"product_id", "full_cost_unit"} & vals.keys() and self.env.context.get("cmc_run_state") is not CMC_RUN_STATE:
             # another product or a typed cost: the sheet read before feeds nothing
-            vals = {"cost_sheet_run_id": False, **vals}
-        return super().write(vals)
+            self.with_context(cmc_run_state=CMC_RUN_STATE).write({"cost_sheet_run_id": False})
+        return res
+
+    def _cmc_reset_values(self):
+        return {fname: value for fname, value in super()._cmc_reset_values().items() if fname != "cost_sheet_run_id"}
 
     def _cmc_order_defaults(self):
         vals = super()._cmc_order_defaults()

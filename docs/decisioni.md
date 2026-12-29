@@ -2635,3 +2635,36 @@ un altro si toglie dal primo; un ordine su un prodotto assente da una delle due 
 **DL-463 — «Ore da classificare»: l'Analista le vede, ma l'attività delle ore altrui la cambia chi ha i diritti sui fogli ore di tutti.** È la regola standard di Odoo e non viene aggirata. Resta fra le domande aperte.
 
 **DL-464 — Le assegnazioni delle risorse si leggono nell'elaborazione, senza una voce di menu propria.** Diverso dalla specifica (FS-0402 §6): fuori dall'elaborazione quelle righe non hanno un periodo.
+
+
+### Lotto A5 — costo per oggetto, whale curve, prezzi
+
+**DL-417 — Il conto economico del cliente ha due metodi: «a strati» (quello di oggi, predefinito) e «ABC»,** scelto a mano o imposto quando l'elaborazione ABC usa una versione
+del modello. · Scartata: dedurlo sempre dalla versione.
+
+**DL-418 — Base delle percentuali:** la curva dei clienti usa l'utile dei clienti (646), quella dei prodotti il risultato operativo (4.000.000). Sono le basi che la specifica
+stampa nei suoi esempi. · Scartata: una base unica, che contraddice uno dei due.
+
+**DL-419 — Tutto il costo ABC di un prodotto va sulle unità vendute;** un prodotto non venduto tiene la sua riga. · Scartata: costo unitario × quantità, che lascia uno scarto.
+
+**DL-420 — La redditività per ordine legge gli ordini di vendita presenti nell'elaborazione ABC;** il ricavo è l'imponibile dell'ordine. · Scartata: usare le fatture come ordini.
+
+**DL-421 — Soglie dei quadranti:** predefinite sull'azienda, valori sull'elaborazione, modificabili dal Controller anche dopo la conferma. Spostano la matrice, mai una cifra.
+
+**DL-422 — Un ricavo senza cliente è un avviso, non un errore.**
+
+**DL-423 — L'onere sul capitale per linea usa la media fra capitale iniziale e finale.**
+
+**DL-465 — Un conto economico che non quadra con l'elaborazione ABC ferma il calcolo con un errore,** come chiede FS-0408 §11. · Scartata: una riga di controllo rossa.
+
+**DL-466 — Il costo ABC su oggetti che nessuno strato nomina (per esempio le commesse) va nella riga cliente senza nome.** Niente si perde e il totale resta quello dell'elaborazione.
+
+**DL-467 — Un prodotto ordinato ma mai venduto si valorizza allo standard del mese dell'ordine.** · Scartata: zero, che darebbe margini falsi.
+
+**DL-468 — Con l'ABC, un cliente con ricavo zero o negativo sta in «Senza ricavi».** Una percentuale su un ricavo negativo non dice niente.
+
+**DL-469 — Il tasso di capacità inutilizzata è costo inutilizzato ÷ costo ABC degli oggetti.** · Scartata: sul costo totale delle attività.
+
+**DL-470 — Un'elaborazione usata da una simulazione di prezzo non si cancella.**
+
+**DL-471 — Con tariffa di budget o storica le varianze di spesa e di volume finiscono nel costo non attribuito del conto economico.** Una riga propria non è nella specifica.

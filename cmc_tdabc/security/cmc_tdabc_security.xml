@@ -57,5 +57,217 @@
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+        <record id="cmc_abc_time_group_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time group: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_group"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_share_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time share: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_share"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_equation_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time equation: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_equation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_term_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time term: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_term"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_measure_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time measure: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_measure"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_cost_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time cost: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_capacity_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time capacity: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_capacity"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_detection_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time detection: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_detection"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_observation_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time observation: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_observation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_proposal_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time proposal: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_proposal"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_path_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time path: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_path"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_path_line_company_rule" model="ir.rule">
+            <field name="name">CMC TDABC time path line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_time_path_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_time_equation_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time equation: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_equation"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_equation_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time equation: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_equation"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_term_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time term: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_term"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('equation_id.activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_term_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time term: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_term"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_cost_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time cost: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_cost_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time cost: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_measure_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time measure: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_measure"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_measure_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time measure: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_measure"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_detection_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time detection: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_detection"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('measure_id.activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_detection_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time detection: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_detection"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_proposal_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time proposal: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_proposal"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('measure_id.activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_proposal_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time proposal: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_proposal"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_capacity_perimeter_rule" model="ir.rule">
+            <field name="name">CMC TDABC time capacity: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_time_capacity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('group_id.resource_ids.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_time_capacity_direction_rule" model="ir.rule">
+            <field name="name">CMC TDABC time capacity: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_time_capacity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
     </data>
 </odoo>

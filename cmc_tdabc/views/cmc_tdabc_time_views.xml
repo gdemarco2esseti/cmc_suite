@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_cmc_time_capacity" model="ir.actions.act_window">
+        <field name="name">Capacity Usage</field>
+        <field name="res_model">cmc.abc.time.capacity</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+
+    <record id="action_cmc_lead_time" model="ir.actions.act_window">
+        <field name="name">Lead Times</field>
+        <field name="res_model">cmc.abc.time.detection</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('result_type', '=', 'lead')]</field>
+    </record>
+
+    <record id="action_cmc_process_path" model="ir.actions.act_window">
+        <field name="name">Process Variants</field>
+        <field name="res_model">cmc.abc.time.path</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

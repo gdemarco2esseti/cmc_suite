@@ -148,11 +148,6 @@ msgid "Break-even Chart"
 msgstr "Profittogramma (break-even)"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Break-even Curve"
-msgstr "Curva di break-even"
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__has_breakeven
 msgid "Break-even Exists"
 msgstr "Esiste il pareggio"
@@ -234,11 +229,6 @@ msgstr "Onere sul capitale"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cash_flow_result_ids
 msgid "Cash Flow Result"
 msgstr "Risultato dei flussi di cassa"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
-msgid "Cash Flow Table"
-msgstr "Tabella dei flussi di cassa"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cash_flow_ids
@@ -361,11 +351,6 @@ msgstr "Elemento di costo"
 #: model:ir.model,name:cmc_direct_costing.model_cmc_cockpit
 msgid "Cost Management Cockpit"
 msgstr "Cruscotto controllo di gestione"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Cost structure comparison"
-msgstr "Confronto delle strutture di costo"
 
 #. module: cmc_direct_costing
 #: model:ir.model,name:cmc_direct_costing.model_cmc_cvr_analysis
@@ -882,12 +867,6 @@ msgid "Inflation %"
 msgstr "Inflazione %"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
-msgid "Inputs"
-msgstr "Dati di input"
-
-#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "Invest"
@@ -922,11 +901,6 @@ msgstr "Multiprodotto"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__iso_profit_html
 msgid "Iso Profit Html"
 msgstr "Iso-profitto HTML"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Iso-profit"
-msgstr "Iso-profitto"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -1106,11 +1080,6 @@ msgstr "Graduatoria del mix"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__mix_result_ids
 msgid "Mix Result"
 msgstr "Risultato del mix"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
-msgid "Mix Results"
-msgstr "Risultati del mix"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__mix_share
@@ -1329,11 +1298,6 @@ msgid "Products"
 msgstr "Prodotti"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Products (mix)"
-msgstr "Prodotti (mix)"
-
-#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 msgid "Profit"
@@ -1426,11 +1390,6 @@ msgstr "Riclassificato"
 #: model:ir.actions.report,name:cmc_direct_costing.action_report_direct_reclass
 msgid "Reclassified (contribution margin)"
 msgstr "Riclassificato (margine di contribuzione)"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Recompute"
-msgstr "Ricalcola"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -1706,18 +1665,6 @@ msgstr "Imponibile"
 
 #. module: cmc_direct_costing
 #. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
-msgid "The offered price (%(price).2f) covers the relevant costs but not the full cost (%(full).2f): accept it as an incremental order only."
-msgstr "Il prezzo offerto (%(price).2f) copre i costi rilevanti ma non il costo pieno (%(full).2f): accettalo solo come ordine incrementale."
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
-msgid "The offered price (%(price).2f) does not cover the variable cost (%(cost).2f): the order loses money on every unit."
-msgstr "Il prezzo offerto (%(price).2f) non copre il costo variabile (%(cost).2f): l'ordine perde su ogni unità."
-
-#. module: cmc_direct_costing
-#. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 msgid "The tax rate must be at least 0 and below 100%."
 msgstr "L'aliquota fiscale deve essere almeno 0 e inferiore a 100%."
@@ -1871,11 +1818,6 @@ msgid "Volume (Q)"
 msgstr "Volume (Q)"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "What-if"
-msgstr "What-if"
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__year
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__year
 msgid "Year"
@@ -1886,11 +1828,6 @@ msgstr "Anno"
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 msgid "from Direct Costing"
 msgstr "da Direct costing"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "n.d."
-msgstr "n.d."
 
 #. module: cmc_direct_costing
 #. odoo-javascript
@@ -2757,18 +2694,6 @@ msgid "To review"
 msgstr "Da rivedere"
 
 #. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
-msgid "Total - compare"
-msgstr "Totale - confronto"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
-msgid "Total - variance"
-msgstr "Totale - scostamento"
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__unclassified_total
 msgid "Unclassified Costs"
 msgstr "Costi non classificati"
@@ -2948,16 +2873,6 @@ msgstr "Voce"
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_statement_view_form
 msgid "Print"
 msgstr "Stampa"
-
-#. module: cmc_direct_costing
-#: model:report.paperformat,name:cmc_direct_costing.paperformat_margin_statement
-msgid "A4 landscape (margin statement)"
-msgstr "A4 orizzontale (conto a margini)"
-
-#. module: cmc_direct_costing
-#: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_direct_costing
-msgid "Direct Costing (MC)"
-msgstr "Direct costing (MC)"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -3326,10 +3241,6 @@ msgid "Price levels"
 msgstr "Livelli di prezzo"
 
 #. module: cmc_direct_costing
-msgid "Propose Entries"
-msgstr "Proponi voci"
-
-#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "Proposed entries are written by the proposal only."
@@ -3620,15 +3531,6 @@ msgid ""
 msgstr ""
 "-\n"
 "                                <strong>Graduatoria su un solo vincolo:</strong>"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
-msgid ""
-"-\n"
-"                            <strong>Advantage:</strong>"
-msgstr ""
-"-\n"
-"                            <strong>Vantaggio:</strong>"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
@@ -5611,11 +5513,6 @@ msgid "Cumulated revenue"
 msgstr "Fatturato cumulato"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_base_res_config_settings_view_form_cmc_inherit
-msgid "Decision Analysis"
-msgstr "Analisi per le decisioni"
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__declared_assumptions
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Declared Assumptions"
@@ -6487,11 +6384,6 @@ msgstr "operating_break_even"
 #: code:addons/cmc_direct_costing/models/cmc_cvr_results.py:0
 msgid "single_driver"
 msgstr "single_driver"
-
-#. module: cmc_direct_costing
-#: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_margin_statement_perimeter
-msgid "Perimeter Margin Statement"
-msgstr "Conto a margini del perimetro"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form

@@ -1955,11 +1955,6 @@ msgid "Agent"
 msgstr "Agente"
 
 #. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_salesperson_ids
-msgid "Agent Perimeter"
-msgstr "Perimetro agenti"
-
-#. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_agent
 msgid "Agent Profitability"
 msgstr "Redditività per agente"
@@ -2005,11 +2000,6 @@ msgid "Caution Label"
 msgstr "Etichetta di cautela"
 
 #. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_channel_ids
-msgid "Channel Perimeter"
-msgstr "Perimetro canali"
-
-#. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_channel_ids
 msgid "Channels Followed"
 msgstr "Canali seguiti"
@@ -2050,11 +2040,6 @@ msgstr "Paesi seguiti"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__country_id
 msgid "Country"
 msgstr "Paese"
-
-#. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_country_ids
-msgid "Country Perimeter"
-msgstr "Perimetro paesi"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__served_margin
@@ -2258,11 +2243,6 @@ msgstr "Driver di servizio semplificati"
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_run__service_cost_source__drivers
 msgid "Simplified drivers"
 msgstr "Driver semplificati"
-
-#. module: cmc_profitability
-#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_state_ids
-msgid "State Perimeter"
-msgstr "Perimetro province"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_state_ids

@@ -392,6 +392,16 @@ msgid "A share cannot be negative."
 msgstr "Una quota non può essere negativa."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_intermediate_form
+msgid ""
+"A step between activities and final objects, e.g. an order type: it passes "
+"its cost on by its cost-object driver."
+msgstr ""
+"Un passaggio tra le attività e gli oggetti finali, per esempio un tipo "
+"d'ordine o un mezzo di trasporto: ribalta il suo costo con il cost-object "
+"driver."
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_survey.py:0
 msgid "A survey is created to be filled in."
@@ -718,6 +728,11 @@ msgid "Activities consumed: driver quantity x rate."
 msgstr "Attività consumate: quantità del driver x tariffa."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "Activities that use this driver"
+msgstr "Attività che usano questo driver"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign__missing_activity_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
 msgid "Activities to Judge"
@@ -799,6 +814,8 @@ msgstr "Costi delle attività"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__driver_count
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_driver
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_driver
 msgid "Activity Drivers"
 msgstr "Driver di attività"
 
@@ -901,6 +918,7 @@ msgstr "Matrice attività x centro"
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_run
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_runs
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
 msgid "Activity-Based Costing"
 msgstr "Activity-Based Costing"
 
@@ -929,6 +947,17 @@ msgstr "Avviso"
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_result__costing_flag__aligned
 msgid "Aligned"
 msgstr "Allineato"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+msgid "All of them"
+msgstr "Tutti"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "All the documents go to one cost object, e.g. an intermediate one."
+msgstr ""
+"Tutti i documenti vanno a un solo oggetto di costo, per esempio intermedio."
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_flow__assignment_mode__allocated
@@ -1121,6 +1150,7 @@ msgstr "Archivia la versione"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__state__archived
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
 msgid "Archived"
 msgstr "Archiviato"
 
@@ -1556,6 +1586,15 @@ msgstr ""
 "responsabile trova le attività dei propri centri."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid ""
+"Choose the documents and what to count. The arrow next to a field opens the "
+"fields of the record it links to."
+msgstr ""
+"Scegli i documenti da leggere e che cosa contare. I campi si scelgono dal "
+"documento: la freccia accanto a un campo apre i campi del record collegato."
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid ""
@@ -1566,6 +1605,11 @@ msgstr "Ribaltamento circolare senza soluzione tra le attività %(names)s."
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search
 msgid "Class A"
 msgstr "Classe A"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+msgid "Close"
+msgstr "Chiudi"
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_campaign_form
@@ -1726,6 +1770,11 @@ msgid "Confirmed Anyway"
 msgstr "Confermo comunque"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_form_level
+msgid "Confirmed anyway"
+msgstr "Confermato comunque"
+
+#. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity__level_confirmed
 msgid "Confirmed anyway: the driver measures another level."
 msgstr "Confermato comunque: il driver misura un altro livello."
@@ -1789,6 +1838,7 @@ msgstr "Driver di costo (base di riparto)"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__cost_cause
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
 msgid "Cost Drivers"
 msgstr "Cost driver (cause)"
 
@@ -2019,6 +2069,21 @@ msgid "Count Driver Quantities from the System"
 msgstr "Conta le quantità dei driver dal gestionale"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+msgid "Count Quantities"
+msgstr "Conta le quantità"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_count
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_count
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_count
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_measure_quantity_list_abc_count
+#: code:addons/cmc_abc/models/cmc_abc_count.py:0
+msgid "Count from Odoo"
+msgstr "Conta dal gestionale"
+
+#. module: cmc_abc
 #: model:ir.model,name:cmc_abc.model_cmc_abc_count_line
 msgid "Counted Driver Quantity"
 msgstr "Quantità del driver contata"
@@ -2029,9 +2094,24 @@ msgid "Counted Quantities"
 msgstr "Quantità contate"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
+msgid "Counted from Documents"
+msgstr "Contati dai documenti"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "Counting Rule"
+msgstr "Regola di conteggio"
+
+#. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__count_rule_ids
 msgid "Counting Rules"
 msgstr "Regole di conteggio"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "Counting from the Odoo Documents"
+msgstr "Conteggio dai documenti Odoo"
 
 #. module: cmc_abc
 #: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_process
@@ -2265,6 +2345,11 @@ msgstr "Difetti ogni 100 unità di output."
 #: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 msgid "Deferrable"
 msgstr "Rinviabile"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_driver
+msgid "Define an activity driver"
+msgstr "Definisci un driver di attività"
 
 #. module: cmc_abc
 #. odoo-python
@@ -2549,6 +2634,15 @@ msgid "E.g. partner_id or order_line.product_id."
 msgstr "Es. partner_id oppure order_line.product_id."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+msgid ""
+"Each month is counted whole. Quantities typed or imported are not replaced. "
+"The rows in colour differ from the previous count."
+msgstr ""
+"Ogni mese è contato per intero. Le quantità scritte a mano o importate non "
+"sono sostituite. Le righe colorate differiscono dal conteggio precedente."
+
+#. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_benchmark_form
 msgid ""
 "Each run's unit cost is based on the practical capacity entered in that run:\n"
@@ -2716,6 +2810,15 @@ msgstr "Filtro"
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_object__cost_role__final
 msgid "Final"
 msgstr "Finale"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_object_form_abc
+msgid ""
+"Final: it keeps its cost. Intermediate: it passes its cost on to other cost "
+"objects."
+msgstr ""
+"Finale: trattiene il suo costo. Intermedio: lo ribalta su altri oggetti di "
+"costo."
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_performance__month
@@ -3037,6 +3140,15 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid ""
+"If you may not read these documents the filter shows as invalid: it is "
+"checked on save."
+msgstr ""
+"Se non puoi leggere questi documenti il filtro risulta non valido: viene "
+"comunque controllato al salvataggio."
+
+#. module: cmc_abc
 #. odoo-python
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_importance
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__importance_id
@@ -3155,8 +3267,21 @@ msgstr "Intensità"
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_object__cost_role__intermediate
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_object__object_type__intermediate
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_object_search_abc
 msgid "Intermediate"
 msgstr "Intermedio"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_intermediate_form
+msgid "Intermediate Cost Object"
+msgstr "Oggetto di costo intermedio"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_intermediate
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_cfg_abc_intermediate
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_intermediate_list
+msgid "Intermediate Cost Objects"
+msgstr "Oggetti di costo intermedi"
 
 #. module: cmc_abc
 #. odoo-python
@@ -3326,6 +3451,11 @@ msgstr ""
 #: code:addons/cmc_abc/models/cmc_abc_resource.py:0
 msgid "Ledger lines"
 msgstr "Righe contabili"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
+msgid "Level"
+msgstr "Livello"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__level_confirmed
@@ -3639,6 +3769,7 @@ msgstr "Costo NVA"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_intermediate__name
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_object_list_abc
 msgid "Name"
 msgstr "Nome"
 
@@ -3907,6 +4038,20 @@ msgstr "Si possono confrontare solo le elaborazioni calcolate."
 #: code:addons/cmc_abc/models/cmc_abc_compare.py:0
 msgid "Only computed runs can be compared."
 msgstr "Si confrontano solo elaborazioni calcolate."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_object_form_abc
+msgid ""
+"Only groups the objects, e.g. a product under its family: no computation "
+"reads it."
+msgstr ""
+"Raggruppa soltanto gli oggetti, per esempio un prodotto sotto la sua "
+"famiglia: nessun calcolo lo legge."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "Only the documents that match"
+msgstr "Solo i documenti che rispettano"
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_campaign__state__open
@@ -4983,6 +5128,7 @@ msgstr ""
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__source_note
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__source
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
 msgid "Source"
 msgstr "Fonte"
 
@@ -4994,6 +5140,8 @@ msgstr "Attività di origine"
 #. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_count.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_measure_quantity_form_abc_count
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_measure_quantity_list_abc_count
 msgid "Source Documents"
 msgstr "Documenti di origine"
 
@@ -5328,6 +5476,11 @@ msgstr ""
 " l'allocazione reciproca non è supportata."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "The date that puts a document in its month."
+msgstr "La data che assegna un documento al suo mese."
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abm.py:0
 msgid "The defect measure must be a statistical measure."
@@ -5430,6 +5583,14 @@ msgstr ""
 "innescate dallo stesso evento."
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid ""
+"The number of the document that is added up, e.g. a duration or a quantity."
+msgstr ""
+"Il numero del documento che viene sommato, per esempio una durata o una "
+"quantità."
+
+#. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_count.py:0
 msgid ""
@@ -5462,6 +5623,15 @@ msgstr "Il periodo finisce prima di iniziare."
 #: code:addons/cmc_abc/models/cmc_abc_capacity.py:0
 msgid "The practical capacity of %s is missing."
 msgstr "Manca la capacità pratica di %s."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_driver
+msgid ""
+"The ready-made drivers are archived: use the «Archived» filter and switch on"
+" the ones you need."
+msgstr ""
+"I driver già pronti sono archiviati: usa il filtro «In archivio» e attiva "
+"quelli che ti servono."
 
 #. module: cmc_abc
 #. odoo-python
@@ -6139,9 +6309,28 @@ msgid "What to Count"
 msgstr "Cosa contare"
 
 #. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "What to count"
+msgstr "Cosa contare"
+
+#. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_cost_driver__improvement_note
 msgid "Which behaviour the driver rewards."
 msgstr "Quale comportamento premia il driver."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "Which cost object receives it"
+msgstr "A quale oggetto di costo va"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid ""
+"Who the quantity belongs to, read on the document: a product, customer, "
+"project, sales team or sales order."
+msgstr ""
+"A chi appartiene la quantità, letto sul documento: un prodotto, un cliente, "
+"un progetto, un team di vendita o un ordine di vendita."
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_result__pool_amount
@@ -6159,6 +6348,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count_rule__date_window
 msgid "Window"
 msgstr "Finestra"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_search_abc
+msgid "Wish List"
+msgstr "Lista dei desideri"
 
 #. module: cmc_abc
 #: model:cmc.cost.driver,name:cmc_abc.cmc_abc_driver_machine_hours
@@ -6191,6 +6385,16 @@ msgstr "cmc.abc.resource"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 msgid "e.g. Model 1 - 2027"
 msgstr "ad es. Model 1 - 2027"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
+msgid "e.g. Rewards shorter set-ups"
+msgstr "Es. premia attrezzaggi più brevi"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_intermediate_form
+msgid "e.g. Urgent orders"
+msgstr "Es. Ordini urgenti"
 
 #. module: cmc_abc
 #. odoo-python

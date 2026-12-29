@@ -149,6 +149,21 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
+                    <group>
+                        <field name="cost_to_serve"/>
+                        <field name="suggested_actions" invisible="not suggested_actions"/>
+                    </group>
+                    <field name="activity_line_ids" invisible="not activity_line_ids">
+                        <list create="false" edit="false" delete="false">
+                            <field name="activity_id"/>
+                            <field name="layer"/>
+                            <field name="driver_qty"/>
+                            <field name="rate"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <button name="action_cmc_open_documents" type="object" icon="fa-list" title="Documents"/>
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>
@@ -274,7 +289,7 @@
     <record id="action_cmc_profit_quadrant" model="ir.actions.act_window">
         <field name="name">Customer Quadrants</field>
         <field name="res_model">cmc.profit.customer</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_cmc_profit_customer_quadrant_list"/>
         <field name="domain">[('rank', '&gt;', 0)]</field>
         <field name="context">{'group_by': ['run_id', 'quadrant']}</field>
@@ -504,5 +519,18 @@
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
         </field>
+    </record>
+
+    <!-- Order profitability and pricing support (FS-0408, FS-0410) -->
+    <record id="action_cmc_profit_order" model="ir.actions.act_window">
+        <field name="name">Order Profitability</field>
+        <field name="res_model">cmc.profit.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_cmc_profit_pricing" model="ir.actions.act_window">
+        <field name="name">Pricing</field>
+        <field name="res_model">cmc.profit.pricing</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

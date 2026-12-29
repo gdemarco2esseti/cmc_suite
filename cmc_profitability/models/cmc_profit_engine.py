@@ -1,4 +1,5 @@
 from collections import defaultdict
+from statistics import median
 
 from odoo import api, models
 from odoo.exceptions import UserError
@@ -7,6 +8,8 @@ from odoo.tools import float_compare, float_round, format_date, formatLang
 
 from odoo.addons.cmc_account.models.account_move_line import REVENUE_TYPES
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, spread
+
+from .cmc_abc_activity import PROFIT_LAYERS
 
 REFUND_TYPES = ("out_refund", "in_refund")
 # what a customer row hands to the area and agent rows
@@ -43,6 +46,7 @@ class CmcProfitRun(models.Model):
 
     def _cmc_check_sources(self):
         abc, version, fin = self.abc_run_id, self.cost_version_id, self.fin_analysis_id
+        self._cmc_check_statement_method()
         for origin in (abc, version, fin):
             if origin and origin.state != "done":
                 raise UserError(origin._cmc_not_computed_message())
@@ -63,6 +67,9 @@ class CmcProfitRun(models.Model):
             if origin:
                 self._cmc_record_usage(origin)
 
+    def _cmc_check_statement_method(self):
+        """Extension point of the ABC statement."""
+
     def _cmc_check_capital_keys(self):
         # the keys split the capital of the financial analysis: a total off 100 leaves part of it nowhere (or counts it twice)
         if self.fin_analysis_id and self.sbu_line_ids:
@@ -70,7 +77,7 @@ class CmcProfitRun(models.Model):
             if abs(total - 100.0) > 0.01 + 1e-9:
                 raise UserError(self.env._("The capital keys of the SBUs must add up to 100%% (now %s%%).", round(total, 2)))
 
-    def _cmc_check_abc(self, abc):
+    def _cmc_check_abc_span(self, abc):
         if not (abc.date_from and abc.date_to):
             raise UserError(self.env._(
                 "The ABC run \"%s\" has no period: link an ABC run whose dates lie inside the span of this run.", abc.display_name,
@@ -80,6 +87,9 @@ class CmcProfitRun(models.Model):
                 "The ABC run \"%(run)s\" (%(date_from)s - %(date_to)s) lies outside the span of this run: link an ABC run inside it.",
                 run=abc.display_name, date_from=format_date(self.env, abc.date_from), date_to=format_date(self.env, abc.date_to),
             ))
+
+    def _cmc_check_abc(self, abc):
+        self._cmc_check_abc_span(abc)
         # existence only: a run serving cost to no product, customer nor channel gives the same margin at every layer
         Result = self.env["cmc.abc.result"]
         serves_objects = Result.search_count([
@@ -142,7 +152,8 @@ class CmcProfitRun(models.Model):
     def _cmc_abc_costs(self):
         """ABC costs as positive figures: product/customer/channel/supplier keyed by record id, sustaining as a number."""
         costs = {"product": defaultdict(float), "customer": defaultdict(float), "channel": defaultdict(float),
-                 "supplier": defaultdict(float), "sustaining": 0.0}
+                 "supplier": defaultdict(float), "sustaining": 0.0, "unused": 0.0, "segment": {}, "extra_products": set(),
+                 "traced_total": 0.0, "kept": {}}
         abc = self.abc_run_id
         if not abc:
             return costs
@@ -192,31 +203,43 @@ class CmcProfitRun(models.Model):
 
     def _cmc_abc_service_costs(self, abc):
         run = self.abc_run_id
-        layered = [("run_id", "=", run.id), ("source_activity_id.cmc_profit_layer", "!=", False)]
+        served = [key for key, _label in PROFIT_LAYERS]
+        layered = [("run_id", "=", run.id), ("source_activity_id.cmc_profit_layer", "in", served)]
         Flow = self.env["cmc.abc.flow"]
         flows = Flow._read_group(
-            [*layered, ("stage", "=", "object"), ("target_object_id.object_type", "=", "customer")],
+            [*layered, ("stage", "=", "object"), ("target_object_id.object_type", "in", self._cmc_served_object_types())],
             ["source_activity_id", "target_object_id"], ["amount:sum"],
         )
         objects = self.env["cmc.cost.object"].browse([obj.id for _activity, obj, _amount in flows])
-        partner_of = {row["id"]: row["res_id"] for row in objects.read(["res_id"], load=False)}
+        partner_of = self._cmc_object_partners(objects, abc)
         distribution, assigned = defaultdict(float), 0.0
         for activity, obj, amount in flows:
             assigned += amount
             if activity.cmc_profit_layer == "distribution":
-                distribution[partner_of[obj.id]] += amount
+                distribution[partner_of[obj.id]] += amount * abc["kept"].get(obj.id, 1.0)
         # why unused out of the source: idle capacity is reported by the ABC run, no customer is meant to take it
         total, unused = self.env["cmc.abc.activity.cost"]._read_group(
-            [("run_id", "=", run.id), ("activity_id.cmc_profit_layer", "!=", False)], [], ["total_cost:sum", "unused_cost:sum"],
+            [("run_id", "=", run.id), ("activity_id.cmc_profit_layer", "in", served)], [], ["total_cost:sum", "unused_cost:sum"],
         )[0]
         passed = Flow._read_group(
-            [*layered, ("stage", "=", "activity"), ("target_activity_id.cmc_profit_layer", "!=", False)], [], ["amount:sum"],
+            [*layered, ("stage", "=", "activity"), ("target_activity_id.cmc_profit_layer", "in", served)], [], ["amount:sum"],
         )[0][0]
-        self._cmc_check_conserved(self._cmc_round(assigned), self._cmc_round((total or 0.0) - (unused or 0.0) - (passed or 0.0)))
+        # peak capacity held for a segment is charged by the activity and is in no object flow
+        peak = Flow._read_group([*layered, ("stage", "=", "peak")], [], ["amount:sum"])[0][0]
+        self._cmc_check_conserved(
+            self._cmc_round(assigned), self._cmc_round((total or 0.0) - (unused or 0.0) - (passed or 0.0) - (peak or 0.0)),
+        )
         return {
             pid: (self._cmc_round(distribution[pid]), self._cmc_round(amount - distribution[pid]))
             for pid, amount in abc["customer"].items()
         }
+
+    def _cmc_served_object_types(self):
+        return ("customer",)
+
+    def _cmc_object_partners(self, objects, abc):
+        """{cost object id: partner id} of the objects the service costs rest on."""
+        return {row["id"]: row["res_id"] for row in objects.read(["res_id"], load=False)}
 
     def _cmc_cost_base(self):
         """Domain of the analytic cost base of the span."""
@@ -282,7 +305,10 @@ class CmcProfitRun(models.Model):
         if source != "abc":
             return Domain.FALSE
         abc = self.abc_run_id
-        resources = abc.resource_line_ids.resource_id
+        # why the flows too: in a model version a resource driven by a time survey, timesheets or a measure has no line
+        flowed = self.env["cmc.abc.flow"]._read_group(
+            [("run_id", "=", abc.id), ("source_resource_id", "!=", False)], ["source_resource_id"])
+        resources = abc.resource_line_ids.resource_id.union(*[resource for (resource,) in flowed])
         on_center = self._cmc_lines_by_center(resources.center_id)
         pooled = Domain.OR(
             on_center[res.center_id.id] & Domain("cmc_cost_element_id", "in", res.cost_element_ids.ids)
@@ -292,8 +318,8 @@ class CmcProfitRun(models.Model):
         stamped = Domain([("cmc_directness", "=", "direct"), ("cmc_cost_object_id", "!=", False)])
         read = (Domain("cmc_activity_id", "=", False) & ~stamped & pooled) | Domain("cmc_activity_id", "!=", False)
         if abc.trace_direct:
-            # why not the products: their traced cost never reaches the statement, which prices them at standard
-            read |= stamped & Domain("cmc_cost_object_id.object_type", "!=", "product")
+            # why not the products: the layered statement prices them at standard, their traced cost never reaches it
+            read |= stamped if self.statement_method == "abc" else stamped & Domain("cmc_cost_object_id.object_type", "!=", "product")
         return read & Domain("date", ">=", abc.date_from) & Domain("date", "<=", abc.date_to)
 
     def _cmc_booked_variable_cost(self):
@@ -346,18 +372,18 @@ class CmcProfitRun(models.Model):
         method, served = self._cmc_service_costs(abc)
 
         # ---- cost objects and snapshots
-        product_ids = sorted({key[0] for key in raw_facts if key[0]})
+        product_ids = sorted({key[0] for key in raw_facts if key[0]} | abc["extra_products"])
         products = self.env["product.product"].browse(product_ids)
         product_obj = dict(zip(product_ids, Object._cmc_ensure_objects(products, company=company).ids))
         # a partner with only off-invoice amounts (no sale) still gets its row: the amount is part of the result
         waterfall, off_invoice = self._cmc_waterfall()
-        partner_ids = sorted({key[1] for key in raw_facts if key[1]} | set(served) | {pid for pid in off_invoice if pid})
+        partner_ids = sorted({key[1] for key in raw_facts if key[1]} | {pid for pid in served if pid} | {pid for pid in off_invoice if pid})
         partners = self.env["res.partner"].browse(partner_ids)
         customer_obj = dict(zip(partner_ids, Object._cmc_ensure_objects(partners, company=company, object_type="customer").ids))
         unassigned_obj = Object._cmc_ensure_objects(company, company=company, object_type="unassigned").id
         segment_of = self._cmc_attribute_map(partners, "SEGMENT")
         channel_of = self._cmc_attribute_map(partners, "CHANNEL")
-        product_info = {row["id"]: row for row in products.read(["product_tmpl_id", "lst_price"], load=False)}
+        product_info = {row["id"]: row for row in products.read(["product_tmpl_id", "lst_price", "categ_id"], load=False)}
         sbu_of_tmpl = self._cmc_attribute_map(products.product_tmpl_id, "SBU")
         sbu_of = {pid: sbu_of_tmpl.get(row["product_tmpl_id"], False) for pid, row in product_info.items()}
         rates = self._cmc_unit_rates(Object.browse(list(product_obj.values())), month_range(self.date_from, self.date_to))
@@ -388,16 +414,17 @@ class CmcProfitRun(models.Model):
             fact["contribution_margin"] = rnd(fact["revenue"] + fact["variable_cost"])
             fact["floor_status"] = self._cmc_floor_status(fact["unit_price"], fact["variable_unit_cost"], fact["full_unit_cost"], qty)
             facts.append(fact)
-        self._cmc_spread_product_sustaining(facts, abc["product"])
+        self._cmc_spread_product_costs(facts, abc, missing, product_obj, sbu_of, unassigned_obj)
 
         customers = self._cmc_customer_rows(facts, served, customer_obj, unassigned_obj, segment_of, channel_of, partner_ids, off_invoice)
         products_rows = self._cmc_product_rows(facts, product_obj, sbu_of)
         suppliers = self._cmc_supplier_rows(abc["supplier"])
         self._cmc_rank(customers, "customer_profit", cumulative_key="cumulative_profit")
-        self._cmc_rank(products_rows, "product_margin")
+        self._cmc_rank(products_rows, "product_margin", cumulative_key="cumulative_profit")
+        self._cmc_product_abc(products_rows, abc, product_info)
         channels = self._cmc_channel_rows(customers, abc["channel"])
         header = self._cmc_header(facts, customers, channels, abc, gl_revenue)
-        self._cmc_cumulative_pct(customers, header["operating_profit"])
+        self._cmc_cumulative_pct(customers, products_rows, header)
         self._cmc_quadrants(customers, header)
         source = self._cmc_service_source()
         header.update(
@@ -423,6 +450,13 @@ class CmcProfitRun(models.Model):
             # 0 is the grouping key of 'none', never a record id
             self.env[model].sudo().create([{**{k: v or False if k.endswith("_id") else v for k, v in row.items()}, **run} for row in rows])
         self.write({**header, "missing_cost_product_ids": [Command.set(sorted(missing))]})
+        self._cmc_compute_extra(abc)
+
+    def _cmc_compute_extra(self, abc):
+        """Extension point: rows read from the results just written."""
+
+    def _cmc_product_abc(self, rows, abc, product_info):
+        """Extension point: ABC figures of the product rows."""
 
     # ---- fact helpers ---------------------------------------------------------
 
@@ -433,6 +467,9 @@ class CmcProfitRun(models.Model):
         if float_compare(price, variable_unit, precision_digits=4) < 0:
             return "below_variable"
         return "below_full" if float_compare(price, full_unit, precision_digits=4) < 0 else "ok"
+
+    def _cmc_spread_product_costs(self, facts, abc, missing, product_obj, sbu_of, unassigned_obj):
+        self._cmc_spread_product_sustaining(facts, abc["product"])
 
     def _cmc_spread_product_sustaining(self, facts, product_cost):
         """Product-level ABC cost, spread over the facts of the product by quantity (largest remainder)."""
@@ -462,7 +499,7 @@ class CmcProfitRun(models.Model):
         months = len(month_range(self.date_from, self.date_to))
         rows = []
         for pid, vals in by_partner.items():
-            if not pid and not vals["revenue"]:
+            if not pid and not (vals["revenue"] or vals["variable_cost"] or vals["product_sustaining_cost"] or served.get(pid)):
                 continue
             country, state, label = profile.get(pid, (False, False, False))
             # M103 (pocket price): the off-invoice elements are net revenue given back, M1 starts from what is kept
@@ -530,7 +567,7 @@ class CmcProfitRun(models.Model):
 
     def _cmc_rank(self, rows, margin_key, cumulative_key=None):
         """Whale curve: rows with a product/customer ranked by margin desc; the unassigned row keeps rank 0."""
-        ranked = sorted((r for r in rows if r.get("partner_id") or r.get("product_id")), key=lambda r: -r[margin_key])
+        ranked = sorted((r for r in rows if r.get("partner_id") or r.get("product_id")), key=lambda r: (-r[margin_key], -r["revenue"]))
         total = sum(r[margin_key] for r in ranked)
         cumulative = 0.0
         for rank, row in enumerate(ranked, 1):
@@ -540,20 +577,46 @@ class CmcProfitRun(models.Model):
             if cumulative_key:
                 row[cumulative_key] = self._cmc_round(cumulative)
 
-    def _cmc_cumulative_pct(self, customers, operating):
-        """Customer whale curve over the operating profit; on a loss the percentages would turn upside down."""
-        for row in customers:
-            if row["rank"]:
-                row["cumulative_profit_pct"] = row["cumulative_profit"] / operating * 100 if operating > 0 else 0.0
+    def _cmc_cumulative_pct(self, customers, products, header):
+        """Whale curve: the shares of customers and revenue at each point, and the cumulative profit over its base
+        (operating profit; with the ABC statement the total of the customers, and the products over the operating profit)."""
+        abc = self.statement_method == "abc"
+        ranked = sorted((row for row in customers if row["rank"]), key=lambda row: row["rank"])
+        base = header["whale_total" if abc else "operating_profit"]
+        total_revenue, revenue = sum(row["revenue"] for row in ranked), 0.0
+        for row in ranked:
+            revenue += row["revenue"]
+            row["cumulative_profit_pct"] = row["cumulative_profit"] / base * 100 if base > 0 else 0.0
+            row["cumulative_revenue_pct"] = revenue / total_revenue * 100 if total_revenue else 0.0
+            row["cumulative_count_pct"] = row["rank"] / len(ranked) * 100
+        if abc:
+            operating = header["operating_profit"]
+            for row in products:
+                if row["rank"]:
+                    row["cumulative_profit_pct"] = row["cumulative_profit"] / operating * 100 if operating > 0 else 0.0
 
     def _cmc_quadrants(self, customers, header):
+        abc = self.statement_method == "abc"
         ranked = [r for r in customers if r["partner_id"]]
-        revenue = sum(r["revenue"] for r in ranked)
-        margin_threshold = sum(r["product_margin"] for r in ranked) / revenue * 100 if revenue else 0.0
-        cost_threshold = -sum(r["cost_to_serve"] for r in ranked) / revenue * 100 if revenue else 0.0
         for row in ranked:
             row["net_margin_pct"] = row["product_margin"] / row["revenue"] * 100 if row["revenue"] else 0.0
             row["cost_to_serve_pct"] = -row["cost_to_serve"] / row["revenue"] * 100 if row["revenue"] else 0.0
+        # with the ABC statement a customer without revenue has no percentage: out of the matrix and of the thresholds
+        measured = [r for r in ranked if r["revenue"] > 0] if abc else ranked
+        if self.threshold_kind == "fixed":
+            margin_threshold, cost_threshold = self.threshold_margin_pct, self.threshold_cost_pct
+        elif self.threshold_kind == "median":
+            sold = [r for r in measured if r["revenue"]]
+            margin_threshold = median([r["net_margin_pct"] for r in sold]) if sold else 0.0
+            cost_threshold = median([r["cost_to_serve_pct"] for r in sold]) if sold else 0.0
+        else:
+            revenue = sum(r["revenue"] for r in measured)
+            margin_threshold = sum(r["product_margin"] for r in measured) / revenue * 100 if revenue else 0.0
+            cost_threshold = -sum(r["cost_to_serve"] for r in measured) / revenue * 100 if revenue else 0.0
+        for row in ranked:
+            if abc and row["revenue"] <= 0:
+                row["quadrant"] = "no_revenue"
+                continue
             high_margin = float_compare(row["net_margin_pct"], margin_threshold, precision_digits=6) >= 0
             high_cost = float_compare(row["cost_to_serve_pct"], cost_threshold, precision_digits=6) >= 0
             if not row["revenue"] and row["cost_to_serve"] < 0:
@@ -684,6 +747,7 @@ class CmcProfitRun(models.Model):
         if self.fin_analysis_id:
             values = {(v["code"], v["year"]): v["value"] for v in self.fin_analysis_id.value_ids.read(["code", "year", "value"])}
         year = self.date_to.year
+        months = len(month_range(self.date_from, self.date_to))
         by_sbu = defaultdict(lambda: defaultdict(float))
         for row in product_rows:
             for fname in ("revenue", "variable_cost", "product_sustaining_cost"):
@@ -701,12 +765,13 @@ class CmcProfitRun(models.Model):
                 opening, closing, pfn = (line.coin_open, line.coin_close, line.pfn) if line else (0.0, 0.0, 0.0)
             mslc = rnd(vals["revenue"] + vals["variable_cost"] + vals["product_sustaining_cost"])
             cash_flow = rnd(mslc - (closing - opening))
+            charge = -rnd((opening + closing) / 2 * self.capital_rate / 100 * months / 12)
             rows.append({
                 "sbu_value_id": sbu, "revenue": rnd(vals["revenue"]), "variable_cost": rnd(vals["variable_cost"]),
                 "product_sustaining_cost": rnd(vals["product_sustaining_cost"]), "mslc": mslc, "coin_open": rnd(opening),
                 "coin_close": rnd(closing), "pfn": rnd(pfn), "equity": rnd(closing - pfn),
                 "roce": mslc / opening * 100 if opening else 0.0, "growth": (closing - opening) / opening * 100 if opening else 0.0,
-                "cash_flow": cash_flow, "sustainable": cash_flow > 0,
+                "cash_flow": cash_flow, "sustainable": cash_flow > 0, "capital_charge": charge, "economic_profit": rnd(mslc + charge),
             })
         return rows
 
@@ -718,10 +783,13 @@ class CmcProfitRun(models.Model):
         serve = rnd(sum(r["cost_to_serve"] for r in customers))
         channel = rnd(sum(r["channel_cost"] for r in channels))
         business = -rnd(abc["sustaining"])
-        operating = rnd(sum(r["customer_profit"] for r in customers) + channel + business)
+        segment = -rnd(sum(cost for cost, _capacity in abc["segment"].values()))
+        unused = -rnd(abc["unused"])
+        traced = rnd(abc["traced_total"])
+        operating = rnd(sum(r["customer_profit"] for r in customers) + channel + segment + business + unused)
         capital = rnd(sum(r["capital_charge"] for r in customers))
         supplier = -rnd(sum(abc["supplier"].values()))
-        assigned = rnd(sustaining + serve + channel + business + supplier)
+        assigned = rnd(traced + sustaining + serve + channel + segment + business + unused + supplier)
         # why sudo: the cost base is a company figure whatever the analytic lines the user may see
         lines = self.env["account.analytic.line"].sudo()
         ledger = rnd(-lines._cmc_cost_read_group(self._cmc_cost_base())[0][0])
@@ -736,13 +804,18 @@ class CmcProfitRun(models.Model):
         contribution = rnd(sum(r["contribution_margin"] for r in customers))
         booked = self._cmc_booked_variable_cost()
         unassigned = rnd(ledger - assigned - booked)
+        losses = [r["customer_profit"] for r in ranked if r["customer_profit"] < 0]
         return {
             "revenue_total": revenue, "gl_revenue": gl_revenue, "variable_cost_total": variable,
             "contribution_total": contribution, "product_sustaining_total": sustaining, "cost_to_serve_total": serve,
             "distribution_cost_total": rnd(sum(r["distribution_cost"] for r in customers)),
             "service_cost_total": rnd(sum(r["service_cost"] for r in customers)), "supplier_activity_total": supplier,
             # booked product cost replaces the standard one here, so that no line of the cost base is counted twice
-            "reconciled_profit": rnd(contribution - (variable if booked else 0.0) + ledger), "booked_variable_cost": booked,
+            "reconciled_profit": rnd(contribution - traced - (variable - traced if booked else 0.0) + ledger), "booked_variable_cost": booked,
+            "segment_cost_total": segment, "unused_capacity_cost": unused, "abc_traced_cost": traced,
+            "loss_count": len(losses), "loss_amount": rnd(sum(losses)),
+            "whale_peak_rank": next((r["rank"] for r in sorted(ranked, key=lambda r: r["rank"]) if r["cumulative_profit"] == peak), 0),
+            "whale_peak_pct": peak / total * 100 if total > 0 else 0.0,
             "channel_cost_total": channel, "business_sustaining_cost": business, "operating_profit": operating,
             "capital_charge_total": capital, "economic_profit": rnd(operating + capital), "ledger_cost": ledger,
             "assigned_cost": assigned, "unassigned_cost": unassigned, "whale_total": total,
@@ -765,8 +838,10 @@ class CmcProfitRun(models.Model):
         product_margin = rnd(self.contribution_total + self.product_sustaining_total)
         distribution_margin = rnd(product_margin + self.distribution_cost_total)
         booked = self.booked_variable_cost
-        reconciled = rnd(self.contribution_total - (self.variable_cost_total if booked else 0.0) + self.ledger_cost)
-        adjustment = rnd(booked - self.variable_cost_total) if booked else 0.0
+        standard = rnd(self.variable_cost_total - self.abc_traced_cost)
+        reconciled = rnd(self.contribution_total - self.abc_traced_cost - (standard if booked else 0.0) + self.ledger_cost)
+        adjustment = rnd(booked - standard) if booked else 0.0
+        abc = self.statement_method == "abc"
         rows = [
             ("revenue", self.revenue_total),
             ("off_invoice", rnd(self.contribution_total - self.revenue_total - self.variable_cost_total)),
@@ -778,7 +853,9 @@ class CmcProfitRun(models.Model):
             ("service_cost", rnd(self.cost_to_serve_total - self.distribution_cost_total)),
             ("customer_margin", rnd(product_margin + self.cost_to_serve_total)),
             ("channel_cost", self.channel_cost_total),
+            *([("segment_cost", self.segment_cost_total)] if abc else []),
             ("business_sustaining_cost", self.business_sustaining_cost),
+            *([("unused_capacity_cost", self.unused_capacity_cost)] if abc else []),
             ("operating_profit", self.operating_profit),
             ("capital_charge", self.capital_charge_total),
             ("economic_profit", self.economic_profit),
@@ -788,21 +865,6 @@ class CmcProfitRun(models.Model):
             ("reconciled_profit", reconciled),
         ]
         return [{"key": key, "amount": amount} for key, amount in rows]
-
-    def _cmc_whale_points(self):
-        """The ranked customers, then the arrival point of the curve: the operating profit."""
-        self.ensure_one()
-        self.check_access("read")
-        rows = self.env["cmc.profit.customer"].search([("run_id", "=", self.id), ("rank", ">", 0)], order="rank")
-        points = [
-            {
-                "partner_id": row.partner_id.id, "cumulative_profit": row.cumulative_profit, "pct": row.cumulative_profit_pct,
-                "caution_label": row.caution_label,
-            }
-            for row in rows
-        ]
-        arrival = 100.0 if self.operating_profit > 0 else 0.0
-        return [*points, {"partner_id": False, "cumulative_profit": self.operating_profit, "pct": arrival, "caution_label": False}]
 
     # ---- direct costing (DC-02) ------------------------------------------------
 

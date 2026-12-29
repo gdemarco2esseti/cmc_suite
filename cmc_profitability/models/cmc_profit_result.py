@@ -90,7 +90,26 @@ class CmcProfitProduct(models.Model):
     full_unit_cost = fields.Float(digits=(16, 4), aggregator="avg")
     floor_status = fields.Selection(FLOOR_STATUS)
     rank = fields.Integer(aggregator=False)
+    cumulative_profit = fields.Monetary(aggregator="max")
     cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max")
+    categ_id = fields.Many2one("product.category", string="Product Family", index=True)
+    abc_cost = fields.Monetary(string="ABC Cost")
+    abc_unit_cost = fields.Float(string="ABC Unit Cost", digits=(16, 4), aggregator="avg")
+    unit_margin = fields.Float(digits=(16, 4), aggregator="avg")
+
+    def action_cmc_open_bill(self):
+        """The bill of activities of the product in the ABC run."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Bill of activities"),
+            "res_model": "cmc.abc.flow",
+            "view_mode": "list,form",
+            "domain": [
+                ("run_id", "=", self.run_id.abc_run_id.id), ("target_object_id", "=", self.cost_object_id.id),
+                ("stage", "in", ("trace", "object")),
+            ],
+        }
 
 
 class CmcProfitCustomer(models.Model):
@@ -147,7 +166,31 @@ class CmcProfitCustomer(models.Model):
         ("carriage", "Savvy (high margin, high cost-to-serve)"),
         ("bargain", "Cheap (low margin, low cost-to-serve)"),
         ("aggressive", "Aggressive (low margin, high cost-to-serve)"),
+        ("no_revenue", "Without revenue"),
     ])
+    # why groups: as the cumulative profit, a revenue over its share is the revenue of the company
+    cumulative_revenue_pct = fields.Float(
+        string="Cumulative Revenue %", digits=(16, 2), aggregator="max", groups="cmc_base.group_cmc_direction",
+    )
+    cumulative_count_pct = fields.Float(
+        string="Cumulative Customers %", digits=(16, 2), aggregator="max", groups="cmc_base.group_cmc_direction",
+    )
+    suggested_actions = fields.Text(compute="_compute_suggested_actions")
+    activity_line_ids = fields.One2many("cmc.profit.activity", "customer_row_id", string="Activities")
+
+    @api.depends("quadrant")
+    @api.depends_context("lang")
+    def _compute_suggested_actions(self):
+        actions = {
+            "passive": self.env._("Protect and retain the customer: it earns well and is cheap to serve."),
+            "carriage": self.env._("Reduce the cost to serve: surcharges or an a la carte price list on the expensive services."),
+            "bargain": self.env._("Give volume discounts only to customers that are cheap to serve, and move the mix to richer products."),
+            "aggressive": self.env._(
+                "Improve the internal processes, share the bill of activities with the customer, use menu-based pricing, "
+                "reduce the discount; give the customer up only as the last step."),
+        }
+        for row in self:
+            row.suggested_actions = actions.get(row.quadrant, False)
 
     @api.depends("caution_label")
     @api.depends_context("lang")
@@ -265,3 +308,5 @@ class CmcProfitSbu(models.Model):
     growth = fields.Float(digits=(16, 2), string="g %", aggregator="avg")
     cash_flow = fields.Monetary(string="FCN", help="Net cash flow: MSLC less the COIN growth.")
     sustainable = fields.Boolean()
+    capital_charge = fields.Monetary()
+    economic_profit = fields.Monetary()

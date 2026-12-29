@@ -213,7 +213,7 @@ class CmcAbcRun(models.Model):
             if not roles:
                 continue
             fact = {role: facts.get((row["activity_id"], measure), 0.0) for role, measure in roles.items()}
-            output = fact.get("output", 0.0) if "output" in roles else row["used_qty"]
+            output = fact.get("output", 0.0) if "output" in roles else self._cmc_row_executions(row)
             vals.append({
                 "run_id": self.id, "activity_id": row["activity_id"], "month": month, "activity_cost": row["total_cost"],
                 "output_qty": output, "cost_per_output": row["total_cost"] / output if output else 0.0,
@@ -382,19 +382,16 @@ class CmcAbmInitiative(models.Model):
                 raise ValidationError(self.env._("The review run must differ from the baseline run."))
 
     def _cmc_figures(self):
-        """{(run id, activity id): (total cost, used qty, rate)} in one grouped read."""
+        """{(run id, activity id): stored row of the activity} in one read."""
         runs = self.baseline_run_id | self.review_run_id
-        groups = self.env["cmc.abc.activity.cost"]._read_group(
-            [("run_id", "in", runs.ids), ("activity_id", "in", self.activity_id.ids)],
-            ["run_id", "activity_id"], ["total_cost:sum", "used_qty:sum", "rate:sum"],
-        )
-        return {(run.id, activity.id): figures for run, activity, *figures in groups}
+        rows = self.env["cmc.abc.activity.cost"].search([("run_id", "in", runs.ids), ("activity_id", "in", self.activity_id.ids)])
+        return {(row.run_id.id, row.activity_id.id): row for row in rows}
 
-    def _cmc_figure(self, figures, run, index):
-        return figures.get((run.id, self.activity_id.id), (0.0, 0.0, 0.0))[index]
+    def _cmc_figure(self, figures, run):
+        return figures.get((run.id, self.activity_id.id), self.env["cmc.abc.activity.cost"])
 
     def _cmc_monthly_cost(self, figures, run):
-        return self._cmc_figure(figures, run, 0) / run._cmc_span_months() if run else 0.0
+        return self._cmc_figure(figures, run).total_cost / run._cmc_span_months() if run else 0.0
 
     @api.depends(
         "activity_id", "baseline_run_id.date_from", "baseline_run_id.date_to", "baseline_run_id.activity_cost_ids.total_cost"
@@ -432,11 +429,13 @@ class CmcAbmInitiative(models.Model):
             realized = (monthly(figures, baseline) - monthly(figures, review)) * 12 if review else 0.0
             expected = initiative.expected_annual_saving
             percent = realized / expected * 100.0 if review and expected > 0 else 0.0
-            freed = initiative._cmc_figure(figures, baseline, 1) - initiative._cmc_figure(figures, review, 1) if review else 0.0
+            row = initiative._cmc_figure(figures, baseline)
+            before, after = row._cmc_comparable_qty(initiative._cmc_figure(figures, review))
+            freed = before - after if review else 0.0
             initiative.realized_annual_saving = realized
             initiative.realization_percent = percent
             initiative.freed_capacity_qty = freed
-            initiative.freed_capacity_cost = freed * initiative._cmc_figure(figures, baseline, 2)
+            initiative.freed_capacity_cost = freed * (row.rate * row.used_qty / before if before else 0.0)
             initiative.benefit_status = (
                 "pending" if not review else "not_assessable" if expected <= 0 else "not_realized" if realized <= 0
                 else "partial" if float_compare(percent, 100.0, precision_digits=2) < 0 else "realized"
@@ -489,18 +488,20 @@ class CmcAbmBenchmark(models.Model):
             if bench.run_ids.filtered(lambda run: run.state != "done"):
                 raise UserError(self.env._("Only computed runs can be benchmarked."))
             costs = self.env["cmc.abc.activity.cost"].search([("run_id", "in", bench.run_ids.ids), ("used_qty", ">", 0)])
+            # one execution each: a run may rate the activity per minute, another per execution
+            unit = {cost: cost.rate * cost.run_id._cmc_executions_qty(cost, 1) for cost in costs}
             best = {}
             for cost in costs:
                 code = cost.activity_id.code
-                best[code] = min(best.get(code, cost.rate), cost.rate)
+                best[code] = min(best.get(code, unit[cost]), unit[cost])
             vals = []
             for cost in costs:
                 top = best[cost.activity_id.code]
                 vals.append({
                     "benchmark_id": bench.id, "run_id": cost.run_id.id, "activity_id": cost.activity_id.id,
-                    "activity_code": cost.activity_id.code, "unit_cost": cost.rate, "best_unit_cost": top,
-                    "gap_percent": (cost.rate - top) / top * 100.0 if top else 0.0,
-                    "is_best": not float_compare(cost.rate, top, precision_digits=6),
+                    "activity_code": cost.activity_id.code, "unit_cost": unit[cost], "best_unit_cost": top,
+                    "gap_percent": (unit[cost] - top) / top * 100.0 if top else 0.0,
+                    "is_best": not float_compare(unit[cost], top, precision_digits=6),
                 })
             bench.warning = bench._cmc_capacity_warning()
             # why sudo: the lines are results of this action; users only read them

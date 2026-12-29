@@ -2832,3 +2832,13 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-528 — La vecchia scala di valore aggiunto (VA, BVA, NVA) resta leggibile sulle attività senza versione e non si propone più nelle campagne.** I giudizi sono campi separati nella scheda attività.
 
 **DL-529 — Per il Responsabile i link a schede che non può aprire sono testo semplice.**
+
+**DL-530 — Un confronto fra elaborazioni legge esecuzioni quando una sola delle due misura l'attività a tempo;** se sono tutte e due a tempo resta in minuti. Vale per iniziative, scostamenti ABM, confronto fra unità e calibrazione del budget. Gli indicatori di prestazione contano i documenti. · Scartata: minuti contro esecuzioni, che davano risparmi e scostamenti falsi.
+
+**DL-531 — La tariffa pubblicata di un'attività a tempo con driver di transazione è per documento medio.** Prezzi, servizio completo e costo di processo la leggono allo stesso modo. · Scartata: tariffa al minuto letta come un ordine.
+
+**DL-532 — Nel cruscotto la capacità inutilizzata viene dall'elaborazione ABC del periodo se contiene tempi;** il vecchio TDABC autonomo resta per chi non usa il modello ibrido.
+
+**DL-533 — «Elimina prodotto, cliente o canale» è un solo tipo di decisione;** lo sconto negativo si legge «Maggiorazione sul listino».
+
+**DL-534 — Il nome della versione accanto all'attività compare solo dove si sceglie fra copie;** documenti di più tipi per lo stesso cliente aprono l'elenco dei costi per documento.

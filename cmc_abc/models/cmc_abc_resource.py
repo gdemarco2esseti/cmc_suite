@@ -1,5 +1,7 @@
 from collections import defaultdict
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
@@ -545,6 +547,7 @@ class CmcAbcRun(models.Model):
         title = self.env._("Hours to classify")
         action = self.env["account.analytic.line"]._cmc_open_lines_action(title, [("id", "in", lines.ids)])
         action["views"][0] = (self.env.ref("cmc_abc.view_cmc_abc_hours_list").id, "list")
+        action["help"] = Markup("<p>%s</p>") % self.env._("All the hours of the groups of this version have an activity: nothing to classify.")
         return action
 
     def _cmc_bill_of_costs(self, activity):

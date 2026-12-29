@@ -509,10 +509,11 @@ class CmcAbcRun(models.Model):
             ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
             ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
         ])
-        facts = self._cmc_edge_quantities(activities.driver_id)
+        measured = self._cmc_prefill_activities(activities)
+        facts = self._cmc_edge_quantities(measured.driver_id)
         qty_step = qty_rounding(self.env)
         lines = []
-        for activity in activities:
+        for activity in measured:
             driver = activity.driver_id._cmc_effective_driver()
             lines += [
                 {"activity_id": activity.id, "cost_object_id": obj, "driver_id": driver.id, "driver_qty": qty}
@@ -520,7 +521,7 @@ class CmcAbcRun(models.Model):
             ]
         if not lines and self.env.context.get("cmc_prefill_optional"):
             return True
-        if not lines:
+        if not lines and measured:
             raise UserError(self.env._(
                 "There are no driver quantities of the activities for the period of this run: "
                 "enter them in Cost Base > Driver Quantities, then prefill again. The current edges are unchanged."

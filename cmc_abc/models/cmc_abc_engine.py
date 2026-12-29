@@ -296,6 +296,14 @@ class CmcAbcRun(models.Model):
         """Quantity of the activity row for a number of executions: the same number, unless it is measured in time. Extension point."""
         return executions
 
+    def _cmc_row_executions(self, row):
+        """Executions of an activity while the results are being stored (``row``: its values). Extension point."""
+        return row["used_qty"]
+
+    def _cmc_prefill_activities(self, activities):
+        """The activities whose edges are prefilled from the driver quantities. Extension point."""
+        return activities
+
     def _cmc_warnings(self):
         """Texts stored in ``compute_warning``, read after the results. Extension point."""
         edges = self.line_ids.read(["activity_id", "driver_id"], load=False)

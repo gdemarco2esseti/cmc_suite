@@ -58,6 +58,21 @@ class CmcAbcActivityCost(models.Model):
     cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.", aggregator=None)
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
 
+    def _cmc_timed(self):
+        """Whether the used quantity is in minutes. Extension point."""
+        return False
+
+    def _cmc_executions(self):
+        """Executions of the activity: the used quantity, unless it is measured in time."""
+        self.ensure_one()
+        return self.used_qty / (self.run_id._cmc_executions_qty(self, 1) or 1.0)
+
+    def _cmc_comparable_qty(self, other):
+        """The used quantities of the activity in two runs, in one unit: executions when only one of them is in minutes."""
+        if self and other and self._cmc_timed() != other._cmc_timed():
+            return self._cmc_executions(), other._cmc_executions()
+        return self.used_qty, other.used_qty
+
 
 class CmcAbcFlow(models.Model):
     _name = "cmc.abc.flow"

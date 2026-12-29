@@ -9033,3 +9033,18 @@ msgid ""
 msgstr ""
 "%s serve un'altra attività della simulazione, che ne contiene già il costo: "
 "simulale separatamente."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_resource.py:0
+msgid ""
+"All the hours of the groups of this version have an activity: nothing to "
+"classify."
+msgstr ""
+"Tutte le ore dei gruppi di questa versione hanno un'attività: non c'è niente"
+" da classificare."
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_abc_links_mixin
+msgid "Links Closed to the Responsible"
+msgstr "Collegamenti chiusi al Responsabile"

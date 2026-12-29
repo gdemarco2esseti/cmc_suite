@@ -3587,3 +3587,9 @@ msgstr "Unità della quantità; la tariffa è per una di queste."
 #: code:addons/cmc_profitability/models/cmc_profit_abc_result.py:0
 msgid "min"
 msgstr "min"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_is_manager
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_is_manager
+msgid "Is Controller"
+msgstr "È Controller"

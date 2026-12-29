@@ -92,6 +92,13 @@ class TestUxPrefill(UxCase):
         run.action_cmc_prefill_lines()
         self.assertEqual(run.line_ids.activity_id, other)
 
+    def test_prefill_with_timed_activities_only(self):
+        self.pick.driver_id = self._a_driver("Picks", "UXPICK", "transaction")
+        self._timed()
+        run = self.env(user=self.analyst)["cmc.abc.run"].create(self._t_run_vals())
+        run.action_cmc_prefill_lines()
+        self.assertFalse(run.line_ids)
+
 
 @tagged("post_install", "-at_install")
 class TestUxRatePerExecution(UxCase):
@@ -107,6 +114,24 @@ class TestUxRatePerExecution(UxCase):
         rate = self.env["cmc.rate"].sudo().search([
             ("holder_model", "=", "cmc.abc.activity"), ("holder_id", "=", self.pick.id), ("driver_id", "=", driver.id), ("component", "=", "total")], limit=1)
         self.assertAlmostEqual(rate.value, row.rate * 3.0, places=4)
+
+    def test_executions_of_a_timed_activity(self):
+        # 2 documents of 3 minutes: performance and comparisons between runs read 2 executions, not 6
+        self.pick.driver_id = self._a_driver("Picks", "UXPICK", "transaction")
+        errors = self._a_driver("Errors", "UXERR", "transaction")
+        errors.measure_kind = "statistical"
+        self.env["cmc.abc.activity.measure"].create({"activity_id": self.pick.id, "role": "quality", "measure_id": errors.id})
+        self._timed()
+        self._t_jobs("Pick", count=2, quantity=3)
+        run = self._t_run()
+        row = run.activity_cost_ids.filtered(lambda r: r.activity_id == self.pick)
+        self.assertAlmostEqual(row.used_qty, 6.0)
+        self.assertAlmostEqual(row._cmc_executions(), 2.0)
+        performance = self.env["cmc.abc.activity.performance"].search([("run_id", "=", run.id), ("activity_id", "=", self.pick.id)])
+        self.assertAlmostEqual(performance.output_qty, 2.0)
+        untimed = self.env["cmc.abc.activity.cost"].new({"run_id": self.env["cmc.abc.run"].new({}), "activity_id": self.pick.id, "used_qty": 5.0})
+        self.assertEqual(row._cmc_comparable_qty(row), (row.used_qty, row.used_qty))
+        self.assertEqual(row._cmc_comparable_qty(untimed), (2.0, 5.0))
 
     def test_dashboard_shows_the_unused_capacity_of_the_hybrid_model(self):
         self._timed()

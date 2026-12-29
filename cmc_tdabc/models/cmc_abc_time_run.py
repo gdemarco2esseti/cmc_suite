@@ -4,7 +4,6 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Command
 from odoo.tools import float_compare, formatLang
 
 from odoo.addons.cmc_abc.models.cmc_abc import CmcAbcRun as AbcRun
@@ -114,15 +113,16 @@ class CmcAbcRun(models.Model):
         """Of the timed activities, those that reach the objects by their documents."""
         return activities.filtered(lambda a: a.activity_type == "primary" and not a.is_sustaining)
 
-    def action_cmc_prefill_lines(self):
+    def _cmc_prefill_activities(self, activities):
         """A timed activity takes no network edge to the objects: the equations charge them."""
-        res = super().action_cmc_prefill_lines()
         groups = self.model_id.time_group_ids.filtered("resource_ids")
-        timed = self._cmc_direct(self.env["cmc.abc.time.equation"].search([("group_id", "in", groups.ids)]).activity_id)
-        lines = self.line_ids.filtered(lambda line: line.activity_id in timed and line.cost_object_id)
-        if lines:
-            self.line_ids = [Command.delete(line.id) for line in lines]
-        return res
+        timed = self.env["cmc.abc.time.equation"].search([("group_id", "in", groups.ids)]).activity_id
+        return super()._cmc_prefill_activities(activities) - self._cmc_direct(timed)
+
+    def _cmc_row_executions(self, row):
+        plan = self._cmc_time_plan()
+        documents = {(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]} if plan else ()
+        return len(documents) or super()._cmc_row_executions(row)
 
     def _cmc_publish_rates(self, rows, results):
         """The rate of a timed activity is per minute; a driver that counts executions is worth the average minutes of one."""
@@ -384,3 +384,10 @@ class CmcAbcTimeCapacity(models.Model):
     over_minutes = fields.Float(string="Over-use (min)")
     gap_note = fields.Char(string="Gap")
     difference = fields.Monetary(help="Supplied - used - unused (+ over-use): zero.")
+
+
+class CmcAbcActivityCost(models.Model):
+    _inherit = "cmc.abc.activity.cost"
+
+    def _cmc_timed(self):
+        return self.activity_id in self.run_id.time_cost_ids.activity_id or super()._cmc_timed()

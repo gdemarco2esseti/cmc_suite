@@ -17,7 +17,8 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__complexity_threshold model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__volume_threshold
+#: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__complexity_threshold
+#: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__volume_threshold
 msgid "0 = median of the products."
 msgstr "0 = mediana dei prodotti."
 
@@ -33,16 +34,23 @@ msgstr "<span>Volume / Complessità</span>"
 
 #. module: cmc_abc_comparison
 #: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__cmc_measures_changed
-msgid "A measure of the span changed, was added or was deleted since the run was computed."
-msgstr "Dopo il calcolo una misura del periodo è stata modificata, aggiunta o cancellata."
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Dopo il calcolo una misura del periodo è stata modificata, aggiunta o "
+"cancellata."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__abc_amount model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__abc_amount
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "ABC"
 msgstr "ABC"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__abc_amount model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__abc_cost model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__abc_cost
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__abc_amount
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__abc_cost
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__abc_cost
 msgid "ABC Cost"
 msgstr "Costo ABC"
 
@@ -67,7 +75,8 @@ msgid "ABC Quadrants"
 msgstr "Quadranti ABC"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__abc_result model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__abc_result
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__abc_result
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__abc_result
 msgid "ABC Result"
 msgstr "Risultato ABC"
 
@@ -103,21 +112,29 @@ msgstr "Costo ABC - costo tradizionale."
 
 #. module: cmc_abc_comparison
 #: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
-msgid "Above it a product has a high volume in the traditional and ABC comparison. 0 = median of the products."
-msgstr "Sopra questo valore un prodotto ha un volume alto nel confronto tradizionale/ABC. 0 = mediana dei prodotti."
+msgid ""
+"Above it a product has a high volume in the traditional and ABC comparison. "
+"0 = median of the products."
+msgstr ""
+"Sopra questo valore un prodotto ha un volume alto nel confronto "
+"tradizionale/ABC. 0 = mediana dei prodotti."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,help:cmc_abc_comparison.field_res_company__cmc_quadrant_volume model:ir.model.fields,help:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_volume
+#: model:ir.model.fields,help:cmc_abc_comparison.field_res_company__cmc_quadrant_volume
+#: model:ir.model.fields,help:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_volume
 msgid "Above it a product has a high volume. 0 = median of the products."
-msgstr "Sopra questo valore un prodotto ha un volume alto. 0 = mediana dei prodotti."
+msgstr ""
+"Sopra questo valore un prodotto ha un volume alto. 0 = mediana dei prodotti."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__is_highlighted model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__is_highlighted
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
 msgid "Above the Signal"
 msgstr "Oltre la soglia"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__activity_id model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_detail__kind__activity
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__activity_id
+#: model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_detail__kind__activity
 msgid "Activity"
 msgstr "Attività"
 
@@ -132,9 +149,15 @@ msgid "Batch and product level activity cost per unit."
 msgstr "Costo per unità delle attività a livello di lotto e di prodotto."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,help:cmc_abc_comparison.field_res_company__cmc_quadrant_complexity model:ir.model.fields,help:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_complexity model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
-msgid "Batch and product level cost per unit from which a product is complex. 0 = median of the products."
-msgstr "Costo di lotto e di prodotto per unità a partire dal quale un prodotto è complesso. 0 = mediana dei prodotti."
+#: model:ir.model.fields,help:cmc_abc_comparison.field_res_company__cmc_quadrant_complexity
+#: model:ir.model.fields,help:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_complexity
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
+msgid ""
+"Batch and product level cost per unit from which a product is complex. 0 = "
+"median of the products."
+msgstr ""
+"Costo di lotto e di prodotto per unità a partire dal quale un prodotto è "
+"complesso. 0 = mediana dei prodotti."
 
 #. module: cmc_abc_comparison
 #. odoo-python
@@ -159,7 +182,8 @@ msgid "Causes of the Difference"
 msgstr "Cause della differenza"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__center_id model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_detail__kind__center
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__center_id
+#: model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_detail__kind__center
 msgid "Center"
 msgstr "Centro"
 
@@ -174,9 +198,14 @@ msgid "Centers that charge the product in full costing."
 msgstr "Centri che addebitano il prodotto nel full costing."
 
 #. module: cmc_abc_comparison
-#: model_terms:ir.actions.act_window,help:cmc_abc_comparison.action_cmc_abc_comparison model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
-msgid "Choose a confirmed full costing run and a confirmed ABC run of the same period, then compute the comparison."
-msgstr "Scegli un'elaborazione di full costing e un'elaborazione ABC confermate dello stesso periodo, poi calcola il confronto."
+#: model_terms:ir.actions.act_window,help:cmc_abc_comparison.action_cmc_abc_comparison
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+msgid ""
+"Choose a confirmed full costing run and a confirmed ABC run of the same "
+"period, then compute the comparison."
+msgstr ""
+"Scegli un'elaborazione di full costing e un'elaborazione ABC confermate "
+"dello stesso periodo, poi calcola il confronto."
 
 #. module: cmc_abc_comparison
 #: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__code
@@ -189,7 +218,11 @@ msgid "Companies"
 msgstr "Aziende"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__company_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__company_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__company_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__company_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__company_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__company_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__company_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__company_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__company_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -200,7 +233,10 @@ msgid "Compare runs of the same company, period and version."
 msgstr "Confronta elaborazioni della stessa azienda, periodo e versione."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__comparison_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__comparison_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__comparison_id model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__comparison_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__comparison_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__comparison_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
 msgid "Comparison"
 msgstr "Confronto"
 
@@ -230,7 +266,10 @@ msgid "Complexity Limit Used"
 msgstr "Soglia di complessità usata"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__complexity_threshold model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__cmc_quadrant_complexity model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_complexity model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__complexity_threshold
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__cmc_quadrant_complexity
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_complexity
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
 msgid "Complexity Threshold"
 msgstr "Soglia di complessità"
 
@@ -256,7 +295,8 @@ msgid "Confirm"
 msgstr "Conferma"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__cmc_confirmed model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__cmc_confirmed
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
 msgid "Confirmed"
 msgstr "Confermata"
 
@@ -276,27 +316,41 @@ msgid "Cost the run would read now minus the cost it read when computed."
 msgstr "Costo che l'elaborazione leggerebbe ora meno quello letto al calcolo."
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__create_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__create_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__create_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__create_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__create_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__create_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__create_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__create_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__create_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__create_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__create_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__create_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__create_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__create_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__create_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__create_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__create_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__create_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__create_date
 msgid "Created on"
 msgstr "Creato il"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__currency_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__currency_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__currency_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__currency_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__currency_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__currency_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__currency_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__currency_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__currency_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__date_from model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__date_from
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__date_from
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__date_from
 msgid "Date From"
 msgstr "Dal"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__date_to model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__date_to
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__date_to
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__date_to
 msgid "Date To"
 msgstr "Al"
 
@@ -306,7 +360,9 @@ msgid "Detail"
 msgstr "Dettaglio"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__difference model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__difference_amount model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_kanban
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__difference
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__difference_amount
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_kanban
 msgid "Difference"
 msgstr "Differenza"
 
@@ -326,7 +382,13 @@ msgid "Direct cost"
 msgstr "Costo diretto"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__display_name model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__display_name
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -377,7 +439,13 @@ msgid "Highlight above %"
 msgstr "Evidenzia oltre il %"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__id model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__id model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -385,7 +453,8 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
 msgid "In the common perimeter the totals differ by %s: check the runs."
-msgstr "Nel perimetro comune i totali differiscono di %s: verifica le elaborazioni."
+msgstr ""
+"Nel perimetro comune i totali differiscono di %s: verifica le elaborazioni."
 
 #. module: cmc_abc_comparison
 #: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__cmc_input_delta
@@ -403,12 +472,20 @@ msgid "Label"
 msgstr "Voce"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__write_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__write_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__write_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__write_uid model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__write_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__write_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__write_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__write_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__write_uid
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__write_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__write_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__write_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__write_date model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__write_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__write_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__write_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__write_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__write_date
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -494,7 +571,8 @@ msgid "Other cost objects"
 msgstr "Altri oggetti di costo"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__item_ids model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__item_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Perimeter Reconciliation"
 msgstr "Riconciliazione dei perimetri"
 
@@ -504,7 +582,8 @@ msgid "Perimeter Reconciliation Row"
 msgstr "Riga di riconciliazione dei perimetri"
 
 #. module: cmc_abc_comparison
-#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
 msgid "Period"
 msgstr "Periodo"
 
@@ -515,7 +594,9 @@ msgid "Period costs"
 msgstr "Costi di periodo"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__product_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__product_id model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__product_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__product_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__product_id
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__product_id
 msgid "Product"
 msgstr "Prodotto"
 
@@ -525,17 +606,21 @@ msgid "Product Comparison"
 msgstr "Confronto del prodotto"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__line_ids model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_list model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Products"
 msgstr "Prodotti"
 
 #. module: cmc_abc_comparison
-#: model:ir.actions.act_window,name:cmc_abc_comparison.action_cmc_abc_comparison_line model:ir.ui.menu,name:cmc_abc_comparison.menu_cmc_abc_comparison_line
+#: model:ir.actions.act_window,name:cmc_abc_comparison.action_cmc_abc_comparison_line
+#: model:ir.ui.menu,name:cmc_abc_comparison.menu_cmc_abc_comparison_line
 msgid "Products: Traditional and ABC"
 msgstr "Prodotti: tradizionale e ABC"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__quadrant model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__quadrant
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_search
 msgid "Quadrant"
 msgstr "Quadrante"
 
@@ -550,7 +635,8 @@ msgid "Quoted Order of a Cost Comparison"
 msgstr "Ordine quotato di un confronto dei costi"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__order_ids model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__order_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Quoted Orders"
 msgstr "Ordini quotati"
 
@@ -582,7 +668,8 @@ msgstr "Risultato"
 
 #. module: cmc_abc_comparison
 #. odoo-python
-#: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0 model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__revenue
+#: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__revenue
 msgid "Revenue"
 msgstr "Ricavi"
 
@@ -616,24 +703,35 @@ msgstr "Il confronto usa elaborazioni confermate."
 #. module: cmc_abc_comparison
 #: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "The data behind the two source runs changed after they were computed."
-msgstr "I dati delle due elaborazioni di origine sono cambiati dopo il calcolo."
+msgstr ""
+"I dati delle due elaborazioni di origine sono cambiati dopo il calcolo."
 
 #. module: cmc_abc_comparison
 #. odoo-python
 #: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
 msgid "The product %s is not in both runs: its order cannot be compared."
-msgstr "Il prodotto %s non è in entrambe le elaborazioni: il suo ordine non si può confrontare."
+msgstr ""
+"Il prodotto %s non è in entrambe le elaborazioni: il suo ordine non si può "
+"confrontare."
 
 #. module: cmc_abc_comparison
 #: model_terms:ir.actions.act_window,help:cmc_abc_comparison.action_cmc_abc_comparison_line
-msgid "The products your centers work appear here once a traditional and ABC comparison is computed."
-msgstr "I prodotti lavorati dai tuoi centri compaiono qui quando un confronto tradizionale/ABC è calcolato."
+msgid ""
+"The products your centers work appear here once a traditional and ABC "
+"comparison is computed."
+msgstr ""
+"I prodotti lavorati dai tuoi centri compaiono qui quando un confronto "
+"tradizionale/ABC è calcolato."
 
 #. module: cmc_abc_comparison
 #. odoo-python
 #: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
-msgid "This comparison supports strategy: the cost of the financial statements stays the one of full costing."
-msgstr "Questo confronto serve alle decisioni strategiche: il costo di bilancio resta quello del full costing."
+msgid ""
+"This comparison supports strategy: the cost of the financial statements "
+"stays the one of full costing."
+msgstr ""
+"Questo confronto serve alle decisioni strategiche: il costo di bilancio "
+"resta quello del full costing."
 
 #. module: cmc_abc_comparison
 #. odoo-python
@@ -642,7 +740,9 @@ msgid "Timesheet hours transferred to jobs"
 msgstr "Ore di timesheet trasferite alle commesse"
 
 #. module: cmc_abc_comparison
-#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_form model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_list model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Total"
 msgstr "Totale"
 
@@ -653,12 +753,15 @@ msgid "Total cost"
 msgstr "Costo totale"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__traditional_amount model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_item__traditional_amount
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Traditional"
 msgstr "Tradizionale"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__traditional_amount model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__traditional_cost model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__traditional_cost
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_detail__traditional_amount
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__traditional_cost
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__traditional_cost
 msgid "Traditional Cost"
 msgstr "Costo tradizionale"
 
@@ -678,7 +781,8 @@ msgid "Traditional Margin"
 msgstr "Margine tradizionale"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__traditional_result model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__traditional_result
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__traditional_result
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_order__traditional_result
 msgid "Traditional Result"
 msgstr "Risultato tradizionale"
 
@@ -694,7 +798,10 @@ msgstr "Costo unitario tradizionale"
 
 #. module: cmc_abc_comparison
 #. odoo-python
-#: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0 model:ir.actions.act_window,name:cmc_abc_comparison.action_cmc_abc_comparison model:ir.ui.menu,name:cmc_abc_comparison.menu_cmc_abc_comparison model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+#: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
+#: model:ir.actions.act_window,name:cmc_abc_comparison.action_cmc_abc_comparison
+#: model:ir.ui.menu,name:cmc_abc_comparison.menu_cmc_abc_comparison
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
 msgid "Traditional and ABC Comparison"
 msgstr "Confronto tradizionale/ABC"
 
@@ -725,7 +832,8 @@ msgid "Unused capacity"
 msgstr "Capacità inutilizzata"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__volume model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_kanban
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__volume
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_line_view_kanban
 msgid "Volume"
 msgstr "Volume"
 
@@ -740,7 +848,10 @@ msgid "Volume Limit Used"
 msgstr "Soglia di volume usata"
 
 #. module: cmc_abc_comparison
-#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__volume_threshold model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__cmc_quadrant_volume model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_volume model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__volume_threshold
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_company__cmc_quadrant_volume
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_res_config_settings__cmc_quadrant_volume
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.res_config_settings_view_form
 msgid "Volume Threshold"
 msgstr "Soglia di volume"
 
@@ -820,3 +931,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_line__only_method__traditional
 msgid "Traditional only"
 msgstr "Solo tradizionale"
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__cmc_is_manager
+msgid "Is Controller"
+msgstr "È Controller"

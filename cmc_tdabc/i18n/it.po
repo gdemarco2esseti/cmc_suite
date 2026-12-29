@@ -3208,3 +3208,13 @@ msgstr "è tra"
 #: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
 msgid "not (%s)"
 msgstr "non (%s)"
+
+#. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_cmc_abc_activity_cost
+msgid "ABC Activity Cost (stage results)"
+msgstr "Costo attività ABC (risultati per stadio)"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_is_manager
+msgid "Is Controller"
+msgstr "È Controller"

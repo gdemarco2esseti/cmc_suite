@@ -1753,3 +1753,9 @@ msgstr "Misure cambiate"
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_abb
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_is_manager
+#: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_is_manager
+msgid "Is Controller"
+msgstr "È Controller"

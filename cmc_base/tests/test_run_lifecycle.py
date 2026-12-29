@@ -147,7 +147,7 @@ class TestRunLifecycle(TransactionCase):
 
     def test_center_type_frozen_on_results(self):
         run = self._computed()
-        line = run.line_ids.filtered(lambda l: l.center_id == self.center)
+        line = run.line_ids.filtered(lambda line: line.center_id == self.center)
         self.assertEqual(line.center_type, "final")
         self.center.cmc_center_type = "auxiliary"
         self.env.flush_all()

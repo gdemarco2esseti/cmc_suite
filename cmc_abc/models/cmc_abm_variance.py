@@ -108,14 +108,14 @@ class CmcAbmVariance(models.Model):
         # activities are matched through their origin, resources through their code
         ref_flows = self._cmc_resource_flows(reference)
         target_of = run._cmc_tag_targets(self.env["cmc.abc.activity"].union(*(activity for _r, _c, activity, _a in ref_flows)))
-        ref_used = {row.activity_id.id: row.used_qty for row in reference.activity_cost_ids}
+        ref_costs = {row.activity_id.id: row for row in reference.activity_cost_ids}
+        no_cost = self.env["cmc.abc.activity.cost"]
         resource_of = {(center, resource.code): resource.id for resource, center, _activity, _amount in flows}
         for resource, center, activity, amount in ref_flows:
             target = activity and target_of.get(activity.id)
             if not target:
                 continue
-            used = ref_used.get(activity.id, 0.0)
-            volume = costs[target].used_qty if target in costs else 0.0
+            used, volume = ref_costs.get(activity.id, no_cost)._cmc_comparable_qty(costs.get(target, no_cost))
             # an activity without a driver has a cost that does not follow the volume
             abc = amount / used * volume if used else (amount if target in costs else 0.0)
             figures[(center, resource_of.get((center, resource.code), resource.id))][1] += abc

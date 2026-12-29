@@ -2760,3 +2760,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-492 — Una riga di simulazione di prezzo propone solo attività dell'elaborazione collegata:** le omonime di un'altra versione darebbero tariffa zero.
 
 **DL-493 — Accanto al costo di un processo si legge la mediana del suo tempo di attraversamento nel periodo dell'elaborazione.** Con più misure sullo stesso processo vale la più lunga, cioè il passaggio più ampio. · Scartata: sommarle o mescolarle, perché i passaggi possono sovrapporsi.
+
+**DL-494 — La nuova versione di un'equazione chiede la data in una finestra.** · Scartata: la data di oggi, che darebbe la validità sbagliata senza dirlo.
+
+**DL-495 — La Direzione vede tempi di attraversamento e varianti di processo, non le rilevazioni né le proposte;** il Responsabile trova le sue sotto Performance.
+
+**DL-496 — Le righe di osservazione non mostrano il nome del documento, solo gli orari e «Apri documento».** Il nome può contenere quello di una persona. Diverso dall'esempio della specifica.
+
+**DL-497 — «Prova su un documento» e il filtro dei documenti li usa solo chi può scrivere l'equazione;** agli altri il filtro darebbe «dominio non valido».

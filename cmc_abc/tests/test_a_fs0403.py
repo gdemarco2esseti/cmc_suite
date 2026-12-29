@@ -44,7 +44,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import tagged
 
-from .a_common import JAN_DAY, JAN_FROM, JAN_TO, AbcModelCase
+from .a_common import JAN_FROM, JAN_TO, AbcModelCase
 
 DOCUMENT_MODELS = {
     "sale.order", "sale.order.line", "purchase.order", "purchase.order.line", "stock.picking", "stock.move", "account.move", "account.move.line",

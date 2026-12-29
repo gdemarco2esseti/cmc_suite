@@ -525,7 +525,8 @@ class CmcProfitRun(models.Model):
                 "customer_margin_pct": margin / revenue * 100 if revenue else 0.0,
                 "receivable_balance": rnd(balance), "capital_charge": capital, "economic_profit": rnd(margin + capital),
                 "order_count": orders.get(pid, 0) if pid else 0, "list_amount": rnd(vals["list_amount"]),
-                "discount_amount": rnd(vals["discount_amount"]), "off_invoice_amount": off, "pocket_amount": pocket, "rank": 0, "cumulative_profit": 0.0, "cumulative_profit_pct": 0.0,
+                "discount_amount": rnd(vals["discount_amount"]), "off_invoice_amount": off, "pocket_amount": pocket,
+                "rank": 0, "cumulative_profit": 0.0, "cumulative_profit_pct": 0.0,
             })
         return rows
 

@@ -2,7 +2,7 @@
 from lxml import etree
 
 from odoo.exceptions import AccessError
-from odoo.tests.common import Form, tagged
+from odoo.tests import Form, tagged
 
 from .a_common import JAN_FROM, JAN_TO
 from .test_a_fs0403 import Fs0403Case

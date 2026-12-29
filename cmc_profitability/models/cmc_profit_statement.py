@@ -1,5 +1,4 @@
 """Display payloads of the run form and of its PDF (FS-0312): layered statement and whale curve."""
-from collections import defaultdict
 
 from odoo import api, fields, models
 

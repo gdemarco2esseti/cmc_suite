@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.fields import Command, Domain
+from odoo.fields import Command
 from odoo.tools import float_compare, float_round, formatLang
 
 from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_end, month_range, month_start, qty_rounding

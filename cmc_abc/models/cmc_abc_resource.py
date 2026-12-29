@@ -175,7 +175,8 @@ class CmcAbcResource(models.Model):
         Line = self.env["account.analytic.line"].sudo()
         for plan, accounts in centers.sudo().grouped("plan_id").items():
             col = plan._column_name()
-            for center, element in Line._read_group(Domain([(col, "in", accounts.ids), ("cmc_excluded", "=", False)]) & Line._cmc_first_center_domain(col), [col, "cmc_cost_element_id"]):
+            domain = Domain([(col, "in", accounts.ids), ("cmc_excluded", "=", False)]) & Line._cmc_first_center_domain(col)
+            for center, element in Line._read_group(domain, [col, "cmc_cost_element_id"]):
                 elements[center.id].add(element.id)
         return elements
 

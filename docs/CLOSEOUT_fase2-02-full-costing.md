@@ -33,8 +33,7 @@ Scelte: DL-250…284.
 Popolazione dei clienti **non misurata**: prima del rilascio contare, su una copia fresca, le aziende che chiudono a gradini.
 
 ## Verifiche
-- Regressione completa sul codice con tutte le correzioni (`2371356`): **4.852 test, 0 rossi, 0 errori**. Dopo sono cambiate due etichette:
-  rigirati `cmc_full_costing`, i ponti, i menu e `cmc_suite`, 293 test, 0 rossi.
+- Regressione completa sul codice finale (`6a4aecc`): **4.856 test, 0 rossi, 0 errori**.
 - Il primo giro completo aveva 2 rossi, tutti e due difetti veri e corretti: due menu nella stessa posizione, e proposte di costo standard già
   applicate che un ritorno in bozza cancellava.
 - Aggiornamento vero su copie di tre database (cmc_base 1.11.0 e 1.23.0): 0 errori; chiusure, costing, analitica, contabilità e costi standard
@@ -48,7 +47,7 @@ Popolazione dei clienti **non misurata**: prima del rilascio contare, su una cop
 
 ## Video (regola 28)
 `/Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/out/t06_full_costing.mp4` (3:07), voce di catalogo «Rossana», dati finti. Non copre le regole di
-chiusura, i listini interni e la proposta di costo orario.
+chiusura, i listini interni e la proposta di costo orario. Nei primi secondi si vede l'avviso di scadenza del database di prova.
 
 ## Limiti noti
 - Provando più prezzi, un venditore con il profilo può risalire al costo (DL-281).
@@ -58,6 +57,10 @@ chiusura, i listini interni e la proposta di costo orario.
 - A 1440 punti alcune intestazioni di colonna sono tagliate.
 - **Etichette italiane sui database già in uso:** si aggiornano solo con `--i18n-overwrite`, che riscrive anche quelle cambiate a mano dal cliente.
 - Consolidamento proposto da ronin, da quotare a parte (DL-283).
+
+## Dove provarlo
+`http://127.0.0.1:8176`, sul Mac di Giulia: database `cmc_f2_g02_demo`, dati finti. Utenti `sheet_controller`, `sheet_analyst`, `sheet_direction`,
+`sheet_tag` (Responsabile), `sheet_seller`; la password è in `video-guide/cmc/prep/t06/gira.sh`, che riporta anche il database allo stato iniziale.
 
 Domande aperte: `DOMANDE-APERTE_area02.md`.
 

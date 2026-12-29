@@ -2615,3 +2615,8 @@ msgstr "Gli oggetti da eliminare non appartengono alla dimensione scelta."
 #: model:ir.model,name:cmc_profitability.model_cmc_decision
 msgid "Decision (differential analysis)"
 msgstr "Decisione (analisi differenziale)"
+
+#. module: cmc_profitability
+#: model_terms:ir.actions.act_window,help:cmc_profitability.action_cmc_profit_customer
+msgid "A Responsible reads here the customers of the channels, areas and agents the Controller assigned to them."
+msgstr "Il Responsabile legge qui i clienti dei canali, delle zone e degli agenti che il Controller gli ha assegnato."

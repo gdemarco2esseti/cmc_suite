@@ -13,8 +13,11 @@ The budget: P1 at 51.50 (revenue 515,000, 1st CM 215,000) and common costs 121,0
 515,000 + 320,000 + 400,000 - 774,000 - 250,000 - 121,000 = 90,000.
 """
 
+from psycopg2 import IntegrityError
+
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.cmc_direct_costing.tests.h1_common import NOVEMBER, AlfaMixin
 
@@ -69,6 +72,13 @@ class TestFs0301Budget(AlfaMixin, TransactionCase):
         self.assertAlmostEqual(result["values"]["total:compare"], 90000, places=2)
         self.assertAlmostEqual(result["values"]["total:variance"], -14000, places=2)
         self.assertIs(result["favourable"]["total"], False)
+
+    def test_a_negative_quantity_is_refused(self):
+        version = self._version(approve=False)
+        line = version.env["cmc.budget.line"].search([("version_id", "=", version.id), ("quantity", ">", 0)], limit=1)
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            line.quantity = -100
+            line.flush_recordset()
 
     def test_variance_of_a_cost_is_its_effect_on_the_result(self):
         # US-07: 1,000 of common costs less than planned are favourable

@@ -17,6 +17,8 @@ class CmcBudgetLine(models.Model):
         help="The converted amount, a cost read as a positive figure.",
     )
 
+    _quantity_positive = models.Constraint("CHECK(quantity >= 0)", "The quantity of a budget line cannot be negative.")
+
     @api.depends("amount_company")
     def _compute_cmc_cost_amount_company(self):
         for line in self:

@@ -24,6 +24,10 @@ class TestE1CostObjectType(F201Mixin, TransactionCase):
         super().setUpClass()
         cls._f201_setup("E1O")
         cls.projects = cls.env.ref("analytic.analytic_plan_projects")
+        # cmc_direct_costing (FS-0301 §6) gives every company the types of its margin schemes: these tests start unconfigured
+        if "cmc.margin.scheme" in cls.env:
+            cls.env["cmc.margin.scheme"].search([("company_id", "=", cls.company.id)]).unlink()
+        cls.env["cmc.cost.object.type"].with_context(active_test=False).search([("company_id", "=", cls.company.id)]).unlink()
         cls.refused = new_test_user(
             cls.env, login="e1o_refused", name="E1O no CdG", groups="base.group_user",
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
@@ -108,10 +112,13 @@ class TestE1CostObjectType(F201Mixin, TransactionCase):
 
     def test_other_company_does_not_see_the_configuration(self):
         """DL-003: configuration rule parent_of."""
-        self._type("customer")
+        customer = self._type("customer")
         other = self.env["res.company"].create({"name": "E1O sister"})
         outsider = new_test_user(
             self.env, login="e1o_outsider", groups="base.group_user,cmc_base.group_cmc_user",
             company_id=other.id, company_ids=[Command.set(other.ids)],
         )
-        self.assertFalse(self.env["cmc.cost.object.type"].with_user(outsider).search([]))
+        # the outsider may hold types of his own company, never one of this company
+        seen = self.env["cmc.cost.object.type"].with_user(outsider).search([])
+        self.assertNotIn(customer, seen)
+        self.assertNotIn(self.company, seen.sudo().company_id)

@@ -1,0 +1,47 @@
+from odoo import api, fields, models
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    cmc_margin_tolerance = fields.Float(
+        string="Margin Statement Tolerance", default=1.0, digits=(16, 2),
+        help="Difference between the classified total and the input total a direct costing run accepts.",
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        companies = super().create(vals_list)
+        self._cmc_ensure_margin_schemes(companies)
+        return companies
+
+    @api.model
+    def _cmc_ensure_margin_schemes(self, companies=None):
+        """The simple and the evolved (product -> family) scheme of every company that lacks them."""
+        # why sudo: configuration the system gives a company, whoever creates it or installs the module
+        env = self.sudo().with_context(active_test=False).env
+        companies = companies or env["res.company"].search([])
+        Scheme, ObjectType = env["cmc.margin.scheme"], env["cmc.cost.object.type"]
+        existing = {(company.id, kind) for company, kind in Scheme._read_group([("company_id", "in", companies.ids)], ["company_id", "scheme_type"])}
+        vals_list = []
+        for company in companies:
+            if (company.id, "simple") not in existing:
+                vals_list.append({"name": self.env._("Simple direct costing"), "company_id": company.id, "scheme_type": "simple"})
+            if (company.id, "evolved") in existing:
+                continue
+            levels = []
+            for object_type in ("product", "product_family"):
+                found = ObjectType.search([("company_id", "parent_of", company.id), ("object_type", "=", object_type)])
+                levels.append(found.sorted(lambda rec: rec.company_id != company)[:1] or ObjectType.create(
+                    {"company_id": company.id, "object_type": object_type}))
+            vals_list.append({
+                "name": self.env._("Evolved direct costing (product - family)"), "company_id": company.id, "scheme_type": "evolved",
+                "level_1_type_id": levels[0].id, "level_2_type_id": levels[1].id,
+            })
+        Scheme.create(vals_list)
+
+
+class ResConfigSettings(models.TransientModel):
+    _inherit = "res.config.settings"
+
+    cmc_margin_tolerance = fields.Float(related="company_id.cmc_margin_tolerance", readonly=False)

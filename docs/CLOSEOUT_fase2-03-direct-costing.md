@@ -37,7 +37,17 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 - **Elaborazioni già calcolate:** le cifre non cambiano.
 
 ## Verifiche
-@@VERIFICHE@@
+- Regressione completa sul codice finale (`264c130`; dopo, solo documenti e un termine tradotto): **5.474 test, 0 rossi, 0 errori**.
+- Il primo giro completo aveva 1 rosso, un difetto vero e corretto: tre campi della decisione bloccati e modificabili insieme (DL-348).
+- Aggiornamento vero su copie di due database: 0 errori, i due moduli nuovi si installano da soli. Conti a margini, pareggi e decisioni già calcolati non
+  cambiano. Su una copia cambiano capacità e avanzamento commesse, ma identici anche aggiornando al codice di partenza: vengono dalle specifiche prima.
+- Prova da utente, in italiano, in quattro giri con Controller, Analista, Direzione, approvatori e Responsabile. Bloccanti trovati e corretti, tra cui:
+  make or buy calcolato con costo interno zero, schema modificabile dopo l'uso, preventivo stampato senza prezzo né costi.
+@@SCHERMO@@
+- Ronin, sette giri: ultimo verdetto «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte accolte; RN-168 e tre residui lievi stanno nei limiti.
+- Motore del mix confrontato con la ricerca esaustiva su 5.994 casi: 0 differenze.
+- Traduzioni: nessun termine mancante nei cinque moduli.
+- Non girati: ruff e pre-commit (non installati su questa macchina).
 
 ## Video (regola 28)
 `/Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/out/t07_direct_costing.mp4` (2:51), voce di catalogo «Rossana», dati finti. Mostra il conto a

@@ -14,6 +14,10 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 7. **Costo opportunità della capacità liberata** nel make or buy: a mano, o dal mix ottimo. **Raccomandata: a mano.**
 8. **Vincoli di proporzione nel mix** (B almeno il 20% di A). **Raccomandata: non servono al primo impianto.**
 9. **Tre livelli di prezzo nel preventivo dei venditori.** **Raccomandata: no, il venditore vede solo l'esito della verifica offerta.**
+10. **Il Controller apre le Impostazioni della suite?** La specifica gli affida soglie e tasso, ma Odoo riserva quella pagina agli amministratori.
+    **Raccomandata: una pagina di parametri della suite, solo per il Controller** (da fare).
+11. **Totali in fondo agli elenchi:** le righe di budget sommano ricavi e costi, la redditività somma elaborazioni diverse. **Raccomandata: togliere quei
+    totali** (da fare, fuori da questa specifica).
 
 ## 2. Controller del cliente
 1. **Chi approva le decisioni,** e chi è il secondo approvatore. Senza approvatori l'invio è rifiutato. **Serve prima dell'avvio.**

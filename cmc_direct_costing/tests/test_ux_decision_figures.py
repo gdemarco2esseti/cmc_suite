@@ -261,3 +261,21 @@ class TestCapacityOfAnotherMeasure(SourceCase):
         decision.capacity_per_unit = 2
         self._computed(decision)
         self.assertRecordValues(decision, [{"differential": -5000.0, "price_advice": "reprice"}])
+
+
+@tagged("post_install", "-at_install")
+class TestAlternativeAddedLater(SourceCase):
+    def test_an_empty_alternative_never_wins(self):
+        decision = self._decision("generic", alternatives=("Outsource",))
+        for name, amounts in (("Wages", (16000, 0)), ("Supplier", (0, 20000)), ("Rent", (35000, 35000))):
+            self._entry(decision, name, amounts)
+        self._computed(decision)
+        self.assertEqual(decision.differential, -4000.0)
+        decision.action_reset_to_draft()
+        third = self.env["cmc.decision.alternative"].create({"decision_id": decision.id, "name": "Partial outsourcing"})
+        with self.assertRaisesRegex(UserError, "Partial outsourcing: Wages"):
+            decision.action_compute()
+        for entry, amount in zip(decision.entry_ids.sorted("id"), (4000, 9000)):
+            entry.write({"amount_ids": [(0, 0, {"alternative_id": third.id, "amount": amount})]})
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": 3000.0, "verdict_label": "Partial outsourcing"}])

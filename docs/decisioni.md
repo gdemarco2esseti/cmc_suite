@@ -2389,3 +2389,6 @@ con il controller quale periodo copre.
 
 **DL-348 — Centro, oggetto, orizzonte e ipotesi non sono dati di calcolo della decisione:** descrivono il documento. Completa DL-344 rispettando il contratto comune
 delle elaborazioni.
+
+**DL-349 — Un'alternativa a cui manca un importo ferma Calcola,** se quel costo o ricavo oggi esiste: il messaggio elenca le voci, e lo zero si scrive. Vale anche per una
+sostituzione senza flussi. Con più alternative l'esito porta il nome della migliore. · Scartata: leggere zero, che faceva vincere l'alternativa ancora vuota.

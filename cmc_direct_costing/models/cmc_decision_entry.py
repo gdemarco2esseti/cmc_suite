@@ -263,6 +263,21 @@ class CmcDecision(models.Model):
     def _cmc_from_flows(self):
         return self.decision_type == "replace" and bool(self.flow_ids)
 
+    def _cmc_check_typed_amounts(self):
+        """A cost or a revenue of today with no amount in an alternative is not known yet: read as zero, the emptiest alternative would win."""
+        current = self.alternative_ids.filtered("is_current")
+        missing = []
+        for alternative in self.alternative_ids - current:
+            names = []
+            for entry in self.entry_ids:
+                cells = {cell.alternative_id: cell.amount for cell in entry.amount_ids}
+                if alternative not in cells and not self.currency_id.is_zero(cells.get(current, 0.0)):
+                    names.append(entry.name)
+            if names:
+                missing.append("%s: %s" % (alternative.name, ", ".join(names)))
+        if missing:
+            raise UserError(self.env._("Enter these amounts, 0 where the cost or the revenue ends:\n%s", "\n".join(missing)))
+
     def _cmc_recompute_rows(self):
         """Every stored figure of the rows again from the inputs, whatever the columns hold."""
         entries = self.entry_ids
@@ -325,6 +340,10 @@ class CmcDecision(models.Model):
     def _cmc_compute_columns(self):
         if not self._cmc_from_entries():
             return super()._cmc_compute_columns()
+        self._cmc_check_typed_amounts()
         current = self.alternative_ids.filtered("is_current")
-        best = max(self.alternative_ids - current, key=lambda alternative: alternative.differential, default=current)
+        others = self.alternative_ids - current
+        best = max(others, key=lambda alternative: alternative.differential, default=current)
         self._cmc_finish(-current.total_cost, -best.total_cost)
+        if len(others) > 1 and self.verdict == "alternative":
+            self.verdict_label = best.name

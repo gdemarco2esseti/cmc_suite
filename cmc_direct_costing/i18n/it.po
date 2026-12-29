@@ -7010,3 +7010,15 @@ msgstr "La verifica a posteriori non è disponibile per un mix di prodotto o un 
 #: code:addons/cmc_direct_costing/models/cmc_margin_run.py:0
 msgid "%(name)s (%(count)s lines: the total is the one of the page)"
 msgstr "%(name)s (%(count)s righe: il totale è quello della pagina)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_entry.py:0
+msgid "Enter these amounts, 0 where the cost or the revenue ends:\n%s"
+msgstr "Inserisci questi importi, 0 dove il costo o il ricavo cessa:\n%s"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_replacement.py:0
+msgid "Enter the flows of: %s."
+msgstr "Inserisci i flussi di: %s."

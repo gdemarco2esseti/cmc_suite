@@ -51,6 +51,13 @@ class CmcAttribute(models.Model):
             ])
 
 
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    # why: DL-498, the record rules of the Responsible ask here whether a blind campaign is open
+    cmc_abc_campaign_ids = fields.One2many("cmc.abc.campaign", "company_id", string="ABC Attribute Campaigns")
+
+
 class CmcAbcAttributeLog(models.Model):
     _name = "cmc.abc.attribute.log"
     _description = "ABC Activity Attribute History"
@@ -155,7 +162,9 @@ class CmcAbcCampaignLine(models.Model):
     @api.depends_context("uid")
     def _compute_last_cost(self):
         sees_blind = self.env.su or self.env.user.has_group("cmc_base.group_cmc_direction")
-        shown = self.filtered(lambda line: sees_blind or not line.campaign_id.blind)
+        # why sudo: DL-498, any open blind campaign of the company hides the costs, whatever the user reads of it
+        shown = self.filtered(lambda line: sees_blind or not line.company_id.sudo().cmc_abc_campaign_ids.filtered(
+            lambda c: c.state == "open" and c.blind))
         costs = {}
         if shown:
             # why sudo: the Responsible has no access to the runs; only the lines he reads are priced

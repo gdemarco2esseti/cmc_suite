@@ -46,3 +46,4 @@ from . import test_a_a4_red_check
 from . import test_a_views_a2
 from . import test_a_a8_measures
 from . import test_a_views_a8
+from . import test_a_security

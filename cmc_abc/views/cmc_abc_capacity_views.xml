@@ -480,7 +480,7 @@
                 <div class="alert alert-info" role="status" name="rate_note" invisible="not rate_note">
                     <field name="rate_note" nolabel="1"/>
                 </div>
-                <div class="alert alert-info" role="status" name="recompute_summary" invisible="not recompute_summary">
+                <div class="alert alert-info" role="status" name="recompute_summary" invisible="not recompute_summary" groups="cmc_base.group_cmc_direction">
                     <strong>Changes since the Previous Compute</strong>
                     <field name="recompute_summary" nolabel="1" class="d-block"/>
                 </div>

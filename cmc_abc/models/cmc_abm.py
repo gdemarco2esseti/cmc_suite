@@ -58,7 +58,10 @@ class CmcAbcActivityMeasure(models.Model):
 
     def write(self, vals):
         self.activity_id.model_id._cmc_check_editable()
-        return super().write(vals)
+        res = super().write(vals)
+        if "activity_id" in vals:
+            self.activity_id.model_id._cmc_check_editable()
+        return res
 
     def unlink(self):
         self.activity_id.model_id._cmc_check_editable()

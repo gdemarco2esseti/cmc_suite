@@ -7067,3 +7067,9 @@ msgstr "Salva la decisione per scegliere un prodotto o una risorsa appena aggiun
 #: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_mix_line__no_max_demand
 msgid "No maximum demand."
 msgstr "Nessuna domanda massima."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter %s: the previous figures belonged to another product or source."
+msgstr "Inserisci %s: le cifre di prima erano di un altro prodotto o di un'altra fonte."

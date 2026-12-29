@@ -96,6 +96,8 @@ class CmcDecision(models.Model):
     def _cmc_check_cleared(self):
         """A figure whose source went away is asked again: 0 (or 1) would read as a figure."""
         if figures := self._cmc_cleared_figures():
+            if not set(figures) & {*ZERO_FIGURES, "capacity_per_unit"}:
+                raise UserError(self.env._("Enter %s: the previous figures belonged to another product or source.", self._cmc_figure_names(figures)))
             raise UserError(self.env._(
                 "Enter %s, or confirm the zero values: the previous figures belonged to another product or source.",
                 self._cmc_figure_names(figures),

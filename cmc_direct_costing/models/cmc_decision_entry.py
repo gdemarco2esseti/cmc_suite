@@ -264,19 +264,18 @@ class CmcDecision(models.Model):
         return self.decision_type == "replace" and bool(self.flow_ids)
 
     def _cmc_check_typed_amounts(self):
-        """A cost or a revenue of today with no amount in an alternative is not known yet: read as zero, the emptiest alternative would win."""
-        current = self.alternative_ids.filtered("is_current")
+        """An item with an amount somewhere needs one everywhere: read as zero, the emptiest alternative would win."""
         missing = []
-        for alternative in self.alternative_ids - current:
-            names = []
-            for entry in self.entry_ids:
-                cells = {cell.alternative_id: cell.amount for cell in entry.amount_ids}
-                if alternative not in cells and not self.currency_id.is_zero(cells.get(current, 0.0)):
-                    names.append(entry.name)
+        for alternative in self.alternative_ids:
+            names = [
+                entry.name for entry in self.entry_ids
+                if alternative not in entry.amount_ids.alternative_id
+                and any(not self.currency_id.is_zero(cell.amount) for cell in entry.amount_ids)
+            ]
             if names:
                 missing.append("%s: %s" % (alternative.name, ", ".join(names)))
         if missing:
-            raise UserError(self.env._("Enter these amounts, 0 where the cost or the revenue ends:\n%s", "\n".join(missing)))
+            raise UserError(self.env._("Enter these amounts, 0 where the cost or the revenue is not there:\n%s", "\n".join(missing)))
 
     def _cmc_recompute_rows(self):
         """Every stored figure of the rows again from the inputs, whatever the columns hold."""

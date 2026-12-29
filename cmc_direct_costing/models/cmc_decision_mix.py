@@ -64,15 +64,21 @@ class CmcDecision(models.Model):
         return rows
 
     def _cmc_fill_consumptions(self):
-        """With one resource, the figure typed on the line of the product is its consumption: nobody types it twice."""
+        """With one resource, the figure typed on the line of the product is its consumption: nobody types it twice.
+
+        Only a figure somebody typed: the default 1 of a product added after the resource, whose column is hidden, is asked.
+        The figure moves to the consumption, so that it is never read again for another resource.
+        """
         if len(self.mix_resource_ids) != 1:
             return
-        typed = self.mix_line_ids - self.mix_consumption_ids.mix_line_id
+        default = self.env["cmc.decision.mix.line"].default_get(["resource_per_unit"])["resource_per_unit"]
+        typed = (self.mix_line_ids - self.mix_consumption_ids.mix_line_id).filtered(lambda line: line.resource_per_unit != default)
         # why engine: rows the calculation adds from an input of the same decision
         self.env["cmc.decision.mix.consumption"].with_context(cmc_run_state=CMC_RUN_STATE).create([
             {"decision_id": self.id, "mix_line_id": line.id, "resource_id": self.mix_resource_ids.id, "quantity": line.resource_per_unit}
-            for line in typed if line.resource_per_unit
+            for line in typed
         ])
+        typed.with_context(cmc_run_state=CMC_RUN_STATE).resource_per_unit = default
 
     def _cmc_mix_bounds(self, lines):
         lower = [_exact(line.min_demand) for line in lines]

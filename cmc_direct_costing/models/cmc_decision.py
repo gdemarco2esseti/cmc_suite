@@ -297,6 +297,8 @@ class CmcDecision(models.Model):
                 "Below the target margin: %(margin)s%% against %(target)s%%", margin=formatLang(self.env, pct, digits=1),
                 target=formatLang(self.env, self.target_margin_pct, digits=1),
             )
+        elif not margin:
+            extra["verdict_label"] = self.env._("At the full cost, no margin")
         self._cmc_finish(
             0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost, **extra,
             idle_burden=idle, sustaining_burden=sustaining, quote_cost=cost, quote_margin=margin, quote_margin_pct=pct,

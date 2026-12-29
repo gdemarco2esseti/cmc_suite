@@ -6964,8 +6964,8 @@ msgstr "Tetto di fatturato"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
-msgid "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or type the cost, or remove the row."
-msgstr "Nessuna scheda di costo in vigore dà più questi costi interni: %s. Conferma di nuovo la scheda, oppure scrivi il costo, oppure togli la riga."
+msgid "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or remove the row and type the cost on a new one."
+msgstr "Nessuna scheda di costo attuale dà più questi costi interni: %s. Conferma di nuovo la scheda, oppure togli la riga e scrivi il costo su una nuova."
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -6988,8 +6988,8 @@ msgstr "%(name)s (%(count)s righe: il totale è quello della pagina)"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_entry.py:0
-msgid "Enter these amounts, 0 where the cost or the revenue ends:\n%s"
-msgstr "Inserisci questi importi, 0 dove il costo o il ricavo cessa:\n%s"
+msgid "Enter these amounts, 0 where the cost or the revenue is not there:\n%s"
+msgstr "Inserisci questi importi, 0 dove il costo o il ricavo non c'è:\n%s"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -7049,3 +7049,9 @@ msgstr "Nessuna domanda massima."
 #: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "Enter %s: the previous figures belonged to another product or source."
 msgstr "Inserisci %s: le cifre di prima erano di un altro prodotto o di un'altra fonte."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "At the full cost, no margin"
+msgstr "Pari al costo pieno, nessun margine"

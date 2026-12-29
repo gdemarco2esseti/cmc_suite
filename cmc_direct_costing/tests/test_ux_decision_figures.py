@@ -261,6 +261,21 @@ class TestCapacityOfAnotherMeasure(SourceCase):
         decision.capacity_per_unit = 2
         self._computed(decision)
         self.assertRecordValues(decision, [{"differential": -5000.0, "price_advice": "reprice"}])
+        # RN-166: the figure belongs to the measure it was typed for, also through «no analysis»
+        other_hours = self._capacity(6500, 5000, center=self.workshop.copy({"name": "Welding"}))
+        other_hours.driver_id = hours.driver_id
+        for steps, kept in (
+            ((metres,), False), ((False, metres), False), ((False, hours), False), ((other_hours,), True), ((False,), False),
+        ):
+            decision.action_reset_to_draft() if decision.state == "done" else None
+            decision.write({"capacity_analysis_id": hours.id, "capacity_per_unit": 0.5})
+            for analysis in steps:
+                decision.capacity_analysis_id = analysis
+            self.assertEqual(decision.capacity_per_unit, 0.5 if kept else 1.0, steps)
+            self.assertEqual(decision.figure_origins["capacity_per_unit"], "typed" if kept else "cleared", steps)
+        decision.capacity_analysis_id = hours
+        decision.write({"capacity_analysis_id": metres.id, "capacity_per_unit": 3})
+        self.assertEqual(decision.capacity_per_unit, 3.0)
 
 
 @tagged("post_install", "-at_install")
@@ -280,6 +295,18 @@ class TestAlternativeAddedLater(SourceCase):
         self._computed(decision)
         self.assertRecordValues(decision, [{"differential": 3000.0, "verdict_label": "Partial outsourcing"}])
 
+    def test_a_cost_only_an_alternative_brings_is_asked_too(self):
+        # RN-167: sharing keeps half the wages and pays a service nobody has typed yet
+        decision = self._decision("generic", alternatives=("Outsource", "Share"))
+        self._entry(decision, "Wages", (16000, 0, 8000))
+        service = self._entry(decision, "Service", (0, 20000, 0))
+        service.amount_ids.filtered(lambda cell: cell.alternative_id == decision.alternative_ids[-1]).unlink()
+        with self.assertRaisesRegex(UserError, "Share: Service"):
+            decision.action_compute()
+        service.write({"amount_ids": [(0, 0, {"alternative_id": decision.alternative_ids[-1].id, "amount": 10000})]})
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": -2000.0, "verdict": "current"}])
+
 
 @tagged("post_install", "-at_install")
 class TestMixAndQuoteOnTheForm(SourceCase):
@@ -296,6 +323,28 @@ class TestMixAndQuoteOnTheForm(SourceCase):
         decision.mix_consumption_ids[0].quantity = 3
         self._computed(decision)
         self.assertEqual(decision.mix_total_mc, 40000.0, "a consumption typed afterwards is not overwritten")
+
+    def test_a_product_added_after_the_resource_is_asked(self):
+        # RN-165: its column is hidden, the default 1 would make 600 pieces out of 600 hours and win
+        decision = self._decision("mix", alternatives=(), mix_resource_ids=[(0, 0, {"name": "Machine hours", "capacity": 600})], mix_line_ids=[
+            (0, 0, {"name": "A", "price_unit": 50, "variable_unit": 30, "resource_per_unit": 2, "no_max_demand": True})])
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 6000.0)
+        decision.action_reset_to_draft()
+        decision.mix_line_ids = [(0, 0, {"name": "B", "price_unit": 25, "variable_unit": 10, "no_max_demand": True})]
+        with self.assertRaisesRegex(UserError, "Missing consumption of Machine hours for product B"):
+            decision.action_compute()
+        decision.mix_consumption_ids = [(0, 0, {"mix_line_id": decision.mix_line_ids[-1].id, "resource_id": decision.mix_resource_ids.id, "quantity": 5})]
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 6000.0)
+
+    def test_the_figure_of_one_resource_is_not_read_for_another(self):
+        decision = self._decision("mix", alternatives=(), mix_resource_ids=[(0, 0, {"name": "Machine hours", "capacity": 600})], mix_line_ids=[
+            (0, 0, {"name": "A", "price_unit": 50, "variable_unit": 30, "resource_per_unit": 2, "no_max_demand": True})])
+        self._computed(decision).action_reset_to_draft()
+        decision.mix_resource_ids = [(5,), (0, 0, {"name": "Paint", "capacity": 100})]
+        with self.assertRaisesRegex(UserError, "Missing consumption of Paint for product A"):
+            decision.action_compute()
 
     def test_a_new_product_has_no_limit_until_one_is_typed(self):
         with Form(self._as(self.analyst, self.env["cmc.decision"]).with_context(default_decision_type="mix")) as form:
@@ -321,3 +370,7 @@ class TestMixAndQuoteOnTheForm(SourceCase):
         self.assertIn("Materials", html)
         self.assertIn("75,000.00", html)
         self.assertNotIn("Benefits", html)
+        decision.action_reset_to_draft()
+        decision.quote_price = 70000
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"verdict": "current", "verdict_label": "At the full cost, no margin"}])

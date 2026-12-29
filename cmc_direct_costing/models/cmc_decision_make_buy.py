@@ -72,7 +72,7 @@ class CmcDecision(models.Model):
         if orphans := (proposed - touched).filtered(lambda row: row.source_key not in sheet):
             # neither the old figure under the name of a sheet that is gone, nor a comparison without it
             raise UserError(self.env._(
-                "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or type the cost, or remove the row.",
+                "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or remove the row and type the cost on a new one.",
                 ", ".join(orphans.mapped("name")),
             ))
         notes = [

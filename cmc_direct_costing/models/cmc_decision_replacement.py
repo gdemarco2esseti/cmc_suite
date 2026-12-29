@@ -135,7 +135,7 @@ class CmcDecision(models.Model):
     def _cmc_compute_columns(self):
         if self.decision_type != "replace" or not self.flow_ids:
             return super()._cmc_compute_columns()
-        if empty := (self.alternative_ids - self.flow_ids.alternative_id).filtered(lambda alternative: not alternative.is_current):
+        if empty := self.alternative_ids - self.flow_ids.alternative_id:
             raise UserError(self.env._("Enter the flows of: %s.", ", ".join(empty.mapped("name"))))
         warning = self._cmc_check_horizons()
         current, other, differential = self._cmc_differential_flows()

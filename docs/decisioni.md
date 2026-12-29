@@ -2401,3 +2401,20 @@ vuoto senza avviso.
 
 **DL-352 — Il Responsabile legge una nota quando la vista non può ricevere i costi fissi dei suoi centri** (cliente, canale). · Scartata: mostrarli in una riga in più, che
 si confonderebbe con i costi comuni.
+
+### Dopo il quarto giro di ronin (RN-165…167)
+
+**DL-353 — Mix: il consumo passa dalla riga alla risorsa solo se qualcuno l'ha scritto; quello di un prodotto aggiunto dopo si chiede.** Corregge DL-351: il valore 1
+proposto dal sistema stava in una colonna nascosta e poteva scegliere il mix sbagliato. Chi consuma davvero 1 lo scrive nei consumi. · Scartata: tenere visibili tutte e
+due le tabelle, cioè due posti per la stessa cifra.
+
+**DL-354 — La capacità per pezzo appartiene all'unità di misura dell'analisi con cui è stata scritta.** Togliere l'analisi la azzera, come cambiarla con una di misura
+diversa; un'altra analisi nella stessa misura la conserva. Completa DL-347.
+
+**DL-355 — Una voce che ha un importo in un'alternativa lo chiede in tutte, compresa la situazione attuale;** lo zero si scrive. Lo stesso per i flussi di una
+sostituzione. Completa DL-349. · Scartata: controllare solo le voci di oggi, che lasciava a zero i costi nuovi.
+
+**DL-356 — Un preventivo a margine zero dice «Pari al costo pieno, nessun margine»,** non «Sotto il costo pieno».
+
+**DL-357 — Una quantità negativa nel budget è rifiutata:** falserebbe prezzo e pareggio. Resi e storni previsti si scrivono come minore quantità. · Scartata: accettarla
+con un avviso.

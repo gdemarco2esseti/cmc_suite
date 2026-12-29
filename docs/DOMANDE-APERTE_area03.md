@@ -18,6 +18,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
     **Raccomandata: una pagina di parametri della suite, solo per il Controller** (da fare).
 11. **Totali in fondo agli elenchi:** le righe di budget sommano ricavi e costi, la redditività somma elaborazioni diverse. **Raccomandata: togliere quei
     totali** (da fare, fuori da questa specifica).
+12. **«Make conviene a qualsiasi volume»:** il testo è quello della specifica (FS-0309, AC-06), ma accanto l'esito dice «Produci». **Raccomandata: «Produrre
+    conviene…» e «acquistare conviene…»**, cambiando anche la specifica.
 
 ## 2. Controller del cliente
 1. **Chi approva le decisioni,** e chi è il secondo approvatore. Senza approvatori l'invio è rifiutato. **Serve prima dell'avvio.**

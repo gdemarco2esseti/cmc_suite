@@ -68,6 +68,23 @@ class TestStockComparison(SheetCommon):
                 self.env["cmc.standard.cost.proposal"].with_user(self.users[user]).create(
                     {"product_id": self.p1.id, "company_id": self.company.id, "current_cost": 50, "proposed_cost": 1})
 
+    def test_a_standard_prime_cost_is_not_proposed(self):
+        # RN-150: standard + centers written back as the new standard would grow every month
+        run = self._costing(prime_cost_source="standard")
+        for record in (run.closing_run_id, run):
+            record.with_user(self.users["controller"]).action_cmc_confirm()
+        valuation = self.env["cmc.inventory.valuation"].with_user(self.users["analyst"]).create({"costing_run_id": run.id, "company_id": self.company.id})
+        valuation.action_compute()
+        with self.assertRaisesRegex(UserError, "would add the center costs again"):
+            self._line(valuation, self.p1).action_propose_standard_cost()
+        self.assertEqual(self.p1.with_company(self.company).standard_price, 50)
+
+    def test_nobody_changes_a_proposal(self):
+        valuation = self._valued()
+        valuation.action_propose_standard_costs()
+        with self.assertRaises(AccessError):
+            valuation.proposal_ids[0].with_user(self.users["controller"]).proposed_cost = 1
+
     def test_below_the_threshold(self):
         self.company.cmc_standard_cost_threshold = 6
         with self.assertRaisesRegex(UserError, "differs by more than 6%"):

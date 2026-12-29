@@ -54,6 +54,4 @@ access_cmc_price_policy_line_direction,cmc.price.policy.line.direction,model_cmc
 access_cmc_offer_check_direction,cmc.offer.check.direction,model_cmc_offer_check,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_offer_check_user,cmc.offer.check.user,model_cmc_offer_check,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_offer_check_level_direction,cmc.offer.check.level.direction,model_cmc_offer_check_level,cmc_base.group_cmc_direction,1,0,0,0
-access_cmc_offer_check_level_user,cmc.offer.check.level.user,model_cmc_offer_check_level,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_offer_check_capacity_direction,cmc.offer.check.capacity.direction,model_cmc_offer_check_capacity,cmc_base.group_cmc_direction,1,0,0,0
-access_cmc_offer_check_capacity_user,cmc.offer.check.capacity.user,model_cmc_offer_check_capacity,cmc_base.group_cmc_user,1,1,1,1

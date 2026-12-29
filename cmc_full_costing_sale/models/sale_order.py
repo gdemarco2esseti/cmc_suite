@@ -1,8 +1,9 @@
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 GROUPS = "cmc_full_costing_sale.group_cmc_offer_outcome,cmc_base.group_cmc_direction"
 WORST = ("red", "yellow", "green")
+OUTCOME_FIELDS = {"cmc_offer_outcome", "cmc_offer_message"}
 
 
 class SaleOrder(models.Model):
@@ -13,12 +14,38 @@ class SaleOrder(models.Model):
         [("green", "Green"), ("yellow", "Yellow"), ("red", "Red")], string="Cost Check", readonly=True, copy=False, groups=GROUPS)
     cmc_offer_message = fields.Text(string="Cost Check Message", readonly=True, copy=False, groups=GROUPS)
 
+    def _cmc_refuse_outcome(self, names):
+        if not self.env.su and OUTCOME_FIELDS & set(names):
+            raise AccessError(self.env._("The outcome of an offer check is written by the check only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_refuse_outcome({
+            *(name for vals in vals_list for name in vals), *(key.removeprefix("default_") for key in self.env.context if key.startswith("default_"))})
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._cmc_refuse_outcome(vals)
+        result = super().write(vals)
+        if {"currency_id", "pricelist_id", "company_id"} & vals.keys():
+            self._cmc_forget_outcome()
+        return result
+
+    def _cmc_forget_outcome(self):
+        """An outcome holds for the quantities and prices it was read on."""
+        # why sudo: the outcome is hidden from the salespeople without the profile, their change makes it old all the same
+        orders = self.sudo().filtered("cmc_offer_outcome")
+        if orders:
+            orders.write(dict.fromkeys(OUTCOME_FIELDS, False))
+
     def action_cmc_check_offer(self):
         """Check every product line. The analysis stays with management control: the order keeps the outcome and a message with no cost in it."""
         self.ensure_one()
         if not any(self.env.user.has_group(group) for group in GROUPS.split(",")):
             raise AccessError(self.env._("You are not allowed to check the cost of an offer."))
-        self.check_access("read")
+        self.check_access("write")
+        if self.state not in ("draft", "sent"):
+            raise UserError(self.env._("Only a quotation can be checked."))
         lines = self.order_line.filtered(lambda line: not line.display_type and line.product_id.type == "consu" and line.product_uom_qty > 0)
         if not lines:
             raise UserError(self.env._("The quotation has no product to check."))
@@ -50,21 +77,20 @@ class SaleOrder(models.Model):
 class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.order_id._cmc_forget_outcome()
+        return lines
+
     def write(self, vals):
         result = super().write(vals)
-        if {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount"} & vals.keys():
-            self._cmc_forget_outcome()
+        if {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount", "tax_ids"} & vals.keys():
+            self.order_id._cmc_forget_outcome()
         return result
 
     def unlink(self):
         orders = self.order_id
         result = super().unlink()
-        orders.order_line._cmc_forget_outcome()
+        orders._cmc_forget_outcome()
         return result
-
-    def _cmc_forget_outcome(self):
-        """An outcome holds for the quantities and prices it was read on."""
-        # why sudo: the outcome is hidden from the salespeople without the profile, their change makes it old all the same
-        orders = self.order_id.sudo().filtered("cmc_offer_outcome")
-        if orders:
-            orders.write({"cmc_offer_outcome": False, "cmc_offer_message": False})

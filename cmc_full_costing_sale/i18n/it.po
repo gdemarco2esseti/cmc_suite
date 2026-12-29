@@ -123,3 +123,15 @@ msgstr "Nome visualizzato"
 #: model:ir.model.fields,field_description:cmc_full_costing_sale.field_sale_order_line__id
 msgid "ID"
 msgstr "ID"
+
+#. module: cmc_full_costing_sale
+#. odoo-python
+#: code:addons/cmc_full_costing_sale/models/sale_order.py:0
+msgid "Only a quotation can be checked."
+msgstr "Si può verificare solo un preventivo."
+
+#. module: cmc_full_costing_sale
+#. odoo-python
+#: code:addons/cmc_full_costing_sale/models/sale_order.py:0
+msgid "The outcome of an offer check is written by the check only."
+msgstr "L'esito di una verifica offerta lo scrive solo la verifica."

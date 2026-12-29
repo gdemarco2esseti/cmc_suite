@@ -682,9 +682,9 @@ class CmcCostingCurve(models.TransientModel):
 
     capacity_id = fields.Many2one("cmc.costing.capacity", required=True, ondelete="cascade")
     currency_id = fields.Many2one(related="capacity_id.currency_id")
-    volume_from = fields.Float(compute="_compute_range", store=True, readonly=False)
-    volume_to = fields.Float(compute="_compute_range", store=True, readonly=False)
-    step = fields.Float(compute="_compute_range", store=True, readonly=False)
+    volume_from = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
+    volume_to = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
+    step = fields.Float(compute="_compute_range", store=True, readonly=False, compute_sudo=False)
     estimate_volume = fields.Float(help="Volume you want the total cost of.")
     estimate_warning = fields.Char(compute="_compute_estimate_warning")
     line_ids = fields.One2many("cmc.costing.curve.line", "wizard_id")

@@ -1,0 +1,14 @@
+<odoo>
+    <record id="cmc_full_costing_cmc_offer_check_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.full.costing.cmc.offer.check.view.form.inherit</field>
+        <field name="model">cmc.offer.check</field>
+        <field name="inherit_id" ref="cmc_full_costing.cmc_offer_check_view_form"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_check']" position="after">
+                <button name="action_cmc_open_special_order" type="object" string="Open Special Order Analysis" groups="cmc_base.group_cmc_user"
+                        invisible="not outcome"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

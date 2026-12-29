@@ -54,6 +54,7 @@ msgstr ""
 #. module: cmc_full_costing_mrp
 #. odoo-python
 #: code:addons/cmc_full_costing_mrp/models/cmc_workcenter_rate.py:0
+#: code:addons/cmc_full_costing_mrp/models/cmc_cost_pool.py:0
 msgid "Only a Controlling Manager approves the hourly cost of a work center."
 msgstr ""
 "Solo un Manager controllo di gestione approva il costo orario di un centro "

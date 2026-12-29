@@ -58,6 +58,35 @@ class TestQuotationCheck(SheetCommon):
         order.order_line.price_unit = 100
         self.assertFalse(order.cmc_offer_outcome)
 
+    def test_the_outcome_cannot_be_typed(self):
+        self._confirm_costing()
+        order = self._quotation((self.p2, 100, 60))
+        order.action_cmc_check_offer()
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            order.cmc_offer_outcome = "green"
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            self.env["sale.order"].with_user(self.seller).with_context(default_cmc_offer_outcome="green").create({"partner_id": self.customer.id})
+        check = order.sudo().cmc_offer_check_ids.sudo(False).with_user(self.users["analyst"])
+        for vals in ({"outcome": "green"}, {"contribution": 1}, {"sale_order_id": False}):
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                check.write(vals)
+        with self.assertRaises(AccessError):
+            check.level_ids[0].unit_cost = 1
+
+    def test_a_new_line_drops_the_outcome(self):
+        self._confirm_costing()
+        order = self._quotation((self.p2, 100, 140))
+        order.action_cmc_check_offer()
+        order.order_line = [(0, 0, {"product_id": self.p1.id, "product_uom_qty": 1, "price_unit": 1})]
+        self.assertFalse(order.cmc_offer_outcome)
+
+    def test_only_a_quotation(self):
+        self._confirm_costing()
+        order = self._quotation((self.p2, 1, 140))
+        order.action_confirm()
+        with self.assertRaisesRegex(UserError, "Only a quotation can be checked"):
+            order.action_cmc_check_offer()
+
     def test_discount_and_lines_together(self):
         self._confirm_costing()
         order = self._quotation((self.p2, 100, 160), (self.p1, 100, 80))

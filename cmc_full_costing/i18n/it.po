@@ -720,6 +720,7 @@ msgstr "Diretto"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_price_policy__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_price_policy_line__display_name
 #: model:ir.model.fields,field_description:cmc_full_costing.field_product_product__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing.field_product_template__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -949,6 +950,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_price_policy__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_price_policy_line__id
 #: model:ir.model.fields,field_description:cmc_full_costing.field_product_product__id
+#: model:ir.model.fields,field_description:cmc_full_costing.field_product_template__id
 msgid "ID"
 msgstr "ID"
 
@@ -1319,6 +1321,7 @@ msgstr "Misura della quantità prodotta"
 #: model:ir.model.fields,field_description:cmc_full_costing.field_cmc_price_policy_line__product_id
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_income_statement__column_by__product
 #: model_terms:ir.ui.view,arch_db:cmc_full_costing.cmc_costing_sheet_view_search
+#: model:ir.model,name:cmc_full_costing.model_product_template
 msgid "Product"
 msgstr "Prodotto"
 
@@ -4322,3 +4325,30 @@ msgstr "Attivo"
 #: model:ir.model.fields.selection,name:cmc_full_costing.selection__cmc_cost_configuration_line__base__revenue
 msgid "Revenue"
 msgstr "Ricavi"
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_inventory_valuation.py:0
+msgid ""
+"No computed inventory valuation closes on %s: the opening inventory is zero."
+" Compute the period before, or type the opening inventory."
+msgstr ""
+"Nessuna valorizzazione calcolata delle rimanenze chiude al %s: le rimanenze "
+"iniziali sono zero. Calcolare il periodo precedente, oppure scrivere le "
+"rimanenze iniziali."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_inventory_valuation.py:0
+msgid ""
+"No direct cost booked in the period for %s: the prime cost is the standard "
+"cost of the product, and the reconciliation does not see it."
+msgstr ""
+"Nessun costo diretto registrato nel periodo per %s: il costo primo è il "
+"costo standard del prodotto, e la riconciliazione non lo vede."
+
+#. module: cmc_full_costing
+#. odoo-python
+#: code:addons/cmc_full_costing/models/cmc_price_policy.py:0
+msgid "The outcome of an offer check is written by the check only."
+msgstr "L'esito di una verifica offerta lo scrive solo la verifica."

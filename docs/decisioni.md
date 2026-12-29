@@ -2160,7 +2160,37 @@ messaggio senza importi, nemmeno la perdita del rosso, che rivelerebbe il costo.
 **DL-273 — Le righe di uno stesso preventivo si sommano sulla capacità libera.** Un prodotto senza scheda confermata ferma la verifica;
 i servizi si saltano.
 
-**DL-274 — Collegamento all'analisi dell'ordine speciale: non c'è ancora,** arriva con la specifica 03. Il messaggio rimanda all'analisi.
+**DL-274 — Collegamento all'analisi dell'ordine speciale:** modulo nuovo `cmc_full_costing_decision`. L'analisi esiste già in
+`cmc_direct_costing`; la verifica la apre con quantità, prezzo, costo variabile, costo pieno e capacità libera già scritti.
+  · Scartata: aspettare la specifica 03. Era la prima scelta, basata su una premessa falsa: ronin ha trovato l'analisi già pronta.
 
 **DL-275 — Prezzo cost-plus su una scheda a capacità effettiva:** avviso e prezzo ricalcolato accanto sulla capacità richiesta dalla politica.
 Nessun listino di Odoo cambia.
+
+### Dopo ronin e la revisione di sicurezza (29/12/2026)
+
+**DL-276 — RN-150, accolta: un costo primo preso dal costo standard non diventa una proposta di costo standard.** Senza il blocco lo standard
+crescerebbe dei costi dei centri a ogni approvazione (50,00 → 78,47 → 106,94), e il magazzino con lui. La valorizzazione nomina i prodotti senza costi
+diretti nel periodo. · Scartata: il solo avviso. La cifra arriva alla contabilità di magazzino.
+
+**DL-277 — RN-151, accolta: le rimanenze iniziali vengono dal periodo prima a qualunque livello di costo;** i tre livelli sono già congelati.
+Se manca il periodo prima, la valorizzazione lo scrive invece di partire da zero in silenzio. Corregge DL-266.
+
+**DL-278 — RN-152, accolta: ogni riga aggiunta, cambiata o tolta cancella l'esito del preventivo,** come il cambio di listino o valuta.
+Si verifica solo un preventivo non confermato, e solo da chi lo può modificare.
+
+**DL-279 — Esiti, livelli e proposte li scrive solo il motore.** Nessun profilo, nemmeno il Controller, li cambia via RPC: cifre e stato di una
+proposta di costo standard o di costo orario seguono solo «Proponi», «Approva», «Rifiuta».
+
+**DL-280 — Prezzo interno a criterio di mercato: il prezzo esterno lo cambia solo il Controller.** Con gli altri criteri il centro lo può proporre.
+  · Scartata: una seconda approvazione come per il prezzo negoziato. Più passaggi per lo stesso risultato.
+
+**DL-281 — Rischio accettato: provando più prezzi, un venditore con il profilo può ricavare il costo.** Sta nella funzione stessa: un esito
+a soglia rivela la soglia. Va detto al cliente prima di dare il profilo. · Scartata: un limite di verifiche al giorno. Ostacola chi lavora
+e rallenta soltanto chi vuole scoprirlo.
+
+**DL-282 — Due strade per il costo standard, tenute tutte e due:** versione standard annuale (`cmc_standard_cost`) e proposta dalla valorizzazione.
+Chi usa la prima non usi la seconda: l'ultima approvata vince. Scritto nella guida di `cmc_full_costing_stock`.
+
+**DL-283 — Consolidamento proposto da ronin, non fatto qui:** ritiro del motore vecchio per le elaborazioni nuove, una sola verifica di prezzo, un
+solo punto che scrive il costo standard. Da quotare a parte.

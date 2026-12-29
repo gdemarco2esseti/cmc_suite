@@ -141,11 +141,32 @@ class CmcOfferCheck(models.Model):
         for check in self:
             check.display_name = "%s x %g @ %g" % (check.product_id.display_name or "", check.quantity, check.price)
 
+    @api.model
+    def _cmc_engine_fields(self):
+        """What the check writes: refused to every user, an analyst included."""
+        return set(self._cmc_empty_outcome())
+
+    def _cmc_refuse_engine_fields(self, names):
+        if not self.env.su and self._cmc_engine_fields() & set(names):
+            raise AccessError(self.env._("The outcome of an offer check is written by the check only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_refuse_engine_fields({
+            *(name for vals in vals_list for name in vals), *(key.removeprefix("default_") for key in self.env.context if key.startswith("default_"))})
+        return super().create(vals_list)
+
     def write(self, vals):
+        self._cmc_refuse_engine_fields(vals)
+        result = super().write(vals)
         if {"product_id", "quantity", "price", "company_id"} & vals.keys():
             # an outcome holds for the figures it was read on
-            vals = {**vals, **self._cmc_empty_outcome()}
-        return super().write(vals)
+            self._cmc_store_outcome(self._cmc_empty_outcome())
+        return result
+
+    def _cmc_store_outcome(self, vals):
+        # why sudo: the outcome is read only for every user, see _cmc_refuse_engine_fields
+        return super(CmcOfferCheck, self.sudo()).write(vals)
 
     @staticmethod
     def _cmc_empty_outcome():
@@ -166,11 +187,11 @@ class CmcOfferCheck(models.Model):
             if not sheet:
                 raise UserError(self.env._("%s has no confirmed cost sheet: compute the full costing.", check.product_id.display_name))
             sheets[check] = sheet
-        super().write(self._cmc_empty_outcome())
+        self._cmc_store_outcome(self._cmc_empty_outcome())
         for check, sheet in sheets.items():
-            check.result_id = sheet
+            check._cmc_store_outcome({"result_id": sheet.id})
         for check in self:
-            super(CmcOfferCheck, check).write(check._cmc_outcome())
+            check._cmc_store_outcome(check._cmc_outcome())
         return True
 
     def _cmc_outcome(self):

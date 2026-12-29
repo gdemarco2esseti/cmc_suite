@@ -61,7 +61,8 @@ class TestInventoryValuation(StatementCommon):
         self.assertEqual((round(average.unit_cost, 4), average.value), (52.8728, 10574.55))
 
     def test_next_month_opens_with_the_closing(self):
-        january = self._valuation(self._costing())
+        # RN-151: another level still opens with the quantities and the value of its own level
+        january = self._valuation(self._costing(), valuation_level="prime")
         span = {"date_from": date(2027, 2, 1), "date_to": date(2027, 2, 28)}
         self._measure("SOLD", 50, None, self.p1, day=span["date_from"])
         closing = self.env["cmc.closing.run"].create({"name": "Feb", **span, "company_id": self.company.id, "method": "direct"})
@@ -74,6 +75,23 @@ class TestInventoryValuation(StatementCommon):
         self.assertEqual((february.previous_id, line.opening_quantity, line.closing_quantity, line.value), (january, 200, 150, 7944.96))
         with self.assertRaises(UserError):
             january.action_reset_to_draft()
+
+    def test_a_missing_month_is_told(self):
+        # RN-151: without the period before the opening is zero, and the valuation says so
+        run = self._costing()
+        january = self._valuation(run, compute=False)
+        self.assertFalse(january.warning_text)
+        span = {"date_from": date(2027, 2, 1), "date_to": date(2027, 2, 28)}
+        closing = self.env["cmc.closing.run"].create({"name": "Feb", **span, "company_id": self.company.id, "method": "direct"})
+        closing.action_compute()
+        self.pools["TAG"].date_to = self.pools["MON"].date_to = False
+        for center, measure in ((self.tag, "MACHINE"), (self.mon, "LABOUR")):
+            self._capacity(center, measure, 2000, 1600, 1500, 1400, span=span)
+        february = self._valuation(self._costing(closing=closing, **span))
+        self.assertIn("the opening inventory is zero", february.warning_text)
+
+    def test_standard_prime_cost_is_told(self):
+        self.assertFalse(self._valuation(self._costing()).warning_text)
 
     def test_sold_more_than_available(self):
         self._measure("SOLD", 500, None, self.p1)

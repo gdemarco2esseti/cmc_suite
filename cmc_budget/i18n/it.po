@@ -2312,3 +2312,13 @@ msgstr "Cronologia comunicazioni del sito web"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__wizard_id
 msgid "Wizard"
 msgstr "Procedura guidata"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"With the market criterion the external price is the applied one: only the "
+"Controller changes it."
+msgstr ""
+"Con il criterio di mercato il prezzo esterno è quello applicato: lo cambia "
+"solo il Controller."

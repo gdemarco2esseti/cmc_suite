@@ -5,7 +5,10 @@ from odoo import SUPERUSER_ID, api
 _logger = logging.getLogger(__name__)
 
 # bridge: its other dependency
-BRIDGES = {"cmc_full_costing_mrp": "cmc_mrp", "cmc_full_costing_stock": "stock_account", "cmc_full_costing_sale": "sale"}
+BRIDGES = {
+    "cmc_full_costing_mrp": "cmc_mrp", "cmc_full_costing_stock": "stock_account", "cmc_full_costing_sale": "sale",
+    "cmc_full_costing_decision": "cmc_direct_costing",
+}
 
 
 def migrate(cr, version):

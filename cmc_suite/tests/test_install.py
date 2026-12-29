@@ -31,6 +31,7 @@ class TestCmcSuiteInstall(TransactionCase):
             # auto_install: not in the manifest, installed with kpi + mrp
             "cmc_kpi_mrp",
             # auto_install: full costing with manufacturing and with stock valuation (sales only where Sales is installed)
+            "cmc_full_costing_decision",
             "cmc_full_costing_mrp",
             "cmc_full_costing_stock",
         ]

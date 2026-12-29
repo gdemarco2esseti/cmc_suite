@@ -348,6 +348,9 @@ class CmcInternalPrice(models.Model):
     def write(self, vals):
         if not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager") and vals.keys() - self._cmc_proposal_fields:
             raise AccessError(self.env._("The manager of a center proposes the negotiated price and the external one; the rest belongs to the Controller."))
+        if (not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager") and vals.keys() & {"market_price", "market_source", "market_date"}
+                and self.filtered(lambda price: price.criterion == "market")):
+            raise AccessError(self.env._("With the market criterion the external price is the applied one: only the Controller changes it."))
         if vals.keys() & {"negotiated_price", "negotiated_agreement"}:
             # why sudo: the approval falls with the price it was given to, whoever changes it
             self.sudo().filtered("negotiated_approved_by_id").negotiated_approved_by_id = False

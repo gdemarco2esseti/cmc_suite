@@ -87,6 +87,11 @@ class CmcInventoryValuationLine(models.Model):
                 ))
             if not line.unit_cost:
                 raise UserError(self.env._("%s has no management unit cost in this period.", product.display_name))
+            # why sudo: engine figure of the run company
+            if line.result_id.sudo().prime_cost_origin != "actual":
+                raise UserError(self.env._(
+                    "The prime cost of %s is its standard cost, not the costs booked: updating the standard with it would add the center costs again every month.",
+                    product.display_name))
             vals_list.append({
                 "line_id": line.id, "valuation_id": line.valuation_id.id, "company_id": line.company_id.id, "product_id": product.id, "current_cost": product.standard_price, "proposed_cost": line.currency_id.round(line.unit_cost),
             })

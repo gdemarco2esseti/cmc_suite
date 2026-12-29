@@ -8,6 +8,8 @@ class CmcWorkcenterRate(models.Model):
     _name = "cmc.workcenter.rate"
     _description = "Hourly Cost Proposal"
     _inherit = ["mail.thread"]
+    # read only for everyone, figures and state are written by the methods below: a reader may still comment
+    _mail_post_access = "read"
     _order = "id desc"
     _rec_name = "workcenter_id"
     _check_company_auto = True
@@ -25,6 +27,7 @@ class CmcWorkcenterRate(models.Model):
     def _cmc_check_controller(self):
         if not self.env.user.has_group("cmc_base.group_cmc_manager"):
             raise AccessError(self.env._("Only a Controlling Manager approves the hourly cost of a work center."))
+        self.check_access("read")
         self.lock_for_update()
         if self.filtered(lambda proposal: proposal.state != "proposed"):
             raise UserError(self.env._("This proposal was already decided."))
@@ -34,8 +37,10 @@ class CmcWorkcenterRate(models.Model):
         for proposal in self:
             # why sudo: the approval is the right to change this one figure, a controller has none on manufacturing
             proposal.workcenter_id.sudo().costs_hour = proposal.proposed_cost
-        self.write({"state": "done", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})
+        # why sudo: the state follows this method only
+        self.sudo().write({"state": "done", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})
 
     def action_refuse(self):
         self._cmc_check_controller()
-        self.write({"state": "refused", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})
+        # why sudo: the state follows this method only
+        self.sudo().write({"state": "refused", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})

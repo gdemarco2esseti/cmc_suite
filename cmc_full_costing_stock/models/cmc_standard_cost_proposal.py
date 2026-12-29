@@ -7,6 +7,8 @@ class CmcStandardCostProposal(models.Model):
 
     _name = "cmc.standard.cost.proposal"
     _inherit = ["mail.thread"]
+    # read only for everyone, figures and state are written by the methods below: a reader may still comment
+    _mail_post_access = "read"
     _description = "Standard Cost Proposal"
     _order = "id desc"
     _rec_name = "product_id"
@@ -43,6 +45,7 @@ class CmcStandardCostProposal(models.Model):
     def _cmc_check_controller(self):
         if not self.env.user.has_group("cmc_base.group_cmc_manager"):
             raise AccessError(self.env._("Only a Controlling Manager decides on the standard cost."))
+        self.check_access("read")
         self.lock_for_update()
         if self.filtered(lambda proposal: proposal.state != "proposed"):
             raise UserError(self.env._("This proposal was already decided."))
@@ -61,11 +64,13 @@ class CmcStandardCostProposal(models.Model):
             product.standard_price = proposal.proposed_cost
             value = self.env["product.value"].sudo().search([  # why sudo: a link to the core record just made, not an access to stock
                 ("product_id", "=", product.id), ("company_id", "=", proposal.company_id.id), ("move_id", "=", False), ("lot_id", "=", False)], order="id desc", limit=1)
-            proposal.write({
+            # why sudo: the state follows this method only
+            proposal.sudo().write({
                 "state": "done", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now(), "product_value_id": value.id, "quantity": quantity,
                 "revaluation": revaluation,
             })
 
     def action_refuse(self):
         self._cmc_check_controller()
-        self.write({"state": "refused", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})
+        # why sudo: the state follows this method only
+        self.sudo().write({"state": "refused", "approved_by_id": self.env.uid, "approved_on": fields.Datetime.now()})

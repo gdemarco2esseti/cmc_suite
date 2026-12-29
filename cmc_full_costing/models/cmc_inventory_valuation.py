@@ -4,7 +4,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_date
 
 from odoo.addons.cmc_base.models.cmc_utils import qty_rounding
 
@@ -81,9 +81,22 @@ class CmcInventoryValuation(models.Model):
             raise UserError(self.env._("The costing run %s has no cost sheets: compute it on the cost pools.", run.display_name))
         previous = self.search([
             ("company_id", "=", self.company_id.id), ("state", "=", "done"), ("date_to", "=", self.date_from - timedelta(days=1)),
-            ("valuation_level", "=", self.valuation_level),
-        ], limit=1)
+        ])
+        # every level is frozen in a valuation: one at another level still opens this one
+        previous = (previous.filtered(lambda valuation: valuation.valuation_level == self.valuation_level) or previous)[:1]
         warnings = []
+        earlier = [("company_id", "=", self.company_id.id), ("id", "!=", self.id), ("date_to", "<", self.date_from)]
+        if not previous and not self.opening_ids and self.search_count(earlier, limit=1):
+            warnings.append(self.env._(
+                "No computed inventory valuation closes on %s: the opening inventory is zero. Compute the period before, or type the opening inventory.",
+                format_date(self.env, self.date_from - timedelta(days=1)),
+            ))
+        fallback = run.sudo().result_ids.filtered(lambda result: result.prime_cost_origin == "standard_fallback")  # why sudo: engine figures of the run company
+        if fallback:
+            warnings.append(self.env._(
+                "No direct cost booked in the period for %s: the prime cost is the standard cost of the product, and the reconciliation does not see it.",
+                ", ".join(fallback.product_id.mapped("display_name")),
+            ))
         lines = self._cmc_valuation_lines(previous, warnings)
         # why sudo: the engine is the only writer of the derived rows
         self.env["cmc.inventory.valuation.line"].sudo().create(lines)

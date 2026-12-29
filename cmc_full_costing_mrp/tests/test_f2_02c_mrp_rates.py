@@ -24,6 +24,8 @@ class TestMrpRates(SheetCommon):
         self.assertEqual((proposal.current_cost, proposal.proposed_cost, self.workcenter.costs_hour), (40.0, 48.04, 40.0))
         with self.assertRaises(AccessError):
             proposal.with_user(self.users["analyst"]).action_approve()
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            proposal.with_user(self.users["controller"]).proposed_cost = 99
         proposal.with_user(self.users["controller"]).action_approve()
         self.assertEqual((self.workcenter.costs_hour, proposal.state, proposal.approved_by_id), (48.04, "done", self.users["controller"]))
         self.assertTrue(proposal.approved_on)

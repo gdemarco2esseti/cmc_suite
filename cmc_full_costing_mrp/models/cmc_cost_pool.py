@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
 
@@ -49,10 +49,13 @@ class CmcCostPool(models.Model):
 
     def action_propose_hourly_cost(self):
         self.ensure_one()
+        if not self.env.user.has_group("cmc_base.group_cmc_manager"):
+            raise AccessError(self.env._("Only a Controlling Manager approves the hourly cost of a work center."))
         row = self.env["cmc.costing.capacity"].search([("pool_id", "=", self.id), ("company_id", "=", self.company_id.id)], order="date_to desc, id desc", limit=1)
         if not self.workcenter_id or not row:
             raise UserError(self.env._("Indicate the work center of the pool and compute a costing run: the proposal starts from the last rate."))
-        proposal = self.env["cmc.workcenter.rate"].create({
+        # why sudo: the figures come from the last computed rate only, nobody types them
+        proposal = self.env["cmc.workcenter.rate"].sudo().create({
             "pool_id": self.id, "workcenter_id": self.workcenter_id.id, "capacity_id": row.id,
             # why sudo: a controller may have no right on manufacturing
             "current_cost": self.workcenter_id.sudo().costs_hour, "proposed_cost": round(row.coefficient, 2),

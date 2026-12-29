@@ -219,6 +219,14 @@ class TestInternalPrice(G2Common):
             price.with_user(self.users["tag"]).market_price = 1
         self.assertAlmostEqual(price.with_user(self.users["tag"]).price, 57.6, 4)
 
+    def test_market_criterion_is_of_the_controller(self):
+        self._bookings()
+        price = self._price("market", market_price=55, market_source="Workshop")
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            price.with_user(self.users["man"]).market_price = 90
+        price.with_user(self.users["controller"]).market_price = 56
+        self.assertEqual(price.price, 56)
+
     def test_responsible_reads_the_charge(self):
         self._bookings()
         self._rule("price_list")

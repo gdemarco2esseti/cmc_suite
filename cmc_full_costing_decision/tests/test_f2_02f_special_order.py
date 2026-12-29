@@ -1,0 +1,34 @@
+"""FS-0211 §8.3: from an offer check to the special order analysis (spec 02, lot G4)."""
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import tagged
+
+from odoo.addons.cmc_full_costing.tests.sheet_common import SheetCommon
+
+
+@tagged("post_install", "-at_install")
+class TestSpecialOrderLink(SheetCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._functional()
+
+    def test_prefilled_special_order(self):
+        run = self._costing()
+        run.closing_run_id.with_user(self.users["controller"]).action_cmc_confirm()
+        run.with_user(self.users["controller"]).action_cmc_confirm()
+        check = self.env["cmc.offer.check"].with_user(self.users["analyst"]).create(
+            {"product_id": self.p2.id, "quantity": 200, "price": 120, "company_id": self.company.id})
+        with self.assertRaises(UserError):
+            check.action_cmc_open_special_order()
+        check.action_check()
+        decision = self.env["cmc.decision"].with_user(self.users["analyst"]).browse(check.action_cmc_open_special_order()["res_id"])
+        self.assertEqual((decision.decision_type, decision.volume, decision.quote_price), ("special_order", 200, 120))
+        self.assertAlmostEqual(decision.variable_unit, 67.44, 2)
+        self.assertAlmostEqual(decision.full_cost_unit, 134.68, 2)
+        # MON: 200 free hours against the 240 asked for 200 units
+        self.assertAlmostEqual(decision.capacity_qty, 200 / 240 * 200, 1)
+        decision.action_compute()
+        self.assertGreater(decision.displaced_qty, 0)
+        with self.assertRaises(AccessError):
+            check.with_user(self.users["direction"]).action_cmc_open_special_order()

@@ -473,3 +473,14 @@ msgstr "Messaggi del sito web"
 #: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__website_message_ids
 msgid "Website communication history"
 msgstr "Cronologia comunicazioni del sito web"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid ""
+"The prime cost of %s is its standard cost, not the costs booked: updating "
+"the standard with it would add the center costs again every month."
+msgstr ""
+"Il costo primo di %s è il suo costo standard, non i costi registrati: "
+"aggiornare lo standard con questo valore aggiungerebbe di nuovo i costi dei "
+"centri ogni mese."

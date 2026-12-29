@@ -1,7 +1,7 @@
 {
     "name": "CMC - Full Costing Decision Bridge",
     "summary": "Open the special order analysis from an offer check, already filled in",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
     "author": "Giulia De Marco",

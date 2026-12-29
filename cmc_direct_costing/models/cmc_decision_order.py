@@ -1,6 +1,6 @@
 """FS-0310 - special order, price levels and share of the sales below the full cost (``h6_common`` §4)."""
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import date_utils, float_compare
@@ -20,6 +20,7 @@ class CmcDecision(models.Model):
     )
     below_cost_share = fields.Float(string="Sales Below Full Cost %", readonly=True, copy=False, digits=(16, 2))
     below_cost_warning = fields.Char(readonly=True, copy=False)
+    cmc_price_levels_json = fields.Json(string="Price Levels", compute="_compute_cmc_price_levels_json")
 
     # ---- source (the full costing overrides it) -----------------------------
 
@@ -101,6 +102,17 @@ class CmcDecision(models.Model):
             ("full", self.full_cost_unit, self.full_cost_unit > 0), ("target", self.target_price, computed and self.has_target_price),
         )
         return [{"key": key, "price": price if available else False, "available": available} for key, price, available in levels]
+
+    @api.depends("decision_type", "state", "quote_price", "min_price", "full_cost_unit", "target_price", "has_target_price")
+    @api.depends_context("lang")
+    def _compute_cmc_price_levels_json(self):
+        labels = {
+            "min": self.env._("Minimum price"), "offered": self.env._("Offered price"), "full": self.env._("Full cost"),
+            "target": self.env._("Target price"),
+        }
+        for decision in self:
+            levels = decision._cmc_price_levels() if decision.decision_type == "special_order" else []
+            decision.cmc_price_levels_json = [{**level, "label": labels[level["key"]]} for level in levels] or False
 
     # ---- sales below the full cost ------------------------------------------
 

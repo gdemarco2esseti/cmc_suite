@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_profit_customer_list_drop" model="ir.ui.view">
+        <field name="name">cmc.profit.customer.list.drop</field>
+        <field name="model">cmc.profit.customer</field>
+        <field name="inherit_id" ref="view_cmc_profit_customer_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <button name="action_cmc_evaluate_drop" type="object" string="Evaluate Dropping" icon="fa-scissors"
+                        groups="cmc_base.group_cmc_user" invisible="not partner_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_channel_list_drop" model="ir.ui.view">
+        <field name="name">cmc.profit.channel.list.drop</field>
+        <field name="model">cmc.profit.channel</field>
+        <field name="inherit_id" ref="view_cmc_profit_channel_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <button name="action_cmc_evaluate_drop" type="object" string="Evaluate Dropping" icon="fa-scissors"
+                        groups="cmc_base.group_cmc_user" invisible="not channel_value_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

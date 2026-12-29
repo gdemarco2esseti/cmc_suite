@@ -43,3 +43,24 @@ class TestDecisionCostSheet(SheetCommon):
         decision = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
         decision.action_propose_entries()
         self.assertAlmostEqual(decision.full_cost_unit, sheet.unit_full, 2)
+
+    def test_the_sheet_read_is_a_used_source(self):
+        sheet = self._confirmed_sheet()
+        make = self._decision("make_or_buy", buy_price_unit=90)
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000)
+        for decision in make | order:
+            decision.action_propose_entries()
+            self.assertEqual(decision.cost_sheet_run_id, sheet.run_id)
+            decision.action_compute()
+            self.assertIn(sheet.run_id, decision._cmc_origins())
+        sheet.run_id.with_user(self.users["controller"]).action_cmc_unconfirm()
+        with self.assertRaises(UserError):
+            sheet.run_id.with_user(self.users["controller"]).action_reset_to_draft()
+
+    def test_a_typed_full_cost_reads_no_sheet(self):
+        self._confirmed_sheet()
+        order = self._decision("special_order", quote_price=120, variable_unit=67, capacity_qty=2000, full_cost_unit=100)
+        order.action_propose_entries()
+        order.action_compute()
+        self.assertFalse(order.cost_sheet_run_id)
+        self.assertFalse(order._cmc_origins())

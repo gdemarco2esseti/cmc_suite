@@ -60,3 +60,25 @@ msgstr "Costo industriale fisso"
 #: code:addons/cmc_full_costing_decision/models/cmc_decision.py:0
 msgid "Variable industrial cost"
 msgstr "Costo industriale variabile"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model,name:cmc_full_costing_decision.model_cmc_decision
+msgid "Decision (differential analysis)"
+msgstr "Decisione (analisi differenziale)"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_decision__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_offer_check__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_decision__id
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_offer_check__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model,name:cmc_full_costing_decision.model_cmc_offer_check
+msgid "Offer Check"
+msgstr "Verifica dell'offerta"

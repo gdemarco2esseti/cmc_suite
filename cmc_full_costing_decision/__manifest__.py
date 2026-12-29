@@ -6,7 +6,7 @@
     "license": "LGPL-3",
     "author": "Giulia De Marco",
     "depends": ["cmc_full_costing", "cmc_direct_costing"],
-    "data": ["views/cmc_offer_check_views.xml"],
+    "data": ["views/cmc_offer_check_views.xml", "views/cmc_decision_views.xml"],
     "installable": True,
     "auto_install": True,
 }

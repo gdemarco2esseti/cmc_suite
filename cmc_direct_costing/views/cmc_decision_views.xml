@@ -127,8 +127,8 @@
                             invisible="document_state not in ('approved', 'rejected')"/>
                     <button name="action_archive_decision" type="object" string="Archive" groups="cmc_base.group_cmc_user"
                             invisible="document_state not in ('approved', 'rejected')"/>
-                    <button name="action_export_xlsx" type="object" string="Excel"/>
-                    <button name="%(cmc_direct_costing.action_report_cmc_decision)d" type="action" string="Print"/>
+                    <button name="action_export_xlsx" type="object" string="Excel" invisible="not id"/>
+                    <button name="%(cmc_direct_costing.action_report_cmc_decision)d" type="action" string="Print" invisible="not id"/>
                     <field name="document_state" widget="statusbar" statusbar_visible="draft,evaluation,approved"/>
                 </header>
                 <sheet>

@@ -631,6 +631,7 @@ msgstr "Importo dello sconto"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_users__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -734,6 +735,7 @@ msgstr "Ricavi da contabilità generale"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_res_users__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__id
 msgid "ID"
 msgstr "ID"
 
@@ -1200,6 +1202,7 @@ msgstr "Quadranti di redditività"
 #. module: cmc_profitability
 #: model:ir.model,name:cmc_profitability.model_cmc_profit_run
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__profit_run_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__profit_run_id
 msgid "Profitability Run"
 msgstr "Elaborazione di redditività"
 
@@ -2627,3 +2630,8 @@ msgstr "Costi specifici del canale"
 #: code:addons/cmc_profitability/models/cmc_decision.py:0
 msgid "The objects to drop do not belong to the chosen dimension."
 msgstr "Gli oggetti da eliminare non appartengono alla dimensione scelta."
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_decision
+msgid "Decision (differential analysis)"
+msgstr "Decisione (analisi differenziale)"

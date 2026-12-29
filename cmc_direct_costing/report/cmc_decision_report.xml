@@ -118,9 +118,9 @@
                             <h5>Attached analyses</h5>
                             <ul><li t-foreach="doc['links']" t-as="link" t-out="link['name']"/></ul>
                         </t>
-                        <h5>Qualitative aspects</h5>
-                        <p t-out="doc['qualitative_aspects']"/>
-                        <p><strong>Proposed outcome:</strong> <span t-out="doc['proposed_outcome']"/></p>
+                        <h5 t-if="doc['qualitative_aspects']">Qualitative aspects</h5>
+                        <p t-if="doc['qualitative_aspects']" t-out="doc['qualitative_aspects']"/>
+                        <p t-if="doc['proposed_outcome']"><strong>Proposed outcome:</strong> <span t-out="doc['proposed_outcome']"/></p>
                         <t t-if="o.approval_ids">
                             <h5>Approvals</h5>
                             <table class="table table-sm">

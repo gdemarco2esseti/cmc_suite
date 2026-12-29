@@ -131,49 +131,39 @@ class CmcDecision(models.Model):
     # ---- statement of the type ----------------------------------------------
 
     @api.depends(
-        "state", "decision_type", "result_with", "result_without", "min_price", "target_price", "quote_price", "full_cost_unit",
-        "has_target_price", "indifference_qty", "unit_cost_ids.unit_cost", "volume", "buy_price_unit", "opportunity_cost",
+        "state", "decision_type", "cmc_with_without_json", "cmc_price_levels_json", "indifference_qty", "unit_cost_ids.unit_cost",
+        "volume", "buy_price_unit", "opportunity_cost",
     )
+    @api.depends_context("lang")
     def _compute_statement_html(self):
         for decision in self:
             saved = decision._origin
             html = False
             if saved and saved.state == "done":
-                if saved.decision_type == "drop_line":
+                if saved.cmc_with_without_json:
                     html = saved._cmc_grid(saved._cmc_with_without_blocks())
-                elif saved.decision_type == "special_order":
+                elif saved.cmc_price_levels_json:
                     html = self.env["ir.qweb"]._render("cmc_direct_costing.decision_price_levels", {"levels": saved._cmc_price_boxes()})
                 elif saved.decision_type == "make_or_buy" and saved.unit_cost_ids and saved.volume:
                     html = self.env["ir.qweb"]._render("cmc_direct_costing.decision_cost_lines", saved._cmc_cost_chart())
             decision.statement_html = html
 
     def _cmc_with_without_blocks(self):
-        rows = self._cmc_with_without()
-        if not rows:
-            return []
-        labels = {
-            "cm1": self.env._("1st contribution margin"), "fixed": self.env._("Fixed costs"), "result": self.env._("Result"),
-        }
         return [{
             "title": False, "nums": 3,
             "head": ["", self.env._("With the object"), self.env._("Without the object"), self.env._("Change")],
             "rows": [
                 self._cmc_total_row(
-                    labels[r["key"]], [r["with"], r["without"], r["without"] - r["with"]], "result" if r["key"] == "result" else "",
-                ) for r in rows
+                    r["label"], [r["with"], r["without"], r["without"] - r["with"]], "result" if r["key"] == "result" else "",
+                ) for r in self.cmc_with_without_json
             ],
         }]
 
     def _cmc_price_boxes(self):
-        """The price levels from the lowest to the highest, the offered price among them."""
-        labels = {
-            "min": self.env._("Minimum price"), "offered": self.env._("Offered price"), "full": self.env._("Full cost"),
-            "target": self.env._("Target price"),
-        }
-        levels = sorted(self._cmc_price_levels(), key=lambda level: (not level["available"], level["price"] or 0.0))
+        """The price levels from the lowest to the highest, the offered price among them; the missing ones last."""
+        levels = sorted(self.cmc_price_levels_json, key=lambda level: (not level["available"], level["price"] or 0.0))
         return [{
-            "key": level["key"], "label": labels[level["key"]],
-            "price": self._cmc_money(level["price"]) if level["available"] else self.env._("Not available"),
+            **level, "price": self._cmc_money(level["price"]) if level["available"] else self.env._("Not available"),
         } for level in levels]
 
     def _cmc_cost_chart(self):

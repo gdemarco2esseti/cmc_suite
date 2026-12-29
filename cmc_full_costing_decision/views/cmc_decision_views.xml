@@ -1,0 +1,16 @@
+<odoo>
+    <record id="view_cmc_decision_form_cost_sheet" model="ir.ui.view">
+        <field name="name">cmc.decision.form.cost.sheet</field>
+        <field name="model">cmc.decision</field>
+        <field name="inherit_id" ref="cmc_direct_costing.view_cmc_decision_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='make_or_buy_inputs']" position="inside">
+                <field name="cost_sheet_run_id" invisible="not cost_sheet_run_id"/>
+            </xpath>
+
+            <xpath expr="//group[@name='order_inputs']" position="inside">
+                <field name="cost_sheet_run_id" invisible="not cost_sheet_run_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

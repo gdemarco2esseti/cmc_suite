@@ -2939,3 +2939,33 @@ msgstr "per riga"
 #: code:addons/cmc_tdabc/models/cmc_abc_time_run.py:0
 msgid "unused capacity or untracked activity"
 msgstr "capacità inutilizzata o attività non tracciata"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "A time is never tied to a person: users, employees and who created or changed a record cannot be used (%s)."
+msgstr "Un tempo non è mai legato a una persona: non si possono usare utenti, dipendenti né chi ha creato o modificato un record (%s)."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid "Fewer than 3 valid observations: no average, median or deviation is computed."
+msgstr "Meno di 3 osservazioni valide: media, mediana e scostamento non vengono calcolati."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid "A detection that holds figures keeps its measure and its period: create a new one."
+msgstr "Una rilevazione che ha già i dati tiene la sua misura e il suo periodo: creane una nuova."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid "The figures of a proposal are written by the detection only."
+msgstr "I dati di una proposta li scrive solo la rilevazione."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_path.py:0
+msgid "The variants are written by Compute only."
+msgstr "Le varianti le scrive solo Calcola."

@@ -1008,6 +1008,23 @@ class TestFs0403Reader(Fs0403Case):
                     "The document filter is not valid", document_model="account.analytic.line", date_field="date", document_domain=domain,
                     object_path="partner_id")
 
+    def test_filter_that_hides_a_restricted_field_is_refused(self):
+        # security: a tuple, an upper case operator or "id any" must not skip the check of the reserved fields: the filter runs in sudo
+        self._need("sale.order")
+        if not self.env["account.analytic.line"]._fields.get("employee_id"):
+            self.skipTest("hr_timesheet is not installed")
+        hidden = "('private_phone', '!=', False)"
+        for domain in ("[('employee_id', 'any', (%s,))]", "[('employee_id', 'not any', (%s,))]", "[('employee_id', 'ANY', [%s])]",
+                       "[('id', 'any', [('employee_id', 'any', [%s])])]", "[('employee_id', 'any', {%s: 1})]"):
+            with self.subTest(domain=domain):
+                self._assert_not_valid(
+                    "The document filter is not valid", document_model="account.analytic.line", date_field="date", document_domain=domain % hidden,
+                    object_path="partner_id")
+        with self.subTest(domain="tuple on visible fields"):
+            self._document_driver(
+                "F204TU", document_model="account.analytic.line", date_field="date", object_path="partner_id",
+                document_domain="[('employee_id', 'any', (('name', '!=', False),))]")
+
     def test_wrong_date_field_is_refused(self):
         # FS-0403 par. 5.1: a stored date or datetime of the document
         self._need("sale.order")

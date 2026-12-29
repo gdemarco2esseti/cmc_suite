@@ -5,6 +5,7 @@ from . import cmc_abc
 from . import cmc_abc_model
 from . import cmc_abc_macro
 from . import cmc_abc_campaign
+from . import res_company
 from . import cmc_abc_check
 from . import cmc_abc_compare
 from . import cmc_abc_result

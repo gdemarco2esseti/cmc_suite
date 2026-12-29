@@ -2,8 +2,12 @@
 from collections import defaultdict
 
 from odoo import api, models
+from odoo.exceptions import ValidationError
 
 TIME_DOCUMENT_MODELS = ("project.task", "helpdesk.ticket", "crm.lead")
+# a time is never tied to a person (DL-500): no path through these records, nor through who created or changed one
+PERSON_MODELS = ("res.users", "hr.employee", "hr.employee.public")
+PERSON_FIELDS = ("create_uid", "write_uid")
 
 
 class CmcAbcTimeReader(models.AbstractModel):
@@ -15,6 +19,34 @@ class CmcAbcTimeReader(models.AbstractModel):
     def _cmc_document_models(self):
         extra = [(model, self.env["ir.model"]._get(model).name) for model in TIME_DOCUMENT_MODELS if model in self.env]
         return super()._cmc_document_models() + extra
+
+    @api.model
+    def _cmc_walk_field(self, model, path, to_one=True):
+        field = super()._cmc_walk_field(model, path, to_one=to_one)
+        if field:
+            self._cmc_check_no_person(model._name, path)
+        return field
+
+    @api.model
+    def _cmc_check_no_person(self, model_name, path):
+        if self._cmc_is_personal(model_name, path):
+            raise ValidationError(self._cmc_person_message(path))
+
+    @api.model
+    def _cmc_person_message(self, path):
+        return self.env._("A time is never tied to a person: users, employees and who created or changed a record cannot be used (%s).", path)
+
+    @api.model
+    def _cmc_is_personal(self, model_name, path):
+        for name in path.split("."):
+            field = self.env[model_name]._fields.get(name) if model_name else None
+            if not field:
+                return False
+            # why related: a copy of something of a person (the salesperson on a line, his name) is the same person
+            if name in PERSON_FIELDS or field.comodel_name in PERSON_MODELS or field.related and self._cmc_is_personal(model_name, field.related):
+                return True
+            model_name = field.comodel_name
+        return False
 
     @api.model
     def _cmc_history(self, model_name, res_ids, fnames):
@@ -58,6 +90,8 @@ class CmcAbcTimeReader(models.AbstractModel):
         if not field or not getattr(field, "tracking", False):
             label = dict(self._cmc_document_models())[self.document_model]
             return self.env._("The chosen state changes are not recorded in the history of the document %s.", label)
+        if self._cmc_is_personal(self.document_model, fname):
+            return self._cmc_person_message(fname)
         return False
 
     @api.model

@@ -767,7 +767,8 @@ class TestFs0407Process(Fs0407Case):
         calendar = self._calendar()
         self._quotations((6,), calendar)
         detection = self._detect(self._lead(calendar, start_event="leave", start_value="draft"))
-        self.assertAlmostEqual(detection.average_hours, 6.0, places=1)
+        # one order: no average (DL-501), the observation says it
+        self.assertAlmostEqual(self._minutes(detection)[0] / 60.0, 6.0, places=1)
 
     def test_document_without_the_start_step(self):
         # FS-0407 par. 5.2: an order confirmed without being sent has no lead time: counted among the excluded, never guessed

@@ -64,11 +64,9 @@ access_cmc_abc_time_proposal_responsible,cmc.abc.time.proposal.responsible,model
 access_cmc_abc_time_proposal_direction,cmc.abc.time.proposal.direction,model_cmc_abc_time_proposal,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_time_proposal_user,cmc.abc.time.proposal.user,model_cmc_abc_time_proposal,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abc_time_proposal_manager,cmc.abc.time.proposal.manager,model_cmc_abc_time_proposal,cmc_base.group_cmc_manager,1,1,0,1
-access_cmc_abc_time_path_responsible,cmc.abc.time.path.responsible,model_cmc_abc_time_path,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_time_path_direction,cmc.abc.time.path.direction,model_cmc_abc_time_path,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_time_path_user,cmc.abc.time.path.user,model_cmc_abc_time_path,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_abc_time_path_manager,cmc.abc.time.path.manager,model_cmc_abc_time_path,cmc_base.group_cmc_manager,1,1,1,1
-access_cmc_abc_time_path_line_responsible,cmc.abc.time.path.line.responsible,model_cmc_abc_time_path_line,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_time_path_line_direction,cmc.abc.time.path.line.direction,model_cmc_abc_time_path_line,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_abc_time_path_line_user,cmc.abc.time.path.line.user,model_cmc_abc_time_path_line,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abc_time_path_line_manager,cmc.abc.time.path.line.manager,model_cmc_abc_time_path_line,cmc_base.group_cmc_manager,1,0,0,0

@@ -201,7 +201,7 @@ class CmcDecision(models.Model):
             "make_or_buy": (self.env._("Buy"), self.env._("Make")),
             "drop_line": (self.env._("Eliminate line"), self.env._("Keep line")),
             "special_order": (self.env._("Accept order"), self.env._("Reject order")),
-            "quote": (self.env._("Accept order"), self.env._("Reject order")),
+            "quote": (self.env._("Submit the quote"), self.env._("Below the full cost")),
             "replace": (self.env._("Replace"), self.env._("Keep machine")),
             "investment": (self.env._("Invest"), self.env._("Do not invest")),
             "generic": (self.env._("Alternative"), self.env._("Current")),
@@ -291,8 +291,14 @@ class CmcDecision(models.Model):
         margin = self.currency_id.round(self.quote_price - cost)
         pct = margin / self.quote_price * 100 if self.quote_price else 0.0
         accept = margin > 0 and float_compare(pct, self.target_margin_pct, precision_digits=2) >= 0
+        extra = {}
+        if margin > 0 and not accept:
+            extra["verdict_label"] = self.env._(
+                "Below the target margin: %(margin)s%% against %(target)s%%", margin=formatLang(self.env, pct, digits=1),
+                target=formatLang(self.env, self.target_margin_pct, digits=1),
+            )
         self._cmc_finish(
-            0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost,
+            0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost, **extra,
             idle_burden=idle, sustaining_burden=sustaining, quote_cost=cost, quote_margin=margin, quote_margin_pct=pct,
         )
 

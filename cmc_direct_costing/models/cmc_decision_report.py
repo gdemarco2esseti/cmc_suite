@@ -38,8 +38,7 @@ class CmcDecision(models.Model):
             return []
         rows = []
         if self.verdict_label:
-            advantage = self.env._("Advantage (present value)") if self.has_npv else self.env._("Advantage")
-            rows += [[], [self.env._("Verdict"), self.verdict_label], [advantage, self.verdict_amount]]
+            rows += [[], [self.env._("Verdict"), self.verdict_label], [self._cmc_verdict_amount_label(), self.verdict_amount]]
         if self.mix_result_ids:
             rows += [
                 [], [self.env._("Product"), self.env._("Unit contribution"), self.env._("Planned quantity"), self.env._("Contribution")],

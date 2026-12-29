@@ -4806,8 +4806,8 @@ msgstr "Nuova revisione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__no_max_demand
-msgid "No Maximum Demand"
-msgstr "Domanda massima illimitata"
+msgid "No Limit"
+msgstr "Senza limite"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -7022,3 +7022,48 @@ msgstr "Inserisci questi importi, 0 dove il costo o il ricavo cessa:\n%s"
 #: code:addons/cmc_direct_costing/models/cmc_decision_replacement.py:0
 msgid "Enter the flows of: %s."
 msgstr "Inserisci i flussi di: %s."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Below the full cost"
+msgstr "Sotto il costo pieno"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Below the target margin: %(margin)s%% against %(target)s%%"
+msgstr "Sotto il margine obiettivo: %(margin)s%% contro %(target)s%%"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+msgid "Price of the quote"
+msgstr "Prezzo dell'offerta"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "The fixed costs of your centers that no column of this view can take are not included"
+msgstr "I costi fissi dei tuoi centri che nessuna colonna di questa vista può ricevere non sono compresi"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "A variance is the effect on the result: a higher cost is negative"
+msgstr "Lo scostamento è l'effetto sul risultato: un costo più alto è negativo"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Margin of the quote"
+msgstr "Margine dell'offerta"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Save the decision to choose a product or a resource just added."
+msgstr "Salva la decisione per scegliere un prodotto o una risorsa appena aggiunti."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_mix_line__no_max_demand
+msgid "No maximum demand."
+msgstr "Nessuna domanda massima."

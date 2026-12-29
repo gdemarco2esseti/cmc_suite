@@ -18,7 +18,7 @@
                         </table>
                         <p class="h5" t-if="o.state == 'done' and o.verdict_label">
                             <strong>Verdict:</strong> <span t-field="o.verdict_label"/> -
-                            <strong t-if="o.has_npv">Advantage (present value):</strong><strong t-else="">Advantage:</strong> <span t-field="o.verdict_amount"/>
+                            <strong><t t-out="o._cmc_verdict_amount_label()"/>:</strong> <span t-field="o.verdict_amount"/>
                         </p>
                         <p t-if="o.state == 'done' and o.quote_cost">
                             <strong>Quote cost:</strong> <span t-field="o.quote_cost"/> -

@@ -165,8 +165,14 @@ class CmcCvrAnalysis(models.Model):
         self.check_access("read")
         scenarios = self.scenario_ids.sorted("id")
         columns = [("base", self.env._("Base"), self)] + [("scenario-%s" % rec.id, rec.name, rec) for rec in scenarios]
-        absent = {"bep_qty": lambda rec: not rec.has_breakeven, "mos_ratio": lambda rec: not rec.has_breakeven,
-                  "operating_leverage": lambda rec: rec.leverage_status == "undefined"}
+        absent = {"bep_qty": lambda rec: not rec["has_breakeven"], "mos_ratio": lambda rec: not rec["has_breakeven"],
+                  "operating_leverage": lambda rec: rec["leverage_status"] == "undefined"}
+        # a row typed and not saved yet has its levers only: the client does not send the figures back
+        columns = [
+            (key, label, self._cmc_simulate(record._cmc_changes()) if key != "base" and not record.id and (
+                not record._origin or record._cmc_changes() != record._origin._cmc_changes()) and record._cmc_changes() else record)
+            for key, label, record in columns
+        ]
         _ = self.env._
         labels = {
             "price_unit": _("Unit price"), "variable_unit": _("Unit variable cost"), "fixed_cost": _("Fixed cost"), "volume": _("Volume"),

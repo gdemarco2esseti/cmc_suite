@@ -406,6 +406,11 @@ class CmcMarginStatement(models.TransientModel):
         if restricted and form["ref"] == "center_id":
             # the rule of the facts hides them: his 2nd margin is higher than the one the Direction reads
             payload["note"] = "%s. %s" % (self.env._("The common costs booked on the center are not included"), payload["note"])
+        if restricted and form["ref"] != "center_id":
+            payload["note"] = "%s. %s" % (
+                self.env._("The fixed costs of your centers that no column of this view can take are not included"), payload["note"])
+        if compared:
+            payload["note"] = "%s. %s" % (self.env._("A variance is the effect on the result: a higher cost is negative"), payload["note"])
         return payload
 
     @staticmethod

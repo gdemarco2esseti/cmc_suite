@@ -4,7 +4,7 @@ enters a result. Order of the cases: offer 35, variable 30, quantity 1,000, disp
 from datetime import date
 
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
@@ -279,3 +279,39 @@ class TestAlternativeAddedLater(SourceCase):
             entry.write({"amount_ids": [(0, 0, {"alternative_id": third.id, "amount": amount})]})
         self._computed(decision)
         self.assertRecordValues(decision, [{"differential": 3000.0, "verdict_label": "Partial outsourcing"}])
+
+
+@tagged("post_install", "-at_install")
+class TestMixAndQuoteOnTheForm(SourceCase):
+    def test_one_resource_is_typed_once(self):
+        # the figure of the line is the consumption of the only resource; no maximum = no limit
+        decision = self._decision("mix", alternatives=(), mix_resource_ids=[(0, 0, {"name": "Machine hours", "capacity": 600})], mix_line_ids=[
+            (0, 0, {"name": "A", "price_unit": 500, "variable_unit": 300, "resource_per_unit": 2, "no_max_demand": True}),
+            (0, 0, {"name": "B", "price_unit": 700, "variable_unit": 400, "resource_per_unit": 5, "no_max_demand": True}),
+        ])
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 60000.0)
+        self.assertEqual(decision.mix_consumption_ids.mapped("quantity"), [2.0, 5.0])
+        decision.action_reset_to_draft()
+        decision.mix_consumption_ids[0].quantity = 3
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 40000.0, "a consumption typed afterwards is not overwritten")
+
+    def test_a_new_product_has_no_limit_until_one_is_typed(self):
+        with Form(self._as(self.analyst, self.env["cmc.decision"]).with_context(default_decision_type="mix")) as form:
+            form.name = "Mix"
+            with form.mix_line_ids.new() as line:
+                line.name = "A"
+                self.assertTrue(line.no_max_demand)
+                line.max_demand = 50
+                self.assertFalse(line.no_max_demand)
+
+    def test_the_quote_tells_price_cost_and_margin(self):
+        decision = self._decision("quote", alternatives=(), quote_price=75000, target_margin_pct=15, line_ids=[
+            (0, 0, {"name": "Materials", "line_type": "cost", "amount_alternative": 40000}),
+            (0, 0, {"name": "Labour", "line_type": "cost", "amount_alternative": 30000})])
+        self._computed(decision)
+        self.assertRecordValues(decision, [{
+            "verdict": "current", "verdict_label": "Below the target margin: 6.7% against 15.0%", "verdict_amount": 5000.0}])
+        cells = [row["cells"][1] for row in decision._cmc_comparison_blocks()[0]["rows"]]
+        self.assertEqual(cells, [decision._cmc_money(amount) for amount in (75000, 40000, 30000, 70000, 5000)])

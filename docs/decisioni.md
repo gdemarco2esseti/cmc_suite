@@ -2392,3 +2392,12 @@ delle elaborazioni.
 
 **DL-349 — Un'alternativa a cui manca un importo ferma Calcola,** se quel costo o ricavo oggi esiste: il messaggio elenca le voci, e lo zero si scrive. Vale anche per una
 sostituzione senza flussi. Con più alternative l'esito porta il nome della migliore. · Scartata: leggere zero, che faceva vincere l'alternativa ancora vuota.
+
+**DL-350 — Preventivo: l'esito parla di offerta** («Presentare l'offerta», «Sotto il margine obiettivo: 6,7% contro 15,0%», «Sotto il costo pieno») e il confronto va dal
+prezzo al margine. · Scartata: «Accetta / Rifiuta ordine», che accanto a un margine positivo non diceva perché.
+
+**DL-351 — Mix: un prodotto nuovo nasce senza limite di domanda; con una sola risorsa il consumo si scrive una volta sola.** · Scartata: massimo zero, che dava un mix
+vuoto senza avviso.
+
+**DL-352 — Il Responsabile legge una nota quando la vista non può ricevere i costi fissi dei suoi centri** (cliente, canale). · Scartata: mostrarli in una riga in più, che
+si confonderebbe con i costi comuni.

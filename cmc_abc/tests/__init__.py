@@ -28,3 +28,5 @@ from . import test_rn003_multi_center
 from . import test_e2_abc_grain
 from . import test_e3_run_assumptions
 from . import test_f2_01k_ronin16
+from . import test_a_fs0401
+from . import test_a_fs0412_model

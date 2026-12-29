@@ -2464,3 +2464,24 @@ qualunque tabella: farebbe leggere dati riservati a chi configura un driver.
 
 **DL-370 — «Il salvataggio richiede conferma» = casella «Confermo comunque» accanto all'avviso.** Finché è spenta il salvataggio si ferma con il testo dell'avviso; accesa,
 resta scritto che qualcuno ha confermato. · Scartata: una finestra di conferma, che non lascia traccia e non vale per importazioni.
+
+### Lotto A1 — versione del modello e dizionario
+
+**DL-371 — Valore aggiunto: quattro classi nuove (VA1…VA4) accanto alle tre di prima.** Le vecchie VA, BVA e NVA restano leggibili, così le elaborazioni passate non cambiano;
+lo spreco somma VA3, VA4 e NVA. · Scartata: convertire le attività già classificate, che richiederebbe un giudizio del Controller su ognuna.
+
+**DL-372 — Le bande di efficienza della specifica sono un attributo nuovo, «Margine di miglioramento» (classi 1-5).** La scala fornita oggi va al contrario (E1 = efficienza
+molto bassa): rinominarla avrebbe rovesciato i giudizi già dati. · Scartata: rietichettare E1…E5.
+
+**DL-373 — La macro-attività è una scheda a sé, non un'attività padre,** così non si confonde con un nodo che porta costo. · Scartata: riusare la gerarchia processo/attività.
+
+**DL-374 — Centro, processo e driver mancanti si controllano all'approvazione della versione, non al salvataggio.** · Scartata: obbligatori subito, che impedisce di
+scrivere il dizionario per gradi.
+
+**DL-375 — La materialità si misura sul costo del centro;** il 5% esatto non è segnalato e un'attività raggruppata conta con il peso della macro-attività.
+
+**DL-376 — Le ore e i costi già marcati con un'attività seguono la versione nuova.** Una riga marcata con l'attività del Model 0 entra in un'elaborazione del Model 1 tramite
+l'attività di origine. · Scartata: rimarcare le righe a ogni versione.
+
+**DL-377 — Solo il Controller approva, archivia e copia una versione; l'Analista modifica solo le bozze.** Un modello approvato e non ancora usato da elaborazioni confermate
+resta modificabile, come dice la specifica.

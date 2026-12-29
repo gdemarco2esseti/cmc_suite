@@ -6,7 +6,7 @@ The runs are created and computed by the CMC analyst (``cmc_user``), the role th
 
 Where the lot departs from the letter of the spec (decided by the architecture):
 - AC-03: the figure to reconcile with is the cost base of the span, not a direct costing run;
-- AC-10: the missing source is a warning on the computed run, not a block (an ABC run has always been optional).
+- AC-10: the missing source blocks, as in the spec; ``without_service_costs`` on the run is the only way out.
 """
 
 import re
@@ -194,13 +194,18 @@ class TestH4LayeredProfitability(H4Case):
         shown = {node.get("name") for node in arch.iter("field")}
         self.assertLessEqual({"service_cost_method", "compute_warning", "reconciled_profit", "unassigned_cost"}, shown)
 
-    def test_ac10_missing_source_warns(self):
-        # FS-0312 AC-10, as decided for this lot: the run computes and warns; no cost reaches a customer
-        self._require("cmc.profit.run", "service_cost_source", "service_cost_method", "compute_warning", "reconciled_profit")
-        run = self._h4_run(abc_run_id=False)
+    def test_ac10_missing_source_blocks(self):
+        # FS-0312 AC-10: neither ABC nor drivers -> blocked; "without service costs" computes the product margins and says so
+        run = self._h4_run(compute=False, abc_run_id=False)
+        with self.assertRaises(UserError) as caught:
+            run.action_compute()
+        self.assertIn("The source of the service costs is missing", str(caught.exception))
+        self.assertEqual(run.state, "draft")
+        run.without_service_costs = True
+        run.action_compute()
         self.assertEqual((run.state, run.service_cost_source), ("done", "none"))
+        self.assertEqual(run.service_cost_method, "Without service costs: product margins only")
         self.assertIn("The source of the service costs is missing", run.compute_warning)
-        self.assertFalse(run.service_cost_method)
         self.assertRecordValues(run, [{"cost_to_serve_total": 0.0, "unassigned_cost": -360000.0, "reconciled_profit": 80000.0}])
 
     def test_ac11_caution_label_on_the_curve(self):
@@ -300,6 +305,40 @@ class TestH4LayeredProfitability(H4Case):
         self.assertRecordValues(run, [{"operating_profit": 80000.0, "unassigned_cost": -7000.0, "reconciled_profit": 73000.0}])
         self._assert_statement(run, operating_profit=80000.0, unassigned_cost=-7000.0, reconciled_profit=73000.0)
         self.assertAlmostEqual(run.reconciled_profit, run.contribution_total + run.ledger_cost)
+
+    def _product_cost(self, center, cost):
+        """A variable cost of a product booked in the cost base (what a production posting leaves there)."""
+        self._cost(center, cost, day=Y_DAY, behavior="variable").product_id = self.products["PA"]
+
+    def test_booked_variable_cost_replaces_the_standard_one(self):
+        # decision on double counting: 740,000 booked on a center nobody reads -> 1,200,000 - 1,100,000 = 100,000
+        self._product_cost(self._center("H4 workshop"), 740000)
+        run = self._h4_run()
+        self.assertRecordValues(run, [{
+            "operating_profit": 80000.0, "ledger_cost": -1100000.0, "booked_variable_cost": -740000.0, "unassigned_cost": 0.0,
+            "reconciled_profit": 100000.0,
+        }])
+        self._assert_statement(run, variable_cost_adjustment=20000.0, unassigned_cost=0.0, reconciled_profit=100000.0)
+        self.assertIn("booked cost", run.variable_cost_method)
+
+    def test_no_booked_variable_cost_keeps_the_standard_one(self):
+        # decision on double counting: nothing booked -> no adjustment row, and the header says so
+        run = self._h4_run()
+        self.assertAlmostEqual(run.booked_variable_cost, 0.0)
+        self.assertNotIn("variable_cost_adjustment", self._statement(run))
+        self.assertIn("no booked variable product cost", run.variable_cost_method)
+
+    def test_product_cost_read_by_the_abc_is_not_booked(self):
+        # decision on double counting: the line sits on a center of the ABC run -> counted there (sustaining), once
+        self._product_cost(self.centers["GEN"], 10000)
+        self.h4_abc.action_reset_to_draft()
+        self.h4_abc.action_compute()
+        run = self._h4_run()
+        self.assertRecordValues(run, [{
+            "business_sustaining_cost": -60000.0, "operating_profit": 70000.0, "booked_variable_cost": 0.0, "unassigned_cost": 0.0,
+            "reconciled_profit": 70000.0,
+        }])
+        self.assertNotIn("variable_cost_adjustment", self._statement(run))
 
     def test_supplier_activity_in_the_reconciliation(self):
         # plan invariant "every cost is counted once", on the WP09 case: 295 - 200 (suppliers) - 160 (unassigned) = 2040 - 2105
@@ -418,8 +457,9 @@ class TestH4LayeredProfitability(H4Case):
         self.n_deliveries.with_context(lang="it_IT").name = "n. consegne"
         with_drivers = self._h4_run(lang="it_IT", abc_run_id=False, service_pool_ids=pools)
         self.assertEqual(with_drivers.service_cost_method, "Costi di servizio da driver semplificati (n. ordini, n. consegne), non da ABC")
-        without = self._h4_run(lang="it_IT", abc_run_id=False)
-        self.assertIn("Manca la fonte dei costi di servizio", without.compute_warning)
+        with self.assertRaises(UserError) as caught:
+            self._h4_run(lang="it_IT", abc_run_id=False)
+        self.assertIn("Manca la fonte dei costi di servizio", str(caught.exception))
         labels = self.env["res.partner"].with_context(lang="it_IT").fields_get(["cmc_caution_label"])["cmc_caution_label"]["selection"]
         self.assertEqual(dict(labels)["new"].lower(), "nuovo")
 
@@ -499,6 +539,9 @@ class TestH4Security(H4Case):
         names = [node.get("name") for node in arch.iter("field")]
         self.assertIn("customer_profit", names)
         self.assertEqual(len(rows.read(names)), 2)
+        # the action groups the rows by run, a model he cannot open
+        groups = rows.browse().formatted_read_group([], ["run_id"], ["customer_profit:sum"])
+        self.assertEqual([(group["run_id"][0], group["customer_profit:sum"]) for group in groups], [(run.id, -35000.0)])
         Menu = self.env["ir.ui.menu"]
         visible = Menu.browse(Menu.with_user(self.responsible)._visible_menu_ids()).sudo()
         models = {menu.action.res_model for menu in visible if menu.action and menu.action._name == "ir.actions.act_window"}

@@ -31,18 +31,18 @@ from .common import ProfitCase
 class TestCustomerAnalytics(ProfitCase):
     def test_whale_curve_customers(self):
         # PRF-03: ranked cumulative profit peaks above 100% and ends at the reported profit
-        # M103: profits are pocket based - C1 440, C2 200, C3 -340 -> 440 / 640 / 300
+        # M103: profits are pocket based - C1 490, C2 300, C3 -290 -> 490 / 790 / 500, over the operating profit 295 (FS-0312)
         run = self._run()
         rows = self._customer(run, self.c1) | self._customer(run, self.c2) | self._customer(run, self.c3)
         self.assertRecordValues(rows, [
-            {"rank": 1, "cumulative_profit": 440.0},
-            {"rank": 2, "cumulative_profit": 640.0},
-            {"rank": 3, "cumulative_profit": 300.0},
+            {"rank": 1, "cumulative_profit": 490.0},
+            {"rank": 2, "cumulative_profit": 790.0},
+            {"rank": 3, "cumulative_profit": 500.0},
         ])
-        for row, pct in zip(rows, (440.0 / 3, 640.0 / 3, 100.0)):
+        for row, pct in zip(rows, (490.0 / 2.95, 790.0 / 2.95, 500.0 / 2.95)):
             self.assertAlmostEqual(row.cumulative_profit_pct, pct, places=2)
         self.assertEqual(self._customer(run, self.env["res.partner"]).rank, 0)
-        self.assertRecordValues(run, [{"whale_total": 300.0, "whale_peak": 640.0, "whale_unrealized": 340.0}])
+        self.assertRecordValues(run, [{"whale_total": 500.0, "whale_peak": 790.0, "whale_unrealized": 290.0}])
 
     def test_whale_curve_products(self):
         # PRF-03: the same curve on products (product margin)
@@ -88,10 +88,10 @@ class TestCustomerAnalytics(ProfitCase):
         self.assertEqual(
             [self._customer(run, p).order_count for p in (self.c1, self.c2, self.c3)], [1, 1, 1]
         )
-        # M103: customer_profit is pocket based (C1 440, C2 200, C3 -340)
-        self.assertEqual(run._cmc_whatif_surcharge(50.0), {self.c1.id: 490.0, self.c2.id: 250.0, self.c3.id: -290.0})
-        self.assertEqual(run._cmc_whatif_surcharge(50.0, min_order_amount=600.0), {self.c1.id: 440.0, self.c2.id: 200.0, self.c3.id: -290.0})
-        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -340.0, msg="a what-if never writes the run")
+        # M103: customer_profit is pocket based (C1 490, C2 300, C3 -290)
+        self.assertEqual(run._cmc_whatif_surcharge(50.0), {self.c1.id: 540.0, self.c2.id: 350.0, self.c3.id: -240.0})
+        self.assertEqual(run._cmc_whatif_surcharge(50.0, min_order_amount=600.0), {self.c1.id: 490.0, self.c2.id: 300.0, self.c3.id: -240.0})
+        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -290.0, msg="a what-if never writes the run")
 
     def test_supplier_tco_ranks_by_cost_not_price(self):
         # PRF-05 (Kaplan Ch11 IC 4.76 vs 3.17): the cheaper price is the dearer supplier

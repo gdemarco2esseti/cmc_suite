@@ -52,7 +52,11 @@ operating_profit = sum of customer_profit (row without customer included) + chan
 ``service_cost_method`` (frozen text, shown in the header of the form):
   abc -> "Service costs from the ABC run <name>";
   drivers -> "Service costs from simplified drivers (<driver name>, <driver name>), not from ABC";
-  none -> empty, and ``compute_warning`` contains "The source of the service costs is missing" (the run still computes).
+  none -> UserError "The source of the service costs is missing", unless the input ``without_service_costs`` is set:
+  then "Without service costs: product margins only", with the same warning in ``compute_warning``.
+``booked_variable_cost``: variable product cost of the cost base that the source did not read. When not zero,
+  ``reconciled_profit`` = revenue kept + ledger_cost and the statement has the row ``variable_cost_adjustment``
+  (standard less booked); ``variable_cost_method`` says which of the two applies.
 Conservation (UserError, nothing written): cost assigned to the customers = cost of the source.
   - abc: the source is the cost of the activities WITH a ``cmc_profit_layer`` (net of what one of them passes to another), the
     assigned cost is what they send to customer objects. Activities without a layer are not checked (nothing changes for who

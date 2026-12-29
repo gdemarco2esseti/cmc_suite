@@ -48,6 +48,7 @@ msgstr ""
 "registrazione di riallocazione."
 
 #. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_abc_activity
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__abc_activity_id
 msgid "ABC Activity"
 msgstr "Attività ABC"
@@ -58,7 +59,6 @@ msgid "ABC Coverage %"
 msgstr "Copertura ABC %"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__abc_run_id
 msgid "ABC Run"
 msgstr "Elaborazione ABC"
@@ -94,7 +94,6 @@ msgid "Aggressive (low margin, high cost-to-serve)"
 msgstr "Aggressivo (margine basso, costo di servizio al cliente alto)"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__amount
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_waterfall_list
 msgid "Amount"
@@ -140,11 +139,6 @@ msgid "Avg Price"
 msgstr "Prezzo medio"
 
 #. module: cmc_profitability
-#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__quadrant__bargain
-msgid "Bargain basement (low margin, low cost-to-serve)"
-msgstr "Svendita (margine basso, costo di servizio al cliente basso)"
-
-#. module: cmc_profitability
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
 msgid "Below cost"
@@ -180,7 +174,10 @@ msgid "COIN opening"
 msgstr "Apertura COIN"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__capital_charge
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__capital_charge
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__capital_charge
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__capital_charge
 msgid "Capital Charge"
 msgstr "Onere del capitale"
 
@@ -203,12 +200,6 @@ msgstr "Tasso del capitale %"
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_list
 msgid "Capital charge"
 msgstr "Onere del capitale"
-
-#. module: cmc_profitability
-#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__quadrant__carriage
-msgid "Carriage trade (high margin, high cost-to-serve)"
-msgstr ""
-"Clientela di prestigio (margine alto, costo di servizio al cliente alto)"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__channel_value_id
@@ -306,22 +297,24 @@ msgid "Closing COIN less net financial position."
 msgstr "COIN di chiusura meno posizione finanziaria netta."
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__code
 msgid "Code"
 msgstr "Codice"
 
 #. module: cmc_profitability
-#. odoo-python
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__company_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__company_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_result__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__company_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__company_id
@@ -379,7 +372,6 @@ msgid "Contribution Total"
 msgstr "Contributo totale"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_transfer_charge_form
 msgid "Cost"
 msgstr "Costo"
@@ -400,7 +392,6 @@ msgid "Cost Management Cockpit"
 msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__cost_object_id
@@ -408,7 +399,10 @@ msgid "Cost Object"
 msgstr "Oggetto di costo"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__cost_to_serve
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__cost_to_serve
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_to_serve
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__cost_to_serve
 msgid "Cost To Serve"
 msgstr "Costo di servizio al cliente"
 
@@ -433,6 +427,8 @@ msgid "Create a profitability run"
 msgstr "Crea un'elaborazione di redditività"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__create_uid
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__create_uid
@@ -441,6 +437,7 @@ msgstr "Crea un'elaborazione di redditività"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__create_uid
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__create_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__create_uid
@@ -450,6 +447,8 @@ msgid "Created by"
 msgstr "Creato da"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__create_date
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__create_date
@@ -458,6 +457,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__create_date
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__create_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__create_date
@@ -483,9 +483,12 @@ msgid "Cumulative Profit Pct"
 msgstr "Utile cumulato %"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__currency_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__currency_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_result__currency_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__currency_id
@@ -499,7 +502,6 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__customer_ids
@@ -591,28 +593,39 @@ msgstr "Importo dello sconto"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_abc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cockpit__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_result__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_line__display_name
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__display_name
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__display_name
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__economic_profit
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__economic_profit
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__economic_profit
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__economic_profit
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__economic_profit
 msgid "Economic Profit"
 msgstr "Profitto economico"
@@ -639,7 +652,6 @@ msgid "Fact"
 msgstr "Fatto"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__fin_analysis_id
 msgid "Financial Analysis"
 msgstr "Analisi di bilancio"
@@ -662,7 +674,6 @@ msgid "Full Unit Cost"
 msgstr "Costo unitario pieno"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_transfer_charge__criterion__full
 msgid "Full cost"
 msgstr "Costo pieno"
@@ -681,23 +692,31 @@ msgstr "Ricavi da contabilità generale"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_abc_activity__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cockpit__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_direct_costing__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_result__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_line__id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge_result__id
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_cost_element__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__id
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -729,6 +748,8 @@ msgid "Journal items"
 msgstr "Movimenti contabili"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__write_uid
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__write_uid
@@ -737,6 +758,7 @@ msgstr "Movimenti contabili"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__write_uid
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__write_uid
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__write_uid
@@ -746,6 +768,8 @@ msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__write_date
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__write_date
@@ -754,6 +778,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__write_date
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__write_date
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__write_date
@@ -863,7 +888,6 @@ msgid "Markup Percent"
 msgstr "Percentuale di ricarico"
 
 #. module: cmc_profitability
-#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 msgid "Month"
 msgstr "Mese"
@@ -1066,7 +1090,6 @@ msgid "Price waterfall and capital"
 msgstr "Cascata dei prezzi e capitale"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__product_ids
@@ -1075,6 +1098,9 @@ msgid "Product"
 msgstr "Prodotto"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__product_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__product_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__product_margin
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_margin
 msgid "Product Margin"
 msgstr "Margine di prodotto"
@@ -1096,8 +1122,11 @@ msgid "Product Profitability"
 msgstr "Redditività dei prodotti"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__product_sustaining_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__product_sustaining_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__product_sustaining_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__product_sustaining_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__product_sustaining_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_sustaining_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__product_sustaining_cost
 msgid "Product Sustaining Cost"
@@ -1254,7 +1283,6 @@ msgid "Receivers"
 msgstr "Riceventi"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Reconciliation"
 msgstr "Riconciliazione"
@@ -1306,9 +1334,12 @@ msgstr "Risultati"
 #. module: cmc_profitability
 #. odoo-python
 #: code:addons/cmc_profitability/models/cmc_cockpit.py:0
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__revenue
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__revenue
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__revenue
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__revenue
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__revenue
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__revenue
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__revenue
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__revenue
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_list
@@ -1355,13 +1386,17 @@ msgstr ""
 "calcolata."
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__run_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__run_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_result__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__run_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__run_id
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
@@ -1472,6 +1507,8 @@ msgid "Span and sources"
 msgstr "Arco temporale e fonti"
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__country_state_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__country_state_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__state
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__state
 msgid "State"
@@ -1704,8 +1741,11 @@ msgid "Unknown dimension %s."
 msgstr "Dimensione %s sconosciuta."
 
 #. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__variable_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__variable_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__variable_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__variable_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__variable_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__variable_cost
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__variable_cost
 msgid "Variable Cost"
@@ -1723,7 +1763,6 @@ msgid "Variable Unit Cost"
 msgstr "Costo unitario variabile"
 
 #. module: cmc_profitability
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
 msgid "Variable cost"
 msgstr "Costo variabile"
@@ -1822,7 +1861,6 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_profitability
-#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed
 msgid "Confirmed"
@@ -1869,3 +1907,436 @@ msgstr "A monte con input cambiati"
 #: model:ir.model,name:cmc_profitability.model_cmc_cost_element
 msgid "Cost Element (nature)"
 msgstr "Elemento di costo (natura)"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid ""
+"A cost center sits in two service pools: its cost would be charged twice."
+msgstr ""
+"Un centro di costo sta in due gruppi di servizio: il suo costo sarebbe "
+"addebitato due volte."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__supplier_activity_total
+msgid "ABC cost of the suppliers."
+msgstr "Costo ABC dei fornitori."
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_run__service_cost_source__abc
+msgid "ABC run"
+msgstr "Elaborazione ABC"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__salesperson_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__agent_ids
+msgid "Agent"
+msgstr "Agente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_salesperson_ids
+msgid "Agent Perimeter"
+msgstr "Perimetro agenti"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_profit_agent
+msgid "Agent Profitability"
+msgstr "Redditività per agente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__salesperson_ids
+msgid "Agents"
+msgstr "Agenti"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_salesperson_ids
+msgid "Agents Followed"
+msgstr "Agenti seguiti"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__area_ids
+msgid "Area"
+msgstr "Area"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_profit_area
+msgid "Area Profitability"
+msgstr "Redditività per area"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__booked_variable_cost
+msgid "Booked Variable Cost"
+msgstr "Costo variabile contabilizzato"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__caution_hint
+msgid "Caution Hint"
+msgstr "Avvertenza"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__caution_label
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_partner__cmc_caution_label
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_caution_label
+msgid "Caution Label"
+msgstr "Etichetta di cautela"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_channel_ids
+msgid "Channel Perimeter"
+msgstr "Perimetro canali"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_channel_ids
+msgid "Channels Followed"
+msgstr "Canali seguiti"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__quadrant__bargain
+msgid "Cheap (low margin, low cost-to-serve)"
+msgstr "Attenti al prezzo (margine basso, costo di servizio basso)"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__compute_warning
+msgid "Compute Warning"
+msgstr "Avviso di calcolo"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__without_service_costs
+msgid "Compute product margins only, with no source of the service costs."
+msgstr ""
+"Calcola solo i margini di prodotto, senza una fonte dei costi di servizio."
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_res_partner
+msgid "Contact"
+msgstr "Contatto"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__center_ids
+msgid "Cost Centers"
+msgstr "Centri di costo"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_country_ids
+msgid "Countries Followed"
+msgstr "Paesi seguiti"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__country_id
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__country_id
+msgid "Country"
+msgstr "Paese"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_country_ids
+msgid "Country Perimeter"
+msgstr "Perimetro paesi"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__served_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__served_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__served_margin
+msgid "Customer Margin"
+msgstr "Margine cliente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__customer_margin_pct
+msgid "Customer Margin %"
+msgstr "Margine cliente %"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_abc_activity__cmc_profit_layer__service
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_service_pool__layer__service
+msgid "Customer service"
+msgstr "Servizio cliente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_abc_activity__cmc_profit_layer__distribution
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_service_pool__layer__distribution
+msgid "Distribution"
+msgstr "Distribuzione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__distribution_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__distribution_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__distribution_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__distribution_cost
+msgid "Distribution Cost"
+msgstr "Costo di distribuzione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__distribution_cost_total
+msgid "Distribution Cost Total"
+msgstr "Totale costi di distribuzione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__distribution_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__distribution_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__distribution_margin
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__distribution_margin
+msgid "Distribution Margin"
+msgstr "Margine dopo distribuzione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__driver_id
+msgid "Driver"
+msgstr "Driver"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__service_pool_ids
+msgid ""
+"Fallback when there is no ABC run: the cost of a few centers spread on the "
+"customers by a driver."
+msgstr ""
+"Ripiego in assenza di un'elaborazione ABC: il costo di alcuni centri "
+"ripartito sui clienti con un driver."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__layer
+msgid "Layer"
+msgstr "Strato"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_abc_activity__cmc_profit_layer
+msgid ""
+"Layer of the customer statement this activity feeds; empty = customer "
+"service, and its cost is not checked."
+msgstr ""
+"Strato del conto cliente alimentato dall'attività; vuoto = servizio cliente,"
+" e il suo costo non è controllato."
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_profit_layer_row
+msgid "Layered profitability row"
+msgstr "Riga di redditività a strati"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__caution_label__new
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__res_partner__cmc_caution_label__new
+msgid "New"
+msgstr "Nuovo"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_result.py:0
+msgid "New customer: judge it over its whole life cycle, not on one period."
+msgstr ""
+"Cliente nuovo: va valutato sull'intero ciclo di vita, non su un solo "
+"periodo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_run__service_cost_source__none
+msgid "No service costs"
+msgstr "Nessun costo di servizio"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__caution_label__none
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__res_partner__cmc_caution_label__none
+msgid "None"
+msgstr "Nessuna"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/res_partner.py:0
+msgid "Only a controlling analyst sets the caution label of a customer."
+msgstr ""
+"Solo un analista del controllo di gestione imposta l'etichetta di cautela di"
+" un cliente."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__reconciled_profit
+msgid ""
+"Operating profit less the costs no layer takes: revenue kept less the cost "
+"base."
+msgstr ""
+"Utile operativo meno i costi che nessuno strato assorbe: ricavi trattenuti "
+"meno base di costo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__caution_label__prestige
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__res_partner__cmc_caution_label__prestige
+msgid "Prestige"
+msgstr "Di prestigio"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_abc_activity__cmc_profit_layer
+msgid "Profitability Layer"
+msgstr "Strato di redditività"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_profit_service_pool
+msgid "Profitability Run Service Cost Pool"
+msgstr "Gruppo di costi di servizio dell'elaborazione"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__reconciled_profit
+msgid "Reconciled Profit"
+msgstr "Risultato riconciliato"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_cmc_responsibility_center
+msgid "Responsibility Center"
+msgstr "Centro di responsabilità"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__quadrant__carriage
+msgid "Savvy (high margin, high cost-to-serve)"
+msgstr "Esigenti (margine alto, costo di servizio alto)"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__service_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_area__service_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__service_cost
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__service_cost
+msgid "Service Cost"
+msgstr "Costo di servizio cliente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__service_cost_method
+msgid "Service Cost Method"
+msgstr "Metodo dei costi di servizio"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__service_cost_source
+msgid "Service Cost Source"
+msgstr "Fonte dei costi di servizio"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__service_cost_total
+msgid "Service Cost Total"
+msgstr "Totale servizio cliente"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "Service costs from simplified drivers (%s), not from ABC"
+msgstr "Costi di servizio da driver semplificati (%s), non da ABC"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "Service costs from the ABC run %s"
+msgstr "Costi di servizio dall'elaborazione ABC %s"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__service_pool_ids
+msgid "Simplified Service Drivers"
+msgstr "Driver di servizio semplificati"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_run__service_cost_source__drivers
+msgid "Simplified drivers"
+msgstr "Driver semplificati"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_res_users__cmc_perimeter_state_ids
+msgid "State Perimeter"
+msgstr "Perimetro province"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_responsibility_center__profit_state_ids
+msgid "States Followed"
+msgstr "Province seguite"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__caution_label__strategic
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__res_partner__cmc_caution_label__strategic
+msgid "Strategic"
+msgstr "Strategico"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__supplier_activity_total
+msgid "Supplier Activity Total"
+msgstr "Totale attività sui fornitori"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid ""
+"The service costs assigned (%(assigned)s) do not match the costs of the "
+"period (%(cost)s): difference %(difference)s"
+msgstr ""
+"I costi di servizio assegnati (%(assigned)s) non corrispondono ai costi del "
+"periodo (%(cost)s): differenza %(difference)s"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid ""
+"The source of the service costs is missing: link an ABC run, define the "
+"simplified service drivers, or tick \"Without Service Costs\" to compute the"
+" product margins only."
+msgstr ""
+"Manca la fonte dei costi di servizio: collega un'elaborazione ABC, definisci"
+" i driver semplificati oppure spunta «Senza costi di servizio» per calcolare"
+" solo i margini di prodotto."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "The source of the service costs is missing: product margins only."
+msgstr "Manca la fonte dei costi di servizio: solo margini di prodotto."
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_profit_customer__caution_label__learning
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__res_partner__cmc_caution_label__learning
+msgid "To learn from"
+msgstr "Da cui si impara"
+
+#. module: cmc_profitability
+#: model:ir.model,name:cmc_profitability.model_res_users
+msgid "User"
+msgstr "Utente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__variable_cost_method
+msgid "Variable Cost Method"
+msgstr "Metodo dei costi variabili"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid ""
+"Variable costs at standard unit cost in the margins; the reconciliation "
+"takes the booked cost."
+msgstr ""
+"Costi variabili a costo standard nei margini; la quadratura usa il costo "
+"contabilizzato."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid ""
+"Variable costs at standard unit cost: the cost base holds no booked variable"
+" product cost."
+msgstr ""
+"Costi variabili a costo standard: la base di costo non contiene costi "
+"variabili di prodotto contabilizzati."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__booked_variable_cost
+msgid ""
+"Variable product cost of the cost base that the source of the service costs "
+"did not read."
+msgstr ""
+"Costo variabile di prodotto della base di costo non letto dalla fonte dei "
+"costi di servizio."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_res_partner__cmc_caution_label
+#: model:ir.model.fields,help:cmc_profitability.field_res_users__cmc_caution_label
+msgid ""
+"Why this customer is not to be judged on the margin of one period only."
+msgstr ""
+"Perché questo cliente non va giudicato sul margine di un solo periodo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__without_service_costs
+msgid "Without Service Costs"
+msgstr "Senza costi di servizio"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_engine.py:0
+msgid "Without service costs: product margins only"
+msgstr "Senza costi di servizio: solo margini di prodotto"

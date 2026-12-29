@@ -2485,3 +2485,12 @@ l'attività di origine. · Scartata: rimarcare le righe a ogni versione.
 
 **DL-377 — Solo il Controller approva, archivia e copia una versione; l'Analista modifica solo le bozze.** Un modello approvato e non ancora usato da elaborazioni confermate
 resta modificabile, come dice la specifica.
+
+**DL-400 — Le attività di un'altra versione non entrano in un'elaborazione:** il costo marcato su di loro resta «non assegnato», mai perso. · Scartata: ignorarlo, che rompe
+la conservazione.
+
+**DL-401 — Una copia di versione porta con sé ipotesi e storia dei giudizi, con autore e data;** cancellando una bozza la catena delle origini si ricuce.
+
+**DL-402 — Un solo modello approvato per periodo e azienda, di qualunque tipo.**
+
+**DL-403 — I giudizi di una campagna li scrive il Responsabile del centro o il Controller;** Direzione e Analista leggono.

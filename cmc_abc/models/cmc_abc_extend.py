@@ -1,11 +1,18 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# why: state and origin of a version move through its actions only; an object() cannot travel over RPC
+ABC_STATE = object()
+# why: set while a version is copied, so that the copy is not logged as a change of the new version
+ABC_COPY = object()
 LEVELS = [
     ("unit", "Unit"),
     ("batch", "Batch"),
     ("product", "Product"),
     ("customer", "Customer"),
+    ("brand", "Line / Brand"),
+    ("channel", "Channel"),
+    ("market", "Market / Area"),
     ("facility", "Facility"),
 ]
 

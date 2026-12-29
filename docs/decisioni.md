@@ -2202,3 +2202,82 @@ solo punto che scrive il costo standard. Da quotare a parte.
   l'analisi non si calcolava.
 - RN-155: dopo la conferma dell'ordine l'esito resta com'era, anche se una fattura d'acconto aggiunge righe. Precisa DL-278.
 - Simulatore dei costi: il Responsabile non legge più la capacità di un centro altrui.
+
+## Specifica 03 — direct costing, costi-volumi-risultati, decisioni (DL-285…, 29/12)
+
+Mandato di autonomia del 29/12: ogni scelta è la raccomandata, presa senza chiedere. Piano: `docs/plans/2026-12-29-fase2-03-direct-costing.md`.
+
+### Conto a margini (FS-0301) e raccordo (FS-0302)
+
+**DL-285 — Il conto a margini è un'elaborazione nuova con le cifre congelate** (`cmc.margin.run`); il prospetto digitato resta, come «Direct costing
+manuale». · Scartata: riscrivere il prospetto esistente. Chi lo usa conserva dati e cifre.
+
+**DL-286 — Il confronto con il budget sta in un ponte** (`cmc_direct_costing_budget`), che si installa da solo se ci sono i due moduli. · Scartata:
+dipendenza fissa dal budget. Chi non fa budget non se lo trova.
+
+**DL-287 — Costo variabile senza destinazione = industriale; livello che lo schema non ha = costo comune; costo non classificato = riga a parte che
+abbassa il risultato.** · Scartata: ignorarlo con un avviso. Il risultato deve quadrare con i costi letti.
+
+**DL-288 — Il partner di una fattura d'acquisto è un fornitore, mai la chiave «cliente».** · Scartata: leggere il partner com'è. Il costo finirebbe su
+un cliente inesistente.
+
+**DL-289 — Costi di famiglia: campo famiglia sulla registrazione, facoltativo.** · Scartata: un prodotto fittizio per famiglia.
+
+**DL-290 — Il Responsabile vede i fatti dei suoi centri, mai i costi comuni né il risultato aziendale** (AC-12).
+
+**DL-291 — Raccordo: risultato direct = conto a margini + variazione delle rimanenze a costo variabile.** I due risultati vengono da due motori
+indipendenti e la differenza non spiegata resta visibile. · Scartata: ricavare uno dall'altro, che quadra sempre e non dimostra niente.
+
+**DL-292 — La capacità inutilizzata nel raccordo è una riga informativa, fuori dalla somma.** Con capacità 12.500 del caso Beta 10.000 + 16.000 = 26.000
+è già il risultato a costo pieno: sommarla la conterebbe due volte. Diverge dal testo della specifica: è fra le domande aperte.
+
+**DL-293 — Il margine interno nelle rimanenze ha la sua riga nel raccordo.** · Scartata: lasciarlo nella differenza non spiegata.
+
+### Costi-volumi-risultati (FS-0303…0305)
+
+**DL-294 — Si estende l'analisi esistente, non nasce un modello nuovo.** Le quantità arrotondate per eccesso stanno in campi nuovi; quelle esatte
+restano. · Scartata: arrotondare i campi attuali, che cambia le cifre delle analisi già fatte.
+
+**DL-295 — Correggere un valore letto dalla contabilità chiede un motivo e lascia traccia** con il valore della fonte. Vale per prezzo, costo
+variabile, costi fissi e quantità, non per range e quote di mix.
+
+**DL-296 — I gradini dei costi fissi valgono per scenari, sensitività e ricerca obiettivo;** tabella della leva e grafico restano lineari.
+
+**DL-297 — Range di validità assente = nessun limite, con avviso.** La specifica lo dà obbligatorio. · Scartata: bloccare, che ferma le analisi esistenti.
+
+**DL-298 — Mix: base proposta dall'azienda (fatturato); i multiprodotto esistenti restano su quantità.**
+
+### Documento di decisione e tipi (FS-0306…0311)
+
+**DL-299 — Il percorso di approvazione è separato dallo stato di calcolo.** · Scartata: un solo stato. Una decisione calcolata non è approvata.
+
+**DL-300 — Nuovo profilo «Approva decisioni», che nessun altro profilo porta con sé.** All'aggiornamento va agli utenti Direzione che non sono Analisti.
+Chi prepara non approva; senza un approvatore l'invio è rifiutato.
+
+**DL-301 — Seconda approvazione, di un'altra persona, sopra 100.000 di differenziale in valore assoluto.** Soglia nelle Impostazioni.
+
+**DL-302 — Mix ottimo con più vincoli, motore scritto in casa.** Supera AD-118. · Scartata: una libreria esterna, da installare su ogni server.
+
+**DL-303 — Quantità intere: ricerca con un limite.** Oltre il limite il documento dichiara lo scarto massimo. Misurato: 200 prodotti e 5 vincoli in
+19 secondi con scarto sotto 0,006%; prima del limite 193 secondi.
+
+**DL-304 — Orizzonti diversi nella sostituzione: avviso, non blocco,** come dice §7.2.
+
+**DL-305 — La quantità di indifferenza conta il costo opportunità,** anche se la formula del §11 non lo cita. · Scartata: la formula alla lettera, che nel
+caso AC-05 dà 6.667 e consiglia di produrre mentre il confronto dei costi consiglia di comprare; con il costo opportunità è 11.667 e concordano.
+
+**DL-306 — Eliminazione: un costo comune entra solo con una riga scritta a mano e motivata.**
+
+**DL-307 — Quota di ordini sotto il costo pieno:** ordini accettati nel mese diviso ricavi del periodo, digitati. La soglia (10%) va superata, non raggiunta.
+
+### Redditività a strati (FS-0312)
+
+**DL-308 — Il costo di canale resta al canale, non si spalma sui clienti.** Le elaborazioni già calcolate conservano le loro cifre.
+
+**DL-309 — Senza fonte dei costi di servizio il calcolo è bloccato;** si passa solo dichiarando «Senza costi di servizio».
+
+**DL-310 — Il costo variabile si conta una volta sola:** se la contabilità ne ha, vale il contabilizzato e la differenza con lo standard ha la sua riga.
+
+**DL-311 — Redditività e conto a margini restano indipendenti;** il costo orario per attività ha solo il punto di aggancio.
+
+**DL-312 — Difetto precedente corretto: ogni stampa ha il suo nome interno.** Quattro azioni usavano lo stesso e Odoo prende la prima.

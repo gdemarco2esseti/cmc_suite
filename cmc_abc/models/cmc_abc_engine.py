@@ -3,34 +3,21 @@ from collections import defaultdict
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_is_zero, float_round
+from odoo.tools import float_compare, float_is_zero, float_round, formatLang
 
-from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
+from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_range, month_start, qty_rounding, solve_linear, spread
 
 from .cmc_abc import DRIVER_QTY_ROUNDING
+from .cmc_abc_charge import charge, is_constant
+from .cmc_abc_loop import loops, topological
 
 ALIGNED_PERCENT = 1.0  # |distortion| below this: ABC and traditional costing agree
 PERCENT_TOLERANCE = 0.01
-
-
-def _topological(nodes, arcs):
-    """(order, nodes left in a cycle): Kahn on plain ids, ties broken by id so the result is stable."""
-    incoming = dict.fromkeys(nodes, 0)
-    out = defaultdict(list)
-    for src, dst in arcs:
-        out[src].append(dst)
-        incoming[dst] += 1
-    ready = sorted(node for node, count in incoming.items() if not count)
-    order = []
-    while ready:
-        node = ready.pop(0)
-        order.append(node)
-        for dst in out[node]:
-            incoming[dst] -= 1
-            if not incoming[dst]:
-                ready.append(dst)
-        ready.sort()
-    return order, [node for node, count in incoming.items() if count]
+# why: the hierarchy of the objects; a cost that would go down it stays on the upper object unless the run says otherwise
+OBJECT_RANK = {"product": 0, "order": 0, "customer": 1, "channel": 2}
+SUMMARY_FIELDS = (
+    "total_resource_cost", "total_traced_cost", "total_object_cost", "sustaining_cost", "unused_capacity_cost",
+)
 
 
 def _pair():
@@ -188,17 +175,6 @@ class CmcAbcRun(models.Model):
         Extension point; the rows count as resource cost of the run."""
         return []
 
-    def _cmc_checks(self):
-        """Values of the ``cmc.abc.check`` rows of the run, read after its results. Extension point."""
-        self.ensure_one()
-        expected = self.total_resource_cost + self.total_traced_cost
-        actual = self.total_object_cost + self.unused_capacity_cost + self.sustaining_cost + self.unallocated_amount
-        return [{
-            "code": "conservation", "label": self.env._("Resources = cost objects + sustaining + unused capacity + unallocated"),
-            "expected": expected, "actual": actual, "difference": actual - expected,
-            "status": "ok" if self.currency_id.is_zero(actual - expected) else "error",
-        }]
-
     def _cmc_warnings(self):
         """Texts stored in ``compute_warning``, read after the results. Extension point."""
         edges = self.line_ids.read(["activity_id", "driver_id"], load=False)
@@ -250,8 +226,8 @@ class CmcAbcRun(models.Model):
     # ---- stages 2-3: activities -> activities -> objects -> objects ---------
 
     def _cmc_propagate_activities(self, edges, stage1, caps, rounding):
-        """Each activity, once its suppliers are done, spreads 100% of its cost over its edges.
-        Returns (activity cost rows, flows, {object id: components}, activities by id)."""
+        """Each activity, once its suppliers are done, spreads its cost over its edges; the activities of a loop (model
+        version only) are solved together. Returns (activity cost rows, flows, {object id: components})."""
         qty_step = qty_rounding(self.env)
         out = defaultdict(list)
         for edge in edges:
@@ -259,10 +235,10 @@ class CmcAbcRun(models.Model):
                 out[edge["activity_id"]].append(edge)
         arcs = [(e["activity_id"], e["target_activity_id"]) for e in edges if e["activity_id"] and e["target_activity_id"]]
         nodes = set(stage1) | set(out) | set(caps) | {dst for _src, dst in arcs}
-        order, cyclic = _topological(nodes, arcs)
+        order, cyclic = topological(nodes, arcs)
         acts = {a["id"]: a for a in self.env["cmc.abc.activity"].browse(sorted(nodes)).read(
-            ["name", "driver_id", "cost_level", "parent_id", "is_sustaining", "center_id", "macro_id"], load=False)}
-        if cyclic:
+            ["name", "driver_id", "cost_level", "parent_id", "is_sustaining", "center_id", "macro_id", "activity_type"], load=False)}
+        if cyclic and not self.model_id:
             raise UserError(
                 self.env._(
                     "The activities %(names)s reassign cost to each other in a loop: reciprocal allocation is not supported.",
@@ -277,80 +253,218 @@ class CmcAbcRun(models.Model):
                     names=", ".join(sender_sustaining),
                 )
             )
+        looped = loops(cyclic, arcs) if cyclic else {}
+        members = defaultdict(list)
+        if looped:
+            for node, loop in looped.items():
+                members[loop].append(node)
+            order = topological(
+                {looped.get(n, n) for n in nodes},
+                {(looped.get(src, src), looped.get(dst, dst)) for src, dst in arcs if looped.get(src, src) != looped.get(dst, dst)},
+            )[0]
+        terms = self._cmc_capacity_terms(acts, caps)
+        used_of = {act_id: sum(e["driver_qty"] for e in out.get(act_id, [])) for act_id in nodes}
+
+        def used_up(act_id):
+            term = terms.get(act_id)
+            return bool(term and term["capacity"]) and float_compare(used_of[act_id], term["capacity"], precision_rounding=qty_step) > 0
+
         driver_types = {d["id"]: d["measure_type"] for d in self.env["cmc.cost.driver"].browse(
             {a["driver_id"] for a in acts.values() if a["driver_id"]}).read(["measure_type"], load=False)}
         received = defaultdict(_pair)
         acc = defaultdict(lambda: defaultdict(_pair))  # object id -> {component: [fixed, variable]}
         rows, flows = [], []
+        fixed_edges, distance = {}, {}  # loops: amounts already on their way between the members
         sustaining_object = None
-        for act_id in order:
+        sequence = []
+        for node in order:
+            if node in members:
+                ordered, amounts, steps = self._cmc_solve_loop(members[node], acts, out, stage1, received, terms, used_of, used_up, rounding)
+                sequence += ordered
+                fixed_edges.update(amounts)
+                distance.update(steps)
+            else:
+                sequence.append(node)
+        for act_id in sequence:
             info = acts[act_id]
+            term = terms.get(act_id)
             own, got = stage1.get(act_id, (0.0, 0.0)), received.get(act_id, (0.0, 0.0))
             fixed = float_round(own[0] + got[0], precision_rounding=rounding)
             variable = float_round(own[1] + got[1], precision_rounding=rounding)
+            capacity = term["capacity"] if term else 0.0
+            used = used_of[act_id]
             row = {
                 "run_id": self.id, "activity_id": act_id, "process_id": info["parent_id"], "cost_level": info["cost_level"],
                 "center_id": info["center_id"], "macro_id": info["macro_id"],
+                "responsibility_id": term["responsibility_id"] if term else False,
                 "driver_id": info["driver_id"], "driver_type": driver_types.get(info["driver_id"]),
                 "resource_cost": float_round(sum(own), precision_rounding=rounding),
                 "received_cost": float_round(sum(got), precision_rounding=rounding),
                 "total_cost": fixed + variable, "fixed_cost": fixed, "variable_cost": variable,
-                "used_qty": 0.0, "practical_capacity": caps.get(act_id, 0.0), "rate": 0.0, "fixed_rate": 0.0,
-                "variable_rate": 0.0, "charged_cost": 0.0, "unused_cost": 0.0,
+                "supplied_cost": fixed + variable, "used_qty": 0.0, "practical_capacity": capacity, "utilization_rate": 0.0,
+                "rate": 0.0, "fixed_rate": 0.0, "variable_rate": 0.0, "charged_cost": 0.0, "unused_cost": 0.0,
+                "unused_planned_cost": 0.0, "unused_unplanned_cost": 0.0, "spending_variance": 0.0, "volume_variance": 0.0,
             }
             rows.append(row)
             edges_a = out.get(act_id, [])
-            used = sum(e["driver_qty"] for e in edges_a)
             source = {"source_activity_id": act_id}
-            if info["is_sustaining"]:
+            # a secondary activity of a version that nobody uses stays at the structure level (DL-397)
+            if info["is_sustaining"] or (self.model_id and info["activity_type"] == "secondary" and not edges_a):
                 if fixed or variable:
                     sustaining_object = sustaining_object or self._cmc_sustaining_object()
                     flows.append(self._cmc_flow("sustaining", fixed, variable, target_object_id=sustaining_object.id, **source))
                 continue
-            cap = caps.get(act_id)
             if float_is_zero(used, precision_rounding=DRIVER_QTY_ROUNDING):
-                if cap and fixed:
-                    # capacity supplied and not used is idle capacity, not unallocated cost
-                    fixed_rate = fixed / cap
-                    row.update(fixed_rate=fixed_rate, rate=fixed_rate, unused_cost=fixed)
-                    flows.append(self._cmc_flow("unused", fixed, 0.0, driver_qty=cap, rate=fixed_rate, **source))
-                    fixed = 0.0
-                if fixed or variable:
-                    flows.append(self._cmc_flow("unallocated", fixed, variable, **source))
-                continue
-            if cap and float_compare(used, cap, precision_rounding=qty_step) > 0:
+                used = 0.0
+            over = used_up(act_id)
+            if over and not self.model_id:
                 raise UserError(
                     self.env._(
                         "Activity %(name)s is used for %(used)s but its practical capacity is %(capacity)s.",
-                        name=info["name"], used=used, capacity=cap,
+                        name=info["name"], used=used, capacity=capacity,
                     )
                 )
-            charged_fixed = float_round(fixed * used / cap, precision_rounding=rounding) if cap else fixed
-            unused = float_round(fixed - charged_fixed, precision_rounding=rounding)
-            fixed_rate, variable_rate = fixed / (cap or used), variable / used
+            res = charge(term, fixed, variable, used, over, rounding)
+            inner = [e for e in edges_a if e["id"] in fixed_edges]
+            outer = [e for e in edges_a if e["id"] not in fixed_edges]
+            if inner and not outer:
+                self._cmc_square_loop_member(act_id, res, inner, fixed_edges, received, distance, rounding)
+            unallocated = res["unallocated"]
+            spending = [
+                float_round(res["fixed"] + res["unused"] - res["volume"] - (fixed - unallocated[0]), precision_rounding=rounding),
+                float_round(res["variable"] - (variable - unallocated[1]), precision_rounding=rounding),
+            ]
+            peak, planned, unplanned = self._cmc_split_unused(term, used, res, rounding)
+            unused = float_round(res["unused"] - peak, precision_rounding=rounding)
+            rate = res["fixed_rate"] + res["variable_rate"]
             row.update(
-                used_qty=used, rate=fixed_rate + variable_rate, fixed_rate=fixed_rate, variable_rate=variable_rate,
-                charged_cost=charged_fixed + variable, unused_cost=unused,
+                supplied_cost=res["supplied"], used_qty=used, rate=rate, fixed_rate=res["fixed_rate"], variable_rate=res["variable_rate"],
+                charged_cost=res["fixed"] + res["variable"], unused_cost=unused, unused_planned_cost=planned, unused_unplanned_cost=unplanned,
+                spending_variance=spending[0] + spending[1], volume_variance=res["volume"],
+                utilization_rate=used / capacity * 100.0 if capacity else 0.0,
             )
-            shares = {e["id"]: e["driver_qty"] for e in edges_a}
-            fixed_shares = spread(charged_fixed, shares, rounding)
-            variable_shares = spread(variable, shares, rounding)
+            if outer:
+                shares = {e["id"]: e["driver_qty"] for e in outer}
+                fixed_shares = spread(res["fixed"] - sum(fixed_edges[e["id"]][0] for e in inner), shares, rounding)
+                variable_shares = spread(res["variable"] - sum(fixed_edges[e["id"]][1] for e in inner), shares, rounding)
             for edge in edges_a:
-                f, v = fixed_shares[edge["id"]], variable_shares[edge["id"]]
-                extra = {"driver_qty": edge["driver_qty"], "rate": fixed_rate + variable_rate}
+                inside = edge["id"] in fixed_edges
+                f, v = fixed_edges[edge["id"]] if inside else (fixed_shares[edge["id"]], variable_shares[edge["id"]])
+                extra = {"driver_qty": edge["driver_qty"], "rate": rate}
                 if edge["target_activity_id"]:
-                    received[edge["target_activity_id"]][0] += f
-                    received[edge["target_activity_id"]][1] += v
+                    if not inside:
+                        received[edge["target_activity_id"]][0] += f
+                        received[edge["target_activity_id"]][1] += v
                     flows.append(self._cmc_flow("activity", f, v, target_activity_id=edge["target_activity_id"], **source, **extra))
                 else:
                     acc[edge["cost_object_id"]]["activity"][0] += f
                     acc[edge["cost_object_id"]]["activity"][1] += v
                     flows.append(self._cmc_flow("object", f, v, target_object_id=edge["cost_object_id"], **source, **extra))
+            if peak:
+                held = min(term["peak_qty"], capacity - used)
+                shares = spread(peak, dict.fromkeys(term["peak_objects"], 1), rounding)
+                flows += [
+                    self._cmc_flow("peak", amount, 0.0, target_object_id=oid, driver_qty=held / len(shares), rate=res["fixed_rate"], **source)
+                    for oid, amount in shares.items() if amount
+                ]
             if unused:
-                flows.append(self._cmc_flow(
-                    "unused", unused, 0.0, driver_qty=(cap or used) - used, rate=fixed_rate, **source
-                ))
+                flows.append(self._cmc_flow("unused", unused, 0.0, driver_qty=capacity - used, rate=res["fixed_rate"], **source))
+            if any(unallocated):
+                flows.append(self._cmc_flow("unallocated", *unallocated, **source))
+            if any(spending):
+                flows.append(self._cmc_flow("spending_variance", -spending[0], -spending[1], **source))
+            if res["volume"]:
+                flows.append(self._cmc_flow("volume_variance", -res["volume"], 0.0, **source))
         return rows, flows, acc
+
+    def _cmc_solve_loop(self, members, acts, out, stage1, received, terms, used_of, used_up, rounding):
+        """Simultaneous equations of activities that serve each other: cost = own + received, fixed and variable apart.
+
+        The amounts between the members are rounded here and added to ``received``. Returns (members, far from an exit
+        first, {edge id: [fixed, variable]} between members, {member: steps to an exit})."""
+        index = {act_id: i for i, act_id in enumerate(sorted(members))}
+        size = len(index)
+        base = [[stage1.get(a, (0.0, 0.0))[k] + received.get(a, (0.0, 0.0))[k] for a in index] for k in (0, 1)]
+        matrix = [[[1.0 if i == j else 0.0 for j in range(size)] for i in range(size)] for _k in (0, 1)]
+        right = [list(base[0]), list(base[1])]
+        coefficient, constant, inner, exits = {}, {}, [], set()
+        leak = [False, False]
+        for act_id in index:
+            term, used = terms.get(act_id), used_of[act_id]
+            internal = [e for e in out.get(act_id, []) if e["target_activity_id"] in index]
+            external = len(internal) < len(out.get(act_id, []))
+            if is_constant(term):
+                res = charge(term, base[0][index[act_id]], base[1][index[act_id]], used, used_up(act_id), rounding)
+                constant[act_id] = (res["fixed"], res["variable"])
+                factor = (0.0, 0.0)
+            else:
+                res = charge(term, 1000000.0, 1000000.0, used, used_up(act_id), 1e-9)
+                factor = (res["fixed"] / 1000000.0, res["variable"] / 1000000.0)
+                coefficient[act_id] = factor
+            for k in (0, 1):
+                if external or factor[k] < 1.0:
+                    leak[k] = True
+                    exits.add(act_id)
+            for edge in internal:
+                share = edge["driver_qty"] / used
+                target = index[edge["target_activity_id"]]
+                inner.append((act_id, share, edge))
+                for k in (0, 1):
+                    if act_id in constant:
+                        right[k][target] += constant[act_id][k] * share
+                    else:
+                        matrix[k][target][index[act_id]] -= factor[k] * share
+        solved = []
+        for k in (0, 1):
+            try:
+                if not any(right[k]):
+                    solved.append([0.0] * size)
+                elif leak[k]:
+                    solved.append(solve_linear(matrix[k], right[k]))
+                else:
+                    raise ValueError("no way out")
+            except ValueError as error:
+                raise UserError(self.env._(
+                    "Circular reassignment without a solution between the activities %(names)s.",
+                    names=", ".join(acts[a]["name"] for a in index),
+                )) from error
+        amounts = {}
+        for act_id, share, edge in inner:
+            pair = [
+                float_round(share * (constant[act_id][k] if act_id in constant else coefficient[act_id][k] * solved[k][index[act_id]]),
+                            precision_rounding=rounding)
+                for k in (0, 1)
+            ]
+            amounts[edge["id"]] = pair
+            received[edge["target_activity_id"]][0] += pair[0]
+            received[edge["target_activity_id"]][1] += pair[1]
+        distance, frontier, step = {}, exits, 1
+        while frontier:
+            distance.update(dict.fromkeys(frontier, step))
+            step += 1
+            frontier = {act_id for act_id, _share, edge in inner if act_id not in distance and edge["target_activity_id"] in frontier}
+        return sorted(index, key=lambda a: (-distance.get(a, 0), a)), amounts, distance
+
+    def _cmc_square_loop_member(self, act_id, res, inner, fixed_edges, received, distance, rounding):
+        """A member with no edge out of the loop gives exactly what it charges: the odd cent goes to the edge towards the
+        exit, or stays in its own unused capacity or volume variance."""
+        gap = [float_round(res[name] - sum(fixed_edges[e["id"]][k] for e in inner), precision_rounding=rounding)
+               for k, name in enumerate(("fixed", "variable"))]
+        if not any(gap):
+            return
+        nearer = [e for e in inner if distance.get(e["target_activity_id"], 0) < distance.get(act_id, 0)]
+        if nearer:
+            edge = max(nearer, key=lambda e: e["driver_qty"])
+            for k in (0, 1):
+                fixed_edges[edge["id"]][k] += gap[k]
+                received[edge["target_activity_id"]][k] += gap[k]
+            return
+        res["fixed"] -= gap[0]
+        res["variable"] -= gap[1]
+        if res["volume"]:
+            res["volume"] -= gap[0] + gap[1]
+        else:
+            res["unused"] += gap[0] + gap[1]
 
     def _cmc_edge_driver_warning(self, edges):
         """Warning naming the activities whose edges are counted in a driver other than their own (M28)."""
@@ -380,7 +494,7 @@ class CmcAbcRun(models.Model):
                     # an endpoint gets a result row even at zero cost
                     acc.setdefault(oid, defaultdict(_pair))
         arcs = [(e["source_object_id"], e["cost_object_id"]) for e in edges if e["source_object_id"]]
-        order, cyclic = _topological(set(acc) | set(out), arcs)
+        order, cyclic = topological(set(acc) | set(out), arcs)
         if cyclic:
             names = self.env["cmc.cost.object"].sudo().browse(cyclic).mapped("display_name")
             raise UserError(
@@ -420,9 +534,12 @@ class CmcAbcRun(models.Model):
         defects = self._cmc_quantities(self.defect_measure_id, acc)
         results = {}
         for oid, parts in acc.items():
-            pair = {name: [float_round(x, precision_rounding=rounding) for x in parts[name]] for name in ("traced", "activity", "object", "forwarded")}
-            fixed = sum(pair[name][0] for name in ("traced", "activity", "object"))
-            variable = sum(pair[name][1] for name in ("traced", "activity", "object"))
+            pair = {
+                name: [float_round(x, precision_rounding=rounding) for x in parts[name]]
+                for name in ("traced", "activity", "object", "capacity", "forwarded")
+            }
+            fixed = sum(pair[name][0] for name in ("traced", "activity", "object", "capacity"))
+            variable = sum(pair[name][1] for name in ("traced", "activity", "object", "capacity"))
             amount = float_round(fixed + variable, precision_rounding=rounding)
             qty = quantities.get(oid, 0.0)
             defect_qty = defects.get(oid, 0.0)
@@ -431,6 +548,7 @@ class CmcAbcRun(models.Model):
                 "copq_amount": float_round(defect_qty * amount / qty, precision_rounding=rounding) if qty else 0.0,
                 "run_id": self.id, "cost_object_id": oid, "product_id": product_of[oid],
                 "traced_cost": sum(pair["traced"]), "activity_cost": sum(pair["activity"]), "object_cost": sum(pair["object"]),
+                "capacity_cost": sum(pair["capacity"]),
                 "amount": amount, "forwarded_amount": sum(pair["forwarded"]), "fixed_amount": fixed, "variable_amount": variable,
                 "quantity": qty, "unit_cost": amount / qty if qty else 0.0,
                 "traditional_cost": 0.0, "distortion_percent": 0.0, "costing_flag": False,
@@ -540,9 +658,32 @@ class CmcAbcRun(models.Model):
     # ---- compute ----------------------------------------------------------
 
     def _cmc_compute(self):
+        """A model version whose checks are red keeps only its checks: the run stays in draft, without figures (DL-391)."""
+        self.ensure_one()
+        with self.env.cr.savepoint() as savepoint:
+            self._cmc_build_results()
+            checks = self._cmc_checks()
+            refused = any(check["status"] == "error" for check in checks)
+            if refused:
+                savepoint.rollback()
+        self.env["cmc.abc.check"].create([{**vals, "run_id": self.id} for vals in checks])
+        return False if refused else None
+
+    def _cmc_edges_within_level(self, edges):
+        """The edges without those going down the hierarchy of the objects (channel > customer > product)."""
+        ids = {e[key] for e in edges if e["source_object_id"] for key in ("source_object_id", "cost_object_id") if e[key]}
+        # why sudo: the object types are engine input
+        rank = {o["id"]: OBJECT_RANK.get(o["object_type"]) for o in self.env["cmc.cost.object"].sudo().browse(ids).read(["object_type"])}
+
+        def goes_down(edge):
+            source, target = rank.get(edge["source_object_id"]), rank.get(edge["cost_object_id"])
+            return source is not None and target is not None and source > target
+
+        return [edge for edge in edges if not goes_down(edge)]
+
+    def _cmc_build_results(self):
         """Resources -> activities -> activities -> objects -> objects, every cost conserved to the cent
         (largest remainder) with its fixed/variable nature carried along (AD-113)."""
-        self.ensure_one()
         rounding = self.company_id.currency_id.rounding
         edges = self.line_ids.read(
             ["activity_id", "source_object_id", "target_activity_id", "cost_object_id", "driver_qty", "driver_id"], load=False
@@ -562,7 +703,12 @@ class CmcAbcRun(models.Model):
         rows, activity_flows, acc = self._cmc_propagate_activities(edges, stage1, caps, rounding)
         for oid, pair in traced.items():
             acc[oid]["traced"][:] = pair
-        object_flows = self._cmc_propagate_objects(edges, acc, rounding)
+        keep = self.model_id and self.upper_levels == "keep"
+        object_flows = self._cmc_propagate_objects(self._cmc_edges_within_level(edges) if keep else edges, acc, rounding)
+        # peak capacity is a cost of support of its segment: added after the objects passed their cost on
+        for flow in activity_flows:
+            if flow["stage"] == "peak":
+                acc[flow["target_object_id"]]["capacity"][0] += flow["amount"]
         all_flows = flows + trace_flows + activity_flows + object_flows
         results = self._cmc_result_vals(acc, rounding)
 
@@ -572,7 +718,9 @@ class CmcAbcRun(models.Model):
         resource_cost, traced_cost = total("resource", "tag"), total("trace")
         unused, sustaining, unallocated = total("unused"), total("sustaining"), total("unallocated")
         object_cost = float_round(sum(r["amount"] - r["forwarded_amount"] for r in results.values()), precision_rounding=rounding)
-        if float_compare(resource_cost + traced_cost, object_cost + unused + sustaining + unallocated, precision_rounding=rounding):
+        # a model version says so with a red check instead (DL-391)
+        if not self.model_id and float_compare(
+                resource_cost + traced_cost, object_cost + unused + sustaining + unallocated, precision_rounding=rounding):
             raise UserError(self.env._("The cost network does not conserve: %(inflow)s in, %(outflow)s out.",
                                        inflow=resource_cost + traced_cost, outflow=object_cost + unused + sustaining + unallocated))
         idle_rate, sustaining_rate = self._cmc_burdens(results, unused, sustaining, rounding)
@@ -585,11 +733,16 @@ class CmcAbcRun(models.Model):
         self.env["cmc.abc.activity.performance"].create(self._cmc_performance_vals(rows))
         self.env["cmc.abc.result"].create(list(results.values()))
         self.env["cmc.abc.activity.result"].create(self._cmc_activity_results(all_flows, rows, results))
+        self.env["cmc.abc.bill.line"].create(self._cmc_bill_lines(all_flows, rows, results, rounding))
         sustaining_flow = next((f for f in all_flows if f["stage"] == "sustaining"), None)
         self.write({
             "total_resource_cost": resource_cost, "total_traced_cost": traced_cost, "total_object_cost": object_cost,
             "total_activity_cost": float_round(sum(r["resource_cost"] for r in rows), precision_rounding=rounding),
             "unused_capacity_cost": unused, "sustaining_cost": sustaining,
+            "spending_variance": float_round(sum(r["spending_variance"] for r in rows), precision_rounding=rounding),
+            "volume_variance": float_round(sum(r["volume_variance"] for r in rows), precision_rounding=rounding),
+            "segment_capacity_cost": total("peak"),
+            "rate_note": self.env._("rate not at practical capacity") if self.model_id and self.rate_type != "practical" else False,
             "copq_total": float_round(sum(r["copq_amount"] for r in results.values()), precision_rounding=rounding),
             "in_scope_cost": float_round(in_scope, precision_rounding=rounding),
             "unassigned_cost": float_round(unassigned, precision_rounding=rounding),
@@ -597,4 +750,81 @@ class CmcAbcRun(models.Model):
             "sustaining_object_id": sustaining_flow["target_object_id"] if sustaining_flow else False,
         })
         self.compute_warning = "\n".join(w for w in warnings + self._cmc_warnings() if w) or False
-        self.env["cmc.abc.check"].create([{**vals, "run_id": self.id} for vals in self._cmc_checks()])
+        self._cmc_summarize_recompute()
+
+    def _cmc_summarize_recompute(self):
+        """What moved since the previous compute of this run (FS-0404 par. 7.2)."""
+        if not self.model_id:
+            return
+        figures = {name: self[name] for name in SUMMARY_FIELDS}
+        previous = self.cmc_last_figures
+        summary = False
+        if previous:
+            money = lambda amount: formatLang(self.env, amount, currency_obj=self.currency_id)  # noqa: E731
+            summary = "\n".join(
+                "%s: %s → %s (%s)" % (
+                    self._fields[name]._description_string(self.env), money(previous.get(name, 0.0)), money(value),
+                    money(value - previous.get(name, 0.0)),
+                )
+                for name, value in figures.items() if not self.currency_id.is_zero(value - previous.get(name, 0.0))
+            ) or self.env._("Nothing moved since the previous compute.")
+        self.write({"cmc_last_figures": figures, "recompute_summary": summary})
+
+    def _cmc_bill_lines(self, flows, rows, results, rounding):
+        """One row per object and direct cost element or activity: what came through intermediate objects keeps the
+        activity it was born in."""
+        parts = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))  # object -> (activity, element) -> [amount, quantity]
+        for flow in flows:
+            if flow["stage"] == "object" and flow.get("source_activity_id"):
+                part = parts[flow["target_object_id"]][(flow["source_activity_id"], False)]
+                part[0] += flow["amount"]
+                part[1] += flow["driver_qty"]
+        traced = defaultdict(float)
+        for flow in flows:
+            if flow["stage"] == "trace":
+                traced[flow["target_object_id"]] += flow["amount"]
+        for oid, elements in self._cmc_traced_elements(list(traced)).items():
+            total = sum(elements.values())
+            for element, cost in (elements.items() if total else [(False, 1.0)]):
+                parts[oid][(False, element)][0] += traced[oid] * cost / (total or 1.0)
+        passed = [f for f in flows if f["stage"] == "object" and f.get("source_object_id")]
+        given = defaultdict(float)
+        for flow in passed:
+            given[flow["source_object_id"]] += flow["driver_qty"]
+        # the object flows come suppliers first: the parts of a source are complete when it passes them on
+        for flow in passed:
+            share = flow["driver_qty"] / given[flow["source_object_id"]]
+            for key, (amount, qty) in parts[flow["source_object_id"]].items():
+                part = parts[flow["target_object_id"]][key]
+                part[0] += amount * share
+                part[1] += qty * share
+        for flow in flows:
+            if flow["stage"] == "peak":
+                part = parts[flow["target_object_id"]][(flow["source_activity_id"], False)]
+                part[0] += flow["amount"]
+                part[1] += flow["driver_qty"]
+        row_of = {row["activity_id"]: row for row in rows}
+        lines = []
+        for oid, by_key in parts.items():
+            amounts = largest_remainder(results[oid]["amount"], {key: amount for key, (amount, _qty) in by_key.items()}, rounding)
+            for (activity, element), (_amount, qty) in by_key.items():
+                lines.append({
+                    "run_id": self.id, "cost_object_id": oid, "activity_id": activity, "cost_element_id": element,
+                    "cost_level": row_of[activity]["cost_level"] if activity else False,
+                    "driver_qty": qty, "rate": row_of[activity]["rate"] if activity else 0.0, "amount": amounts[(activity, element)],
+                })
+        return lines
+
+    def _cmc_traced_elements(self, object_ids):
+        """{cost object id: {cost element id: direct cost}} of the stamped lines."""
+        if not object_ids:
+            return {}
+        base, stamped = self._cmc_ledger_domains()
+        elements = defaultdict(dict)
+        # why sudo: same base as the direct trace of the run, whoever presses Compute
+        for obj, element, cost in self.env["account.analytic.line"].sudo()._cmc_cost_read_group(
+            base & stamped & Domain("cmc_activity_id", "=", False) & Domain("cmc_cost_object_id", "in", object_ids),
+            ["cmc_cost_object_id", "cmc_cost_element_id"],
+        ):
+            elements[obj.id][element.id] = cost
+        return {oid: elements.get(oid, {}) for oid in object_ids}

@@ -10,6 +10,7 @@
         "security/ir.model.access.csv",
         "security/cmc_abc_security.xml",
         "data/cmc_abc_data.xml",
+        "data/cmc_abc_capacity_data.xml",
         "views/cmc_abc_views.xml",
         "views/cmc_abc_campaign_views.xml",
         "report/report_actions.xml",

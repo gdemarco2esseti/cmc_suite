@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_cmc_abc_capacity_sheet" model="ir.actions.act_window">
+        <field name="name">Capacity Sheets</field>
+        <field name="res_model">cmc.abc.capacity.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_cmc_abc_cam_report" model="ir.actions.act_window">
+        <field name="name">CAM-I Capacity</field>
+        <field name="res_model">cmc.abc.cam.report</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

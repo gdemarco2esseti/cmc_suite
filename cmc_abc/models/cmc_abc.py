@@ -342,12 +342,27 @@ class CmcAbcRun(models.Model):
     compute_burdens = fields.Boolean(
         help="Load idle capacity and business-sustaining cost on the objects as burdens (a view: the ABC cost is unchanged)."
     )
+    rate_type = fields.Selection(
+        [("practical", "Practical capacity"), ("budget", "Budget"), ("historical", "Historical")], required=True, default="practical",
+        help="Rate of the activities with a capacity sheet.",
+    )
+    upper_levels = fields.Selection(
+        [("keep", "Stay at their level"), ("descend", "Go down to the objects with cost-object drivers")],
+        required=True, default="keep", help="Model version only: what a market or a customer passes to the objects below it.",
+    )
     # ---- outputs
     result_ids = fields.One2many("cmc.abc.result", "run_id")
     activity_result_ids = fields.One2many("cmc.abc.activity.result", "run_id")
     activity_cost_ids = fields.One2many("cmc.abc.activity.cost", "run_id")
     performance_ids = fields.One2many("cmc.abc.activity.performance", "run_id")
     check_ids = fields.One2many("cmc.abc.check", "run_id", string="Checks")
+    bill_line_ids = fields.One2many("cmc.abc.bill.line", "run_id")
+    spending_variance = fields.Monetary(readonly=True, copy=False, help="Reference spending minus actual cost: positive is favourable.")
+    volume_variance = fields.Monetary(readonly=True, copy=False, help="Charged minus reference spending: positive is favourable.")
+    segment_capacity_cost = fields.Monetary(readonly=True, copy=False, help="Peak capacity held for customers or segments and not used.")
+    rate_note = fields.Char(readonly=True, copy=False)
+    recompute_summary = fields.Text(readonly=True, copy=False, string="Changes since the Previous Compute")
+    cmc_last_figures = fields.Json(readonly=True, copy=False)
     flow_ids = fields.One2many("cmc.abc.flow", "run_id")
     total_resource_cost = fields.Monetary(readonly=True, copy=False, help="Resource pools and activity tags entering the model.")
     total_activity_cost = fields.Monetary(readonly=True, copy=False, help="Sum of the stage-1 cost of the activities.")
@@ -376,11 +391,13 @@ class CmcAbcRun(models.Model):
     _cmc_input_fields = (
         "company_id", "model_id", "date_from", "date_to", "line_ids", "resource_line_ids", "capacity_line_ids", "trace_direct",
         "output_measure_id", "defect_measure_id", "traditional_basis", "traditional_driver_id", "traditional_version_id", "compute_burdens",
+        "rate_type", "upper_levels",
     )
-    _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids", "check_ids")
+    _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids", "check_ids", "bill_line_ids")
     _cmc_output_fields = (
         "total_resource_cost", "total_activity_cost", "total_traced_cost", "total_object_cost", "unused_capacity_cost", "sustaining_cost",
         "copq_total", "in_scope_cost", "unassigned_cost", "idle_burden_rate", "sustaining_burden_rate", "sustaining_object_id", "compute_warning",
+        "spending_variance", "volume_variance", "segment_capacity_cost", "rate_note", "recompute_summary", "cmc_last_figures",
     )
 
     @api.constrains("date_from", "date_to")
@@ -396,6 +413,13 @@ class CmcAbcRun(models.Model):
             run.unallocated_amount = sum(
                 run.activity_result_ids.filtered("unallocated").mapped("amount")
             )
+
+    def _cmc_reset_values(self):
+        values = super()._cmc_reset_values()
+        # why: the next compute says what moved since this one
+        values.pop("recompute_summary", None)
+        values.pop("cmc_last_figures", None)
+        return values
 
     # ---- prefill ----------------------------------------------------------
 
@@ -545,7 +569,8 @@ class CmcAbcRun(models.Model):
             {"label": activity.display_name, "kind": "plain", "values": dict(zero, **values), "total": totals[activity]}
             for activity, values in by_activity.items()
         ]
-        for label, field in ((self.env._("Direct trace"), "traced_cost"), (self.env._("From other objects"), "object_cost")):
+        for label, field in ((self.env._("Direct trace"), "traced_cost"), (self.env._("From other objects"), "object_cost"),
+                             (self.env._("Peak capacity held"), "capacity_cost")):
             if any(res.mapped(field)):
                 rows.append({
                     "label": label, "kind": "plain", "total": sum(res.mapped(field)),
@@ -568,7 +593,10 @@ class CmcAbcRun(models.Model):
                 ),
                 "kind": "plain", "values": dict(zero), "total": ares.amount,
             })
-        return self._reclass_payload(self.env._("Cost per activity (ABC)"), cols, rows)
+        report = self._reclass_payload(self.env._("Cost per activity (ABC)"), cols, rows)
+        if self.rate_note:
+            report["subtitle"] = "%s · %s" % (report["subtitle"], self.rate_note)
+        return report
 
 
 class CmcAbcLine(models.Model):
@@ -697,6 +725,8 @@ class CmcAbcResult(models.Model):
     idle_burden = fields.Monetary()
     sustaining_burden = fields.Monetary()
     full_cost = fields.Monetary(help="ABC cost + idle capacity and business-sustaining burdens.")
+    capacity_cost = fields.Monetary(help="Peak capacity held for this customer or segment and not used, included in the ABC cost.")
+    rate_note = fields.Char(related="run_id.rate_note")
     nva_cost = fields.Monetary(string="NVA Cost", help="Part of the activity cost charged by non-value-added activities (waste).")
     defect_qty = fields.Float(help="Defective units of the period (defect measure).")
     copq_amount = fields.Monetary(string="Cost of Poor Quality", help="Defect units x ABC unit cost.")

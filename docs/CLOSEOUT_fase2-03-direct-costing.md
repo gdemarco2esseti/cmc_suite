@@ -45,7 +45,10 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
   make or buy calcolato con costo interno zero, schema modificabile dopo l'uso, preventivo stampato senza prezzo né costi.
 - Conferma finale a schermo sul codice corretto: margini 8 punti su 8, decisioni 6 su 6, cifre mancanti 3 su 3. Prove ostili superate: volumi zero e
   negativi, doppio clic, indietro e ricarica durante l'approvazione, decisioni e conti di un'altra azienda aperti da indirizzo.
-- Ronin, sette giri: ultimo verdetto «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte accolte; RN-168 e tre residui lievi stanno nei limiti.
+- Ultimo controllo a schermo: «Nuovo» dava errore nella verifica a posteriori e, dalla Fase 1 del 18/12, nell'analisi di capacità vuota. Corretti, con test
+  che passano dalla maschera. Poi controllo di tutte le maschere della suite come Controller non amministratore: 69 aperte, 32 righe aggiunte e compilate un
+  campo alla volta, nessun altro errore su ciò che l'utente può creare. Non copre 77 tabelle in sola lettura a documento vuoto.
+- Ronin, otto giri: ultimo verdetto «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte accolte; RN-168 e tre residui lievi stanno nei limiti.
 - Motore del mix confrontato con la ricerca esaustiva su 5.994 casi: 0 differenze.
 - Traduzioni: nessun termine mancante nei cinque moduli.
 - Non girati: ruff e pre-commit (non installati su questa macchina).
@@ -80,6 +83,8 @@ livelli. Nei primi secondi si vede l'avviso di scadenza del database di prova.
 - **Budget:** non ha la dimensione cliente, quindi il confronto per cliente mostra solo il consuntivo.
 - **Menu:** chi ha sia il profilo Controller sia quello Responsabile vede due voci «Decisioni».
 - **Etichette italiane sui database già in uso:** si aggiornano solo con `--i18n-overwrite`, che riscrive anche quelle cambiate a mano dal cliente.
+- **Maschere provate solo da codice:** 12 moduli della suite non hanno test che passano dalla maschera. Il controllo qui sopra è stato fatto una volta, non è un
+  test permanente.
 - Consolidamento proposto da ronin, da quotare a parte (DL-334).
 
 Domande aperte: `DOMANDE-APERTE_area03.md`.

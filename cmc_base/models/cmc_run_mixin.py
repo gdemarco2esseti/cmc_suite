@@ -280,7 +280,7 @@ class CmcRunMixin(models.AbstractModel):
         raise UserError(
             self.env._(
                 "%(origins)s is read by the computed runs %(runs)s. Reset them to draft first.",
-                origins=", ".join(self.browse(usages.mapped("origin_id")).mapped("display_name")),
+                origins=", ".join(self.filtered(lambda rec: rec.id in usages.mapped("origin_id")).mapped("display_name")),
                 runs=", ".join(consumers),
             )
         )

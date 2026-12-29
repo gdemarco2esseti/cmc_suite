@@ -347,6 +347,18 @@ class TestFs0301Rules(AlfaCase):
         self._assert_refused(UserError, controller.action_reset_to_draft, "DEC-2026-014")
         self.assertTrue(controller.cmc_confirmed)
 
+    def test_a_run_read_by_two_decisions_is_named_once(self):
+        run = self._alfa_run()
+        for name in ("First", "Second"):
+            decision = self.env["cmc.decision"].create({
+                "name": name, "decision_type": "generic", "date": NOVEMBER["date_to"], "company_id": self.alfa.id,
+                "line_ids": [(0, 0, {"name": "Revenue", "line_type": "revenue", "amount_current": 1, "amount_alternative": 2})]})
+            decision.action_compute()
+            decision.with_context(cmc_run_state=CMC_RUN_STATE)._cmc_record_usage(run)
+        with self.assertRaises(UserError) as refused:
+            run.action_reset_to_draft()
+        self.assertEqual(str(refused.exception).count(run.display_name), 1)
+
     def test_late_revenue_raises_the_warning_too(self):
         # FS-0301 §7.2: "source data" are the revenues as well as the costs
         run = self._alfa_run()

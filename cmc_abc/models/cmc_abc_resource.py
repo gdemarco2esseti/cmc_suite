@@ -440,7 +440,26 @@ class CmcAbcRun(models.Model):
                 "expected": expected, "actual": expected - self.matrix_gap_cost, "difference": -self.matrix_gap_cost,
                 "status": "error" if self.matrix_gap_cost else "ok",
             })
+            checks += self._cmc_coverage_check()
         return checks
+
+    def _cmc_coverage_check(self):
+        """The cost of the centers no resource of the version takes: amber, a center may stay out on purpose."""
+        # why sudo: the same cost the engine reads, whatever the user's share of the ledger
+        Line = self.env["account.analytic.line"].sudo()
+        base, stamped = self._cmc_ledger_domains()
+        cover = (self.resource_line_ids.resource_id | self.model_id.resource_ids)._cmc_coverage()
+        rows = Line._cmc_cost_by_center(
+            base & ~Line._cmc_hour_domain() & ~stamped & Line._cmc_center_domain() & Domain("cmc_activity_id", "=", False), ["cmc_center_id"])
+        outside = [(center, cost) for center, cost in rows if center.id not in cover and not self.currency_id.is_zero(cost)]
+        if not outside:
+            return []
+        missing = self.currency_id.round(sum(cost for _center, cost in outside))
+        return [{
+            "code": "coverage", "label": self.env._("Cost centers taken by the model"), "status": "warning",
+            "expected": self.in_scope_cost + missing, "actual": self.in_scope_cost, "difference": missing,
+            "message": self.env._("Centers with costs and no resource in the model: %s.", ", ".join(center.name for center, _cost in outside)),
+        }]
 
     def _cmc_driver_shares(self, resources):
         """(shares, quantities, notes, warnings) of the resources the run has no lines for: time survey or recorded hours.

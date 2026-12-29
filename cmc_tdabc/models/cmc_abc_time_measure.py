@@ -130,7 +130,7 @@ class CmcAbcTimeMeasure(models.Model):
             return equation, term
         current = equation.search([
             ("activity_id", "=", equation.activity_id.id), ("document_model", "=", equation.document_model),
-            ("date_from", "<=", day), ("date_to", ">=", day),
+            *equation._cmc_valid_domain(day, day),
         ], limit=1) or equation
         if term and current != equation:
             term = current.term_ids.filtered(lambda t: (t.name, t.kind) == (term.name, term.kind))[:1]

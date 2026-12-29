@@ -1,8 +1,10 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import format_date
 
 from .cmc_abc_extend import ABC_COPY, ABC_STATE
 from .cmc_abc_sample import SAMPLE
+
 
 class CmcAbcModel(models.Model):
     _name = "cmc.abc.model"
@@ -292,4 +294,18 @@ class CmcAbcRun(models.Model):
         self._cmc_check_manager()
         for run in self.filtered(lambda r: not r.cmc_confirmed and r.model_id and r.model_id.state != "approved"):
             raise UserError(self.env._("The model %s is not approved: approve it before confirming the run.", run.model_id.name))
+        for run in self.filtered(lambda r: not r.cmc_confirmed):
+            message = run._cmc_outside_version()
+            if message:
+                raise UserError(message)
         return super().action_cmc_confirm()
+
+    def _cmc_outside_version(self):
+        """Why the figures of the run are not those of its version in force, or False."""
+        self.ensure_one()
+        model = self.model_id
+        if not model or not (self.date_from and self.date_to) or model.date_from <= self.date_from and self.date_to <= model.date_to:
+            return False
+        return self.env._(
+            "The period of the run is outside the validity of the model %(name)s (%(start)s - %(end)s): the run serves a comparison and cannot be confirmed.",
+            name=model.name, start=format_date(self.env, model.date_from), end=format_date(self.env, model.date_to))

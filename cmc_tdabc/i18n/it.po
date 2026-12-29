@@ -3020,3 +3020,23 @@ msgstr "Soglia di dispersione (%)"
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_detection__variation
 msgid "Standard deviation of the valid times over their average."
 msgstr "Deviazione standard dei tempi validi rispetto alla loro media."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+msgid "Always"
+msgstr "Sempre"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_equation__date_from
+msgid "Empty: from the start."
+msgstr "Vuota: dall'inizio."
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_equation__date_to
+msgid "Empty: with no end."
+msgstr "Vuota: senza fine."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+msgid "No end"
+msgstr "Senza fine"

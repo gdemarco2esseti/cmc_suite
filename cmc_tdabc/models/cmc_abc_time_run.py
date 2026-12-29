@@ -125,7 +125,8 @@ class CmcAbcRun(models.Model):
         found, lost = defaultdict(lambda: defaultdict(list)), set()
         for equation in equations:
             plan.timed.add(equation.activity_id.id)
-            start, end = max(self.date_from, equation.date_from), min(self.date_to, equation.date_to)
+            valid_from, valid_to = equation._cmc_validity()
+            start, end = max(self.date_from, valid_from), min(self.date_to, valid_to)
             if start > end:
                 continue
             documents = equation._cmc_documents(start, end, self.company_id)

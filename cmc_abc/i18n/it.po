@@ -8778,3 +8778,26 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_resource.py:0
+msgid "Centers with costs and no resource in the model: %s."
+msgstr "Centri con costi e senza una risorsa nel modello: %s."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_resource.py:0
+msgid "Cost centers taken by the model"
+msgstr "Centri di costo presi dal modello"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_model.py:0
+msgid ""
+"The period of the run is outside the validity of the model %(name)s "
+"(%(start)s - %(end)s): the run serves a comparison and cannot be confirmed."
+msgstr ""
+"Il periodo dell'elaborazione è fuori dalla validità del modello %(name)s "
+"(%(start)s - %(end)s): l'elaborazione serve a un confronto e non si può "
+"confermare."

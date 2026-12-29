@@ -128,8 +128,8 @@
                         </group>
                         <group>
                             <field name="version"/>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
+                            <field name="date_from" placeholder="Always"/>
+                            <field name="date_to" placeholder="No end"/>
                             <field name="previous_id" invisible="not previous_id"/>
                             <field name="validated_on" invisible="not validated_on"/>
                             <field name="validated_by_id" invisible="not validated_on"/>

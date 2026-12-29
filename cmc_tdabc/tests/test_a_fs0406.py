@@ -189,7 +189,7 @@ class TestFs0406Group(Fs0406Case):
             equation = self._t_equation(self.pick, 5, [self._t_quantity(1.5)])
         self.assertRecordValues(equation, [{
             "version": 1, "base_source": "estimate", "base_source_date": JAN_DAY, "base_source_user_id": self.controller.id,
-            "date_from": self.model.date_from, "date_to": self.model.date_to, "model_id": self.model.id, "company_id": self.company_a.id,
+            "date_from": False, "date_to": False, "model_id": self.model.id, "company_id": self.company_a.id,
         }])
         self.assertRecordValues(equation.term_ids, [{"source": "estimate", "source_date": JAN_DAY, "source_user_id": self.controller.id}])
 
@@ -357,7 +357,7 @@ class TestFs0406Run(Fs0406Case):
         new = self.env[EQUATION].search([("previous_id", "=", equation.id)])
         new.base_minutes = 10
         self.assertRecordValues(equation, [{"date_to": JAN_TO, "version": 1}])
-        self.assertRecordValues(new, [{"date_from": date(2027, 2, 1), "date_to": self.model.date_to, "version": 2, "activity_id": self.pick.id}])
+        self.assertRecordValues(new, [{"date_from": date(2027, 2, 1), "date_to": False, "version": 2, "activity_id": self.pick.id}])
         self._t_jobs("Pick")
         self._t_jobs("Pick", day=date(2027, 2, 15))
         self._a_cost(self.warehouse, 80000, day=date(2027, 2, 15))
@@ -610,6 +610,28 @@ class TestFs0406Run(Fs0406Case):
         self.assertEqual(equation.activity_id.origin_id, self.pick)
         self.assertEqual(equation.term_ids.minutes, 1.5)
         self.assertEqual(self.group.resource_ids, self.people, "the origin keeps its own")
+
+    def test_yearly_copy_still_times_the_documents(self):
+        # FS-0412 par. 7.2: copy, move the validity, approve, compute: the times of last year serve the new one
+        self._t_equation(self.pick, 15)
+        (self.pack | self.air).active = False
+        self._t_approve()
+        new = self._a_new_version(self.model)
+        new.with_user(self.controller).write({"date_from": date(2029, 1, 1), "date_to": date(2029, 12, 31)})
+        new.with_user(self.controller).action_cmc_approve()
+        self._t_jobs("Pick", 9000, day=date(2029, 1, 15))
+        self._a_cost(self.warehouse, 80000, day=date(2029, 1, 15))
+        year = {"date_from": date(2029, 1, 1), "date_to": date(2029, 1, 31)}
+        run = self._t_run(model_id=new.id, **year)
+        self.assertAlmostEqual(run.total_object_cost, 68181.82, places=2)
+        self.assertAlmostEqual(run.unused_capacity_cost, 11818.18, places=2)
+        run.with_user(self.controller).action_cmc_confirm()
+        # US-02: the old version on the same month gives the same cost, says it is out of its year and stays a comparison
+        old = self._t_run(**year)
+        self.assertAlmostEqual(old.total_object_cost, 68181.82, places=2)
+        self.assertIn("outside the validity", old.compute_warning)
+        with self.assertRaisesRegex(UserError, "outside the validity"):
+            old.with_user(self.controller).action_cmc_confirm()
 
     def test_reset_deletes_the_results(self):
         # AD-001: the rows of a run live and die with its results

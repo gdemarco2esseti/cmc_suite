@@ -2804,3 +2804,9 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-514 — Il titolare di un'azione legge obiettivi e scadenze, non il costo dell'attività né i risparmi calcolati.** Durante una campagna alla cieca si chiudono anche le attività dietro i suoi clienti; i margini restano.
 
 **DL-515 — Le cifre di un calcolo non si possono scrivere alla creazione di un'elaborazione,** in tutta la suite: prima erano rifiutate solo in modifica.
+
+**DL-516 — Le date di un'equazione di tempo sono vuote finché non esiste una seconda versione dell'equazione.** Servono solo a separare due versioni della stessa equazione: l'anno appartiene alla versione del modello. Copiato il modello e spostata la validità, i tempi continuano a valere. · Scartata: date copiate dal modello, perché nell'anno nuovo nessun documento veniva misurato e tutto il costo finiva in capacità inutilizzata; e date che seguono il modello, perché rompevano il confronto fra versioni sullo stesso periodo.
+
+**DL-517 — Un'elaborazione fuori dalla validità della sua versione si calcola con un avviso, ma non si conferma.** · Scartata: blocco al calcolo, che impedirebbe il confronto di FS-0412 US-02.
+
+**DL-518 — I centri con costi e senza una risorsa nel modello compaiono nei controlli in giallo, con nomi e importo.** Non fermano il calcolo: un centro può restare fuori apposta.

@@ -295,8 +295,8 @@ class CmcAbcRun(models.Model):
     def _cmc_warnings(self):
         """Texts stored in ``compute_warning``, read after the results. Extension point."""
         edges = self.line_ids.read(["activity_id", "driver_id"], load=False)
-        warning = self._cmc_edge_driver_warning(edges)
-        return [warning] if warning else []
+        # out of the validity a warning only: two versions are compared on the same period (FS-0412 US-02)
+        return [warning for warning in (self._cmc_edge_driver_warning(edges), self._cmc_outside_version()) if warning]
 
     def _cmc_materiality(self, rows):
         """Weight of each activity on the cost of its center; a macro-activity counts as one (DL-375)."""

@@ -85,3 +85,12 @@ class TestA1Model(AbcModelCase):
         self.assertAlmostEqual(run.total_object_cost, 67087.0, places=2)
         self.assertEqual(run.compute_warning, "Note")
         self.assertEqual(set(run.check_ids.mapped("status")), {"ok"})
+
+    def test_center_forgotten_by_the_model_is_told(self):
+        # a center opened after the copy of the model: its cost reaches nothing, the checks say it without stopping the run
+        self._a_cost(self._a_center("Forgotten department"), 500000)
+        run = self._a_run()
+        check = run.check_ids.filtered(lambda c: c.code == "coverage")
+        self.assertRecordValues(check, [{"status": "warning", "difference": 500000.0}])
+        self.assertIn("Forgotten department", check.message)
+        self.assertEqual(run.state, "done")

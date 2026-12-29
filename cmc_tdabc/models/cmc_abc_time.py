@@ -1,6 +1,6 @@
 """FS-0406: resource groups with their cost per minute of practical capacity, shares of the hybrid model, time equations and terms."""
 import ast
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from pytz import timezone
 
@@ -166,7 +166,7 @@ class CmcAbcTimeEquation(models.Model):
     _name = "cmc.abc.time.equation"
     _inherit = ["cmc.abc.time.reader"]
     _description = "TDABC Time Equation"
-    _order = "activity_id, date_from, id"
+    _order = "activity_id, date_from NULLS FIRST, id"
     _check_company_auto = True
 
     name = fields.Char(required=True)
@@ -182,8 +182,9 @@ class CmcAbcTimeEquation(models.Model):
     base_minutes = fields.Float(string="Base Time (min)")
     term_ids = fields.One2many("cmc.abc.time.term", "equation_id", string="Terms", copy=True)
     version = fields.Integer(default=1, readonly=True)
-    date_from = fields.Date(string="Valid From", compute="_compute_validity", store=True, readonly=False, precompute=True, copy=True)
-    date_to = fields.Date(string="Valid To", compute="_compute_validity", store=True, readonly=False, precompute=True, copy=True)
+    # empty: no limit. The dates only tell two versions of an equation apart: the year belongs to the model version, and a copy moves it
+    date_from = fields.Date(string="Valid From", help="Empty: from the start.")
+    date_to = fields.Date(string="Valid To", help="Empty: with no end.")
     previous_id = fields.Many2one("cmc.abc.time.equation", string="Previous Version", readonly=True, copy=False, index=True)
     base_source = fields.Selection(ORIGINS, string="Origin of the Base Time", required=True, default="estimate")
     base_source_date = fields.Date(string="Dated", default=fields.Date.context_today)
@@ -193,12 +194,6 @@ class CmcAbcTimeEquation(models.Model):
     # the "Try on a document" box of the form
     try_document = fields.Reference(selection="_cmc_document_models", string="Try on a Document", store=False)
     try_result = fields.Char(compute="_compute_try_result")
-
-    @api.depends("model_id")
-    def _compute_validity(self):
-        for equation in self:
-            equation.date_from = equation.model_id.date_from
-            equation.date_to = equation.model_id.date_to
 
     @api.depends("try_document", "base_minutes", "term_ids", "group_id")
     def _compute_try_result(self):
@@ -231,11 +226,12 @@ class CmcAbcTimeEquation(models.Model):
                 continue
             if not equation.group_id:
                 raise ValidationError(self.env._("%s: choose the resource group that supplies the time.", equation.name))
-            if equation.date_from > equation.date_to:
+            start, end = equation._cmc_validity()
+            if start > end:
                 raise ValidationError(self.env._("%s: the validity ends before it starts.", equation.name))
             if self.search_count([
                 ("id", "!=", equation.id), ("activity_id", "=", equation.activity_id.id), ("document_model", "=", equation.document_model),
-                ("date_from", "<=", equation.date_to), ("date_to", ">=", equation.date_from),
+                *equation._cmc_valid_domain(start, end),
             ], limit=1):
                 raise ValidationError(self.env._("%s: the activity already has an equation on this document in the period.", equation.name))
 
@@ -249,6 +245,15 @@ class CmcAbcTimeEquation(models.Model):
 
     # ---- lock and validation -------------------------------------------------
 
+    def _cmc_validity(self):
+        self.ensure_one()
+        return self.date_from or date.min, self.date_to or date.max
+
+    @api.model
+    def _cmc_valid_domain(self, start, end):
+        """The equations valid on at least one day between the two."""
+        return (Domain("date_from", "=", False) | Domain("date_from", "<=", end)) & (Domain("date_to", "=", False) | Domain("date_to", ">=", start))
+
     def _cmc_check_unread(self):
         """An equation valid in the period of a confirmed run of its version does not move."""
         if not self or self.env.context.get("cmc_abc_copy") is ABC_COPY:
@@ -257,7 +262,8 @@ class CmcAbcTimeEquation(models.Model):
         runs = self.env["cmc.abc.run"].sudo().search_fetch(
             [("cmc_confirmed", "=", True), ("model_id", "in", self.model_id.ids)], ["model_id", "date_from", "date_to"])
         for equation in self:
-            if any(run.model_id == equation.model_id and run.date_from <= equation.date_to and run.date_to >= equation.date_from for run in runs):
+            start, end = equation._cmc_validity()
+            if any(run.model_id == equation.model_id and run.date_from <= end and run.date_to >= start for run in runs):
                 raise UserError(self.env._("Equation used in confirmed runs: create a new version."))
 
     def _cmc_drop_validation(self):
@@ -311,7 +317,7 @@ class CmcAbcTimeEquation(models.Model):
         self.ensure_one()
         self.check_access("create")
         date_from = fields.Date.to_date(date_from or fields.Date.context_today(self))
-        if not self.date_from < date_from <= self.date_to:
+        if not (self.date_from or self.model_id.date_from) < date_from <= (self.date_to or self.model_id.date_to):
             raise UserError(self.env._("A new version starts inside the validity of the current one, after its first day."))
         # why sudo: a confirmed run of anybody keeps its period
         if self.env["cmc.abc.run"].sudo().search_count(

@@ -9,6 +9,7 @@
     "data": [
         "security/cmc_direct_costing_security.xml",
         "security/ir.model.access.csv",
+        "security/cmc_cvr_security.xml",
         "data/cmc_margin_data.xml",
         "views/cmc_cvr_views.xml",
         "views/cmc_direct_costing_views.xml",

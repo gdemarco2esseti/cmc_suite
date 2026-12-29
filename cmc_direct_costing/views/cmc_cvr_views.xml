@@ -60,6 +60,13 @@
                     </div>
                     <group>
                         <group string="Inputs">
+                            <field name="source_type"/>
+                            <field name="version_id" invisible="source_type != 'version'" required="source_type == 'version'"/>
+                            <field name="margin_run_id" invisible="source_type == 'manual'" readonly="source_type == 'version'" force_save="1"/>
+                            <field name="object_type" invisible="source_type == 'manual' or is_multiproduct"/>
+                            <field name="product_id" invisible="source_type == 'manual' or is_multiproduct or object_type != 'product'"/>
+                            <field name="categ_id" invisible="source_type == 'manual' or is_multiproduct or object_type != 'product_family'"/>
+                            <field name="change_reason"/>
                             <field name="mode"/>
                             <field name="is_multiproduct"/>
                             <field name="center_id" invisible="mode == 'simulazione'"/>
@@ -67,7 +74,7 @@
                             <field name="date_to"/>
                             <field name="price_unit" invisible="is_multiproduct"/>
                             <field name="variable_unit" invisible="is_multiproduct"/>
-                            <field name="fixed_cost" readonly="mode == 'consuntivo'"/>
+                            <field name="fixed_cost" readonly="mode == 'consuntivo' and source_type == 'manual'"/>
                             <field name="target_basis" invisible="is_multiproduct"/>
                             <field name="target_profit" invisible="is_multiproduct or target_basis == 'margin_pct'"/>
                             <field name="tax_rate" invisible="is_multiproduct or target_basis != 'after_tax'"/>

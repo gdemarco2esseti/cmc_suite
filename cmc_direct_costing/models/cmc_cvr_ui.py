@@ -110,6 +110,13 @@ class CmcCvrScenario(models.Model):
 
     changes_label = fields.Char(string="Lever Changes", compute="_compute_changes_label")
 
+    @api.onchange(*("%s_%s" % (lever, part) for lever in LEVER_FIELDS for part in ("mode", "input")))
+    def _onchange_levers(self):
+        """The figures of the popup and of the row are there before the analysis is saved."""
+        changes = self._cmc_changes()
+        if self.analysis_id and changes:
+            self.update(self.analysis_id._cmc_simulate(changes))
+
     @api.depends(*("%s_%s" % (lever, part) for lever in LEVER_FIELDS for part in ("mode", "input")))
     def _compute_changes_label(self):
         names = dict(self.env["cmc.cvr.analysis"]._fields["iso_lever"]._description_selection(self.env))

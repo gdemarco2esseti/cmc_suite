@@ -104,6 +104,24 @@ class CmcCvrAnalysis(models.Model):
         read["label"] = label
         return read
 
+    def _cmc_check_source_chosen(self):
+        """«Load» and «Compute» name what is still to choose; a save never does."""
+        for rec in self.filtered(lambda rec: rec.source_type != "manual"):
+            names = ["version_id"] if rec.source_type == "version" else ["margin_run_id"]
+            if not rec.is_multiproduct:
+                names.append("object_type")
+                names += {"product": ["product_id"], "product_family": ["categ_id"]}.get(rec.object_type, [])
+            missing = next((name for name in names if not rec[name]), None)
+            if missing:
+                raise UserError(self.env._(
+                    "Choose the %s: there is nothing to read from the source yet.", rec._fields[missing]._description_string(self.env)))
+            if rec.is_multiproduct and not rec.line_ids:
+                raise UserError(self.env._("Choose the products in the Mix tab: there is nothing to read from the source yet."))
+
+    def action_recompute(self):
+        self._cmc_check_source_chosen()
+        return super().action_recompute()
+
     def _cmc_check_sold(self, quantity, name, run):
         if float_compare(quantity, 0.0, precision_rounding=qty_rounding(self.env)) <= 0:
             raise UserError(self.env._("%(object)s has no quantity sold in the run %(run)s: no unit price.", object=name, run=run.display_name))
@@ -202,6 +220,7 @@ class CmcCvrAnalysis(models.Model):
 
     def action_load_source(self):
         self.check_access("write")
+        self._cmc_check_source_chosen()
         for rec in self.filtered(lambda rec: rec.source_type != "manual"):
             rec._cmc_sync_source("", header=True, lines=rec.line_ids, shares=True)
         self._refresh_range_warning()

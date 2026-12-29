@@ -124,6 +124,7 @@ class CmcCvrAnalysis(models.Model):
     operating_leverage = fields.Float(
         "Operating Leverage (LO)", compute="_compute_cvr", store=True, digits=(16, 2)
     )
+    breakeven_missing = fields.Boolean(compute="_compute_breakeven_missing", help="No break-even, and there are data to say it.")
     leverage_status = fields.Selection(
         [("defined", "Defined"), ("undefined", "Not defined"), ("below_breakeven", "Below break-even")],
         string="Leverage Status", compute="_compute_cvr", store=True,
@@ -227,6 +228,12 @@ class CmcCvrAnalysis(models.Model):
         self._derive_fixed_cost()
 
     # ---- CVP maths -------------------------------------------------------
+
+    @api.depends("has_breakeven", "is_multiproduct", "price_unit", "variable_unit", "line_ids")
+    def _compute_breakeven_missing(self):
+        for rec in self:
+            typed = rec.line_ids if rec.is_multiproduct else rec.price_unit or rec.variable_unit
+            rec.breakeven_missing = bool(typed) and not rec.has_breakeven
 
     @api.depends(
         "price_unit", "variable_unit", "fixed_cost", "target_profit", "volume",
@@ -424,6 +431,10 @@ class CmcCvrAnalysis(models.Model):
     )
     def _compute_whatif(self):
         labels = dict(self._fields["iso_lever"]._description_selection(self.env))
+
+        def number(value):
+            return "-" if value is None else formatLang(self.env, value, digits=2)
+
         for rec in self:
             rec.sensitivity_html = rec.iso_profit_html = rec.structure_html = False
             if rec.is_multiproduct:
@@ -437,18 +448,17 @@ class CmcCvrAnalysis(models.Model):
                 "<table class='table table-sm'><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>%s</table>"
             ) % (self.env._("Lever"), self.env._("Profit"), self.env._("Change"), self.env._("Change %"), rows)
             try:
-                rec.iso_profit_html = Markup("<p>%s: %.2f %%</p>") % (
-                    labels[rec.iso_compensate], rec._cmc_iso_profit(rec.iso_lever, rec.iso_pct, rec.iso_compensate),
+                rec.iso_profit_html = Markup("<p>%s: %s %%</p>") % (
+                    labels[rec.iso_compensate], number(rec._cmc_iso_profit(rec.iso_lever, rec.iso_pct, rec.iso_compensate)),
                 )
             except UserError as err:
                 rec.iso_profit_html = Markup("<p class='text-danger'>%s</p>") % err.args[0]
             cmp = rec._cmc_compare_structure(rec.alt_variable_unit, rec.alt_fixed_cost)
-            qty = cmp["indifference_qty"]
-            rec.structure_html = Markup("<p>%s: %s<br/>%s: %.2f / %.2f<br/>%s: %s / %s</p>") % (
-                self.env._("Indifference quantity"), "%.2f" % qty if qty is not None else "-",
-                self.env._("Profit (current / alternative)"), cmp["profit_current"], cmp["profit_alternative"],
+            rec.structure_html = Markup("<p>%s: %s<br/>%s: %s / %s<br/>%s: %s / %s</p>") % (
+                self.env._("Indifference quantity"), number(cmp["indifference_qty"]),
+                self.env._("Profit (current / alternative)"), number(cmp["profit_current"]), number(cmp["profit_alternative"]),
                 self.env._("Operating leverage (current / alternative)"),
-                *("%.2f" % cmp[k] if cmp[k] is not None else "-" for k in ("leverage_current", "leverage_alternative")),
+                number(cmp["leverage_current"]), number(cmp["leverage_alternative"]),
             )
 
     def action_recompute(self):

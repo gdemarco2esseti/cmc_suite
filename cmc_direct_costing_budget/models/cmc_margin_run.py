@@ -55,10 +55,12 @@ class CmcMarginRun(models.Model):
             })
         return rows
 
-    def _cmc_source_action(self, name, ids):
+    def _cmc_source_action(self, name, ids, figure):
         if not self.version_id:
-            return super()._cmc_source_action(name, ids)
+            return super()._cmc_source_action(name, ids, figure)
+        view = self.env.ref("cmc_direct_costing_budget.view_cmc_margin_budget_line_list")
         return {
             "type": "ir.actions.act_window", "name": name, "res_model": "cmc.budget.line", "view_mode": "list,form",
-            "views": [(False, "list"), (False, "form")], "domain": [("id", "in", ids)], "context": {"create": False},
+            "views": [(view.id, "list"), (False, "form")], "domain": [("id", "in", ids)],
+            "context": {"create": False, "cmc_margin_figure": figure},
         }

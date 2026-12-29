@@ -403,6 +403,9 @@ class CmcMarginStatement(models.TransientModel):
         payload.update(currency="", total_label=total_label, subtitle=self._cmc_subtitle(), digits=self.currency_id.decimal_places, drill="action_drill_down", sticky=True)
         payload["note"] = self.env._(
             "A negative margin is no reason to drop an object: to decide that, use the differential analysis (avoidable fixed costs against the 1st margin).")
+        if restricted and form["ref"] == "center_id":
+            # the rule of the facts hides them: his 2nd margin is higher than the one the Direction reads
+            payload["note"] = "%s. %s" % (self.env._("The common costs booked on the center are not included"), payload["note"])
         return payload
 
     @staticmethod
@@ -470,10 +473,10 @@ class CmcMarginStatement(models.TransientModel):
         if restricted and row_key in COMPANY_ROWS:
             raise AccessError(self.env._("This figure of the company is not in your perimeter."))
         form = self._cmc_form()
-        specs = {key: (label, components) for key, label, _kind, components in self._cmc_row_specs(form["form"], 3)}
+        specs = {key: (label, kind, components) for key, label, kind, components in self._cmc_row_specs(form["form"], 3)}
         if row_key not in specs or row_key in RATIO_ROWS:
             raise UserError(self.env._("This figure has no source lines: open the margin or the quantity it comes from."))
-        label, components = specs[row_key]
+        label, kind, components = specs[row_key]
         bases = {"revenue"} if row_key == "quantity" else set(components)
         column, _sep, gid = column_key.partition("@")
         dimension, _sep, record_id = column.partition("-")
@@ -496,4 +499,5 @@ class CmcMarginStatement(models.TransientModel):
         drivers = self.env["cmc.cost.driver"].browse({row["driver_id"] for row in matched if row["driver_id"]})
         if drivers:
             name = self.env._("%(name)s (the figure is a share by driver: %(drivers)s)", name=name, drivers=", ".join(drivers.sudo().mapped("name")))
-        return run._cmc_source_action(name, sorted({line_id for row in matched for line_id in row["ids"]}))
+        figure = "quantity" if row_key == "quantity" else "cost" if kind == "subtract" else "amount"
+        return run._cmc_source_action(name, sorted({line_id for row in matched for line_id in row["ids"]}), figure)

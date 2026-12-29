@@ -117,6 +117,10 @@ msgstr "Importo corrente"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__analysis_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__analysis_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__analysis_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__analysis_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__analysis_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__analysis_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__analysis_id
 msgid "Analysis"
 msgstr "Analisi"
 
@@ -127,6 +131,8 @@ msgstr "Evitabile"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__below_breakeven
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__leverage_status__below_breakeven
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Below break-even"
 msgstr "Sotto il pareggio"
 
@@ -149,6 +155,7 @@ msgstr "Profittogramma (break-even)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__has_breakeven
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__has_breakeven
 msgid "Break-even Exists"
 msgstr "Esiste il pareggio"
 
@@ -159,12 +166,14 @@ msgstr "Quantità di pareggio (Q*)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__bep_revenue
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Break-even Revenue"
 msgstr "Ricavo di pareggio"
 
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Break-even revenue"
 msgstr "Ricavo di pareggio"
 
@@ -245,6 +254,14 @@ msgstr "CBR"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__fixed_cost_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__price_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__variable_unit_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__volume_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__fixed_cost_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__price_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__variable_unit_mode__amount
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__volume_mode__amount
 msgid "Change"
 msgstr "Variazione"
 
@@ -252,6 +269,14 @@ msgstr "Variazione"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__sens_pct
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__fixed_cost_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__price_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__variable_unit_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__volume_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__fixed_cost_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__price_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__variable_unit_mode__percent
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__volume_mode__percent
 msgid "Change %"
 msgstr "Variazione %"
 
@@ -296,6 +321,10 @@ msgstr "Costi fissi comuni"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__company_id
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__object_type__company
 msgid "Company"
 msgstr "Società"
 
@@ -307,6 +336,7 @@ msgstr "Compensa con"
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_form
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Compute"
 msgstr "Calcola"
 
@@ -381,6 +411,10 @@ msgstr "Costo-volume-profitto (CVP)"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__create_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__create_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -401,6 +435,10 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__create_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__create_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -430,6 +468,9 @@ msgstr "Valore attuale cumulato"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__currency_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__currency_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -453,6 +494,8 @@ msgstr "Curva"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__date
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Date"
 msgstr "Data"
 
@@ -537,6 +580,7 @@ msgstr "Decisioni"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__defined
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__leverage_status__defined
 msgid "Defined"
 msgstr "Definita"
 
@@ -633,6 +677,10 @@ msgstr "Quantità spiazzata"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -703,6 +751,10 @@ msgstr "Fisso"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__fixed_cost
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__fixed_cost
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__fixed_cost
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
 msgid "Fixed Cost"
 msgstr "Costo fisso"
 
@@ -716,6 +768,9 @@ msgstr "Costo fisso (CF)"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__fixed_cost
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__fixed_cost
 #: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_change__parameter__fixed_cost
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__lever__fixed_cost
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Fixed cost"
 msgstr "Costo fisso"
 
@@ -810,6 +865,10 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__id
 msgid "ID"
 msgstr "ID"
 
@@ -931,6 +990,10 @@ msgstr "Mantieni il macchinario"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__write_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__write_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -951,6 +1014,10 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__write_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__write_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_step__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -964,6 +1031,7 @@ msgstr "Leva"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__leverage_status
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__leverage_status
 msgid "Leverage Status"
 msgstr "Stato della leva"
 
@@ -1016,17 +1084,22 @@ msgstr "Make or buy"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__margin_of_safety
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Margin of Safety"
 msgstr "Margine di sicurezza"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__mos_ratio
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__mos_ratio
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__mos_ratio
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Margin of Safety %"
 msgstr "Margine di sicurezza %"
 
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Margin of safety"
 msgstr "Margine di sicurezza"
 
@@ -1118,6 +1191,7 @@ msgstr "TIR multiplo: i flussi cambiano segno più di una volta, non è indicato
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__name
 msgid "Name"
 msgstr "Nome"
 
@@ -1162,6 +1236,7 @@ msgstr "Nominale"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__leverage_status__undefined
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_scenario__leverage_status__undefined
 msgid "Not defined"
 msgstr "Non definita"
 
@@ -1176,6 +1251,7 @@ msgstr "VAN"
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__object
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__object_type
 msgid "Object"
 msgstr "Oggetto"
 
@@ -1191,6 +1267,10 @@ msgstr "Leva operativa (LO)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__operating_result
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__operating_result
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__operating_result
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_simulator__operating_result
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Operating Result"
 msgstr "Risultato operativo"
 
@@ -1207,6 +1287,7 @@ msgstr "Leva operativa (corrente / alternativa)"
 #: code:addons/cmc_direct_costing/models/cmc_direct_costing.py:0
 #: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.js:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Operating result"
 msgstr "Risultato operativo"
 
@@ -1253,6 +1334,9 @@ msgstr "Valore attuale"
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__price
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__price
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__lever__price
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
 msgid "Price"
 msgstr "Prezzo"
 
@@ -1277,6 +1361,10 @@ msgstr "Prezzo e costo variabile non possono essere negativi."
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__product_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__product_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__product_id
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__object_type__product
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Product"
 msgstr "Prodotto"
 
@@ -1320,6 +1408,8 @@ msgstr "Quantità"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__quantity
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__quantity
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_margin_line_list
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -1467,6 +1557,7 @@ msgstr "Risultati"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__line_type__revenue
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_margin_fact__bucket__revenue
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Revenue"
 msgstr "Ricavo"
 
@@ -1743,6 +1834,9 @@ msgstr "Prezzo unitario (p)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__variable_unit
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__variable_unit
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
 msgid "Unit Variable Cost"
 msgstr "Costo variabile unitario"
 
@@ -1756,6 +1850,9 @@ msgstr "Costo variabile unitario (v)"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__variable_unit
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__variable_unit
 #: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_change__parameter__variable_unit
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__lever__variable_unit
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Unit variable cost"
 msgstr "Costo variabile unitario"
 
@@ -1771,6 +1868,7 @@ msgstr "Variabile"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__variable_cost
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Variable Cost"
 msgstr "Costo variabile"
 
@@ -1809,6 +1907,12 @@ msgstr "Esito"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__volume
 #: code:addons/cmc_direct_costing/models/cmc_cvr_whatif.py:0
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_scenario__volume
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_change__parameter__volume
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_simulator__lever__volume
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
 msgid "Volume"
 msgstr "Volume"
 
@@ -2184,6 +2288,7 @@ msgstr "Elaborazione direct costing"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_form
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__margin_run_id
 msgid "Direct Costing Run"
 msgstr "Elaborazione direct costing"
 
@@ -2519,6 +2624,7 @@ msgstr "Prevale su quella della natura."
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__categ_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__categ_id
 msgid "Product Family"
 msgstr "Famiglia di prodotto"
 
@@ -2731,6 +2837,7 @@ msgstr "Costi variabili"
 #. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__version_id
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__version_id
 msgid "Version"
 msgstr "Versione"
 
@@ -2829,6 +2936,7 @@ msgstr "MC%"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_margin_statement
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_margin_line_list
 msgid "Total"
 msgstr "Totale"
 
@@ -2847,6 +2955,8 @@ msgstr "Calcolare l'elaborazione prima di stampare il conto."
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "Period"
 msgstr "Periodo"
 
@@ -3028,6 +3138,7 @@ msgstr "Descrivi l'effetto indotto"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__name
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_margin_line_list
 msgid "Description"
 msgstr "Descrizione"
 
@@ -3318,6 +3429,7 @@ msgstr "Quota del fatturato del mese venduta sotto il costo pieno oltre la quale
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__source_warning
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__source_warning
 msgid "Source Warning"
 msgstr "Avviso sull'origine"
 
@@ -4747,6 +4859,8 @@ msgstr "Tasso %s%% (predefinito aziendale)"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__reason
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__avoidable_reason
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_change__reason
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cvr_analysis
 msgid "Reason"
 msgstr "Motivazione"
 
@@ -6497,3 +6611,48 @@ msgid ""
 "This decision needs %(required)s approvals and %(available)s user(s) can "
 "give them: ask the administrator to give the right «Approve decisions»."
 msgstr "Questa decisione richiede %(required)s approvazioni e possono darle %(available)s utente/i: chiedi all'amministratore di assegnare il diritto «Approva decisioni»."
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
+msgid "<span class=\"text-muted text-nowrap\">by / to</span>"
+msgstr "<span class=\"text-muted text-nowrap\">di / a</span>"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__breakeven_missing
+msgid "Breakeven Missing"
+msgstr "Pareggio mancante"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cvr_source.py:0
+msgid "Choose the %s: there is nothing to read from the source yet."
+msgstr "Scegli %s: non c'è ancora niente da leggere dalla fonte."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cvr_source.py:0
+msgid "Choose the products in the Mix tab: there is nothing to read from the source yet."
+msgstr "Scegli i prodotti nella scheda Mix: non c'è ancora niente da leggere dalla fonte."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_cvr_analysis__breakeven_missing
+msgid "No break-even, and there are data to say it."
+msgstr "Nessun pareggio, e ci sono i dati per dirlo."
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_margin_line_list
+msgid "Source Lines"
+msgstr "Righe di origine"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "The common costs booked on the center are not included"
+msgstr "Esclusi i costi comuni registrati sul centro"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
+msgid "Unchanged"
+msgstr "Invariato"

@@ -158,9 +158,11 @@ class CmcMarginRun(models.Model):
             # why sudo: a certified figure must not depend on who presses Compute; company-scoped
             Line = Line.sudo()
         plans = Line._get_plan_fnames()
+        # why: the product of a line comes with Accounting, which this module does not depend on
+        product_field = ["product_id"] if "product_id" in Line._fields else []
         extra = [name for name in ("cmc_team_id", "cmc_state_id", "cmc_salesperson_id") if name in Line._fields]
         groupby = [
-            *plans, "product_id", "partner_id", "cmc_behavior", "cmc_cost_element_id", "cmc_specificity", "cmc_categ_id",
+            *plans, *product_field, "partner_id", "cmc_behavior", "cmc_cost_element_id", "cmc_specificity", "cmc_categ_id",
             "category", "cmc_cost_object_id", *extra,
         ]
         groups = []
@@ -176,7 +178,7 @@ class CmcMarginRun(models.Model):
         rows = []
         for is_revenue, group, (amount, quantity, ids) in groups:
             values = {name: group[name].id for name in plans if group[name]}
-            product, partner = group["product_id"].id, group["partner_id"].id
+            product, partner = group["product_id"].id if product_field else False, group["partner_id"].id
             if not is_revenue:
                 # the partner of a vendor document is a supplier, never a customer; the cost object prevails on both
                 partner = False if group["category"] == "vendor_bill" else partner
@@ -193,17 +195,25 @@ class CmcMarginRun(models.Model):
             })
         return rows
 
-    def _cmc_source_digest(self):
-        """Fingerprint of the source rows: any amount, quantity or attribute that changes, changes it."""
+    def _cmc_source_digest(self, rows=None):
+        """Fingerprint of the facts a computation would give now: what changes a figure of the statement changes it."""
         rounding = self.currency_id.round
-        rows = sorted(
-            json.dumps([{**row, "ids": None, "amount": rounding(row["amount"]), "quantity": round(row["quantity"], 4)}], sort_keys=True)
-            for row in self._cmc_source_rows() if rounding(row["amount"]) or round(row["quantity"], 4)
+        facts = self._cmc_group_facts(self._cmc_fact_rows() if rows is None else rows)
+        digest = sorted(
+            json.dumps([key, rounding(fact["amount"]), round(fact["quantity"], 4)])
+            for key, fact in facts.items() if rounding(fact["amount"]) or round(fact["quantity"], 4)
         )
-        return hashlib.sha256("\n".join(rows).encode()).hexdigest()
+        return hashlib.sha256("\n".join(digest).encode()).hexdigest()
 
-    def _cmc_source_action(self, name, ids):
-        return self.env["account.analytic.line"]._cmc_open_lines_action(name, [("id", "in", ids)])
+    def _cmc_source_action(self, name, ids, figure):
+        """The lines behind a figure; `figure` = "cost" / "amount" / "quantity": the column whose total is the figure."""
+        action = self.env["account.analytic.line"]._cmc_open_lines_action(name, [("id", "in", ids)])
+        action["views"][0] = (self.env.ref("cmc_direct_costing.view_cmc_margin_line_list").id, "list")
+        if figure != "cost":
+            # why: the cost entry form shows a revenue as a negative cost
+            action.update(view_mode="list", views=action["views"][:1])
+        action["context"]["cmc_margin_figure"] = figure
+        return action
 
     # ---- classification ----------------------------------------------------
 
@@ -278,8 +288,8 @@ class CmcMarginRun(models.Model):
 
     # ---- engine --------------------------------------------------------------
 
-    def _cmc_compute(self):
-        rows = self._cmc_fact_rows()
+    def _cmc_group_facts(self, rows):
+        """{grain: values of its fact} of the classified rows."""
         facts = {}
         for row in rows:
             key = (*(row[name] for name in FACT_KEYS), tuple(sorted(row["keys"].items())))
@@ -289,6 +299,11 @@ class CmcMarginRun(models.Model):
             })
             fact["quantity"] += row["quantity"]
             fact["amount"] += row["amount"]
+        return facts
+
+    def _cmc_compute(self):
+        rows = self._cmc_fact_rows()
+        facts = self._cmc_group_facts(rows)
         totals = defaultdict(float)
         for fact in facts.values():
             totals["variable" if fact["bucket"].startswith("variable") else fact["bucket"]] += fact["amount"]
@@ -304,7 +319,7 @@ class CmcMarginRun(models.Model):
         self.env["cmc.margin.fact"].sudo().create(list(facts.values()))
         self.write({
             **{"%s_total" % name: currency.round(totals[name]) for name in ("revenue", "variable", "specific", "common", "unclassified")},
-            "cmc_frozen_input_total": currency.round(input_total), "cmc_input_digest": self._cmc_source_digest(),
+            "cmc_frozen_input_total": currency.round(input_total), "cmc_input_digest": self._cmc_source_digest(rows),
             "result": currency.round(totals["revenue"] - input_total),
             "warning_message": self._cmc_warnings(rows),
         })

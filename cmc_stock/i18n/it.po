@@ -230,8 +230,8 @@ msgstr "Tipo di operazione"
 #. odoo-python
 #: code:addons/cmc_stock/models/account_analytic_line.py:0
 msgid ""
-"Picks, deliveries, scraps, inventory adjustments and materials of production "
-"orders appear here."
+"Picks, deliveries, scraps, inventory adjustments and materials of production"
+" orders appear here."
 msgstr ""
 "Qui compaiono prelievi, consegne, scarti, rettifiche d'inventario e "
 "materiali degli ordini di produzione."
@@ -302,6 +302,8 @@ msgstr ""
 "La convalida chiede il centro di costo di destinazione (o la commessa)."
 
 #. module: cmc_stock
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_list_stock
 msgid "Total"
 msgstr "Totale"
@@ -382,6 +384,7 @@ msgid "Consumptions by Job"
 msgstr "Consumi per commessa"
 
 #. module: cmc_stock
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
 msgid "Month"
 msgstr "Mese"
@@ -392,6 +395,7 @@ msgid "No consumption on a job"
 msgstr "Nessun consumo su commessa"
 
 #. module: cmc_stock
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_stock.account_analytic_line_view_search_stock_job
 msgid "Product"
 msgstr "Prodotto"

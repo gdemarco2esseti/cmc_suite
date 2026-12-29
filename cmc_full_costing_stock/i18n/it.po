@@ -1,0 +1,475 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_full_costing_stock
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 11:33+0000\n"
+"PO-Revision-Date: 2026-12-29 11:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid ""
+"%(product)s is valued in Odoo at %(method)s: the update of the standard cost"
+" does not apply."
+msgstr ""
+"%(product)s è valorizzato in Odoo a %(method)s: l'aggiornamento del costo "
+"standard non si applica."
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid "%s has no management unit cost in this period."
+msgstr "%s non ha un costo unitario gestionale in questo periodo."
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_base_res_config_settings_view_form_cmc_inherit_inherit
+msgid "Above it the update of the standard cost of Odoo is proposed."
+msgstr ""
+"Oltre questa soglia si propone l'aggiornamento del costo standard di Odoo."
+
+#. module: cmc_full_costing_stock
+#: model:ir.actions.act_window,name:cmc_full_costing_stock.action_cmc_inventory_comparison
+#: model:ir.ui.menu,name:cmc_full_costing_stock.menu_cmc_inventory_comparison
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_search
+msgid "Comparison with the Stock Cost"
+msgstr "Confronto con il costo di magazzino"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_stock.action_cmc_inventory_comparison
+msgid ""
+"Compute an inventory valuation: each product shows its management cost next "
+"to the one of Odoo at the same date."
+msgstr ""
+"Calcola una valorizzazione delle rimanenze: ogni prodotto mostra il costo "
+"gestionale accanto a quello di Odoo alla stessa data."
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_standard_cost_proposal.py:0
+msgid "Confirm the full costing run of %s first."
+msgstr "Conferma prima l'elaborazione di full costing di %s."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__current_cost
+msgid "Current Standard Cost"
+msgstr "Costo standard attuale"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_res_company__cmc_standard_cost_threshold
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_res_config_settings__cmc_standard_cost_threshold
+msgid ""
+"Difference between the management and the Odoo unit cost above which an "
+"update is proposed."
+msgstr ""
+"Differenza tra il costo unitario gestionale e quello di Odoo oltre la quale "
+"si propone un aggiornamento."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__difference_unit
+msgid "Difference per Unit"
+msgstr "Differenza per unità"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__revaluation
+msgid "Expected Revaluation"
+msgstr "Rivalutazione attesa"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model,name:cmc_full_costing_stock.model_cmc_inventory_valuation_line
+msgid "Inventory Valuation Line"
+msgstr "Riga di valorizzazione delle rimanenze"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model,name:cmc_full_costing_stock.model_cmc_inventory_valuation
+msgid "Inventory Valuation Run"
+msgstr "Elaborazione di valorizzazione delle rimanenze"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_stock.action_cmc_inventory_comparison
+msgid "No comparison yet"
+msgstr "Ancora nessun confronto"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid ""
+"No product at standard cost differs by more than %g%%, or its update is "
+"already proposed."
+msgstr ""
+"Nessun prodotto a costo standard differisce di più del %g%%, oppure il suo "
+"aggiornamento è già proposto."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__odoo_quantity
+msgid "Odoo Quantity"
+msgstr "Quantità Odoo"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__odoo_unit_cost
+msgid "Odoo Unit Cost"
+msgstr "Costo unitario Odoo"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation__odoo_value
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__odoo_value
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_inventory_valuation_view_form_inherit
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+msgid "Odoo Value"
+msgstr "Valore Odoo"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_standard_cost_proposal.py:0
+msgid "Only a Controlling Manager decides on the standard cost."
+msgstr "Solo un Manager controllo di gestione decide sul costo standard."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__proposal_ids
+msgid "Proposal"
+msgstr "Proposta"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_inventory_valuation_view_form_inherit
+msgid "Propose Standard Costs"
+msgstr "Proponi costi standard"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__proposed_cost
+msgid "Proposed Standard Cost"
+msgstr "Costo standard proposto"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__quantity
+msgid "Quantity in Stock"
+msgstr "Quantità in magazzino"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__product_value_id
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_list
+msgid "Revaluation"
+msgstr "Rivalutazione"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_res_company__cmc_standard_cost_threshold
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_res_config_settings__cmc_standard_cost_threshold
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_base_res_config_settings_view_form_cmc_inherit_inherit
+msgid "Standard Cost Difference %"
+msgstr "Differenza costo standard %"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+#: model:ir.model,name:cmc_full_costing_stock.model_cmc_standard_cost_proposal
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_form
+msgid "Standard Cost Proposal"
+msgstr "Proposta di costo standard"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+#: model:ir.actions.act_window,name:cmc_full_costing_stock.action_cmc_standard_cost_proposal
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation__proposal_ids
+#: model:ir.ui.menu,name:cmc_full_costing_stock.menu_cmc_standard_cost_proposal
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_list
+msgid "Standard Cost Proposals"
+msgstr "Proposte di costo standard"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_standard_cost_proposal.py:0
+msgid ""
+"The cost of %s in Odoo changed after the proposal: refuse it and propose "
+"again."
+msgstr ""
+"Il costo di %s in Odoo è cambiato dopo la proposta: rifiutala e proponi di "
+"nuovo."
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_form
+msgid ""
+"The standard cost of the product changes and Odoo revalues its stock, with "
+"the entries its category asks for. Continue?"
+msgstr ""
+"Il costo standard del prodotto cambia e Odoo rivaluta le sue scorte, con le "
+"scritture che la sua categoria richiede. Continuare?"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_stock.action_cmc_standard_cost_proposal
+msgid ""
+"They come from an inventory valuation, for the products at standard cost. "
+"Nothing changes in the stock until a controller approves."
+msgstr ""
+"Nascono da una valorizzazione delle rimanenze, per i prodotti a costo "
+"standard. In magazzino non cambia nulla finché un controller non approva."
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_search
+msgid "With a Difference"
+msgstr "Con differenza"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid "valuation_id"
+msgstr "valuation_id"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_inventory_valuation.py:0
+msgid "Only an analyst proposes a standard cost."
+msgstr "Solo un analista propone un costo standard."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields.selection,name:cmc_full_costing_stock.selection__cmc_standard_cost_proposal__state__done
+msgid "Applied"
+msgstr "Applicata"
+
+#. module: cmc_full_costing_stock
+#. odoo-javascript
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__difference_value
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_inventory_valuation_view_form_inherit
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+msgid "Difference"
+msgstr "Differenza"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__difference_percent
+msgid "Difference %"
+msgstr "Differenza %"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__valuation_id
+msgid "Inventory Valuation"
+msgstr "Valorizzazione delle rimanenze"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_stock.action_cmc_standard_cost_proposal
+msgid "No proposal yet"
+msgstr "Ancora nessuna proposta"
+
+#. module: cmc_full_costing_stock
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_search
+msgid "Period"
+msgstr "Periodo"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_full_costing_cmc_inventory_valuation_view_form_inherit
+msgid "Proposals"
+msgstr "Proposte"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+msgid "Propose"
+msgstr "Proponi"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_form
+msgid "Refuse"
+msgstr "Rifiuta"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields.selection,name:cmc_full_costing_stock.selection__cmc_standard_cost_proposal__state__refused
+msgid "Refused"
+msgstr "Rifiutata"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: code:addons/cmc_full_costing_stock/models/cmc_standard_cost_proposal.py:0
+msgid "This proposal was already decided."
+msgstr "Questa proposta è già stata decisa."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_needaction
+msgid "Action Needed"
+msgstr "Azione richiesta"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_standard_cost_proposal_view_form
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__approved_by_id
+msgid "Approved By"
+msgstr "Approvata da"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__approved_on
+msgid "Approved On"
+msgstr "Approvata il"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_attachment_count
+msgid "Attachment Count"
+msgstr "Numero allegati"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__company_id
+msgid "Company"
+msgstr "Azienda"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__create_date
+msgid "Created on"
+msgstr "Data creazione"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_follower_ids
+msgid "Followers"
+msgstr "Follower"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Follower (partner)"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__has_message
+msgid "Has Message"
+msgstr "Ha messaggi"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation__id
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_inventory_valuation_line__id
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_error
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_is_follower
+msgid "Is Follower"
+msgstr "È follower"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__line_id
+msgid "Line"
+msgstr "Riga"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_error
+msgid "Message Delivery error"
+msgstr "Errore di consegna messaggio"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_ids
+msgid "Messages"
+msgstr "Messaggi"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Numero di azioni"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_error_counter
+msgid "Number of errors"
+msgstr "Numero di errori"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Numero di messaggi che richiedono un'azione"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Numero di messaggi con errore di consegna"
+
+#. module: cmc_full_costing_stock
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__product_id
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_search
+msgid "Product"
+msgstr "Prodotto"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields.selection,name:cmc_full_costing_stock.selection__cmc_standard_cost_proposal__state__proposed
+msgid "Proposed"
+msgstr "Proposta"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+msgid "Quantity"
+msgstr "Quantità"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__rating_ids
+msgid "Ratings"
+msgstr "Valutazioni"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Errore di consegna SMS"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__state
+msgid "State"
+msgstr "Stato"
+
+#. module: cmc_full_costing_stock
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_stock.cmc_inventory_comparison_view_list
+msgid "Value"
+msgstr "Valore"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,field_description:cmc_full_costing_stock.field_cmc_standard_cost_proposal__website_message_ids
+msgid "Website Messages"
+msgstr "Messaggi del sito web"
+
+#. module: cmc_full_costing_stock
+#: model:ir.model.fields,help:cmc_full_costing_stock.field_cmc_standard_cost_proposal__website_message_ids
+msgid "Website communication history"
+msgstr "Cronologia comunicazioni del sito web"

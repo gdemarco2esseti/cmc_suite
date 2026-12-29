@@ -1,0 +1,300 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_full_costing_mrp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 11:33+0000\n"
+"PO-Revision-Date: 2026-12-29 11:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__current_cost
+msgid "Current Hourly Cost"
+msgstr "Costo orario attuale"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model,name:cmc_full_costing_mrp.model_cmc_costing_run
+msgid "Full Cost Run (single/multiple allocation base)"
+msgstr "Elaborazione a costo pieno (base unica/multipla)"
+
+#. module: cmc_full_costing_mrp
+#. odoo-python
+#: code:addons/cmc_full_costing_mrp/models/cmc_cost_pool.py:0
+#: model:ir.model,name:cmc_full_costing_mrp.model_cmc_workcenter_rate
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_workcenter_rate_view_form
+msgid "Hourly Cost Proposal"
+msgstr "Proposta di costo orario"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.actions.act_window,name:cmc_full_costing_mrp.action_cmc_workcenter_rate
+#: model:ir.ui.menu,name:cmc_full_costing_mrp.menu_cmc_workcenter_rate
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_workcenter_rate_view_list
+msgid "Hourly Cost Proposals"
+msgstr "Proposte di costo orario"
+
+#. module: cmc_full_costing_mrp
+#. odoo-python
+#: code:addons/cmc_full_costing_mrp/models/cmc_cost_pool.py:0
+msgid ""
+"Indicate the work center of the pool and compute a costing run: the proposal"
+" starts from the last rate."
+msgstr ""
+"Indica il centro di lavoro del pool e calcola un'elaborazione di costing: la"
+" proposta parte dall'ultima tariffa."
+
+#. module: cmc_full_costing_mrp
+#. odoo-python
+#: code:addons/cmc_full_costing_mrp/models/cmc_workcenter_rate.py:0
+msgid "Only a Controlling Manager approves the hourly cost of a work center."
+msgstr ""
+"Solo un Manager controllo di gestione approva il costo orario di un centro "
+"di lavoro."
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_mrp.action_cmc_workcenter_rate
+msgid ""
+"Open a cost pool linked to a work center and press Propose Hourly Cost."
+msgstr ""
+"Apri un pool di costo collegato a un centro di lavoro e premi Proponi costo "
+"orario."
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_full_costing_cmc_cost_pool_view_form_inherit
+msgid "Propose Hourly Cost"
+msgstr "Proponi costo orario"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__proposed_cost
+msgid "Proposed Hourly Cost"
+msgstr "Costo orario proposto"
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_workcenter_rate_view_form
+msgid ""
+"The hourly cost of the work center changes to the proposed one. Continue?"
+msgstr ""
+"Il costo orario del centro di lavoro diventa quello proposto. Continuare?"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_cost_pool__workcenter_id
+msgid ""
+"The rate of the pool can be proposed as the hourly cost of this work center."
+msgstr ""
+"La tariffa del pool può essere proposta come costo orario di questo centro "
+"di lavoro."
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__workcenter_id
+msgid "Workcenter"
+msgstr "Centro di lavoro"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_needaction
+msgid "Action Needed"
+msgstr "Azione richiesta"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields.selection,name:cmc_full_costing_mrp.selection__cmc_workcenter_rate__state__done
+msgid "Applied"
+msgstr "Applicata"
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_workcenter_rate_view_form
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__approved_by_id
+msgid "Approved By"
+msgstr "Approvata da"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__approved_on
+msgid "Approved On"
+msgstr "Approvata il"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_attachment_count
+msgid "Attachment Count"
+msgstr "Numero allegati"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model,name:cmc_full_costing_mrp.model_cmc_cost_pool
+msgid "Cost Pool"
+msgstr "Pool di costo"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_follower_ids
+msgid "Followers"
+msgstr "Follower"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Follower (partner)"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__has_message
+msgid "Has Message"
+msgstr "Ha messaggi"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_error
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_is_follower
+msgid "Is Follower"
+msgstr "È follower"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_error
+msgid "Message Delivery error"
+msgstr "Errore di consegna messaggio"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_ids
+msgid "Messages"
+msgstr "Messaggi"
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.actions.act_window,help:cmc_full_costing_mrp.action_cmc_workcenter_rate
+msgid "No proposal yet"
+msgstr "Ancora nessuna proposta"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Numero di azioni"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_error_counter
+msgid "Number of errors"
+msgstr "Numero di errori"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Numero di messaggi che richiedono un'azione"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Numero di messaggi con errore di consegna"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__pool_id
+msgid "Pool"
+msgstr "Pool"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields.selection,name:cmc_full_costing_mrp.selection__cmc_workcenter_rate__state__proposed
+msgid "Proposed"
+msgstr "Proposta"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__capacity_id
+msgid "Rate"
+msgstr "Tariffa"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__rating_ids
+msgid "Ratings"
+msgstr "Valutazioni"
+
+#. module: cmc_full_costing_mrp
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_mrp.cmc_workcenter_rate_view_form
+msgid "Refuse"
+msgstr "Rifiuta"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields.selection,name:cmc_full_costing_mrp.selection__cmc_workcenter_rate__state__refused
+msgid "Refused"
+msgstr "Rifiutata"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Errore di consegna SMS"
+
+#. module: cmc_full_costing_mrp
+#. odoo-python
+#: code:addons/cmc_full_costing_mrp/models/cmc_workcenter_rate.py:0
+msgid "This proposal was already decided."
+msgstr "Questa proposta è già stata decisa."
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__website_message_ids
+msgid "Website Messages"
+msgstr "Messaggi del sito web"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,help:cmc_full_costing_mrp.field_cmc_workcenter_rate__website_message_ids
+msgid "Website communication history"
+msgstr "Cronologia comunicazioni del sito web"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_cost_pool__workcenter_id
+msgid "Work Center"
+msgstr "Centro di lavoro"
+
+#. module: cmc_full_costing_mrp
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__company_id
+msgid "Company"
+msgstr "Azienda"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__create_date
+msgid "Created on"
+msgstr "Data creazione"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_cost_pool__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_costing_run__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_cost_pool__id
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_costing_run__id
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: cmc_full_costing_mrp
+#: model:ir.model.fields,field_description:cmc_full_costing_mrp.field_cmc_workcenter_rate__state
+msgid "State"
+msgstr "Stato"

@@ -61,7 +61,7 @@
                             <field name="line_ids">
                                 <list>
                                     <field name="product_id"/>
-                                    <field name="opening_quantity" optional="show"/>
+                                    <field name="opening_quantity" optional="hide"/>
                                     <field name="produced_quantity"/>
                                     <field name="sold_quantity"/>
                                     <field name="closing_quantity"/>
@@ -100,5 +100,5 @@
         </field>
     </record>
 
-    <menuitem id="menu_cmc_inventory_valuation" name="Inventory Valuation" parent="menu_cmc_sec_full" action="action_cmc_inventory_valuation" sequence="20"/>
+    <menuitem id="menu_cmc_inventory_valuation" name="Inventory Valuation" parent="menu_cmc_sec_full" action="action_cmc_inventory_valuation" sequence="22"/>
 </odoo>

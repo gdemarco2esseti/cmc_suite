@@ -53,6 +53,21 @@ class TestStockComparison(SheetCommon):
         with self.assertRaises(UserError):
             valuation.action_propose_standard_costs()
 
+    def test_reset_keeps_the_decided_proposals(self):
+        valuation = self._valued()
+        valuation.action_propose_standard_costs()
+        applied, other = valuation.proposal_ids.sorted("product_id")
+        applied.with_user(self.users["controller"]).action_approve()
+        valuation.action_reset_to_draft()
+        self.assertFalse(other.exists())
+        self.assertEqual((applied.exists().state, applied.product_id, applied.revaluation), ("done", self.p1, 594.0))
+
+    def test_nobody_types_a_proposal(self):
+        for user in ("direction", "analyst", "controller"):
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                self.env["cmc.standard.cost.proposal"].with_user(self.users[user]).create(
+                    {"product_id": self.p1.id, "company_id": self.company.id, "current_cost": 50, "proposed_cost": 1})
+
     def test_below_the_threshold(self):
         self.company.cmc_standard_cost_threshold = 6
         with self.assertRaisesRegex(UserError, "differs by more than 6%"):

@@ -195,6 +195,7 @@ msgid "Amber Tolerance %"
 msgstr "Tolleranza ambra %"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__unit__amount
 msgid "Amount"
 msgstr "Importo"
@@ -213,6 +214,7 @@ msgstr "In percentuale per i KPI percentuali (15 = 15 %)."
 
 #. module: cmc_kpi
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_kpi/models/cmc_cockpit.py:0
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_value__status__amber
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_value_search
@@ -272,6 +274,7 @@ msgid "Budget for the Pack"
 msgstr "Budget per il Pack"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__source_type__variance
 msgid "Budget variance"
 msgstr "Scostamento dal budget"
@@ -313,6 +316,7 @@ msgid "Child KPIs"
 msgstr "KPI figli"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__code
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__code
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__code
@@ -325,6 +329,7 @@ msgid "Code of a financial analysis ratio."
 msgstr "Codice di un indice dell'analisi di bilancio."
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__company_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__company_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__company_id
@@ -350,11 +355,13 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_run_search
 msgid "Computed"
 msgstr "Calcolato"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__center_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__center_id
 msgid "Cost Center"
@@ -371,6 +378,7 @@ msgid "Cost Management Cockpit"
 msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
@@ -409,6 +417,7 @@ msgid "Created on"
 msgstr "Data creazione"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi__perspective__customer
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_scorecard_perspective__perspective__customer
 #: model:ir.model.fields.selection,name:cmc_kpi.selection__cmc_kpi_scorecard_result__perspective__customer
@@ -446,6 +455,7 @@ msgid "Delivered On Time"
 msgstr "Consegnato in orario"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__description
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_form
 msgid "Description"
@@ -527,6 +537,7 @@ msgid "Financial"
 msgstr "Finanziaria"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__fin_analysis_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__fin_analysis_id
 msgid "Financial Analysis"
@@ -775,6 +786,7 @@ msgid "Measurements"
 msgstr "Misurazioni"
 
 #. module: cmc_kpi
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_bva__date
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard_result__date
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__date
@@ -1015,6 +1027,7 @@ msgid "Responsibility"
 msgstr "Responsabilità"
 
 #. module: cmc_kpi
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi__responsibility_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_scorecard__responsibility_id
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_value__responsibility_id
@@ -1108,6 +1121,7 @@ msgid "Sequence"
 msgstr "Sequenza"
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:cmc.cost.driver,name:cmc_kpi.cmc_measure_shipments
 msgid "Shipments"
 msgstr "Spedizioni"
@@ -1245,6 +1259,8 @@ msgid "These KPIs depend on each other: %s"
 msgstr "Questi KPI dipendono l'uno dall'altro: %s"
 
 #. module: cmc_kpi
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_kpi.view_cmc_kpi_scorecard_form
 msgid "Total"
 msgstr "Totale"
@@ -1345,6 +1361,7 @@ msgid "Worsening"
 msgstr "In peggioramento"
 
 #. module: cmc_kpi
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run_ratio__year
 msgid "Year"
 msgstr "Anno"
@@ -1403,6 +1420,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_kpi
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_kpi.field_cmc_kpi_run__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"

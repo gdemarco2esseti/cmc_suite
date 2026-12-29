@@ -11,11 +11,12 @@ class CmcStandardCostProposal(models.Model):
     _order = "id desc"
     _rec_name = "product_id"
 
-    line_id = fields.Many2one("cmc.inventory.valuation.line", required=True, readonly=True, ondelete="cascade", index=True)
-    valuation_id = fields.Many2one(related="line_id.valuation_id", store=True, index=True)
-    company_id = fields.Many2one(related="line_id.company_id", store=True, index=True)
+    # why set null: resetting the valuation deletes its lines, the trace of an applied cost stays
+    line_id = fields.Many2one("cmc.inventory.valuation.line", readonly=True, ondelete="set null", index=True)
+    valuation_id = fields.Many2one("cmc.inventory.valuation", string="Inventory Valuation", readonly=True, ondelete="set null", index=True)
+    company_id = fields.Many2one("res.company", required=True, readonly=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
-    product_id = fields.Many2one(related="line_id.product_id", store=True)
+    product_id = fields.Many2one("product.product", required=True, readonly=True, ondelete="restrict", index=True)
     current_cost = fields.Float(string="Current Standard Cost", digits="Product Price", readonly=True)
     proposed_cost = fields.Float(string="Proposed Standard Cost", digits="Product Price", readonly=True)
     quantity = fields.Float(string="Quantity in Stock", digits="Product Unit", compute="_compute_revaluation", store=True)
@@ -31,9 +32,13 @@ class CmcStandardCostProposal(models.Model):
             proposal.quantity, proposal.revaluation = proposal._cmc_revaluation()
 
     def _cmc_revaluation(self):
-        # why sudo: the stock of the run company, for who has no right on it; today's quantity, the one the core revalues
-        product = self.line_id._cmc_product().with_context(allowed_company_ids=self.company_id.ids)
+        # today's quantity, the one the core revalues
+        product = self._cmc_product().with_context(allowed_company_ids=self.company_id.ids)
         return product.qty_available, self.currency_id.round(product.qty_available * (self.proposed_cost - self.current_cost))
+
+    def _cmc_product(self):
+        # why sudo: the cost and the stock of the product in the run company, for who has no right on them
+        return self.product_id.sudo().with_company(self.company_id)
 
     def _cmc_check_controller(self):
         if not self.env.user.has_group("cmc_base.group_cmc_manager"):
@@ -48,7 +53,7 @@ class CmcStandardCostProposal(models.Model):
             run = proposal.valuation_id.costing_run_id
             if not run.cmc_confirmed:
                 raise UserError(self.env._("Confirm the full costing run of %s first.", run._cmc_period_text()))
-            product = proposal.line_id._cmc_product()
+            product = proposal._cmc_product()
             if product.cost_method != "standard" or product.currency_id.compare_amounts(product.standard_price, proposal.current_cost):
                 raise UserError(self.env._("The cost of %s in Odoo changed after the proposal: refuse it and propose again.", product.display_name))
             quantity, revaluation = proposal._cmc_revaluation()

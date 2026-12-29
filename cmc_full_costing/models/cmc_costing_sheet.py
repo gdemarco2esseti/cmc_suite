@@ -572,6 +572,11 @@ class CmcCostingResult(models.Model):
     sheet_line_ids = fields.One2many("cmc.costing.sheet.line", "result_id", string="Cost Sheet")
     volume_note = fields.Char(string="Reference Volume", compute="_compute_volume_note")
 
+    @api.depends("product_id", "run_id")
+    def _compute_display_name(self):
+        for result in self:
+            result.display_name = " - ".join(filter(None, (result.product_id.display_name, result.run_id.display_name)))
+
     @api.depends("produced_qty", "sold_qty", "run_id")
     def _compute_volume_note(self):
         for result in self:

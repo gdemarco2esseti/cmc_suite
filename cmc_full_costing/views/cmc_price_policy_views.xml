@@ -49,7 +49,7 @@
                             <field name="unit_cost" digits="[16, 4]"/>
                             <field name="price"/>
                             <field name="sale_price" digits="[16, 2]"/>
-                            <field name="reference_price" optional="show"/>
+                            <field name="reference_price" optional="show" invisible="not reference_price"/>
                             <field name="volume_note"/>
                             <field name="warning" decoration-warning="True"/>
                             <field name="currency_id" column_invisible="1"/>

@@ -76,6 +76,7 @@ msgid "Activities left out of a scenario by the last computation, and why."
 msgstr "Attività escluse da uno scenario dall'ultimo calcolo, e perché."
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run_line__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__activity_id
@@ -143,6 +144,7 @@ msgid "Boolean flag"
 msgstr "Flag booleano"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_run_form
 msgid "Capacity"
 msgstr "Capacità"
@@ -212,6 +214,7 @@ msgid "Cmc Tdabc Can Edit"
 msgstr "Può modificare TDABC"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__code
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_characteristic__code
 msgid "Code"
@@ -223,6 +226,7 @@ msgid "Coefficient (min)"
 msgstr "Coefficiente (min)"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__company_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__company_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_char_value__company_id
@@ -310,6 +314,7 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_tdabc_result__cost_object_type__customer
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_tdabc_run_line__cost_object_type__customer
 msgid "Customer"
@@ -508,6 +513,7 @@ msgid "Practical capacity as a percentage of the theoretical time (0 to 100)."
 msgstr "Capacità pratica in percentuale del tempo teorico (da 0 a 100)."
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model,name:cmc_tdabc.model_product_template
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__product_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run_line__product_id
@@ -544,6 +550,7 @@ msgstr ""
 "Riportando in bozza i risultati calcolati vengono cancellati. Continuare?"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__resource_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__resource_id
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_resource_form
@@ -745,6 +752,7 @@ msgid "Time Equation Terms"
 msgstr "Termini equazione di tempo"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_tdabc_run
 #: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_cfg_tdabc
 #: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_sec_tdabc
@@ -842,6 +850,7 @@ msgid "Analytic Line"
 msgstr "Riga analitica"
 
 #. module: cmc_tdabc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"

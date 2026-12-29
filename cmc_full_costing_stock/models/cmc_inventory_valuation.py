@@ -1,11 +1,14 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 PRECISE = (16, 6)
 
 
 class CmcInventoryValuation(models.Model):
     _inherit = "cmc.inventory.valuation"
+
+    # proposals are made and decided after the computation
+    _cmc_editable_when_done = ("proposal_ids",)
 
     proposal_ids = fields.One2many("cmc.standard.cost.proposal", "valuation_id", string="Standard Cost Proposals", readonly=True, copy=False)
     odoo_value = fields.Monetary(string="Odoo Value", compute="_compute_odoo_value")
@@ -43,6 +46,11 @@ class CmcInventoryValuation(models.Model):
         lines._cmc_propose()
         return self.action_open_proposals()
 
+    def action_reset_to_draft(self):
+        # why sudo: an open proposal rests on figures the reset deletes; the decided ones stay
+        self.sudo().proposal_ids.filtered(lambda proposal: proposal.state == "proposed").unlink()
+        return super().action_reset_to_draft()
+
     def action_open_proposals(self):
         self.ensure_one()
         return {
@@ -67,6 +75,8 @@ class CmcInventoryValuationLine(models.Model):
         return self.product_id.sudo().with_company(self.company_id)
 
     def _cmc_propose(self):
+        if not self.env.user.has_group("cmc_base.group_cmc_user"):
+            raise AccessError(self.env._("Only an analyst proposes a standard cost."))
         vals_list = []
         for line in self:
             product = line._cmc_product()
@@ -77,8 +87,11 @@ class CmcInventoryValuationLine(models.Model):
                 ))
             if not line.unit_cost:
                 raise UserError(self.env._("%s has no management unit cost in this period.", product.display_name))
-            vals_list.append({"line_id": line.id, "current_cost": product.standard_price, "proposed_cost": line.currency_id.round(line.unit_cost)})
-        return self.env["cmc.standard.cost.proposal"].create(vals_list)
+            vals_list.append({
+                "line_id": line.id, "valuation_id": line.valuation_id.id, "company_id": line.company_id.id, "product_id": product.id, "current_cost": product.standard_price, "proposed_cost": line.currency_id.round(line.unit_cost),
+            })
+        # why sudo: the figures of a proposal come from the valuation only, nobody types them
+        return self.env["cmc.standard.cost.proposal"].sudo().create(vals_list).sudo(self.env.su)
 
     def action_propose_standard_cost(self):
         self.ensure_one()

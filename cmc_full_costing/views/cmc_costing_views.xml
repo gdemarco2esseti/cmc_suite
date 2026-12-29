@@ -73,7 +73,7 @@
                     </group>
                     <field name="product_ids" readonly="state != 'draft'" widget="many2many_tags"/>
                     <notebook>
-                        <page string="Driver Consumption" name="lines">
+                        <page string="Driver Consumption" name="lines" invisible="base == 'pools' and not line_ids">
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="center_id"/>

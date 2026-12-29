@@ -2082,3 +2082,85 @@ del controllo di gestione, senza le parti che non può leggere.
 **DL-242 — Il costo si somma anche nei gruppi (28/12).** Negli elenchi di costo raggruppati la riga del gruppo mostra il totale. La somma è
 l'opposto di quella dell'importo, senza colonne nuove nel database. «Costo» compare anche fra le misure dei pivot, spenta.
   · Scartata: salvare la colonna. Un doppione dell'importo da tenere allineato.
+
+## Specifica 02 — centri di costo e full costing (DL-250…, 29/12)
+
+Scelte prese in autonomia (mandato del 29/12). Piano: `plans/2026-12-29-fase2-02-full-costing.md`.
+
+**DL-250 — Un solo motore di chiusura.** Localizzazione, chiusura e ripartizioni già esistenti passano dallo stesso calcolo, che salva
+matrice e quote. · Scartata: un secondo motore per le regole nuove. Due motori darebbero due numeri per lo stesso centro.
+
+**DL-251 — La regola datata prevale sulle prestazioni digitate** nella chiusura; dove non c'è una regola valgono quelle, come prima.
+Un costo senza centro blocca il calcolo solo se l'azienda ha almeno una regola di localizzazione.
+  · Scartata: bloccare sempre. Fermerebbe chi oggi chiude e non ha configurato niente.
+
+**DL-252 — Metodo a gradini di serie per le aziende nuove, diretto per quelle esistenti.** · Scartata: cambiarlo a tutti. Sposterebbe costi già letti.
+
+**DL-253 — Ordine dei gradini: per quota di servizi ceduti,** modificabile a mano. A parità, vale il codice del centro.
+  · Scartata: solo ordine manuale. Il primo calcolo chiederebbe un dato che il sistema sa già.
+
+**DL-254 — Arrotondamenti al centesimo con il metodo dei resti più grandi;** a parità di resto vince la quota maggiore, poi l'ordine
+d'inserimento. La somma delle quote è sempre il costo ripartito.
+
+**DL-255 — Le chiusure su una versione (budget, standard) non toccano i calcoli del consuntivo.** Full costing e trasferimento della
+manodopera leggono solo quelle a consuntivo.
+
+**DL-256 — I centri di periodo hanno la loro colonna nel Quadro Analisi Costi.** · Scartata: ometterli. Il totale non tornerebbe con la contabilità.
+
+**DL-257 — Doppia tariffa:** le prenotazioni sono per mese; i centri a tariffa o a listino escono dal metodo di ribaltamento e la
+differenza resta sul centro fornitore. Sei criteri di prezzo; la capacità del listino conta i mesi del periodo.
+
+**DL-258 — «Pool di costo» è una base nuova del full costing.** Le elaborazioni esistenti («multipla», e «unica» con righe digitate) tengono
+il motore di prima e i loro numeri. Le nuove partono dai pool. · Scartata: convertire le vecchie. Una elaborazione confermata cambierebbe.
+
+**DL-259 — La capacità mensile può stare sul pool,** quando manca l'analisi della capacità del centro.
+  · Scartata: più analisi di capacità per centro. Oggi è una per centro e periodo, e la leggono altri moduli.
+
+**DL-260 — I costi unitari non si arrotondano.** Schermo e stampa mostrano 4 decimali. Un caso della specifica (P1 industriale +
+commerciale 58,0440) è la somma di due valori già arrotondati: il calcolo dà 58,0441. Vale il calcolo.
+
+**DL-261 — Una natura di periodo in un livello industriale chiede una conferma,** una spunta scritta nella cronologia con l'autore.
+Un costo variabile senza volume va nella capacità inutilizzata, non si divide per zero.
+
+**DL-262 — Ore passate da un centro non finale direttamente a commesse o ordini: i pool rifiutano il periodo** e dicono quale centro. Sui
+centri finali sono ammesse: il pool le conta alla tariffa del periodo e il trasferimento non si somma. · Scartata: rifiutare tutto. Chi usa gli
+ordini di lavoro con un centro non avrebbe mai potuto calcolare i pool.
+
+**DL-263 — Il confronto fra metodi usa sempre il volume effettivo.** Così cambia solo la base, non la capacità.
+
+**DL-264 — Tre ponti che si installano da soli:** produzione, valorizzazione di magazzino, vendite. L'aggiornamento di `cmc_full_costing`
+installa quelli mancanti (come RN-144). · Scartata: dipendenze fisse. Chi non ha Produzione o Vendite se le troverebbe installate.
+
+**DL-265 — Costo orario del centro di lavoro: proposta, poi approvazione del Controller.** Il messaggio di conferma non porta i due importi:
+stanno nella scheda, sopra il pulsante. Lo stesso vale per il costo standard.
+
+**DL-266 — Valorizzazione delle rimanenze.** Le iniziali vengono dalla valorizzazione del periodo prima, allo stesso livello di costo; a mano
+solo la prima volta. Venduto più del disponibile: rimanenza zero e avviso. · Scartata: bloccare. Fermerebbe chi vende merce comprata.
+
+**DL-267 — Il conto economico gestionale si calcola all'apertura;** la valorizzazione congela i costi letti dall'elaborazione. Un costo
+registrato dopo compare come differenza e blocca la stampa, anche dall'indirizzo diretto.
+  · Scartata: ricalcolare tutto dal vivo. Un costo arrivato tardi entrerebbe in silenzio.
+
+**DL-268 — Costo di prodotto o di periodo: nessun campo nuovo.** Il centro ha già «centro di periodo», la natura ha già la sua competenza.
+Un costo di natura «di periodo» registrato su un centro produttivo segue il centro.
+
+**DL-269 — Margine interno nelle rimanenze eliminato in proporzione:** guadagno dei servizi interni × quota dei centri rimasta in magazzino.
+Si rilascia il periodo dopo. · Scartata: il solo avviso. Il risultato conterrebbe un guadagno interno non realizzato.
+
+**DL-270 — Schema predefinito: a margini;** il costo pieno per prodotto è a un clic. Impostazione per azienda.
+
+**DL-271 — Aggiornamento del costo standard:** solo prodotti a costo standard, sopra soglia (2%), con full costing confermato. Scrive il
+costo del prodotto e la rivalutazione la fa Odoo, con le sue scritture: il conto di contropartita è quello della categoria.
+Se il costo in Odoo è cambiato dopo la proposta, l'approvazione si ferma.
+
+**DL-272 — Verifica offerta: avvisa, non blocca la conferma.** Profilo nuovo «Offer Check: Outcome Only» da dare ai venditori: esito e
+messaggio senza importi, nemmeno la perdita del rosso, che rivelerebbe il costo. Cambiare quantità o prezzo cancella l'esito.
+  · Scartata: dare la verifica a tutti i venditori. È una scelta del cliente.
+
+**DL-273 — Le righe di uno stesso preventivo si sommano sulla capacità libera.** Un prodotto senza scheda confermata ferma la verifica;
+i servizi si saltano.
+
+**DL-274 — Collegamento all'analisi dell'ordine speciale: non c'è ancora,** arriva con la specifica 03. Il messaggio rimanda all'analisi.
+
+**DL-275 — Prezzo cost-plus su una scheda a capacità effettiva:** avviso e prezzo ricalcolato accanto sulla capacità richiesta dalla politica.
+Nessun listino di Odoo cambia.

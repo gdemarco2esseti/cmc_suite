@@ -21,7 +21,7 @@
                 <field name="odoo_quantity" optional="hide"/>
                 <field name="odoo_unit_cost" digits="[16, 4]"/>
                 <field name="odoo_value" sum="Odoo Value"/>
-                <field name="difference_unit" digits="[16, 4]" optional="show"/>
+                <field name="difference_unit" digits="[16, 4]" optional="hide"/>
                 <field name="difference_value" sum="Difference"/>
                 <field name="difference_percent"/>
             </xpath>

@@ -324,6 +324,9 @@ msgstr "Capacità di sopportazione"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__active
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__active
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__active
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__active
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__active
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__active
 msgid "Active"
 msgstr "Attivo"
 
@@ -339,6 +342,11 @@ msgstr "Activity-Based Costing"
 #: code:addons/cmc_base/models/cmc_run_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__use_actual
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__use_actual
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__use_actual
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
 msgid "Actual"
 msgstr "Consuntivo"
 
@@ -444,11 +452,13 @@ msgid "Already incurred: irrelevant for decisions."
 msgstr "Già sostenuto: irrilevante per le decisioni."
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__amount
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__amount
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_quality_check__tolerance_type__amount
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__amount
 msgid "Amount"
 msgstr "Importo"
 
@@ -504,6 +514,8 @@ msgstr "Analizza la capacità del centro di costo"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute__target_model_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
 msgid "Applies To"
 msgstr "Si applica a"
 
@@ -536,6 +548,10 @@ msgstr "Approvato"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_type_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_quality_check_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_search
 msgid "Archived"
 msgstr "Archiviato"
 
@@ -570,6 +586,7 @@ msgstr "Serve almeno un campione."
 
 #. module: cmc_base
 #. odoo-javascript
+#. odoo-python
 #: code:addons/cmc_base/static/src/dashboard/cmc_dashboard.js:0
 msgid "Attention"
 msgstr "Attenzione"
@@ -649,10 +666,12 @@ msgid "Before Closing"
 msgstr "Pre ribaltamento"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__behavior
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__behavior
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_search
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Behavior"
 msgstr "Comportamento"
 
@@ -703,8 +722,12 @@ msgid "Booked on"
 msgstr "Contabilizzato su"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__budget
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_capacity_analysis__reference_level__budget
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__use_budget
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__use_budget
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__use_budget
 msgid "Budget"
 msgstr "Budget"
 
@@ -853,6 +876,7 @@ msgid "Cause and effect"
 msgstr "Causa-effetto"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__center_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__center_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__center_id
@@ -860,6 +884,7 @@ msgstr "Causa-effetto"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_search
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Center"
 msgstr "Centro"
 
@@ -882,6 +907,7 @@ msgstr ""
 "Centro il cui costo comune viene ripartito sui centri di destinazione."
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__change_pct
 msgid "Change %"
 msgstr "Variazione %"
@@ -901,6 +927,7 @@ msgstr "Tipo di controllo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_data_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_summary_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_import_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_compare_form
 msgid "Close"
 msgstr "Chiudi"
 
@@ -915,7 +942,11 @@ msgstr ""
 
 #. module: cmc_base
 #. odoo-python
+#. odoo-javascript
 #: code:addons/cmc_base/models/cmc_closing.py:0
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_quota__kind__closing
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
 msgid "Closing"
 msgstr "Chiusura"
 
@@ -950,6 +981,7 @@ msgid "Cockpit"
 msgstr "Cruscotto"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute_value__code
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__code
@@ -1020,6 +1052,7 @@ msgid "Common Cost Center"
 msgstr "Centro di costo comune"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation_line__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_attribute__company_id
@@ -1058,6 +1091,12 @@ msgstr "Centro di costo comune"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__company_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__company_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__company_id
 msgid "Company"
 msgstr "Azienda"
 
@@ -1087,6 +1126,7 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__done
@@ -1120,6 +1160,8 @@ msgstr "Calcola"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tlc_run_mixin__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__done
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -1242,9 +1284,11 @@ msgid "Cost Allocations"
 msgstr "Ripartizioni di costo"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__cost_analysis_ids
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_sec_analysis
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_list
+#: code:addons/cmc_base/models/cmc_cost_analysis.py:0
 msgid "Cost Analysis"
 msgstr "Analisi dei costi"
 
@@ -1287,6 +1331,7 @@ msgstr "Comportamento del costo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__center_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
 
@@ -1356,6 +1401,7 @@ msgstr "Driver di costo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__element_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__cost_element_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__element_id
 msgid "Cost Element"
 msgstr "Elemento di costo"
 
@@ -1723,6 +1769,13 @@ msgstr "Crea un centro di responsabilità"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__create_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -1770,6 +1823,13 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__create_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__create_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -1804,6 +1864,9 @@ msgstr "Critico"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__currency_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__currency_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -1881,6 +1944,7 @@ msgstr "Data"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__date_from
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary__date_from
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__date_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__date_from
 msgid "Date From"
 msgstr "Data inizio"
 
@@ -1891,6 +1955,7 @@ msgstr "Data inizio"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__date_to
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary__date_to
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__date_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__date_to
 msgid "Date To"
 msgstr "Data fine"
 
@@ -1909,6 +1974,7 @@ msgstr ""
 "variabile, semivariabile o a scaglioni."
 
 #. module: cmc_base
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_list
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_search
@@ -1916,7 +1982,9 @@ msgid "Description"
 msgstr "Descrizione"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__difference
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
 msgid "Difference"
 msgstr "Differenza"
 
@@ -1924,6 +1992,9 @@ msgstr "Differenza"
 #: model:ir.model.fields.selection,name:cmc_base.selection__account_analytic_line__cmc_directness__direct
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__method__direct
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_default_directness__direct
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__direct
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_compare__method__direct
+#: model:ir.model.fields.selection,name:cmc_base.selection__res_company__cmc_closing_method__direct
 msgid "Direct"
 msgstr "Diretto"
 
@@ -2005,6 +2076,12 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_ir_rule__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_users__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2057,6 +2134,7 @@ msgstr "Fermo %"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__draft
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -2117,6 +2195,9 @@ msgstr "Vuoto = quantità a consuntivo."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_center_service__date_to
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__date_to
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__date_to
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__date_to
 msgid "Empty = valid forever."
 msgstr "Vuoto = valido senza scadenza."
 
@@ -2323,6 +2404,9 @@ msgstr "Ripartizione fisso/variabile"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__forecast
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__use_forecast
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__use_forecast
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__use_forecast
 msgid "Forecast"
 msgstr "Previsione"
 
@@ -2453,6 +2537,12 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__id
 #: model:ir.model.fields,field_description:cmc_base.field_ir_rule__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_users__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -2576,8 +2666,11 @@ msgstr "Investimento"
 
 #. module: cmc_base
 #. odoo-javascript
+#. odoo-python
 #: code:addons/cmc_base/static/src/reclass/cmc_reclass.xml:0
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_reclass
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
 msgid "Item"
 msgstr "Voce"
 
@@ -2588,6 +2681,7 @@ msgid "Joint Costs"
 msgstr "Costi congiunti"
 
 #. module: cmc_base
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_center_cost_report_list
 msgid "Journal items"
 msgstr "Movimenti contabili"
@@ -2600,6 +2694,7 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__cmc_kind
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__kind
 msgid "Kind"
 msgstr "Tipo"
 
@@ -2647,6 +2742,13 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_uid
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__write_uid
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -2694,6 +2796,13 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__write_date
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__write_date
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -2707,6 +2816,7 @@ msgstr "Minimi quadrati"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__line_ids
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__line_ids
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary__line_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__line_ids
 msgid "Line"
 msgstr "Riga"
 
@@ -2780,6 +2890,7 @@ msgid "Message"
 msgstr "Messaggio"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__method
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__method
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__method_label
@@ -2821,6 +2932,9 @@ msgstr "Mese"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__name
 msgid "Name"
 msgstr "Nome"
 
@@ -2957,6 +3071,7 @@ msgstr "Non legato al periodo"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__note
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__note
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_form
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__note
 msgid "Note"
 msgstr "Nota"
 
@@ -3073,6 +3188,7 @@ msgstr "Performance"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_control_period_list
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__period_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
 msgid "Period"
 msgstr "Periodo"
 
@@ -3096,6 +3212,8 @@ msgstr "Chiusura periodo"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__version_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__version_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__plan_version_id
 msgid "Plan Version"
 msgstr "Versione di piano"
 
@@ -3160,6 +3278,7 @@ msgstr "Periodo precedente"
 #: model:ir.model,name:cmc_base.model_product_template
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__product
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object_type__object_type__product
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__product_id
 msgid "Product"
 msgstr "Prodotto"
 
@@ -3188,10 +3307,13 @@ msgstr "Capacità produttiva e costo della capacità inutilizzata"
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_object_search
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__product_line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
 msgid "Products"
 msgstr "Prodotti"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__profit
 msgid "Profit"
 msgstr "Utile"
@@ -3295,6 +3417,10 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__rationale
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__rationale
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__rationale
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__rationale
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__rationale
 msgid "Rationale"
 msgstr "Motivazione"
 
@@ -3345,6 +3471,9 @@ msgstr "Centro ricevente"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__method__reciprocal
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__reciprocal
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_compare__method__reciprocal
+#: model:ir.model.fields.selection,name:cmc_base.selection__res_company__cmc_closing_method__reciprocal
 msgid "Reciprocal"
 msgstr "Reciproco"
 
@@ -3498,11 +3627,13 @@ msgid "Responsibility Accounting"
 msgstr "Contabilità per responsabilità"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model,name:cmc_base.model_cmc_responsibility_center
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__responsibility_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_center_form
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__responsibility_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Responsibility Center"
 msgstr "Centro di responsabilità"
 
@@ -3545,6 +3676,7 @@ msgid "Results"
 msgstr "Risultati"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__revenue
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_nature_type__revenue
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_responsibility_center__responsibility_type__revenue
@@ -3577,6 +3709,8 @@ msgstr "Consolidato in"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__run_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__run_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__run_display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__run_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__run_id
 msgid "Run"
 msgstr "Elaborazione"
 
@@ -3647,6 +3781,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__sequence
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__sequence
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__sequence
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__sequence
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__sequence
 msgid "Sequence"
 msgstr "Sequenza"
 
@@ -3733,12 +3869,16 @@ msgstr "Mostra tabella"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__simulation
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__use_simulation
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__use_simulation
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__use_simulation
 msgid "Simulation"
 msgstr "Simulazione"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__source
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__source
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__source
 msgid "Source"
 msgstr "Sorgente"
 
@@ -3767,6 +3907,9 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__version_type__standard
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__use_standard
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__use_standard
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__use_standard
 msgid "Standard"
 msgstr "Standard"
 
@@ -3790,6 +3933,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_analysis_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__state
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__state
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__run_state
 msgid "State"
 msgstr "Stato"
 
@@ -3826,6 +3970,7 @@ msgstr "Ordine dei passi"
 
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__method__step_down
+#: model:ir.model.fields.selection,name:cmc_base.selection__res_company__cmc_closing_method__step_down
 msgid "Step-down"
 msgstr "A cascata (step-down)"
 
@@ -3965,6 +4110,7 @@ msgstr "La data di fine non può precedere la data di inizio."
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_center_service.py:0
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
 msgid "The end of the validity cannot precede its start."
 msgstr "La fine della validità non può precederne l'inizio."
 
@@ -4100,6 +4246,7 @@ msgstr "Tolleranza"
 
 #. module: cmc_base
 #. odoo-javascript
+#. odoo-python
 #: code:addons/cmc_base/static/src/reclass/cmc_reclass.xml:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_rate__component__total
 #: model_terms:ir.ui.view,arch_db:cmc_base.report_reclass
@@ -4109,6 +4256,12 @@ msgstr "Tolleranza"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_entry_list
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_list
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_form
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_compare_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
 msgid "Total"
 msgstr "Totale"
 
@@ -4168,6 +4321,7 @@ msgid "Typed volume differs from the system volume."
 msgstr "Il volume inserito differisce dal volume di sistema."
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_object__object_type__unassigned
 msgid "Unassigned"
 msgstr "Non assegnato"
@@ -4279,6 +4433,9 @@ msgstr "Utilizzo %"
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_from
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__date_from
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__valid_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__date_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__date_from
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__date_from
 msgid "Valid From"
 msgstr "Valido dal"
 
@@ -4287,11 +4444,17 @@ msgstr "Valido dal"
 #: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_date_to
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__date_to
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__valid_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__date_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__date_to
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__date_to
 msgid "Valid To"
 msgstr "Valido al"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__value
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__quantity
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__value
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
 msgid "Value"
 msgstr "Valore"
 
@@ -4373,6 +4536,7 @@ msgstr "Perché questa base è ragionevole."
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__wizard_id
 msgid "Wizard"
 msgstr "Procedura guidata"
 
@@ -4759,12 +4923,14 @@ msgid "Confirm %(origins)s first: this run depends on it."
 msgstr "Conferma prima %(origins)s, da cui questa elaborazione dipende."
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__cmc_confirmed
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_run_register__state__confirmed
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
 msgid "Confirmed"
 msgstr "Confermata"
 
@@ -5382,6 +5548,7 @@ msgid "Economic-technical Cost"
 msgstr "Costo economico-tecnico"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__figurative
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__figurative
 msgid "Figurative"
@@ -5411,17 +5578,20 @@ msgid "Load the starter plan"
 msgstr "Carica il piano di partenza"
 
 #. module: cmc_base
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_cost_element__cmc_economic_class__materials
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_group_nature__cmc_economic_class__materials
 msgid "Materials"
 msgstr "Materie"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__element_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_form
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__element_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_behavior_view_search
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Nature"
 msgstr "Natura"
 
@@ -5449,8 +5619,10 @@ msgid "Other revenue"
 msgstr "Altri ricavi"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__parent_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.cmc_cost_element_view_search
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Parent Nature"
 msgstr "Natura superiore"
 
@@ -5665,21 +5837,6 @@ msgstr "Ricavi accessori"
 #: code:addons/cmc_base/models/cmc_starter_plan.py:0
 msgid "Other revenue and income"
 msgstr "Altri ricavi e proventi"
-
-#~ msgid "Cost Elements"
-#~ msgstr "Elementi di costo"
-
-#~ msgid "%s (copy)"
-#~ msgstr "%s (copia)"
-
-#~ msgid ""
-#~ "Version %(versions)s is approved. Reset it to draft before changing it."
-#~ msgstr ""
-#~ "La versione %(versions)s è approvata. Riportala in bozza prima di "
-#~ "modificarla."
-
-#~ msgid "%(count)s lines of %(company)s: activate that company"
-#~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"
 
 #. module: cmc_base
 #. odoo-python
@@ -5997,6 +6154,7 @@ msgid "Cost Object Types"
 msgstr "Tipi di oggetto di costo"
 
 #. module: cmc_base
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_responsibility_assignment_search
 msgid "Current"
 msgstr "Correnti"
@@ -6379,7 +6537,9 @@ msgid "To"
 msgstr "Al"
 
 #. module: cmc_base
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_account_analytic_account_search_cmc
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
 msgid "Typology"
 msgstr "Tipologia"
 
@@ -6434,6 +6594,9 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_needaction
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_needaction
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_needaction
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_needaction
 msgid "Action Needed"
 msgstr "Azione richiesta"
 
@@ -6474,6 +6637,9 @@ msgstr "Valore dei cespiti"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_attachment_count
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_attachment_count
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_attachment_count
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_attachment_count
 msgid "Attachment Count"
 msgstr "Numero allegati"
 
@@ -6623,11 +6789,17 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_follower_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_follower_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_follower_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_follower_ids
 msgid "Followers"
 msgstr "Follower"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_partner_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_partner_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_partner_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Follower (partner)"
 
@@ -6638,6 +6810,9 @@ msgstr "Icona Font Awesome, per esempio fa-tasks"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__has_message
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__has_message
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__has_message
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__has_message
 msgid "Has Message"
 msgstr "Ha messaggi"
 
@@ -6667,11 +6842,17 @@ msgstr "Icona per indicare un'attività in eccezione."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_needaction
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__message_needaction
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__message_needaction
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_has_error
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__message_has_error
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__message_has_error
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__message_has_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
 
@@ -6713,6 +6894,9 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_is_follower
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_is_follower
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_is_follower
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_is_follower
 msgid "Is Follower"
 msgstr "È follower"
 
@@ -6758,11 +6942,17 @@ msgstr "Giorno lavorativo di scadenza delle misure"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_has_error
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_has_error
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_has_error
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_has_error
 msgid "Message Delivery error"
 msgstr "Errore di consegna messaggio"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_ids
 msgid "Messages"
 msgstr "Messaggi"
 
@@ -6818,21 +7008,33 @@ msgstr ""
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_needaction_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_needaction_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_needaction_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Numero di azioni"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__message_has_error_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__message_has_error_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__message_has_error_counter
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__message_has_error_counter
 msgid "Number of errors"
 msgstr "Numero di errori"
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_needaction_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__message_needaction_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__message_needaction_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Numero di messaggi che richiedono un'azione"
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__message_has_error_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__message_has_error_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__message_has_error_counter
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Numero di messaggi con errore di consegna"
 
@@ -6919,6 +7121,9 @@ msgstr "Quantità prima"
 
 #. module: cmc_base
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__rating_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__rating_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__rating_ids
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__rating_ids
 msgid "Ratings"
 msgstr "Valutazioni"
 
@@ -7495,6 +7700,8 @@ msgstr ""
 
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_cost_function_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
 msgid "Validity"
 msgstr "Validità"
 
@@ -7612,12 +7819,18 @@ msgstr "Neutra rispetto al perimetro"
 #. module: cmc_base
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_company_form_cmc
 msgid "Every cost and revenue nature must be linked to a group nature."
-msgstr "Ogni natura di costo e di ricavo deve essere collegata a una natura di gruppo."
+msgstr ""
+"Ogni natura di costo e di ricavo deve essere collegata a una natura di "
+"gruppo."
 
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_res_company__cmc_group_natures
-msgid "Every nature of the company must be linked to a group nature shared by the companies."
-msgstr "Ogni natura dell'azienda deve essere collegata a una natura di gruppo condivisa dalle aziende."
+msgid ""
+"Every nature of the company must be linked to a group nature shared by the "
+"companies."
+msgstr ""
+"Ogni natura dell'azienda deve essere collegata a una natura di gruppo "
+"condivisa dalle aziende."
 
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_group_nature
@@ -7694,7 +7907,8 @@ msgstr ""
 #: code:addons/cmc_base/models/cmc_cost_analysis.py:0
 #: code:addons/cmc_base/models/cmc_group_nature.py:0
 msgid "The group nature must have the same economic class as the nature"
-msgstr "La natura di gruppo deve avere la stessa classe economica della natura"
+msgstr ""
+"La natura di gruppo deve avere la stessa classe economica della natura"
 
 #. module: cmc_base
 #. odoo-python
@@ -7712,8 +7926,12 @@ msgstr "Carica il piano di partenza prima di attivare le nature di gruppo"
 #. module: cmc_base
 #: model:ir.model.fields,help:cmc_base.field_account_analytic_line__cmc_group_nature_id
 #: model:ir.model.fields,help:cmc_base.field_cmc_cost_element__cmc_group_nature_id
-msgid "Nature shared by the companies of the group; required when the company uses group natures."
-msgstr "Natura condivisa dalle aziende del gruppo; obbligatoria quando l'azienda usa le nature di gruppo."
+msgid ""
+"Nature shared by the companies of the group; required when the company uses "
+"group natures."
+msgstr ""
+"Natura condivisa dalle aziende del gruppo; obbligatoria quando l'azienda usa"
+" le nature di gruppo."
 
 #. module: cmc_base
 #: model:ir.actions.act_window,name:cmc_base.action_cmc_group_nature_costs
@@ -7766,5 +7984,1198 @@ msgstr "Righe scartate"
 #. module: cmc_base
 #. odoo-python
 #: code:addons/cmc_base/models/cmc_quality_check.py:0
-msgid "The journal items behind this row need the accounting rights: ask whoever keeps the accounts."
-msgstr "Per le registrazioni contabili dietro questa riga servono i diritti contabili: chiedere a chi tiene la contabilità."
+msgid ""
+"The journal items behind this row need the accounting rights: ask whoever "
+"keeps the accounts."
+msgstr ""
+"Per le registrazioni contabili dietro questa riga servono i diritti "
+"contabili: chiedere a chi tiene la contabilità."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid " (compared)"
+msgstr " (confronto)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid " (difference)"
+msgstr " (differenza)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"%(count)s indirect cost lines (%(amount)s) have no center and stay out of "
+"the closing: add localization rules to include them."
+msgstr ""
+"%(count)s righe di costo indiretto (%(amount)s) non hanno un centro e "
+"restano fuori dalla chiusura: aggiungi regole di localizzazione per "
+"includerle."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"%(count)s lines of the nature «%(nature)s» (%(amount)s) have neither a "
+"center nor a localization rule."
+msgstr ""
+"%(count)s righe della natura «%(nature)s» (%(amount)s) non hanno né un "
+"centro né una regola di localizzazione."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"%(quantity)g %(driver)s of %(center)s on itself are left out of the base."
+msgstr ""
+"%(quantity)g %(driver)s di %(center)s su se stesso restano fuori dalla base."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "%s is not a cost center: the cost given to it would be lost."
+msgstr ""
+"%s non è un centro di costo: il costo che gli viene dato andrebbe perso."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_localization_rule_line_rule_center_uniq
+msgid "A center receives once from a localization rule."
+msgstr "Un centro riceve una sola volta da una regola di localizzazione."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_closing_rule_product_rule_product_uniq
+msgid "A product receives once from a closing rule."
+msgstr "Un prodotto riceve una sola volta da una regola di chiusura."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"A rule is valid by whole months: from the first day of a month to the last "
+"day of a month."
+msgstr ""
+"Una regola vale per mesi interi: dal primo giorno di un mese all'ultimo "
+"giorno di un mese."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"A three-stage rule charges the centers: remove the products from the "
+"receivers."
+msgstr ""
+"Una regola a tre stadi addebita i centri: togli i prodotti dai riceventi."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"A two-stage rule charges the products: remove the centers from the "
+"receivers."
+msgstr ""
+"Una regola a due stadi addebita i prodotti: togli i centri dai riceventi."
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_closing_rule
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_localization_rule
+msgid "Add a rule"
+msgstr "Aggiungi una regola"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Add the products of the rule %s, or read them from a measure."
+msgstr "Aggiungi i prodotti della regola %s, oppure leggili da una misura."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Add the receiving centers of the rule %s."
+msgstr "Aggiungi i centri riceventi della regola %s."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__provider_id
+msgid ""
+"An auxiliary or intermediate center; a structure center (administration, "
+"sales) only when its cost must go on the productive ones."
+msgstr ""
+"Un centro ausiliario o intermedio; un centro di struttura (amministrazione, "
+"vendite) solo quando il suo costo deve andare sui centri produttivi."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__applied_order
+msgid "Applied Order"
+msgstr "Ordine applicato"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_compare.py:0
+msgid "Automatic order: %s"
+msgstr "Ordine automatico: %s"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Balance check:"
+msgstr "Controllo di quadratura:"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__base_total
+msgid "Base Total"
+msgstr "Totale della base"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule_product__quantity
+msgid "Base used by the product, or percentage."
+msgstr "Base usata dal prodotto, oppure percentuale."
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_rule_mixin
+msgid "CMC allocation rule"
+msgstr "Regola di ripartizione CMC"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__provider_id
+msgid "Center to Close"
+msgstr "Centro da chiudere"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.js:0
+msgid "Center with Sub-centers"
+msgstr "Centro con sottocentri"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Centers"
+msgstr "Centri"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_quota__is_set_price
+msgid ""
+"Charged at a price set beforehand (dual rate, reserved capacity, price "
+"list), not at the actual cost."
+msgstr ""
+"Addebitato a un prezzo fissato prima (doppia tariffa, capacità prenotata, "
+"listino), non al costo effettivo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Charged to the products"
+msgstr "Addebitato ai prodotti"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__quota_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Charges"
+msgstr "Addebiti"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_closing_quota
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_closing_quota
+msgid "Charges Received"
+msgstr "Addebiti ricevuti"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Choose a computed closing run."
+msgstr "Scegli una chiusura calcolata."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Choose at least one version the rule applies to."
+msgstr "Scegli almeno una versione a cui si applica la regola."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__provider_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
+msgid "Closed Center"
+msgstr "Centro chiuso"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__driver_id
+msgid "Closing Base"
+msgstr "Base di chiusura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_closing_method
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_closing_method
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Closing Method"
+msgstr "Metodo di chiusura"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_closing_rule_product
+msgid "Closing Rule: Product"
+msgstr "Regola di chiusura: prodotto"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_closing_rule
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_closing_rule
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_search
+msgid "Closing Rules"
+msgstr "Regole di chiusura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_res_company__cmc_closing_tolerance
+#: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__cmc_closing_tolerance
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Closing Tolerance"
+msgstr "Tolleranza di chiusura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Closing of %s"
+msgstr "Chiusura di %s"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid "Closing of the Centers"
+msgstr "Chiusura dei centri"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__source_center_id
+msgid "Collection Center"
+msgstr "Centro di raccolta"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_localization_rule__source__collection
+msgid "Collection center"
+msgstr "Centro di raccolta"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+#: model:ir.model,name:cmc_base.model_cmc_closing_compare
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_compare_form
+msgid "Compare Closing Methods"
+msgstr "Confronta i metodi di chiusura"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_closing_compare_line
+msgid "Compare Closing Methods: Final Center"
+msgstr "Confronto dei metodi di chiusura: centro finale"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Compared"
+msgstr "Confrontato"
+
+#. module: cmc_base
+#: model:ir.actions.client,name:cmc_base.action_cmc_qac
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_qac
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Cost Analysis Sheet"
+msgstr "Quadro analisi costi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__cost_residual_variable
+msgid "Cost Residual Variable"
+msgstr "Residuo di costo variabile"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Cost analysis"
+msgstr "Analisi dei costi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__source_amount
+msgid "Cost to Allocate"
+msgstr "Costo da ripartire"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_quota__coefficient
+msgid "Cost to allocate / total of the base."
+msgstr "Costo da ripartire / totale della base."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Costs without Center"
+msgstr "Costi senza centro"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid "Costs without center"
+msgstr "Costi senza centro"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_closing_tolerance
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_closing_tolerance
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Difference between the input cost and the allocated cost a closing accepts."
+msgstr ""
+"Differenza tra costo in ingresso e costo ripartito che una chiusura accetta."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"Direct labour (%(amount)s) goes through the center %(center)s, which charges"
+" the products on %(driver)s: the result differs from charging the labour "
+"directly."
+msgstr ""
+"La manodopera diretta (%(amount)s) passa dal centro %(center)s, che addebita"
+" i prodotti su %(driver)s: il risultato è diverso da un addebito diretto "
+"della manodopera."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__base_type__direct
+msgid "Direct measure of the service"
+msgstr "Misura diretta del servizio"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_run__version_id
+msgid ""
+"Empty = the actual costs. With an approved version the run closes its "
+"planned costs and gives the predetermined rates of the centers."
+msgstr ""
+"Vuoto = costi effettivi. Con una versione approvata l'elaborazione chiude i "
+"suoi costi pianificati e dà le tariffe predeterminate dei centri."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_analysis_line__localization_rule_id
+msgid "Empty = the cost was booked on the center."
+msgstr "Vuoto = il costo è stato registrato sul centro."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__initial
+msgid "First Total"
+msgstr "Primo totale"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "First total"
+msgstr "Primo totale"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_localization_rule__value_source__fixed
+msgid "Fixed reference value"
+msgstr "Valore di riferimento fisso"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__value_source__fixed
+msgid "Fixed value"
+msgstr "Valore fisso"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Indicate the collection center the rule empties."
+msgstr "Indica il centro di raccolta che la regola svuota."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Indicate the criterion and the rationale of the closing rule."
+msgstr "Indica il criterio e la motivazione della regola di chiusura."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Indicate the criterion and the rationale of the localization rule."
+msgstr "Indica il criterio e la motivazione della regola di localizzazione."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "Indicate the version the planned measure is read from."
+msgstr "Indica la versione da cui si legge la misura pianificata."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__base_type__indirect
+msgid "Indirect measure of the user center"
+msgstr "Misura indiretta del centro utente"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__alternative_driver_id
+msgid "Insulating Base to Compare"
+msgstr "Base isolante da confrontare"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_keeps_common_cost
+msgid "Keeps Common Cost"
+msgstr "Trattiene costi comuni"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__is_labour_hours
+msgid "Labour Hours"
+msgstr "Ore di manodopera"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__max_deviation
+msgid "Largest Difference"
+msgstr "Differenza maggiore"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_localization_rule__source__unassigned
+msgid "Lines without center"
+msgstr "Righe senza centro"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_quota__kind__localization
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
+msgid "Localization"
+msgstr "Localizzazione"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_localization_rule
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__localization_rule_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__localization_rule_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
+msgid "Localization Rule"
+msgstr "Regola di localizzazione"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_localization_rule_line
+msgid "Localization Rule: Receiving Center"
+msgstr "Regola di localizzazione: centro ricevente"
+
+#. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_localization_rule
+#: model:ir.model.fields,field_description:cmc_base.field_account_analytic_account__cmc_localization_line_ids
+#: model:ir.ui.menu,name:cmc_base.menu_cmc_localization_rule
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_search
+msgid "Localization Rules"
+msgstr "Regole di localizzazione"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__driver_id
+msgid "Location Parameter"
+msgstr "Parametro di localizzazione"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__value_source__measure
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_localization_rule__value_source__measure
+msgid "Measure of the period"
+msgstr "Misura del periodo"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__value_source
+msgid ""
+"Measure of the period: the reference value of a center is used only when its"
+" measure is missing."
+msgstr ""
+"Misura del periodo: il valore di riferimento di un centro si usa solo quando"
+" manca la sua misura."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_res_company__cmc_closing_method
+#: model:ir.model.fields,help:cmc_base.field_res_config_settings__cmc_closing_method
+msgid "Method proposed on a new closing run."
+msgstr "Metodo proposto su una nuova chiusura."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__method
+msgid "Method to Use"
+msgstr "Metodo da usare"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_closing_quota
+msgid "No charge yet"
+msgstr "Ancora nessun addebito"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid ""
+"No computed closing yet. Compute a closing run to read its cost analysis "
+"sheet."
+msgstr ""
+"Ancora nessuna chiusura calcolata. Calcola una chiusura per leggere il suo "
+"quadro analisi costi."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "No nature"
+msgstr "Senza natura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "No responsibility center"
+msgstr "Senza centro di responsabilità"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "No typology"
+msgstr "Senza tipologia"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__non_insulating_confirmed
+msgid "Non-insulating Base Confirmed"
+msgstr "Base non isolante confermata"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__step_order__auto
+msgid "Number of centers served"
+msgstr "Numero di centri serviti"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_run__applied_order
+msgid "Order the centers were closed in."
+msgstr "Ordine in cui sono stati chiusi i centri."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_form
+msgid "Origin Lines"
+msgstr "Righe di origine"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_analysis_line__amount_variable
+msgid "Part of the amount with variable behavior."
+msgstr "Parte dell'importo con comportamento variabile."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__value_version_id
+msgid "Planned In"
+msgstr "Pianificato in"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__value_source__planned
+msgid "Planned measure (version)"
+msgstr "Misura pianificata (versione)"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.res_config_settings_view_form_cmc
+msgid ""
+"Proposed on a new closing run. Reciprocal is advised when the auxiliary "
+"centers serve each other for more than 10% of their base."
+msgstr ""
+"Proposto su una nuova chiusura. Il metodo reciproco è consigliato quando i "
+"centri ausiliari si servono a vicenda per più del 10% della loro base."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__receiver_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_search
+msgid "Receiving Center"
+msgstr "Centro ricevente"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
+msgid "Receiving Centers"
+msgstr "Centri riceventi"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__product_id
+msgid "Receiving Product"
+msgstr "Prodotto ricevente"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule_line__value
+msgid "Reference value of the parameter, or percentage."
+msgstr "Valore di riferimento del parametro, oppure percentuale."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__base_type__results
+msgid "Results (non-insulating)"
+msgstr "Risultati (non isolante)"
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_localization_rule
+msgid ""
+"Say how a cost with no center (rent, energy, insurance) is shared among the "
+"centers."
+msgstr ""
+"Indica come un costo senza centro (affitto, energia, assicurazione) si "
+"divide tra i centri."
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_closing_rule
+msgid ""
+"Say on which base an auxiliary or common center is closed on the ones that "
+"use it."
+msgstr ""
+"Indica su quale base un centro ausiliario o comune si chiude su quelli che "
+"lo usano."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Second total"
+msgstr "Secondo totale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__is_set_price
+msgid "Set Price"
+msgstr "Prezzo fissato"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_rate__plan_version_id
+msgid ""
+"Set on the predetermined rates a run computes on a plan version: they are "
+"never read as actual rates."
+msgstr ""
+"Impostato sulle tariffe predeterminate che un'elaborazione calcola su una "
+"versione di piano: non si leggono mai come tariffe effettive."
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__base_type__percent
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_localization_rule__value_source__percent
+msgid "Set percentages"
+msgstr "Percentuali fissate"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__value_note
+msgid "Source of the Value"
+msgstr "Fonte del valore"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__auto
+msgid "Step-down, Automatic"
+msgstr "A cascata, automatico"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__manual
+msgid "Step-down, Manual"
+msgstr "A cascata, manuale"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_compare__method__auto
+msgid "Step-down, automatic"
+msgstr "A cascata, automatico"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_compare__method__manual
+msgid "Step-down, manual"
+msgstr "A cascata, manuale"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__base_type__structural
+msgid "Structural endowment"
+msgstr "Dotazione strutturale"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__structure
+msgid "Structure"
+msgstr "Struttura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The auxiliary center %(center)s still holds %(amount)s not closed: add a "
+"closing base."
+msgstr ""
+"Il centro ausiliario %(center)s ha ancora %(amount)s non chiusi: aggiungi "
+"una base di chiusura."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_cost_driver__is_labour_hours
+msgid ""
+"The base counts hours of people: direct labour can go through a center that "
+"uses it."
+msgstr ""
+"La base conta ore di persone: la manodopera diretta può passare da un centro"
+" che la usa."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_closing_rule_product_quantity_non_negative
+msgid "The base of a product cannot be negative."
+msgstr "La base di un prodotto non può essere negativa."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The base «%(driver)s» is 0 in the period: the center %(center)s cannot be "
+"closed."
+msgstr ""
+"La base «%(driver)s» è 0 nel periodo: il centro %(center)s non può essere "
+"chiuso."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"The center %(center)s already has the closing rule «%(rule)s» in the period."
+msgstr ""
+"Il centro %(center)s ha già la regola di chiusura «%(rule)s» nel periodo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The center %(center)s has more than one closing rule in the period of the "
+"run: compute the months of each rule apart."
+msgstr ""
+"Il centro %(center)s ha più di una regola di chiusura nel periodo "
+"dell'elaborazione: calcola separatamente i mesi di ogni regola."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The center %(center)s has no closing rule valid for %(period)s: %(amount)s "
+"cannot be closed."
+msgstr ""
+"Il centro %(center)s non ha una regola di chiusura valida per %(period)s: "
+"%(amount)s non possono essere chiusi."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_account_analytic_account__cmc_keeps_common_cost
+msgid ""
+"The center has sub-centers and still takes costs of its own: the ones common"
+" to the sub-centers that no rule allocates."
+msgstr ""
+"Il centro ha sottocentri e prende ancora costi propri: quelli comuni ai "
+"sottocentri, che nessuna regola ripartisce."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The centers %(centers)s only serve each other: no final center receives the "
+"cost. Add a final receiver."
+msgstr ""
+"I centri %(centers)s si servono solo tra loro: nessun centro finale riceve "
+"il costo. Aggiungi un ricevente finale."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__alternative_driver_id
+msgid ""
+"The closing says how much cost the base on the results moves compared to "
+"this one."
+msgstr ""
+"La chiusura dice quanto costo sposta la base sui risultati rispetto a "
+"questa."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "The collection center %s cannot receive its own cost."
+msgstr "Il centro di raccolta %s non può ricevere il proprio costo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The cost analysis does not balance: input %(input)s, allocated "
+"%(allocated)s, difference %(difference)s over the tolerance of "
+"%(tolerance)s."
+msgstr ""
+"L'analisi dei costi non quadra: ingresso %(input)s, ripartito %(allocated)s,"
+" differenza %(difference)s oltre la tolleranza di %(tolerance)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "The cost analysis sheet is open to the controlling profiles only."
+msgstr ""
+"Il quadro analisi costi è aperto solo ai profili del controllo di gestione."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The measure «%(driver)s» of %(period)s is missing for the center %(center)s."
+msgstr "Manca la misura «%(driver)s» di %(period)s per il centro %(center)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"The nature «%(nature)s» is already allocated by the rule «%(rule)s» with the"
+" same priority in the period."
+msgstr ""
+"La natura «%(nature)s» è già ripartita dalla regola «%(rule)s» con la stessa"
+" priorità nel periodo."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The nature «%s» is direct on the product: its direct lines are left out of "
+"the localization."
+msgstr ""
+"La natura «%s» è diretta sul prodotto: le sue righe dirette restano fuori "
+"dalla localizzazione."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The non-insulating base moves %(amount)s onto %(center)s compared to "
+"%(driver)s: its cost depends on the results of the others."
+msgstr ""
+"La base non isolante sposta %(amount)s su %(center)s rispetto a %(driver)s: "
+"il suo costo dipende dai risultati degli altri."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The parameter «%(driver)s» is 0 for all the centers of the rule «%(rule)s»: "
+"%(amount)s cannot be allocated."
+msgstr ""
+"Il parametro «%(driver)s» è 0 per tutti i centri della regola «%(rule)s»: "
+"%(amount)s non possono essere ripartiti."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"The percentages of the rule add up to %(total)g%%: they must make 100%%."
+msgstr "Le percentuali della regola sommano a %(total)g%%: devono fare 100%%."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_center_service__rule_id
+msgid ""
+"The provider, the unit and the validity of the service are the ones of its "
+"rule."
+msgstr ""
+"Fornitore, unità e validità del servizio sono quelli della sua regola."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid "The rule %(rule)s already ends on %(date)s."
+msgstr "La regola %(rule)s finisce già il %(date)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"The rule %(rule)s is used by confirmed periods until %(date)s: it cannot end"
+" before."
+msgstr ""
+"La regola %(rule)s è usata da periodi confermati fino al %(date)s: non può "
+"finire prima."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"The rule %(rule)s is used by confirmed periods: use New Validity, the change"
+" applies from %(date)s."
+msgstr ""
+"La regola %(rule)s è usata da periodi confermati: usa Nuova validità, la "
+"modifica vale dal %(date)s."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid ""
+"The rules «%(first)s» and «%(second)s» both allocate «%(nature)s» in the "
+"period of the run: compute the months of each rule apart."
+msgstr ""
+"Le regole «%(first)s» e «%(second)s» ripartiscono entrambe «%(nature)s» nel "
+"periodo dell'elaborazione: calcola separatamente i mesi di ogni regola."
+
+#. module: cmc_base
+#: model:ir.model.constraint,message:cmc_base.constraint_cmc_localization_rule_line_value_positive
+msgid "The value of a location parameter cannot be negative."
+msgstr "Il valore di un parametro di localizzazione non può essere negativo."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
+msgid ""
+"This rule ends with its last confirmed period, or this month, and a copy "
+"opens from the next month. Continue?"
+msgstr ""
+"Questa regola finisce con il suo ultimo periodo confermato, o con questo "
+"mese, e una copia si apre dal mese dopo. Continuare?"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__structure__centers
+msgid "Three stages (on the centers)"
+msgstr "Tre stadi (sui centri)"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_list
+msgid "Total Variable"
+msgstr "Totale variabile"
+
+#. module: cmc_base
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_rule__structure__products
+msgid "Two stages (on the products)"
+msgstr "Due stadi (sui prodotti)"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Unknown grouping of the cost analysis sheet."
+msgstr "Raggruppamento sconosciuto del quadro analisi costi."
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_compare_form
+msgid "Use this Method"
+msgstr "Usa questo metodo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__value_author_id
+msgid "Value Set By"
+msgstr "Valore impostato da"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__value_date
+msgid "Value Set On"
+msgstr "Valore impostato il"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__value_source
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__value_source
+msgid "Value Source"
+msgstr "Fonte del valore"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_line__cost_residual_variable
+msgid "Variable part of what stays on the center."
+msgstr "Parte variabile di quello che resta sul centro."
+
+#. module: cmc_base
+#: model_terms:ir.actions.act_window,help:cmc_base.action_cmc_closing_quota
+msgid ""
+"What each center received from the others, with the base, the criterion and "
+"its rationale."
+msgstr ""
+"Quello che ogni centro ha ricevuto dagli altri, con la base, il criterio e "
+"la sua motivazione."
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__non_insulating_confirmed
+msgid ""
+"With a base on the results the cost of a center depends on the results of "
+"the others."
+msgstr ""
+"Con una base sui risultati il costo di un centro dipende dai risultati degli"
+" altri."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_allocation_rule.py:0
+msgid ""
+"With a base on the results the cost of a center depends on the results of "
+"the others: tick the confirmation to use it."
+msgstr ""
+"Con una base sui risultati il costo di un centro dipende dai risultati degli"
+" altri: spunta la conferma per usarla."
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "difference"
+msgstr "differenza"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid "no nature"
+msgstr "senza natura"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing.py:0
+msgid "reference value - %(author)s, %(date)s"
+msgstr "valore di riferimento - %(author)s, %(date)s"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__amount_variable
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__amount_variable
+msgid "Amount Variable"
+msgstr "Importo variabile"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__driver_id
+msgid "Base"
+msgstr "Base"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__base_type
+msgid "Base Type"
+msgstr "Tipo di base"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__base_value
+msgid "Base Value"
+msgstr "Valore base"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_quota_form
+msgid "Charge"
+msgstr "Addebito"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__rule_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__closing_rule_id
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+msgid "Closing Rule"
+msgstr "Regola di chiusura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__coefficient
+msgid "Coefficient"
+msgstr "Coefficiente"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Columns"
+msgstr "Colonne"
+
+#. module: cmc_base
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_run_form
+msgid "Compare Methods"
+msgstr "Confronta i metodi"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Compare With"
+msgstr "Confronta con"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__confirmed_until
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__confirmed_until
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__confirmed_until
+msgid "Confirmed Until"
+msgstr "Confermato fino al"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__criterion
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__criterion
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__criterion
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__criterion
+msgid "Criterion"
+msgstr "Criterio"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__criterion
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__criterion
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__criterion
+msgid "Criterion that justifies this base."
+msgstr "Criterio che giustifica questa base."
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__max_deviation_percent
+msgid "Difference %"
+msgstr "Differenza %"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__confirmed_until
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__confirmed_until
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__confirmed_until
+msgid ""
+"End of the last confirmed run computed with this rule: its figures no longer"
+" change."
+msgstr ""
+"Fine dell'ultima elaborazione confermata calcolata con questa regola: i suoi"
+" valori non cambiano più."
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Export"
+msgstr "Esporta"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__center_id
+msgid "Final Center"
+msgstr "Centro finale"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Fixed costs"
+msgstr "Costi fissi"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_form
+msgid "New Validity"
+msgstr "Nuova validità"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__sequence
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__sequence
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__sequence
+msgid "Priority"
+msgstr "Priorità"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__service_ids
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
+msgid "Receivers"
+msgstr "Riceventi"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/qac/cmc_qac.xml:0
+msgid "Rows"
+msgstr "Righe"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__rule_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__rule_id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__rule_id
+msgid "Rule"
+msgstr "Regola"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__share
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__share
+msgid "Share %"
+msgstr "Quota %"
+
+#. module: cmc_base
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_search
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_localization_rule_search
+msgid "Valid Today"
+msgstr "Valide oggi"
+
+#. module: cmc_base
+#. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+msgid "Variable costs"
+msgstr "Costi variabili"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__warning_text
+msgid "Warnings"
+msgstr "Avvisi"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_closing_rule__rationale
+#: model:ir.model.fields,help:cmc_base.field_cmc_localization_rule__rationale
+#: model:ir.model.fields,help:cmc_base.field_cmc_rule_mixin__rationale
+msgid "Why this base represents the use of the cost."
+msgstr "Perché questa base rappresenta l'uso del costo."
+
+#~ msgid "Cost Elements"
+#~ msgstr "Elementi di costo"
+
+#~ msgid "%s (copy)"
+#~ msgstr "%s (copia)"
+
+#~ msgid ""
+#~ "Version %(versions)s is approved. Reset it to draft before changing it."
+#~ msgstr ""
+#~ "La versione %(versions)s è approvata. Riportala in bozza prima di "
+#~ "modificarla."
+
+#~ msgid "%(count)s lines of %(company)s: activate that company"
+#~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"

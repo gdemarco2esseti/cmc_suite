@@ -1,4 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_cmc_standard_cost_proposal_direction,cmc.standard.cost.proposal.direction,model_cmc_standard_cost_proposal,cmc_base.group_cmc_direction,1,0,0,0
-access_cmc_standard_cost_proposal_user,cmc.standard.cost.proposal.user,model_cmc_standard_cost_proposal,cmc_base.group_cmc_user,1,0,1,0
-access_cmc_standard_cost_proposal_manager,cmc.standard.cost.proposal.manager,model_cmc_standard_cost_proposal,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_standard_cost_proposal_manager,cmc.standard.cost.proposal.manager,model_cmc_standard_cost_proposal,cmc_base.group_cmc_manager,1,1,0,0

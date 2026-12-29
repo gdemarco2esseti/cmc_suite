@@ -77,7 +77,7 @@
                             <field name="cost_received_fixed" sum="Received Fixed" optional="show"/>
                             <field name="cost_distributed" sum="Distributed"/>
                             <field name="cost_residual" sum="Residual"
-                                   decoration-danger="cost_residual != 0 and center_type != 'final'"/>
+                                   decoration-danger="cost_residual != 0 and center_type and center_type != 'final'"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>
                     </field>

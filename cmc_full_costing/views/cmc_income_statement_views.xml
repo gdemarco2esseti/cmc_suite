@@ -52,5 +52,5 @@
         <field name="code">action = model.action_open_last()</field>
     </record>
 
-    <menuitem id="menu_cmc_income_statement" name="Management Income Statement" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_income_statement" sequence="5"/>
+    <menuitem id="menu_cmc_income_statement" name="Management Income Statement" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_income_statement" sequence="8"/>
 </odoo>

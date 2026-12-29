@@ -430,6 +430,7 @@ msgid "Activity x Center Matrix"
 msgstr "Matrice attività x centro"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_run
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abc
 msgid "Activity-Based Costing"
@@ -457,6 +458,7 @@ msgid "Allocated Cost"
 msgstr "Costo allocato"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__amount
 msgid "Amount"
 msgstr "Importo"
@@ -620,6 +622,7 @@ msgid "Case"
 msgstr "Caso"
 
 #. module: cmc_abc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__center_id
 msgid "Center"
 msgstr "Centro"
@@ -651,6 +654,7 @@ msgid "Class A"
 msgstr "Classe A"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__code
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__code
 msgid "Code"
@@ -671,6 +675,7 @@ msgstr ""
 "agli utenti che le vedono tutte."
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__company_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_measure__company_id
@@ -691,6 +696,7 @@ msgid "Company"
 msgstr "Azienda"
 
 #. module: cmc_abc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__traditional_basis
 msgid "Compare With"
 msgstr "Confronta con"
@@ -717,6 +723,7 @@ msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
@@ -743,6 +750,7 @@ msgid "Cost Level"
 msgstr "Livello di costo"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model,name:cmc_abc.model_cmc_cost_object
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__cost_object_id
@@ -934,6 +942,7 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__customer
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__cost_level__customer
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__customer
@@ -1402,6 +1411,7 @@ msgstr ""
 "quantità)."
 
 #. module: cmc_abc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_performance__month
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_performance_search
@@ -1602,6 +1612,7 @@ msgid "Percent (survey)"
 msgstr "Percentuale (indagine)"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__performance_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 msgid "Performance"
@@ -1614,6 +1625,7 @@ msgid "Performance Measures"
 msgstr "Misure di performance"
 
 #. module: cmc_abc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__period
 msgid "Period"
 msgstr "Periodo"
@@ -1681,6 +1693,7 @@ msgid "Processes"
 msgstr "Processi"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_result__product_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__product_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__product_id
@@ -2219,6 +2232,8 @@ msgid "To object"
 msgstr "Verso oggetto"
 
 #. module: cmc_abc
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_pareto_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_quadrant_list
@@ -2429,6 +2444,7 @@ msgid "Volume driver"
 msgstr "Driver di volume"
 
 #. module: cmc_abc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__warning
 msgid "Warning"
 msgstr "Avviso"
@@ -2489,7 +2505,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_rate_holder.py:0
 msgid "cmc.abc.resource"
-msgstr ""
+msgstr "cmc.abc.resource"
 
 #. module: cmc_abc
 #. odoo-python
@@ -2529,6 +2545,7 @@ msgid "CMC rate holder"
 msgstr "Titolare di tariffa CMC"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"

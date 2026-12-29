@@ -1,0 +1,104 @@
+<odoo>
+    <record id="cmc_inventory_valuation_view_list" model="ir.ui.view">
+        <field name="name">cmc.inventory.valuation.view.list</field>
+        <field name="model">cmc.inventory.valuation</field>
+
+        <field name="arch" type="xml">
+            <list string="Inventory Valuations">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="costing_run_id"/>
+                <field name="valuation_level"/>
+                <field name="flow_criterion"/>
+                <field name="total_value"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_inventory_valuation_view_form" model="ir.ui.view">
+        <field name="name">cmc.inventory.valuation.view.form</field>
+        <field name="model">cmc.inventory.valuation</field>
+
+        <field name="arch" type="xml">
+            <form string="Inventory Valuation">
+                <header>
+                    <button name="action_compute" type="object" class="oe_highlight" string="Value" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_statement" type="object" class="oe_highlight" string="Income Statement"
+                            invisible="state != 'done'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'done'" confirm="Resetting deletes the computed results. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_text">
+                        <field name="warning_text" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="costing_run_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="valuation_level" readonly="state != 'draft'"/>
+                            <field name="flow_criterion" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                            <field name="total_value" invisible="state != 'done'"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Inventories" name="lines" invisible="state != 'done'">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="opening_quantity" optional="show"/>
+                                    <field name="produced_quantity"/>
+                                    <field name="sold_quantity"/>
+                                    <field name="closing_quantity"/>
+                                    <field name="unit_cost" digits="[16, 4]"/>
+                                    <field name="value" sum="Value"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Opening Inventories" name="opening" invisible="state != 'draft' and not opening_ids">
+                            <p class="text-muted">Only for the first period you value: afterwards the opening inventories are the closing ones of the period before.</p>
+                            <field name="opening_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="value"/>
+                                    <field name="prime_value" optional="hide"/>
+                                    <field name="variable_value" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_inventory_valuation" model="ir.actions.act_window">
+        <field name="name">Inventory Valuation</field>
+        <field name="res_model">cmc.inventory.valuation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Value the finished goods left at the end of a period</p>
+            <p>Choose a computed costing run and the cost level, the industrial one at most. The management income statement needs it.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_inventory_valuation" name="Inventory Valuation" parent="menu_cmc_sec_full" action="action_cmc_inventory_valuation" sequence="20"/>
+</odoo>

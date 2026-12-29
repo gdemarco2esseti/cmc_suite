@@ -99,6 +99,62 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="cmc_inventory_valuation_company_rule" model="ir.rule">
+            <field name="name">CMC inventory valuation: multi-company</field>
+            <field name="model_id" ref="model_cmc_inventory_valuation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_inventory_opening_company_rule" model="ir.rule">
+            <field name="name">CMC opening inventory: multi-company</field>
+            <field name="model_id" ref="model_cmc_inventory_opening"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_inventory_valuation_line_company_rule" model="ir.rule">
+            <field name="name">CMC inventory valuation line: multi-company</field>
+            <field name="model_id" ref="model_cmc_inventory_valuation_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_price_policy_company_rule" model="ir.rule">
+            <field name="name">CMC cost-plus policy: multi-company</field>
+            <field name="model_id" ref="model_cmc_price_policy"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_price_policy_line_company_rule" model="ir.rule">
+            <field name="name">CMC cost-plus price: multi-company</field>
+            <field name="model_id" ref="model_cmc_price_policy_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_offer_check_company_rule" model="ir.rule">
+            <field name="name">CMC offer check: multi-company</field>
+            <field name="model_id" ref="model_cmc_offer_check"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_offer_check_level_company_rule" model="ir.rule">
+            <field name="name">CMC offer check level: multi-company</field>
+            <field name="model_id" ref="model_cmc_offer_check_level"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_offer_check_capacity_company_rule" model="ir.rule">
+            <field name="name">CMC offer check capacity: multi-company</field>
+            <field name="model_id" ref="model_cmc_offer_check_capacity"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
         <record id="cmc_costing_capacity_responsible_rule" model="ir.rule">
             <field name="name">CMC unused capacity: own centers (responsible)</field>
             <field name="model_id" ref="model_cmc_costing_capacity"/>

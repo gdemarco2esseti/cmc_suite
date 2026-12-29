@@ -2,6 +2,9 @@ from . import cmc_costing
 from . import cmc_costing_pool
 from . import cmc_cost_pool
 from . import cmc_costing_sheet
+from . import cmc_inventory_valuation
+from . import cmc_income_statement
+from . import cmc_price_policy
 from . import cmc_closing
 from . import cmc_figurative
 from . import cmc_cockpit

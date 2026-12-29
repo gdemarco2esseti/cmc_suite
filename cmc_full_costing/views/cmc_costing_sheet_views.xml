@@ -283,6 +283,13 @@
                              help="Difference of the indirect unit cost between a single and a multiple base that is flagged.">
                         <field name="cmc_cross_subsidy_threshold"/>
                     </setting>
+                    <setting id="cmc_valuation_setting" string="Inventories" company_dependent="1" help="Defaults of a new inventory valuation.">
+                        <field name="cmc_valuation_level"/>
+                        <field name="cmc_flow_criterion"/>
+                    </setting>
+                    <setting id="cmc_income_scheme_setting" string="Management Income Statement" company_dependent="1" help="Scheme shown first.">
+                        <field name="cmc_income_scheme"/>
+                    </setting>
                 </block>
             </xpath>
         </field>

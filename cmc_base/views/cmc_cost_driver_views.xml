@@ -33,6 +33,7 @@
                             <field name="uom_id"/>
                             <field name="measure_kind"/>
                             <field name="measure_type"/>
+                            <field name="is_labour_hours"/>
                             <field name="source"/>
                             <field name="feeder_key" invisible="source != 'feeder'"
                                    required="source == 'feeder'"/>

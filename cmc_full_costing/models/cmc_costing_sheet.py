@@ -21,7 +21,7 @@ class CmcCostingRun(models.Model):
     _inherit = "cmc.costing.run"
 
     _cmc_input_fields = (*BaseCostingRun._cmc_input_fields, "value_base", "configuration_id", "capacity_reference", "sold_measure_id")
-    _cmc_output_fields = (*BaseCostingRun._cmc_output_fields, "warning_text")
+    _cmc_output_fields = (*BaseCostingRun._cmc_output_fields, "warning_text", "other_revenue")
 
     base = fields.Selection(
         selection_add=[("pools", "Cost pools of the configuration"), ("single_value", "Single base on value")],
@@ -41,6 +41,7 @@ class CmcCostingRun(models.Model):
     )
     warning_text = fields.Text(string="Warnings", readonly=True, copy=False)
     is_sheet = fields.Boolean(compute="_compute_is_sheet")
+    other_revenue = fields.Monetary(readonly=True, copy=False, help="Revenue of the period on services and products with no cost sheet in this run.")
 
     @api.depends("base", "line_ids")
     def _compute_is_sheet(self):
@@ -170,7 +171,8 @@ class CmcCostingRun(models.Model):
         produced = self._cmc_measure_by_product(self.produced_measure_id)[0]
         sold = self._cmc_measure_by_product(self.sold_measure_id)[0] if self.sold_measure_id else {}
         revenue = self._cmc_revenues()
-        products = {**dict.fromkeys(self.product_ids.ids), **dict.fromkeys(produced), **dict.fromkeys(sold), **dict.fromkeys(key[0] for key in direct)}
+        products = {**dict.fromkeys(self.product_ids.ids), **dict.fromkeys(produced), **dict.fromkeys(sold), **dict.fromkeys(key[0] for key in direct),
+                    **dict.fromkeys(closing.quota_ids.product_id.ids)}
         products = self.env["product.product"].browse(sorted(product for product in products if product)).exists()
         prime = self._cmc_sheet_prime(profile, products, direct, produced)
         rows = self._cmc_pool_rows(method, reference, driver or self.single_driver_id, centers, direct, products, prime, produced, warnings)
@@ -180,7 +182,8 @@ class CmcCostingRun(models.Model):
         for product in missing:
             prime[product] = self._cmc_empty_prime()
         sheets = self._cmc_sheets(profile, products, prime, rows, produced, sold, revenue, warnings)
-        return {"rows": rows, "sheets": sheets, "warnings": warnings, "profile": profile}
+        other_revenue = sum(revenue.values()) - sum(sheet["revenue"] for sheet in sheets.values())
+        return {"rows": rows, "sheets": sheets, "warnings": warnings, "profile": profile, "other_revenue": other_revenue}
 
     @staticmethod
     def _cmc_empty_prime():
@@ -473,6 +476,7 @@ class CmcCostingRun(models.Model):
                 "over_absorbed_cost": row["over"], "unused_level": pool.unused_level or "company", "unused_categ_id": pool.unused_categ_id.id,
                 "unused_partner_id": pool.unused_partner_id.id,
             })
+        self._cmc_add_product_charges(defaultdict(float), defaultdict(float), quotas)
         # why sudo: the engine is the only writer of the derived rows
         self.env["cmc.costing.capacity"].sudo().create(capacity_vals)
         refs = self._reference_prices(self.env["product.product"].browse(list(solution["sheets"])))
@@ -480,7 +484,7 @@ class CmcCostingRun(models.Model):
         self.env["cmc.costing.result"].sudo().create(res_vals)
         self.write({
             "unabsorbed_cost": sum(vals["unabsorbed_cost"] for vals in capacity_vals), "warning_text": "\n".join(dict.fromkeys(solution["warnings"])) or False,
-            "configuration_id": solution["profile"].id,
+            "configuration_id": solution["profile"].id, "other_revenue": currency.round(solution["other_revenue"]),
         })
         self._publish_rates(res_vals, self._product_objects(self.env["product.product"].browse(list(solution["sheets"]))))
         self._cmc_publish_pool_rates(solution["rows"])

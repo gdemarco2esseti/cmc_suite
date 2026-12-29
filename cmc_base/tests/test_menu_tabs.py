@@ -150,6 +150,13 @@ ACTIONS_RESPONSIBLE = {
     "cmc_base.action_cmc_measure_quantity",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 02 (lot G4)
+    "cmc_full_costing.action_cmc_inventory_valuation",
+    "cmc_full_costing.action_cmc_income_statement",
+    "cmc_full_costing.action_cmc_price_policy",
+    "cmc_full_costing.action_cmc_offer_check",
+    "cmc_full_costing_stock.action_cmc_inventory_comparison",
+    "cmc_full_costing_stock.action_cmc_standard_cost_proposal",
     # spec 02 (lot G3)
     "cmc_full_costing.action_cmc_costing_sheet",
     "cmc_full_costing_mrp.action_cmc_workcenter_rate",

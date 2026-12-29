@@ -1,0 +1,84 @@
+<odoo>
+    <record id="cmc_full_costing_cmc_inventory_valuation_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.full.costing.cmc.inventory.valuation.view.form.inherit</field>
+        <field name="model">cmc.inventory.valuation</field>
+        <field name="inherit_id" ref="cmc_full_costing.cmc_inventory_valuation_view_form"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_reset_to_draft']" position="before">
+                <button name="action_propose_standard_costs" type="object" string="Propose Standard Costs" groups="cmc_base.group_cmc_user"
+                        invisible="state != 'done'"/>
+                <button name="action_open_proposals" type="object" string="Proposals"
+                        invisible="not proposal_ids"/>
+                <field name="proposal_ids" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='total_value']" position="after">
+                <field name="odoo_value" invisible="state != 'done'"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/list/field[@name='value']" position="after">
+                <field name="odoo_quantity" optional="hide"/>
+                <field name="odoo_unit_cost" digits="[16, 4]"/>
+                <field name="odoo_value" sum="Odoo Value"/>
+                <field name="difference_unit" digits="[16, 4]" optional="show"/>
+                <field name="difference_value" sum="Difference"/>
+                <field name="difference_percent"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cmc_inventory_comparison_view_list" model="ir.ui.view">
+        <field name="name">cmc.inventory.comparison.view.list</field>
+        <field name="model">cmc.inventory.valuation.line</field>
+
+        <field name="arch" type="xml">
+            <list string="Comparison with the Stock Cost" create="false" edit="false" delete="false">
+                <field name="date_to"/>
+                <field name="product_id"/>
+                <field name="closing_quantity" sum="Quantity"/>
+                <field name="unit_cost" digits="[16, 4]"/>
+                <field name="value" sum="Value"/>
+                <field name="odoo_quantity" optional="show"/>
+                <field name="odoo_unit_cost" digits="[16, 4]"/>
+                <field name="odoo_value" sum="Odoo Value"/>
+                <field name="difference_unit" digits="[16, 4]"/>
+                <field name="difference_value" sum="Difference"/>
+                <field name="difference_percent"/>
+                <field name="valuation_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_propose_standard_cost" type="object" string="Propose" icon="fa-refresh" groups="cmc_base.group_cmc_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_inventory_comparison_view_search" model="ir.ui.view">
+        <field name="name">cmc.inventory.comparison.view.search</field>
+        <field name="model">cmc.inventory.valuation.line</field>
+
+        <field name="arch" type="xml">
+            <search string="Comparison with the Stock Cost">
+                <field name="product_id"/>
+                <field name="valuation_id"/>
+                <filter name="different" string="With a Difference" domain="[('difference_unit', '!=', 0)]"/>
+                <filter name="group_period" string="Period" context="{'group_by': 'date_to:month'}"/>
+                <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_inventory_comparison" model="ir.actions.act_window">
+        <field name="name">Comparison with the Stock Cost</field>
+        <field name="res_model">cmc.inventory.valuation.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="cmc_inventory_comparison_view_list"/>
+        <field name="search_view_id" ref="cmc_inventory_comparison_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No comparison yet</p>
+            <p>Compute an inventory valuation: each product shows its management cost next to the one of Odoo at the same date.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_inventory_comparison" name="Comparison with the Stock Cost" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_inventory_comparison" sequence="35"/>
+</odoo>

@@ -1,24 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="cmc_base.CmcReclassTable">
-        <div class="cmc_reclass" t-if="data and data.columns and data.columns.length">
+        <div class="cmc_reclass" t-if="data and table.columns and table.columns.length">
             <div class="cmc_reclass_title" t-esc="data.title"/>
             <div class="cmc_reclass_sub text-muted" t-esc="data.subtitle"/>
+            <div t-if="data.views" class="btn-group mb-2" role="group">
+                <button t-foreach="data.views" t-as="view" t-key="view.key" type="button"
+                        t-attf-class="btn btn-sm {{ view_index === state.view ? 'btn-primary' : 'btn-secondary' }}"
+                        t-att-data-view="view.key" t-on-click="() => this.state.view = view_index" t-esc="view.label"/>
+            </div>
             <div class="table-responsive">
                 <table class="table table-sm cmc_reclass_tbl">
                     <thead>
                         <tr>
                             <th>Item</th>
-                            <th class="text-end" t-foreach="data.columns" t-as="c"
+                            <th class="text-end" t-foreach="table.columns" t-as="c"
                                 t-key="c.key" t-esc="c.label"/>
                             <th class="text-end">Total</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr t-foreach="data.rows" t-as="r" t-key="r_index"
+                        <tr t-foreach="table.rows" t-as="r" t-key="r_index"
                             t-att-class="'cmc_k_' + r.kind">
                             <td t-esc="r.label"/>
-                            <t t-foreach="data.columns" t-as="c" t-key="c.key">
+                            <t t-foreach="table.columns" t-as="c" t-key="c.key">
                                 <td class="text-end"
                                     t-esc="r.values ? fmt(r.values[c.key], r.kind) : ''"/>
                             </t>

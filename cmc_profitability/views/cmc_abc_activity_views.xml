@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cmc_abc_view_cmc_abc_activity_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.abc.view.cmc.abc.activity.form.inherit</field>
+        <field name="model">cmc.abc.activity</field>
+        <field name="inherit_id" ref="cmc_abc.view_cmc_abc_activity_form"/>
+
+        <field name="arch" type="xml">
+            <field name="driver_id" position="after">
+                <field name="cmc_profit_layer" invisible="node_type != 'activity'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

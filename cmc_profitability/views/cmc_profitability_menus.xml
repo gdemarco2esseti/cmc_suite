@@ -57,6 +57,13 @@
     <menuitem id="menu_cmc_transfer_charge" name="Chargeback Runs" parent="menu_cmc_sec_profitability"
               action="action_cmc_transfer_charge" sequence="100"/>
 
+    <menuitem id="menu_cmc_profit_customer_perimeter"
+              name="My Customer Margins"
+              parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_profit_customer"
+              sequence="90"
+              groups="cmc_base.group_cmc_responsible"/>
+
     <menuitem id="menu_cmc_cfg_profitability"
               name="Profitability"
               parent="cmc_base.menu_cmc_config"

@@ -22,7 +22,14 @@ class CmcProfitPricing(models.Model):
     )
     margin_pct = fields.Float(string="Margin %", digits=(16, 2), compute="_compute_margin_pct")
     order_amount = fields.Monetary(string="Order Amount")
+    available_activity_ids = fields.Many2many("cmc.abc.activity", compute="_compute_available_activity_ids")
     line_ids = fields.One2many("cmc.profit.pricing.line", "pricing_id", string="Order Types", copy=True)
+
+    @api.depends("profit_run_id")
+    def _compute_available_activity_ids(self):
+        # why: the activities of another model version carry the same names and have no rate in this run
+        for pricing in self:
+            pricing.available_activity_ids = pricing.profit_run_id.abc_run_id.activity_cost_ids.activity_id
 
     @api.depends("profit_run_id")
     def _compute_proportional_pct(self):

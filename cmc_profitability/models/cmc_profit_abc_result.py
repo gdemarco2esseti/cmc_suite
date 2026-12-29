@@ -85,6 +85,10 @@ class CmcProfitSegment(models.Model):
     capacity_cost = fields.Monetary(string="Peak Capacity Held")
     segment_margin = fields.Monetary()
 
+    def action_cmc_open_bill(self):
+        self.ensure_one()
+        return self._cmc_open_bill(self._cmc_value_objects(self.segment_value_id))
+
 
 class CmcProfitOrder(models.Model):
     _name = "cmc.profit.order"
@@ -101,6 +105,10 @@ class CmcProfitOrder(models.Model):
     product_margin = fields.Monetary()
     activity_cost = fields.Monetary()
     order_profit = fields.Monetary()
+
+    def action_cmc_open_bill(self):
+        self.ensure_one()
+        return self._cmc_open_bill(self.cost_object_id)
 
 
 class CmcProfitFullService(models.Model):

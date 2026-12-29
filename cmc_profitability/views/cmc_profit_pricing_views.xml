@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_profit_pricing_list" model="ir.ui.view">
+        <field name="name">cmc.profit.pricing.list</field>
+        <field name="model">cmc.profit.pricing</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="profit_run_id"/>
+                <field name="proportional_pct"/>
+                <field name="margin_pct"/>
+                <field name="order_amount"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_pricing_form" model="ir.ui.view">
+        <field name="name">cmc.profit.pricing.form</field>
+        <field name="model">cmc.profit.pricing</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Minimum order 2027"/></h1>
+                    </div>
+                    <group>
+                        <group string="Source">
+                            <field name="profit_run_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="available_activity_ids" invisible="1"/>
+                        </group>
+                        <group string="Margin and order">
+                            <field name="proportional_pct"/>
+                            <field name="margin_pct"/>
+                            <field name="order_amount"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        The simulation computes the break-even order and the surcharge of each type of order. It never writes a price.
+                    </p>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="activity_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   domain="[('id', 'in', parent.available_activity_ids)]"/>
+                            <field name="order_cost"/>
+                            <field name="break_even_amount" string="Break-even Order"/>
+                            <field name="surcharge_amount" string="Surcharge"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_profit_pricing" model="ir.actions.act_window">
+        <field name="name">Pricing</field>
+        <field name="res_model">cmc.profit.pricing</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No pricing simulation yet</p>
+            <p>Pick a computed profitability run with the ABC statement and the activities each type of order calls for.</p>
+        </field>
+    </record>
+</odoo>

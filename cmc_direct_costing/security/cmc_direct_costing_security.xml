@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <data noupdate="1">
+        <!-- apart from the CMC profiles: the right to approve is given to a person, not to a role -->
+        <record id="res_groups_privilege_cmc_approval" model="res.groups.privilege">
+            <field name="name">Decision Approval</field>
+            <field name="category_id" ref="cmc_base.module_category_cmc"/>
+            <field name="sequence">91</field>
+        </record>
+        <record id="group_cmc_decision_approver" model="res.groups">
+            <field name="name">Approve decisions</field>
+            <field name="privilege_id" ref="res_groups_privilege_cmc_approval"/>
+            <field name="implied_ids" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        </record>
+    </data>
+
     <!-- record rules live OUTSIDE noupdate: a domain fix must be able to
          reach databases that already have the module installed -->
     <data>
@@ -74,6 +88,270 @@
             <field name="model_id" ref="model_cmc_decision_cash_flow_result"/>
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_alternative_company_rule" model="ir.rule">
+            <field name="name">CMC decision alternative: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_alternative"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_entry_company_rule" model="ir.rule">
+            <field name="name">CMC decision entry: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_entry"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_entry_amount_company_rule" model="ir.rule">
+            <field name="name">CMC decision entry amount: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_entry_amount"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_link_company_rule" model="ir.rule">
+            <field name="name">CMC decision link: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_link"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_flow_company_rule" model="ir.rule">
+            <field name="name">CMC decision flow: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_flow"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_company_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_consumption_company_rule" model="ir.rule">
+            <field name="name">CMC decision mix consumption: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_mix_consumption"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_result_company_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource result: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource_result"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_approval_company_rule" model="ir.rule">
+            <field name="name">CMC decision approval: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_approval"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_expost_company_rule" model="ir.rule">
+            <field name="name">CMC decision expost: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_expost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_direction_rule" model="ir.rule">
+            <field name="name">CMC decision: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision line: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_line_direction_rule" model="ir.rule">
+            <field name="name">CMC decision line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_activity_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision activity: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_activity_direction_rule" model="ir.rule">
+            <field name="name">CMC decision activity: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_mix_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision mix line: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_mix_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_line_direction_rule" model="ir.rule">
+            <field name="name">CMC decision mix line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_mix_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_cash_flow_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision cash flow: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_cash_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_cash_flow_direction_rule" model="ir.rule">
+            <field name="name">CMC decision cash flow: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_cash_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_mix_result_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision mix result: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_mix_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_result_direction_rule" model="ir.rule">
+            <field name="name">CMC decision mix result: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_mix_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_cash_flow_result_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision cash flow result: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_cash_flow_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_cash_flow_result_direction_rule" model="ir.rule">
+            <field name="name">CMC decision cash flow result: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_cash_flow_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_alternative_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision alternative: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_alternative"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_alternative_direction_rule" model="ir.rule">
+            <field name="name">CMC decision alternative: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_alternative"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_entry_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision entry: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_entry"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_entry_direction_rule" model="ir.rule">
+            <field name="name">CMC decision entry: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_entry"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_entry_amount_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision entry amount: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_entry_amount"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_entry_amount_direction_rule" model="ir.rule">
+            <field name="name">CMC decision entry amount: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_entry_amount"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_link_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision link: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_link"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_link_direction_rule" model="ir.rule">
+            <field name="name">CMC decision link: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_link"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_flow_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision flow: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_flow_direction_rule" model="ir.rule">
+            <field name="name">CMC decision flow: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_direction_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_mix_consumption_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision mix consumption: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_mix_consumption"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_consumption_direction_rule" model="ir.rule">
+            <field name="name">CMC decision mix consumption: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_mix_consumption"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_result_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource result: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_mix_resource_result_direction_rule" model="ir.rule">
+            <field name="name">CMC decision mix resource result: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_mix_resource_result"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_approval_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision approval: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_approval"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_approval_direction_rule" model="ir.rule">
+            <field name="name">CMC decision approval: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_approval"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_expost_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision expost: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_expost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_expost_direction_rule" model="ir.rule">
+            <field name="name">CMC decision expost: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_expost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
         </record>
     </data>
 </odoo>

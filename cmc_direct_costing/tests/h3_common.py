@@ -43,15 +43,15 @@ the English source; the Italian of the spec goes to ``i18n/it.po``.
 - ``cmc.decision.link`` (``link_ids``): ``res_model``, ``res_id``. A linked run (cmc.run.mixin) of the same company is
   registered by Compute with ``_cmc_record_usage``: it must be computed and cannot be reopened while the decision stands.
 - ``action_submit()`` (Controlling User): checks, computes the run when still draft, freezes ``snapshot``, sets
-  ``approval_required`` (2 when the largest absolute differential >= company threshold, else 1), notifies the Direction users
-  of the company. UserError: «At least two alternatives are needed.»; «Enter the proposed outcome and the qualitative
+  ``approval_required`` (2 when the largest absolute differential >= company threshold, else 1), notifies the approvers
+  of the company (refused when there is none). UserError: «At least two alternatives are needed.»; «Enter the proposed outcome and the qualitative
   aspects before submitting for evaluation.»; a missing object, horizon (replace: ``horizon_years``) or ``assumptions``
   is refused too, naming the field.
 - ``snapshot``: {number, title, type, object, horizon, assumptions, qualitative_aspects, proposed_outcome, alternatives:
   [{name, is_current, benefits, costs, differential, total_cost, excluded_total}], entries: [{name, entry_type,
   classification, classification_reason, is_reclassified, amounts: [one per alternative, same order]}], excluded:
   [``_cmc_excluded_items``], links: [{name, res_model, res_id}]}.
-- ``action_approve(reason)`` / ``action_reject(reason)``: Direction group, checked inside (the ACL stays read-only), record
+- ``action_approve(reason)`` / ``action_reject(reason)``: group_cmc_decision_approver («Approve decisions»), checked inside (the ACL stays read-only), record
   rules of the company respected. Only in evaluation. «Enter the reason for the approval.» / «Enter the reason for the
   rejection.»; «Who prepared the decision cannot approve it.» (creator or submitter). ``approval_ids`` ->
   ``cmc.decision.approval`` (``user_id``, ``date``, ``reason``), engine rows; ``approval_label`` «1 of 2 approvals»; the second
@@ -109,8 +109,9 @@ the English source; the Italian of the spec goes to ``i18n/it.po``.
   ...» without a change of sign; ``cash_flow_result_ids`` = differential per year. Mid-year: year t >= 1 at t - 0.5.
   ``verdict`` by the NPV when there is a rate, else by the undiscounted result. ``npv_note`` «Enter a rate for the NPV.».
   ``method_statement`` Char «Rate 10% (company default) · end-of-year flows · taxes not considered».
-  UserError: «The alternatives cover different horizons: align the lives or add the residual value at the end of the
+  Warning: «The alternatives cover different horizons: align the lives or add the residual value at the end of the
   horizon.» unless the longer one has a ``residual_value``; a flow after the horizon of its alternative.
+  Different horizons are a warning (``horizon_note``), as in §7.2 of the spec: the figures are computed on the flows typed.
 - ``cmc_npv_curve(rates)`` -> [{"rate", "npv"}], public and read-only: the Direction reads it.
 """
 
@@ -123,6 +124,7 @@ DAY = date(2027, 1, 10)
 YEAR_FROM, YEAR_TO = date(2027, 1, 1), date(2027, 12, 31)
 QUERY_TOLERANCE = 10
 
+APPROVER = "cmc_direct_costing.group_cmc_decision_approver"
 CURRENT = "Current situation"
 APPROVED_MSG = "Decision approved: create a revision"
 EVALUATION_MSG = "Decision in evaluation: bring it back to draft to change it"
@@ -152,11 +154,11 @@ class H3Case(TransactionCase):
 
         cls.analyst = cls._user("h3_analyst", "cmc_base.group_cmc_user")
         cls.controller = cls._user("h3_controller", "cmc_base.group_cmc_manager")
-        cls.direction = cls._user("h3_direction", "cmc_base.group_cmc_direction")
-        cls.direction_2 = cls._user("h3_direction_2", "cmc_base.group_cmc_direction")
+        cls.direction = cls._user("h3_direction", APPROVER)
+        cls.direction_2 = cls._user("h3_direction_2", APPROVER)
         cls.responsible = cls._user("h3_responsible", "cmc_base.group_cmc_responsible")
         cls.outsider = cls._user("h3_outsider")
-        cls.direction_b = cls._user("h3_direction_b", "cmc_base.group_cmc_direction", company=cls.company_b)
+        cls.direction_b = cls._user("h3_direction_b", APPROVER, company=cls.company_b)
         cls.analyst_b = cls._user("h3_analyst_b", "cmc_base.group_cmc_user", company=cls.company_b)
         cls.workshop.cmc_manager_id = cls.responsible
         cls.env["account.analytic.line"].create({

@@ -20,3 +20,4 @@ from . import test_security_audit_spec03
 from . import test_a_fs0408
 from . import test_a_fs0409
 from . import test_a_fs0410_pricing
+from . import test_a_profit_resources

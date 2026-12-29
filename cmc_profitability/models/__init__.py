@@ -13,3 +13,7 @@ from . import cmc_cockpit
 from . import cmc_cost_element
 from . import cmc_profit_statement
 from . import cmc_decision
+from . import cmc_profit_abc_result
+from . import cmc_profit_abc
+from . import cmc_profit_pricing
+from . import res_company

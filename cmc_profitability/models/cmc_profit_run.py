@@ -1,6 +1,10 @@
+from collections import defaultdict
+
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Command
+
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
 from .cmc_abc_activity import PROFIT_LAYERS
 
@@ -10,9 +14,13 @@ OUTPUT_FIELDS = (
     "economic_profit", "ledger_cost", "assigned_cost", "unassigned_cost", "whale_total", "whale_peak", "whale_unrealized",
     "quadrant_margin_threshold", "quadrant_cost_threshold", "abc_coverage_pct",
     "distribution_cost_total", "service_cost_total", "supplier_activity_total", "reconciled_profit", "booked_variable_cost",
+    "segment_cost_total", "unused_capacity_cost", "abc_traced_cost", "whale_peak_pct", "whale_peak_rank", "loss_count", "loss_amount",
+    "unused_capacity_rate",
 )
 # texts of the header: cleared to False by Reset, not to 0.0
 TEXT_OUTPUT_FIELDS = ("service_cost_source", "service_cost_method", "variable_cost_method", "compute_warning")
+THRESHOLD_FIELDS = ("threshold_kind", "threshold_margin_pct", "threshold_cost_pct")
+THRESHOLD_KINDS = [("average", "Weighted average"), ("median", "Median"), ("fixed", "Fixed values")]
 SERVICE_SOURCES = [("abc", "ABC run"), ("drivers", "Simplified drivers"), ("none", "No service costs")]
 
 
@@ -55,7 +63,36 @@ class CmcProfitRun(models.Model):
         string="What-if Minimum Order", help="The surcharge applies to the orders whose untaxed amount is below it (0 = every order).",
     )
 
+    statement_method = fields.Selection(
+        [("layered", "Layered"), ("abc", "ABC")], string="Statement", required=True, compute="_compute_statement_method",
+        store=True, readonly=False, precompute=True, help="A run of an ABC model version always uses the ABC statement.",
+    )
+    threshold_kind = fields.Selection(
+        THRESHOLD_KINDS, string="Quadrant Thresholds", required=True, copy=False, compute="_compute_thresholds",
+        store=True, readonly=False, precompute=True,
+    )
+    threshold_margin_pct = fields.Float(
+        string="Margin Threshold %", digits=(16, 2), copy=False, compute="_compute_thresholds", store=True, readonly=False, precompute=True,
+    )
+    threshold_cost_pct = fields.Float(
+        string="Cost-to-serve Threshold %", digits=(16, 2), copy=False, compute="_compute_thresholds",
+        store=True, readonly=False, precompute=True,
+    )
+    full_service_cost = fields.Boolean(string="Full Service Cost View", help="A view for pricing: it moves no margin.")
+    sga_rate = fields.Float(string="SG&A Rate %", help="Selling, general and administrative costs as a share of the ABC cost.")
+
     # ---- outputs
+    segment_cost_total = fields.Monetary(readonly=True, copy=False, string="Segment Costs")
+    unused_capacity_cost = fields.Monetary(readonly=True, copy=False, string="Unused Capacity")
+    abc_traced_cost = fields.Monetary(readonly=True, copy=False, string="Traced Product Costs", help="Product costs traced by the ABC run.")
+    whale_peak_pct = fields.Float(readonly=True, copy=False, digits=(16, 2), string="Peak %")
+    whale_peak_rank = fields.Integer(readonly=True, copy=False, string="Customers at the Peak")
+    loss_count = fields.Integer(readonly=True, copy=False, string="Customers with a Loss")
+    loss_amount = fields.Monetary(readonly=True, copy=False, string="Total Losses")
+    unused_capacity_rate = fields.Float(
+        readonly=True, copy=False, digits=(16, 2), string="Unused Capacity Rate %", help="Unused capacity over the ABC cost, not over the spending.",
+    )
+    full_service_note = fields.Char(compute="_compute_full_service_note")
     revenue_total = fields.Monetary(readonly=True, copy=False)
     gl_revenue = fields.Monetary(readonly=True, copy=False, help="Revenue the general ledger had when the run was computed.")
     variable_cost_total = fields.Monetary(readonly=True, copy=False)
@@ -107,16 +144,96 @@ class CmcProfitRun(models.Model):
     waterfall_ids = fields.One2many("cmc.profit.waterfall", "run_id")
     supplier_ids = fields.One2many("cmc.profit.supplier", "run_id")
     sbu_ids = fields.One2many("cmc.profit.sbu", "run_id")
+    activity_line_ids = fields.One2many("cmc.profit.activity", "run_id")
+    segment_ids = fields.One2many("cmc.profit.segment", "run_id")
+    order_ids = fields.One2many("cmc.profit.order", "run_id")
+    full_service_ids = fields.One2many("cmc.profit.full.service", "run_id")
+    check_ids = fields.One2many("cmc.profit.check", "run_id", string="Checks")
 
     _cmc_input_fields = (
         "company_id", "date_from", "date_to", "abc_run_id", "cost_version_id", "unit_cost_driver_id", "capital_rate",
-        "sbu_line_ids", "fin_analysis_id", "service_pool_ids", "without_service_costs",
+        "sbu_line_ids", "fin_analysis_id", "service_pool_ids", "without_service_costs", "statement_method", "full_service_cost",
+        "sga_rate",
     )
-    _cmc_editable_when_done = ("name", "whatif_surcharge", "whatif_min_order_amount")
+    _cmc_editable_when_done = ("name", "whatif_surcharge", "whatif_min_order_amount", *THRESHOLD_FIELDS)
     _cmc_output_fields = (*OUTPUT_FIELDS, *TEXT_OUTPUT_FIELDS, "missing_cost_product_ids")
     _cmc_result_fields = (
         "fact_ids", "product_ids", "customer_ids", "channel_ids", "area_ids", "agent_ids", "waterfall_ids", "supplier_ids", "sbu_ids",
+        "activity_line_ids", "segment_ids", "order_ids", "full_service_ids", "check_ids",
     )
+
+    @api.depends("abc_run_id")
+    def _compute_statement_method(self):
+        for run in self:
+            run.statement_method = "abc" if run.abc_run_id.model_id else run.statement_method or "layered"
+
+    @api.depends("company_id", "statement_method")
+    def _compute_thresholds(self):
+        for run in self:
+            company = run.company_id
+            run.threshold_kind = company.cmc_profit_threshold_kind or ("median" if run.statement_method == "abc" else "average")
+            run.threshold_margin_pct = company.cmc_profit_threshold_margin
+            run.threshold_cost_pct = company.cmc_profit_threshold_cost
+
+    @api.depends("state", "full_service_cost")
+    @api.depends_context("lang")
+    def _compute_full_service_note(self):
+        note = self.env._("Full service cost (includes unused capacity and SG&A at a rate): do not use it for elimination decisions")
+        for run in self:
+            run.full_service_note = note if run.full_service_cost and run.state == "done" else False
+
+    @api.constrains("statement_method", "abc_run_id")
+    def _check_statement_method(self):
+        if any(run.abc_run_id.model_id and run.statement_method != "abc" for run in self):
+            raise ValidationError(self.env._("A run on an ABC model version uses the ABC statement."))
+
+    @api.constrains(*THRESHOLD_FIELDS)
+    def _check_thresholds(self):
+        if any(run.threshold_kind == "fixed" and not (run.threshold_margin_pct and run.threshold_cost_pct) for run in self):
+            raise ValidationError(self.env._("Enter the value of the threshold."))
+
+    def _cmc_check_threshold_writer(self):
+        if not self.env.su and not self.env.user.has_group("cmc_base.group_cmc_manager"):
+            raise AccessError(self.env._("Only a Controlling Manager sets the thresholds of the quadrants."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        runs = super().create(vals_list)
+        # why on the records: a default_ in the context fills a threshold only inside super().create()
+        for run in runs:
+            company = run.company_id
+            proposed = (
+                company.cmc_profit_threshold_kind or ("median" if run.statement_method == "abc" else "average"),
+                company.cmc_profit_threshold_margin, company.cmc_profit_threshold_cost,
+            )
+            if tuple(run[name] for name in THRESHOLD_FIELDS) != proposed:
+                runs._cmc_check_threshold_writer()
+                break
+        return runs
+
+    def write(self, vals):
+        thresholds = set(THRESHOLD_FIELDS) & vals.keys()
+        if thresholds:
+            self._cmc_check_threshold_writer()
+        res = super().write(vals)
+        if thresholds:
+            self.filtered(lambda run: run.state == "done")._cmc_apply_thresholds()
+        return res
+
+    def _cmc_apply_thresholds(self):
+        """The matrix of a computed run follows its thresholds: no figure moves."""
+        # why sudo and sentinel: the quadrants are engine results, the right to set the thresholds is checked above
+        for run in self.sudo().with_context(cmc_run_state=CMC_RUN_STATE):
+            rows = run.customer_ids.filtered("partner_id")
+            values = rows.read(["partner_id", "revenue", "product_margin", "cost_to_serve"], load=False)
+            header = {}
+            run._cmc_quadrants(values, header)
+            by_quadrant = defaultdict(list)
+            for row in values:
+                by_quadrant[row["quadrant"]].append(row["id"])
+            for quadrant, ids in by_quadrant.items():
+                rows.browse(ids).write({"quadrant": quadrant})
+            run.write(header)
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):

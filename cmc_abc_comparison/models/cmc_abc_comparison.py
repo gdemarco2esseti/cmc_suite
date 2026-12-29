@@ -94,11 +94,6 @@ class CmcAbcComparison(models.Model):
     def _cmc_measure_groups(self):
         return {run.id: {} for run in self}
 
-    def _cmc_tolerance(self):
-        # why the fallback: res.company.cmc_abc_tolerance arrives with lot A4, remove it at the merge
-        company = self.company_id
-        return company.cmc_abc_tolerance if "cmc_abc_tolerance" in company._fields else 1.0
-
     # ---- engine -----------------------------------------------------------
 
     def _cmc_compute(self):
@@ -265,7 +260,7 @@ class CmcAbcComparison(models.Model):
         old_total = currency.round(old_products + sum(row[2] for row in perimeter))
         new_total = currency.round(new_products + sum(row[3] for row in perimeter))
         unexplained = currency.round(old_total - new_total)
-        if float_compare(abs(unexplained), self._cmc_tolerance(), precision_rounding=currency.rounding) > 0:
+        if float_compare(abs(unexplained), self.company_id.cmc_abc_tolerance, precision_rounding=currency.rounding) > 0:
             raise UserError(self.env._(
                 "In the common perimeter the totals differ by %s: check the runs.", float_repr(abs(unexplained), currency.decimal_places)))
         revenue = currency.round(sum(line["revenue"] for line in lines) + costing.other_revenue)

@@ -8,3 +8,18 @@
         tr.cmc_k_percent td { font-style: italic; color: var(--gray-600, #6c757d); }
     }
 }
+
+.cmc_reclass {
+    .cmc_reclass_tbl {
+        .cmc_group { border-left: 1px solid var(--gray-300, #dee2e6); }
+        .cmc_drill { font: inherit; color: inherit; padding: 0; border: 0; vertical-align: baseline; }
+        .cmc_drill:hover, .cmc_drill:focus-visible { text-decoration: underline; color: var(--primary); }
+        &.cmc_sticky tr > :first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background-color: var(--o-view-background-color, #fff);
+        }
+    }
+    .cmc_reclass_note { max-width: 60rem; }
+}

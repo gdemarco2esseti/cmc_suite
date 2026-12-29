@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_date
 
 from .cmc_margin_run import dimension_value
 
@@ -36,6 +36,8 @@ class CmcMarginStatement(models.TransientModel):
     group_by = fields.Selection("_cmc_dimensions", string="Group By")
     volume_threshold = fields.Float(help="0 = the median volume of the objects sold.")
     margin_threshold = fields.Float(string="Margin % Threshold", help="0 = the average margin % of the company.")
+    ranking_json = fields.Json(compute="_compute_ranking_json")
+    matrix_json = fields.Json(compute="_compute_matrix_json")
 
     @api.model
     def _cmc_dimensions(self):
@@ -45,6 +47,56 @@ class CmcMarginStatement(models.TransientModel):
     @api.depends("run_id", "compare_id", "dimension", "group_by")
     def _compute_cmc_reclass_json(self):
         return super()._compute_cmc_reclass_json()
+
+    # ---- screen ------------------------------------------------------------
+
+    @api.depends("run_id", "dimension")
+    def _compute_ranking_json(self):
+        for statement in self:
+            statement.ranking_json = {"rows": statement._cmc_ranking()} if statement.run_id.state == "done" and statement.dimension else False
+
+    @api.depends("run_id", "dimension", "volume_threshold", "margin_threshold")
+    def _compute_matrix_json(self):
+        for statement in self:
+            statement.matrix_json = statement._cmc_matrix() if statement.run_id.state == "done" and statement.dimension else False
+
+    @api.onchange("dimension")
+    def _onchange_dimension(self):
+        if self.group_by == self.dimension:
+            self.group_by = False
+
+    @api.model
+    def action_open_last(self):
+        """The statement of the last computed run of the company, an actual one first."""
+        Run = self.env["cmc.margin.run"]
+        domain = [("state", "=", "done"), ("company_id", "=", self.env.company.id)]
+        run = Run.search([*domain, ("version_id", "=", False)], limit=1) or Run.search(domain, limit=1)
+        if not run:
+            raise UserError(self.env._("There is no computed direct costing run yet: the statement is read from one."))
+        return self._cmc_open(run)
+
+    @api.model
+    def _cmc_open(self, run):
+        vals = {"run_id": run.id}
+        levels = run.scheme_id._cmc_level_types()
+        # the second level of the scheme (the family) shows the margins above the product at once
+        if len(levels) > 1 and levels[1].object_type in dict(self._cmc_dimensions()):
+            vals["group_by"] = levels[1].object_type
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Margin Statement"), "res_model": self._name,
+            "res_id": self.create(vals).id, "view_mode": "form", "views": [(False, "form")],
+        }
+
+    def _cmc_subtitle(self):
+        run = self.run_id
+        return " · ".join((
+            run.name,
+            "%s → %s" % (format_date(self.env, run.date_from), format_date(self.env, run.date_to)),
+            run.version_id.display_name if run.version_id else self.env._("Actual"),
+            run.scheme_id.name,
+            self.env._("Confirmed") if run.cmc_confirmed else self.env._("Computed"),
+            self.env._("Amounts in %s", run.currency_id.name),
+        ))
 
     # ---- form of the statement ---------------------------------------------
 
@@ -234,16 +286,19 @@ class CmcMarginStatement(models.TransientModel):
                 columns[column]  # union of the columns of the two runs
         heads = self._cmc_column_heads(columns, form)
         payload_columns = []
-        for _column, key, label in heads:
-            payload_columns.append({"key": key, "label": label})
+        for column, key, label in heads:
+            group = column[0] == "group"
+            payload_columns.append({"key": key, "label": label, "group": group})
             if compared:
                 payload_columns += [
-                    {"key": "%s:compare" % key, "label": self.env._("%s - compare", label)},
-                    {"key": "%s:variance" % key, "label": self.env._("%s - variance", label)},
+                    {"key": "%s:compare" % key, "label": self.env._("%s - compare", label), "group": group},
+                    {"key": "%s:variance" % key, "label": self.env._("%s - variance", label), "group": group, "drill": False,
+                     "variance_of": key},
                 ]
         if compared:
             payload_columns += [
-                {"key": "total:compare", "label": self.env._("Total - compare")}, {"key": "total:variance", "label": self.env._("Total - variance")},
+                {"key": "total:compare", "label": self.env._("Total - compare")},
+                {"key": "total:variance", "label": self.env._("Total - variance"), "drill": False, "variance_of": "total"},
             ]
         rows = []
         restricted = self._cmc_restricted()
@@ -270,12 +325,17 @@ class CmcMarginStatement(models.TransientModel):
                     values["%s:compare" % head] = other
                     values["%s:variance" % head] = variance = (amount - other) * sign
                     favourable[head] = float_compare(variance, 0.0, precision_digits=6) >= 0
-            row = {"key": key, "label": label, "kind": kind, "values": values or None, "total": cells["total"]}
+            row = {"key": key, "label": label, "kind": kind, "values": values or None, "total": cells["total"], "drill": key not in RATIO_ROWS}
+            if key in ("variable_indirect", "variable_unattributed"):
+                row["optional"] = True
+            if key == "quantity":
+                row["format"] = "number"
             if compared:
                 row["favourable"] = favourable
             rows.append(row)
         payload = self._reclass_payload(self.env._("Margin Statement"), payload_columns, rows)
-        payload["digits"] = self.currency_id.decimal_places
+        # no symbol in the cells: the currency is in the subtitle
+        payload.update(currency="", subtitle=self._cmc_subtitle(), digits=self.currency_id.decimal_places, drill="action_drill_down", sticky=True)
         payload["note"] = self.env._(
             "A negative margin is no reason to drop an object: to decide that, use the differential analysis (avoidable fixed costs against the 1st margin).")
         return payload

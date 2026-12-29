@@ -1,0 +1,15 @@
+<odoo>
+    <record id="cmc_budget_view_cmc_budget_line_list_inherit" model="ir.ui.view">
+        <field name="name">cmc.budget.view.cmc.budget.line.list.inherit</field>
+        <field name="model">cmc.budget.line</field>
+        <field name="inherit_id" ref="cmc_budget.view_cmc_budget_line_list"/>
+        <field name="arch" type="xml">
+            <field name="element_id" position="after">
+                <field name="product_id" optional="show"/>
+                <field name="quantity" optional="show"/>
+                <field name="cmc_specificity" optional="hide"/>
+                <field name="cmc_categ_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

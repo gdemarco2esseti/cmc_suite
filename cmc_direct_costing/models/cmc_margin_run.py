@@ -109,6 +109,13 @@ class CmcMarginRun(models.Model):
                 ))
         return super().action_cmc_confirm()
 
+    def action_open_statement(self):
+        self.ensure_one()
+        self.check_access("read")
+        if self.state != "done":
+            raise UserError(self.env._("Compute the run before opening its statement."))
+        return self.env["cmc.margin.statement"]._cmc_open(self)
+
     # ---- source (the budget bridge overrides these) ------------------------
 
     def _cmc_line_domains(self):

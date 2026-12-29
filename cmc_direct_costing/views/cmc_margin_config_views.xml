@@ -1,0 +1,115 @@
+<odoo>
+    <record id="cmc_margin_scheme_view_list" model="ir.ui.view">
+        <field name="name">cmc.margin.scheme.view.list</field>
+        <field name="model">cmc.margin.scheme</field>
+        <field name="arch" type="xml">
+            <list string="Margin Statement Schemes">
+                <field name="name"/>
+                <field name="scheme_type"/>
+                <field name="level_1_type_id"/>
+                <field name="level_2_type_id"/>
+                <field name="level_3_type_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_margin_scheme_view_form" model="ir.ui.view">
+        <field name="name">cmc.margin.scheme.view.form</field>
+        <field name="model">cmc.margin.scheme</field>
+        <field name="arch" type="xml">
+            <form string="Margin Statement Scheme">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="scheme_type"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                        <group string="Object hierarchy" invisible="scheme_type != 'evolved'">
+                            <field name="level_1_type_id" required="scheme_type == 'evolved'" options="{'no_create': True}"/>
+                            <field name="level_2_type_id" options="{'no_create': True}"/>
+                            <field name="level_3_type_id" options="{'no_create': True}" invisible="not level_2_type_id and not level_3_type_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_margin_scheme" model="ir.actions.act_window">
+        <field name="name">Margin Statement Schemes</field>
+        <field name="res_model">cmc.margin.scheme</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_cmc_margin_scheme" name="Margin Statement Schemes" parent="cmc_base.menu_cmc_cfg_master" action="action_cmc_margin_scheme" sequence="39"/>
+
+    <record id="cmc_base_cmc_cost_element_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.cmc.cost.element.view.form.inherit</field>
+        <field name="model">cmc.cost.element</field>
+        <field name="inherit_id" ref="cmc_base.cmc_cost_element_view_form"/>
+        <field name="arch" type="xml">
+            <group name="configurations" position="after">
+                <group name="cmc_margin" string="Margin statement" invisible="cmc_nature_type == 'revenue'">
+                    <group>
+                        <field name="cmc_variable_destination" placeholder="Industrial"/>
+                        <field name="cmc_indirect_driver_id" invisible="cmc_variable_destination != 'indirect'" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="cmc_specificity" placeholder="Not declared"/>
+                    </group>
+                    <div class="text-muted small" colspan="2">
+                        A variable cost goes to the row of its destination. A fixed cost needs a specificity, else it stays unclassified.
+                    </div>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="cmc_base_view_account_analytic_line_form_cmc_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.view.account.analytic.line.form.cmc.inherit</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_account_analytic_line_form_cmc"/>
+        <field name="arch" type="xml">
+            <field name="cmc_directness" position="after">
+                <field name="cmc_specificity" invisible="cmc_behavior != 'fixed' and not cmc_specificity"/>
+                <field name="cmc_categ_id" invisible="not cmc_behavior and not cmc_categ_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cmc_base_view_cmc_cost_entry_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.view.cmc.cost.entry.form.inherit</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_cost_entry_form"/>
+        <field name="arch" type="xml">
+            <field name="cmc_directness" position="after">
+                <field name="cmc_specificity" invisible="cmc_behavior != 'fixed' and not cmc_specificity"/>
+                <field name="cmc_categ_id" invisible="not cmc_behavior and not cmc_categ_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cmc_base_res_config_settings_view_form_cmc_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.res.config.settings.view.form.cmc.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <app name="cmc_base" position="inside">
+                <!-- the other settings of direct costing and decisions join this block -->
+                <block title="Direct Costing and Decisions" name="cmc_direct_costing_setting_container">
+                    <setting id="cmc_margin_tolerance_setting" string="Margin Statement Tolerance" company_dependent="1"
+                             help="Difference between the classified total and the input total a direct costing run accepts.">
+                        <field name="cmc_margin_tolerance"/>
+                    </setting>
+                </block>
+            </app>
+        </field>
+    </record>
+</odoo>

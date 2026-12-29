@@ -6,7 +6,9 @@
     "author": "Giulia De Marco",
     "license": "LGPL-3",
     "depends": ["cmc_direct_costing", "cmc_budget"],
-    "data": [],
+    "data": [
+        "views/cmc_budget_line_views.xml",
+    ],
     "installable": True,
     "application": False,
     "auto_install": True,

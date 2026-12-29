@@ -148,6 +148,10 @@ ACTIONS_RESPONSIBLE = {
     "cmc_kpi.action_cmc_kpi_value",
     # RN-135 (DL-225): the manager of a center types its manual measures
     "cmc_base.action_cmc_measure_quantity",
+    # FS-0312: the customer margins of the own perimeter
+    "cmc_profitability.action_cmc_profit_customer",
+    # FS-0301: the margin statement of the own perimeter
+    "cmc_direct_costing.action_cmc_margin_statement",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 02 (lot G4)
@@ -219,6 +223,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_direct_costing.action_cmc_cvr_analysis",
     "cmc_direct_costing.action_cmc_decision",
     "cmc_direct_costing.action_cmc_direct_costing",
+    "cmc_direct_costing.action_cmc_margin_run",  # FS-0301
     "cmc_fin_analysis.action_cmc_fin_analysis",
     "cmc_fin_analysis.action_cmc_fin_benchmark",
     "cmc_fin_analysis.action_cmc_fin_crisis",
@@ -274,6 +279,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    "cmc_direct_costing.action_cmc_margin_scheme",  # FS-0301: schemes under Configuration
     "cmc_full_costing.action_cmc_cost_pool",
     "cmc_full_costing.action_cmc_cost_configuration",
     # spec 02 (lot G1): the rules sit under Configuration

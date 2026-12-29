@@ -1,0 +1,90 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_direct_costing_budget
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 14:32+0000\n"
+"PO-Revision-Date: 2026-12-29 14:32+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model,name:cmc_direct_costing_budget.model_cmc_budget_line
+msgid "Budget Line"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields.selection,name:cmc_direct_costing_budget.selection__cmc_budget_line__cmc_specificity__common
+msgid "Common"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__cmc_categ_id
+msgid "Cost Product Family"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model,name:cmc_direct_costing_budget.model_cmc_margin_run
+msgid "Direct Costing Margin Run"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_margin_run__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,help:cmc_direct_costing_budget.field_cmc_budget_line__cmc_categ_id
+msgid ""
+"Family of a cost that names no product; it prevails on the category of the "
+"product."
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__cmc_specificity
+msgid "Fixed Cost Specificity"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__id
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_margin_run__id
+msgid "ID"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields.selection,name:cmc_direct_costing_budget.selection__cmc_budget_line__cmc_specificity__level_2
+msgid "Level 2"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields.selection,name:cmc_direct_costing_budget.selection__cmc_budget_line__cmc_specificity__level_3
+msgid "Level 3"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields.selection,name:cmc_direct_costing_budget.selection__cmc_budget_line__cmc_specificity__object
+msgid "Object (level 1)"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,help:cmc_direct_costing_budget.field_cmc_budget_line__cmc_specificity
+msgid "Prevails on the one of the nature."
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__product_id
+msgid "Product"
+msgstr ""
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__quantity
+msgid "Quantity"
+msgstr ""

@@ -2444,3 +2444,23 @@ variabile dà un avviso, perché un servizio può non averne. · Scartata: campi
 
 **DL-365 — Un ordine speciale più grande dell'intera capacità pratica esce con un avviso:** rinunciare a tutte le altre vendite non basta. · Scartata: il rifiuto,
 perché la capacità in più si può comprare e allora se ne scrivono i costi.
+
+## Specifica 04 — ABC, ABM e Time-Driven ABC (29/12/2026)
+
+**DL-366 — Le regole nuove della specifica 04 valgono dentro una versione del modello ABC.** Livello obbligatorio, blocchi e approvazione scattano su attività, risorse ed
+elaborazioni con «Versione del modello» compilata; chi non usa le versioni tiene cifre, controlli e schermate di oggi. Le voci nuove nascono dentro la versione in bozza. ·
+Scartata: creare d'ufficio un «Model 0» a tutti, che avrebbe bloccato elaborazioni già in uso per dati mai chiesti prima.
+
+**DL-367 — `cmc_tdabc` resta un modulo e diventa un'estensione di `cmc_abc`.** Equazioni di tempo e tempi misurati lavorano dentro l'elaborazione ABC (modello ibrido); la
+vecchia elaborazione autonoma resta leggibile e calcolabile, e un pulsante porta risorse e attività in una versione del modello. · Scartata: assorbire il modulo e
+disinstallarlo, che cancella i dati dei clienti per un guadagno solo interno.
+
+**DL-368 — Un solo lettore di documenti, generico, con un elenco chiuso di tipi.** Conteggi dei driver, equazioni di tempo e storia dei documenti leggono ordini, consegne,
+fatture e ordini di lavoro senza un modulo ponte per tipo; un tipo compare quando il suo modulo è installato. · Scartata: sei moduli ponte. Scartato anche l'elenco aperto a
+qualunque tabella: farebbe leggere dati riservati a chi configura un driver.
+
+**DL-369 — Il confronto tradizionale/ABC è un modulo ponte nuovo, `cmc_abc_comparison`,** che si installa da solo dove ci sono ABC e full costing. · Scartata: far dipendere
+`cmc_abc` dal full costing.
+
+**DL-370 — «Il salvataggio richiede conferma» = casella «Confermo comunque» accanto all'avviso.** Finché è spenta il salvataggio si ferma con il testo dell'avviso; accesa,
+resta scritto che qualcuno ha confermato. · Scartata: una finestra di conferma, che non lascia traccia e non vale per importazioni.

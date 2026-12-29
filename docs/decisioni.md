@@ -2676,3 +2676,40 @@ stampa nei suoi esempi. · Scartata: una base unica, che contraddice uno dei due
 **DL-474 — «Capacità inutilizzata» si raggruppa per elaborazione e poi per responsabile,** così periodi diversi non si sommano. · Scartata: solo per responsabile.
 
 **DL-475 — I beneficiari del picco non si mostrano al Responsabile:** non ha diritti sugli oggetti di costo, e la scheda gli dava errore.
+
+
+### Lotto A7 — Time-Driven ABC e tempi misurati
+
+**DL-424 — I centesimi di arrotondamento si distribuiscono da gruppo ad attività a documento.** · Scartata: la quadratura sul documento più grande, come scrive la specifica:
+nel suo esempio lo scarto è 37,68 € e darebbe a un documento un costo di −30,10 €.
+
+**DL-425 — Oltre il 100% nel Time-Driven ABC i documenti tengono la tariffa standard** e l'eccedenza è una varianza di volume favorevole. Diverso dalla DL-394, ma è quello che
+chiede FS-0406 (il costo di un documento non dipende da quanti altri ce ne sono).
+
+**DL-426 — I minuti teorici sono la media mensile del calendario** nella validità della versione. · Scartata: i giorni esatti del mese, che muoverebbe la tariffa ogni mese.
+
+**DL-427 — Le equazioni di tempo hanno versioni proprie dentro la versione del modello;** un documento usa quella valida alla sua data. Una letta da un'elaborazione confermata
+non si modifica, si crea la versione successiva.
+
+**DL-428 — Riservatezza:** l'utente si legge durante la rilevazione e non si salva da nessuna parte. Responsabile e Direzione vedono solo aggregati e conteggi per motivo, non
+le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola addetta restano un controllo sulla persona.
+
+**DL-429 — Gruppi, equazioni e misure li scrive il Controller;** l'Analista calcola e rileva, il Responsabile convalida e commenta.
+
+**DL-430 — «Due periodi consecutivi» = periodi adiacenti.** Un periodo entro soglia o non misurato fa ripartire il conto.
+
+**DL-431 — Un documento annullato si esclude dalla media, ma chiude l'intervallo di quello dopo.** Le varianti di percorso ignorano la «Bozza» iniziale.
+
+**DL-432 — Il passaggio dal vecchio TDABC crea un gruppo per risorsa;** le caratteristiche diventano termini dell'equazione e i codici già presenti nella versione non si toccano.
+
+**DL-476 — La Direzione non legge le singole osservazioni dei tempi,** benché legga ogni altro dato dell'Analista (DL-117): con una sola addetta un'osservazione è un controllo sulla persona (DL-428).
+
+**DL-477 — Il tempo di attraversamento conta anche gli eventi sotto un minuto.** Zero minuti lavorativi (documento inviato e confermato di domenica) è un risultato vero. · Scartata: la soglia minima delle misure.
+
+**DL-478 — I minuti non si arrotondano nei calcoli, solo i costi.** Arrotondare per documento cambierebbe la capacità usata.
+
+**DL-479 — Una risorsa di un gruppo di tempo non può stare anche nelle righe dei driver, e un'attività con un'equazione non può avere quantità verso gli oggetti:** l'elaborazione si ferma con un messaggio, perché il costo verrebbe contato due volte.
+
+**DL-480 — Un gruppo di tempo senza risorse blocca l'approvazione della versione.**
+
+**DL-481 — `cmc_tdabc` ora dipende da `cmc_abc`, `mail` e `resource`.** L'aggiornamento le installa da solo e i dati del vecchio Time-Driven ABC non cambiano: si riportano con una procedura guidata.

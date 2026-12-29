@@ -26,9 +26,12 @@ class CmcAbcModel(models.Model):
 
 class CmcAbcRefresh(models.Model):
     _name = "cmc.abc.refresh"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABC Model Refresh"
     _order = "date_from desc, id desc"
     _check_company_auto = True
+    _cmc_system_fields = (
+        "state", "deadline", "test_headcount", "test_objects", "test_activities", "object_share_percent", "object_ids", "activity_ids")
 
     name = fields.Char(required=True)
     model_id = fields.Many2one(
@@ -56,6 +59,9 @@ class CmcAbcRefresh(models.Model):
                 ("model_id", "in", refresh.model_id._cmc_version_chain().ids), ("cmc_confirmed", "=", True),
                 ("date_to", "<", refresh.date_from),
             ], order="date_to desc, id desc", limit=1) if refresh.model_id and refresh.date_from else False
+
+    def _cmc_system_message(self):
+        return self.env._("A refresh is launched with its button.")
 
     @api.model_create_multi
     def create(self, vals_list):

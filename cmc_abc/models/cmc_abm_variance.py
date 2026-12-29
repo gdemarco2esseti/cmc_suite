@@ -126,7 +126,7 @@ class CmcAbmVarianceRow(models.AbstractModel):
     _name = "cmc.abm.variance.row"
     _description = "ABM Variance Figures"
 
-    variance_id = fields.Many2one("cmc.abm.variance", required=True, ondelete="cascade", index=True)
+    variance_id = fields.Many2one("cmc.abm.variance", string="Variance Report", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="variance_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     center_id = fields.Many2one("account.analytic.account", string="Department", index=True)

@@ -933,7 +933,7 @@
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <group string="Case">
+                        <group string="Case" name="case">
                             <field name="activity_id"/>
                             <field name="project_type"/>
                             <field name="owner_id"/>
@@ -953,7 +953,7 @@
                             <span invisible="expected_annual_saving &gt; 0">n.a.</span>
                         </group>
                     </group>
-                    <group string="Realisation">
+                    <group string="Realisation" name="realisation">
                         <group>
                             <field name="review_run_id"/>
                             <field name="resource_action"/>

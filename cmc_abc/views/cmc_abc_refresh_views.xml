@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Refresh campaign (FS-0412 US-04) ===== -->
+    <record id="view_cmc_abc_refresh_list" model="ir.ui.view">
+        <field name="name">cmc.abc.refresh.list</field>
+        <field name="model">cmc.abc.refresh</field>
+        <field name="arch" type="xml">
+            <list string="Model Refreshes">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="deadline" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'launched'" decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_refresh_form" model="ir.ui.view">
+        <field name="name">cmc.abc.refresh.form</field>
+        <field name="model">cmc.abc.refresh</field>
+        <field name="arch" type="xml">
+            <form string="Model Refresh">
+                <header>
+                    <button name="action_cmc_launch" type="object" string="Launch" class="oe_highlight"
+                            groups="cmc_base.group_cmc_manager" invisible="not id or state != 'draft'"
+                            confirm="The changed groups receive a survey and the refresh does not change any more. Continue?"/>
+                    <button name="action_cmc_run_tests" type="object" string="Run the Tests"
+                            groups="cmc_base.group_cmc_user" invisible="not id or state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state != 'draft'" placeholder="e.g. Refresh 01/2028"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="previous_run_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="deadline" invisible="not deadline"/>
+                        </group>
+                        <group>
+                            <field name="test_headcount"/>
+                            <field name="test_objects"/>
+                            <field name="object_share_percent"/>
+                            <field name="test_activities"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Groups of People" name="groups">
+                            <field name="group_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="false" delete="false" decoration-warning="is_changed">
+                                    <field name="resource_id" readonly="1"/>
+                                    <field name="previous_headcount"/>
+                                    <field name="headcount"/>
+                                    <field name="change_percent"/>
+                                    <field name="is_changed"/>
+                                    <field name="previous_spending" sum="Total" optional="show"/>
+                                    <field name="spending" sum="Total" optional="show"/>
+                                    <field name="survey_id" readonly="1" optional="show"/>
+                                    <field name="survey_status" widget="badge" decoration-danger="survey_status == 'default'"
+                                           decoration-success="survey_status == 'filled'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="New and Removed Objects" name="objects">
+                            <field name="object_ids">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="cost_object_id"/>
+                                    <field name="change"/>
+                                    <field name="amount"/>
+                                    <field name="share_percent"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="New and Removed Activities" name="activities">
+                            <field name="activity_ids">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="activity_id"/>
+                                    <field name="change"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===== ABC aging (FS-0412 US-05) ===== -->
+    <record id="view_cmc_abc_aging_form" model="ir.ui.view">
+        <field name="name">cmc.abc.aging.form</field>
+        <field name="model">cmc.abc.aging</field>
+        <field name="arch" type="xml">
+            <form string="ABC Aging">
+                <group>
+                    <group>
+                        <field name="model_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="date"/>
+                    </group>
+                </group>
+                <field name="line_ids" invisible="not line_ids">
+                    <list create="false" edit="false" delete="false">
+                        <field name="center_id"/>
+                        <field name="last_study_date"/>
+                        <field name="study_months"/>
+                        <field name="variance_percent"/>
+                        <field name="verdict" widget="badge" decoration-danger="verdict == 'restudy'" decoration-warning="verdict == 'watch'"
+                               decoration-success="verdict == 'up_to_date'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===== Parameters of the version ===== -->
+    <record id="view_cmc_abc_model_form_refresh" model="ir.ui.view">
+        <field name="name">cmc.abc.model.form.refresh</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="inherit_id" ref="view_cmc_abc_model_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Refresh and Aging" name="refresh">
+                    <group>
+                        <group string="Tests of the Refresh">
+                            <field name="headcount_change_pct" readonly="cmc_readonly"/>
+                            <field name="object_change_pct" readonly="cmc_readonly"/>
+                            <field name="survey_deadline_days" readonly="cmc_readonly"/>
+                        </group>
+                        <group string="Aging and Sensitivity">
+                            <field name="study_max_months" readonly="cmc_readonly"/>
+                            <field name="aging_variance_pct" readonly="cmc_readonly"/>
+                            <field name="sensitivity_pct" readonly="cmc_readonly"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_form_study" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.form.study</field>
+        <field name="model">cmc.abc.activity</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_form"/>
+        <field name="arch" type="xml">
+            <field name="owner_id" position="after">
+                <field name="last_study_date" invisible="not model_id or node_type != 'activity'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_resource_form_study" model="ir.ui.view">
+        <field name="name">cmc.abc.resource.form.study</field>
+        <field name="model">cmc.abc.resource</field>
+        <field name="inherit_id" ref="view_cmc_abc_resource_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='center_id']" position="after">
+                <field name="last_study_date" invisible="not model_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_refresh" name="Model Refresh" parent="menu_cmc_sec_abc" action="action_cmc_abc_refresh"
+              groups="cmc_base.group_cmc_user" sequence="82"/>
+    <menuitem id="menu_cmc_abc_aging" name="ABC Aging" parent="menu_cmc_sec_abc" action="action_cmc_abc_aging"
+              groups="cmc_base.group_cmc_user" sequence="84"/>
+</odoo>

@@ -11,9 +11,11 @@ TOTALS = (*AMOUNTS, "redeployed_cost", "benefit")
 
 class CmcAbmSimulation(models.Model):
     _name = "cmc.abm.simulation"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABM What-if Simulation"
     _order = "id desc"
     _check_company_auto = True
+    _cmc_system_fields = ("state", "warning", "result_ids")
 
     name = fields.Char(required=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
@@ -22,6 +24,7 @@ class CmcAbmSimulation(models.Model):
         "cmc.abc.run", string="Starting Run", required=True, ondelete="restrict", index=True, check_company=True,
         domain="[('cmc_confirmed', '=', True)]",
     )
+    model_id = fields.Many2one(related="run_id.model_id")
     line_ids = fields.One2many("cmc.abm.simulation.line", "simulation_id", string="Interventions", copy=True)
     state = fields.Selection([("draft", "Draft"), ("done", "Computed")], required=True, default="draft", readonly=True, copy=False)
     result_ids = fields.One2many("cmc.abm.simulation.result", "simulation_id", string="Results", readonly=True, copy=False)
@@ -46,9 +49,10 @@ class CmcAbmSimulation(models.Model):
         if self.run_id.filtered(lambda run: not run.cmc_confirmed):
             raise ValidationError(self.env._("Simulations start from a confirmed run."))
 
+    def _cmc_system_message(self):
+        return self.env._("The results of a simulation are written by Compute only.")
+
     def write(self, vals):
-        if not self.env.su and {"state", "warning", "result_ids"} & vals.keys():
-            raise UserError(self.env._("The results of a simulation are written by Compute only."))
         res = super().write(vals)
         if "run_id" in vals:
             self._cmc_reset()

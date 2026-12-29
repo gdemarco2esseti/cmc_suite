@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.fields import Command
 from odoo.tools import float_compare
 
@@ -53,6 +53,10 @@ class CmcAbcAging(models.TransientModel):
     date = fields.Date(required=True, default=fields.Date.context_today)
     line_ids = fields.One2many("cmc.abc.aging.line", "aging_id", string="Centers", readonly=True)
 
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        self.display_name = self.env._("ABC Aging")
+
     def action_compute(self):
         self.ensure_one()
         model = self.model_id
@@ -74,7 +78,9 @@ class CmcAbcAging(models.TransientModel):
                 "variance_percent": percent, "verdict": "restudy" if old and high else "watch" if old or high else "up_to_date",
             }))
         self.line_ids = [Command.clear(), *lines]
-        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id, "view_mode": "form", "target": "new"}
+        return {
+            "type": "ir.actions.act_window", "name": self.display_name, "res_model": self._name, "res_id": self.id, "view_mode": "form",
+            "target": "new"}
 
     def _cmc_center_variance(self, center_ids):
         """{center id: average of its monthly variances of the last six months}; the latest report of a month counts."""

@@ -3513,18 +3513,18 @@ msgstr "1° margine perso"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__make_unit_cost
 msgid "Make Unit Cost"
-msgstr "Costo unitario di produzione"
+msgstr "Costo unitario make"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Make cost per unit"
-msgstr "Costo unitario di produzione"
+msgstr "Costo unitario make"
 
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "Making is cheaper at any volume."
-msgstr "Produrre conviene a qualsiasi volume."
+msgstr "Make conviene a qualsiasi volume"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_drop_effect__effect_type__gained
@@ -3731,7 +3731,7 @@ msgstr "Le voci derivano dai dati della decisione: modifica i dati."
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "The external price does not exceed the internal variable cost: buying is cheaper at any volume."
-msgstr "Il prezzo esterno non supera il costo variabile interno: acquistare conviene a qualsiasi volume."
+msgstr "Il prezzo esterno non supera il costo variabile interno: buy conviene a qualsiasi volume"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__reference_qty

@@ -7136,3 +7136,13 @@ msgstr "Questo oggetto di costo è letto da elaborazioni di direct costing calco
 #: model:ir.model,name:cmc_direct_costing.model_cmc_cost_object_type
 msgid "Cost Object Type"
 msgstr "Tipo di oggetto di costo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid ""
+"The order exceeds the whole practical capacity by %s units: add the costs of "
+"the additional capacity."
+msgstr ""
+"L'ordine supera di %s unità l'intera capacità pratica: aggiungi i costi della "
+"capacità aggiuntiva."

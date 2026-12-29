@@ -318,6 +318,14 @@ class TestNothingEntered(SourceCase):
         self._computed(order)
         self.assertEqual(order.differential, 35000.0)
 
+    def test_an_order_above_the_whole_capacity_is_said(self):
+        """DL-365: no sale to give up makes room for it."""
+        for volume, warned in ((12000, False), (12500, True)):
+            order = self._decision("special_order", alternatives=(), product_id=self.products["P1"].id, volume=volume, quote_price=35,
+                                   capacity_qty=12000, variable_unit=30, committed_qty=1000, displaced_mc_unit=4)
+            self._computed(order)
+            self.assertEqual("500" in (order.capacity_warning or ""), warned)
+
     def test_a_product_of_the_mix_without_variable_cost_is_said(self):
         decision = self._decision("mix", alternatives=(), resource_available=600, mix_line_ids=[
             (0, 0, {"name": "Service", "price_unit": 50, "no_max_demand": True})])

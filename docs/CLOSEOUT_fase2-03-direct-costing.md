@@ -12,7 +12,7 @@ Ramo `feat/specs-2026-12-fase2-03`, da `7ba74c4`. Commit locali, nessun push. Pi
 | Redditività a livelli | FS-0312 | Margini per prodotto, cliente e canale fino al costo di servizio. |
 
 Versioni: cmc_base 19.0.1.24.2, cmc_direct_costing 19.0.1.7.0, cmc_full_costing_decision 19.0.1.1.0, cmc_profitability 19.0.1.2.0, cmc_suite 19.0.1.4.0.
-Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`. Scelte: DL-285…364.
+Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`. Scelte: DL-285…365.
 
 ## Rilascio
 `-u cmc_base`, prima su una copia. L'aggiornamento installa da solo i due moduli nuovi, se le loro dipendenze sono già installate. Guide in PDF:
@@ -37,7 +37,7 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 - **Elaborazioni già calcolate:** le cifre non cambiano.
 
 ## Verifiche
-- Regressione completa sul codice finale (`264c130`; dopo, solo documenti e un termine tradotto): **5.474 test, 0 rossi, 0 errori**.
+- Regressione completa sul codice finale (`e796b43`; dopo, solo documenti): **5.475 test, 0 rossi, 0 errori**.
 - Il primo giro completo aveva 1 rosso, un difetto vero e corretto: tre campi della decisione bloccati e modificabili insieme (DL-348).
 - Aggiornamento vero su copie di due database: 0 errori, i due moduli nuovi si installano da soli. Conti a margini, pareggi e decisioni già calcolati non
   cambiano. Su una copia cambiano capacità e avanzamento commesse, ma identici anche aggiornando al codice di partenza: vengono dalle specifiche prima.

@@ -132,6 +132,11 @@ class CmcDecision(models.Model):
             self.price_advice = "reject"
         else:
             self.price_advice = "accept" if currency.compare_amounts(self.differential, 0.0) > 0 else "reprice"
+        # why a warning: giving up every other sale is not enough, but more capacity may be bought (DL-365)
+        excess = self.volume - self.capacity_qty
+        self.capacity_warning = self.env._(
+            "The order exceeds the whole practical capacity by %s units: add the costs of the additional capacity.", self._cmc_number(excess),
+        ) if float_compare(excess, 0.0, precision_digits=2) > 0 else False
 
     def _cmc_finish(self, current, alternative, verdict=None, **extra):
         if self.decision_type == "special_order" and self._cmc_is_proposed():
@@ -229,7 +234,7 @@ class CmcDecision(models.Model):
             return super()._cmc_result_names()
         return (
             "differential", "verdict_label", "price_advice", "displaced_qty", "displaced_cost", "min_price", "target_price",
-            "has_target_price", "price_warning", "below_cost_share", "below_cost_warning", "source_warning",
+            "has_target_price", "price_warning", "capacity_warning", "below_cost_share", "below_cost_warning", "source_warning",
         )
 
     def _cmc_document_vals(self):

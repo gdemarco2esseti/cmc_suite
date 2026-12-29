@@ -2441,3 +2441,6 @@ variabile dà un avviso, perché un servizio può non averne. · Scartata: campi
 **DL-363 — Anche il modo di leggere un oggetto di costo** (piano, attributo) **non cambia se lo leggono elaborazioni di direct costing calcolate.** Completa DL-359.
 
 **DL-364 — Nel pareggio il costo fisso negativo è rifiutato solo se scritto a mano;** quello ricavato dalle righe di un centro può avere più storni che costi.
+
+**DL-365 — Un ordine speciale più grande dell'intera capacità pratica esce con un avviso:** rinunciare a tutte le altre vendite non basta. · Scartata: il rifiuto,
+perché la capacità in più si può comprare e allora se ne scrivono i costi.

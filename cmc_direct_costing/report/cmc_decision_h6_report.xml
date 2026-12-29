@@ -76,6 +76,7 @@
                     </tr>
                 </table>
                 <p t-if="results['price_warning']" t-out="results['price_warning']"/>
+                <p t-if="results.get('capacity_warning')" t-out="results['capacity_warning']"/>
                 <p t-if="results.get('below_cost_warning')" t-out="results['below_cost_warning']"/>
             </t>
         </xpath>

@@ -12,7 +12,7 @@
                 <field name="practical_percent"/>
                 <field name="practical_minutes"/>
                 <field name="standard_cost" optional="show"/>
-                <field name="rate"/>
+                <field name="rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
                 <field name="responsibility_id"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -56,8 +56,8 @@
                         </group>
                         <group string="Cost of the Time">
                             <field name="standard_cost"/>
-                            <field name="rate"/>
-                            <field name="hourly_rate"/>
+                            <field name="rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                            <field name="hourly_rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
                             <field name="responsibility_id"/>
                             <field name="company_id" invisible="1"/>
                             <field name="currency_id" invisible="1"/>
@@ -94,7 +94,7 @@
                             <field name="share_ids">
                                 <list editable="bottom">
                                     <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"
-                                           options="{'no_create': True}"/>
+                                           context="{'cmc_show_version': True}" options="{'no_create': True}"/>
                                     <field name="percent" sum="Total"/>
                                 </list>
                             </field>

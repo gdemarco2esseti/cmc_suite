@@ -41,7 +41,7 @@
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="validated_on"/>
-                <field name="model_id" optional="hide"/>
+                <field name="model_id" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -79,9 +79,10 @@
                         <field name="name" placeholder="e.g. dangerous goods"/>
                         <field name="kind"/>
                         <field name="minutes"/>
-                        <field name="quantity_path" widget="field_selector" options="{'model': 'document_model'}"
+                        <field name="quantity_path" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
                                invisible="kind != 'quantity' or not document_model" required="kind == 'quantity'"
                                help="A number of the document, or a list of rows to count."/>
+                        <field name="quantity_label" groups="!cmc_base.group_cmc_user" invisible="kind != 'quantity'"/>
                         <field name="characteristic_id" invisible="kind != 'characteristic'" required="kind == 'characteristic'"
                                options="{'no_create': True}"/>
                     </group>
@@ -91,7 +92,10 @@
                         <field name="source_user_id"/>
                     </group>
                 </group>
-                <group string="Condition" invisible="kind != 'condition' or not document_model">
+                <group invisible="kind != 'condition'" groups="!cmc_base.group_cmc_user">
+                    <field name="condition_label"/>
+                </group>
+                <group string="Condition" invisible="kind != 'condition' or not document_model" groups="cmc_base.group_cmc_user">
                     <field name="condition_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
                            colspan="2" required="kind == 'condition'"/>
                 </group>
@@ -120,7 +124,7 @@
                     <group>
                         <group>
                             <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '!=', False)]"
-                                   options="{'no_create': True}"/>
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}"/>
                             <field name="group_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}"/>
                             <field name="group_rate" invisible="not group_id"/>
                             <field name="model_id" invisible="1"/>
@@ -139,8 +143,11 @@
                         <group>
                             <field name="document_model"/>
                             <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" required="1"
-                                   invisible="not document_model"/>
-                            <field name="object_path" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"/>
+                                   invisible="not document_model" groups="cmc_base.group_cmc_user"/>
+                            <field name="object_path" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"
+                                   groups="cmc_base.group_cmc_user"/>
+                            <field name="date_field_label" groups="!cmc_base.group_cmc_user"/>
+                            <field name="object_path_label" groups="!cmc_base.group_cmc_user"/>
                         </group>
                         <group>
                             <field name="base_minutes"/>
@@ -159,8 +166,10 @@
                                 <field name="name"/>
                                 <field name="kind"/>
                                 <field name="minutes"/>
-                                <field name="quantity_path" optional="show"/>
-                                <field name="condition_domain" optional="show"/>
+                                <field name="quantity_path" optional="show" groups="cmc_base.group_cmc_user"/>
+                                <field name="condition_domain" optional="show" groups="cmc_base.group_cmc_user"/>
+                                <field name="quantity_label" optional="show" groups="!cmc_base.group_cmc_user"/>
+                                <field name="condition_label" optional="show" groups="!cmc_base.group_cmc_user"/>
                                 <field name="characteristic_id" optional="hide"/>
                                 <field name="source" optional="show"/>
                                 <field name="source_date" optional="hide"/>

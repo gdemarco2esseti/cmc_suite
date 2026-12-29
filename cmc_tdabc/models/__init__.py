@@ -1,3 +1,4 @@
+from . import cmc_abc_activity
 from . import cmc_tdabc_edit_mixin
 from . import cmc_tdabc
 from . import account_analytic_line

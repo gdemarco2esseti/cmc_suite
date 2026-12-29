@@ -236,15 +236,23 @@ class CmcProfitRun(models.Model):
                 total[1] += quantity * kept
                 total[2] = rate
         customer_row = {row.partner_id.id: row.id for row in self.customer_ids.filtered("partner_id")}
+        source = self.abc_run_id
+        costs = {row.activity_id: row for row in source.activity_cost_ids}
+        # why the guard: the time equations come with cmc_tdabc; their quantities are minutes, not executions
+        timed = source.time_cost_ids.activity_id if "time_cost_ids" in source._fields else self.env["cmc.abc.activity"]
+        per_execution = {
+            activity: source._cmc_executions_qty(costs[activity], 1) if activity in costs else 1.0
+            for activity in {activity for _partner, activity in totals}
+        }
         # [amount, quantity] of each process, for one customer and for all of them
         own, company = defaultdict(lambda: [0.0, 0.0]), defaultdict(lambda: [0.0, 0.0])
         drivers = defaultdict(set)
         for (partner, activity), (amount, quantity, _rate) in totals.items():
             process = activity.process_id.id
-            drivers[process].add(activity.driver_id.id)
+            drivers[process].add(activity.driver_id.id or -activity.id)
             for total in (own[partner, process], company[process]):
                 total[0] += amount
-                total[1] += quantity
+                total[1] += quantity / (per_execution[activity] or 1.0)
 
         def unit_cost(total, process):
             # why: quantities of different drivers do not add up
@@ -255,7 +263,7 @@ class CmcProfitRun(models.Model):
                 "customer_row_id": customer_row[partner], "partner_id": partner, "activity_id": activity.id,
                 "process_id": activity.process_id.id,
                 "layer": "distribution" if activity.cmc_profit_layer == "distribution" else "service",
-                "driver_qty": quantity, "rate": rate, "amount": -self._cmc_round(amount),
+                "driver_qty": quantity, "rate": rate, "per_minute": activity in timed, "amount": -self._cmc_round(amount),
                 "process_unit_cost": unit_cost(own[partner, activity.process_id.id], activity.process_id.id),
                 "process_unit_cost_company": unit_cost(company[activity.process_id.id], activity.process_id.id),
             }
@@ -316,7 +324,8 @@ class CmcProfitRun(models.Model):
         self.write({"unused_capacity_rate": idle * 100})
         rows = []
         for row in abc.activity_cost_ids.filtered("rate"):
-            cost, unused, general = rnd(row.rate), rnd(row.rate * idle), rnd(row.rate * sga)
+            one = row.rate * abc._cmc_executions_qty(row, 1)  # the rate of a timed activity is per minute
+            cost, unused, general = rnd(one), rnd(one * idle), rnd(one * sga)
             rows.append({
                 "activity_id": row.activity_id.id, "abc_cost": cost, "unused_cost": unused, "sga_cost": general,
                 "full_service_cost": rnd(cost + unused + general),

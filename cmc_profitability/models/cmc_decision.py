@@ -14,6 +14,9 @@ class CmcDecision(models.Model):
 
     _cmc_input_fields = (*ProposalDecision._cmc_input_fields, "profit_run_id")
 
+    # the same type drops customers and channels from here: the label says so
+    decision_type = fields.Selection(selection_add=[("drop_line", "Eliminate Product, Customer or Channel")])
+
     profit_run_id = fields.Many2one(
         "cmc.profit.run", string="Profitability Run", check_company=True, index="btree_not_null", domain="[('state', '=', 'done')]",
     )

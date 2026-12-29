@@ -50,13 +50,13 @@
                             <field name="model_id" options="{'no_create': True}"/>
                             <field name="result_type"/>
                             <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', model_id)]"
-                                   options="{'no_create': True}" invisible="result_type == 'lead'"/>
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}" invisible="result_type == 'lead'"/>
                             <field name="equation_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}"
                                    invisible="result_type == 'lead'"/>
                             <field name="term_id" domain="[('equation_id', '=', equation_id)]" options="{'no_create': True}"
                                    invisible="not equation_id" placeholder="Base time"/>
                             <field name="process_id" domain="[('node_type', '=', 'process'), ('model_id', '=', model_id)]"
-                                   options="{'no_create': True}" invisible="result_type != 'lead'"/>
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}" invisible="result_type != 'lead'"/>
                             <field name="calendar_id" invisible="result_type != 'lead'" required="result_type == 'lead'"/>
                             <field name="active"/>
                             <field name="company_id" invisible="1"/>
@@ -64,26 +64,37 @@
                         <group string="Where the Times Come From">
                             <field name="source"/>
                             <field name="document_model" invisible="source == 'estimate'" required="source != 'estimate' and active"/>
-                            <field name="date_field" widget="field_selector" options="{'model': 'document_model'}"
+                            <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
                                    invisible="source == 'estimate' or not document_model" required="source != 'estimate' and active"/>
-                            <field name="minutes_field" widget="field_selector" options="{'model': 'document_model'}"
+                            <field name="minutes_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
                                    invisible="source != 'interval' or not document_model"/>
+                            <field name="date_field_label" groups="!cmc_base.group_cmc_user" invisible="source == 'estimate'"/>
+                            <field name="minutes_field_label" groups="!cmc_base.group_cmc_user" invisible="source != 'interval'"/>
                         </group>
                     </group>
                     <group name="steps" invisible="source != 'event_log'">
                         <group string="Start Step">
                             <field name="start_event"/>
-                            <field name="start_field" widget="field_selector" options="{'model': 'document_model'}"
+                            <field name="start_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
                                    invisible="start_event not in ('enter', 'leave') or not document_model"/>
-                            <field name="start_value" invisible="start_event not in ('enter', 'leave')" placeholder="e.g. assigned"/>
+                            <field name="start_value" invisible="start_event not in ('enter', 'leave')" placeholder="e.g. assigned"
+                                   groups="cmc_base.group_cmc_user"/>
+                            <field name="start_field_label" groups="!cmc_base.group_cmc_user" invisible="start_event not in ('enter', 'leave')"/>
+                            <field name="start_value_label" groups="!cmc_base.group_cmc_user" invisible="start_event not in ('enter', 'leave')"/>
                         </group>
                         <group string="End Step">
                             <field name="end_event"/>
-                            <field name="end_field" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"/>
-                            <field name="end_value" placeholder="e.g. posted"/>
+                            <field name="end_field" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"
+                                   groups="cmc_base.group_cmc_user"/>
+                            <field name="end_value" placeholder="e.g. posted" groups="cmc_base.group_cmc_user"/>
+                            <field name="end_field_label" groups="!cmc_base.group_cmc_user"/>
+                            <field name="end_value_label" groups="!cmc_base.group_cmc_user"/>
                         </group>
                     </group>
-                    <group string="Only the Documents that Match" invisible="source == 'estimate' or not document_model">
+                    <group invisible="source == 'estimate' or not document_model" groups="!cmc_base.group_cmc_user">
+                        <field name="condition_label"/>
+                    </group>
+                    <group string="Only the Documents that Match" invisible="source == 'estimate' or not document_model" groups="cmc_base.group_cmc_user">
                         <field name="document_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
                                colspan="2"/>
                     </group>
@@ -219,7 +230,8 @@
                                     <field name="minutes"/>
                                     <field name="status"/>
                                     <field name="reason"/>
-                                    <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link"/>
+                                    <field name="can_open" column_invisible="1"/>
+                                    <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link" invisible="not can_open"/>
                                 </list>
                             </field>
                         </page>
@@ -251,7 +263,8 @@
                 <field name="minutes"/>
                 <field name="status"/>
                 <field name="reason"/>
-                <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link"/>
+                <field name="can_open" column_invisible="1"/>
+                                    <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link" invisible="not can_open"/>
             </list>
         </field>
     </record>

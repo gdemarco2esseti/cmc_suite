@@ -53,13 +53,18 @@ class CmcProfitFact(models.Model):
     revenue = fields.Monetary()
     list_amount = fields.Monetary()
     discount_amount = fields.Monetary()
-    unit_price = fields.Float(digits=(16, 4), aggregator="avg")
-    variable_unit_cost = fields.Float(digits=(16, 4), aggregator="avg")
-    full_unit_cost = fields.Float(digits=(16, 4), aggregator="avg")
+    unit_price = fields.Float(digits=(16, 4), aggregator=None)
+    variable_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    full_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
     variable_cost = fields.Monetary()
     contribution_margin = fields.Monetary()
     product_sustaining_cost = fields.Monetary()
     floor_status = fields.Selection(FLOOR_STATUS)
+    can_open = fields.Boolean(string="Can Open Journal Items", compute="_compute_can_open")
+
+    @api.depends_context("uid")
+    def _compute_can_open(self):
+        self.can_open = self.env["account.move.line"].has_access("read")
 
     def action_cmc_open_journal_items(self):
         """Drill-down by domain on the posted income items of the fact; the action runs as the user."""
@@ -102,17 +107,17 @@ class CmcProfitProduct(models.Model):
     contribution_margin = fields.Monetary()
     product_sustaining_cost = fields.Monetary()
     product_margin = fields.Monetary()
-    avg_price = fields.Float(digits=(16, 4), aggregator="avg")
-    variable_unit_cost = fields.Float(digits=(16, 4), aggregator="avg")
-    full_unit_cost = fields.Float(digits=(16, 4), aggregator="avg")
+    avg_price = fields.Float(digits=(16, 4), aggregator=None)
+    variable_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    full_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
     floor_status = fields.Selection(FLOOR_STATUS)
     rank = fields.Integer(aggregator=False)
     cumulative_profit = fields.Monetary(aggregator="max")
     cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max")
     categ_id = fields.Many2one("product.category", string="Product Family", index=True)
     abc_cost = fields.Monetary(string="ABC Cost")
-    abc_unit_cost = fields.Float(string="ABC Unit Cost", digits=(16, 4), aggregator="avg")
-    unit_margin = fields.Float(digits=(16, 4), aggregator="avg")
+    abc_unit_cost = fields.Float(string="ABC Unit Cost", digits=(16, 4), aggregator=None)
+    unit_margin = fields.Float(digits=(16, 4), aggregator=None)
 
     def action_cmc_open_bill(self):
         """The bill of activities of the product in the ABC run."""
@@ -167,8 +172,8 @@ class CmcProfitCustomer(models.Model):
     # why groups: one divided by the other is the operating profit of the company, which the Responsible does not see
     cumulative_profit = fields.Monetary(aggregator="max", groups="cmc_base.group_cmc_direction")
     cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max", groups="cmc_base.group_cmc_direction")
-    net_margin_pct = fields.Float(digits=(16, 2), aggregator=False)
-    cost_to_serve_pct = fields.Float(digits=(16, 2), aggregator=False)
+    net_margin_pct = fields.Float(string="Net Margin %", digits=(16, 2), aggregator=False)
+    cost_to_serve_pct = fields.Float(string="Cost to Serve %", digits=(16, 2), aggregator=False)
     quadrant = fields.Selection([
         ("passive", "Passive (high margin, low cost-to-serve)"),
         ("carriage", "Savvy (high margin, high cost-to-serve)"),
@@ -185,6 +190,19 @@ class CmcProfitCustomer(models.Model):
     )
     suggested_actions = fields.Text(compute="_compute_suggested_actions")
     activity_line_ids = fields.One2many("cmc.profit.activity", "customer_row_id", string="Activities")
+    has_process_cost = fields.Boolean(compute="_compute_has_process_cost")
+    surcharge_over_list = fields.Monetary(string="Surcharge over the List", compute="_compute_surcharge_over_list")
+
+    @api.depends("activity_line_ids.process_unit_cost", "activity_line_ids.process_unit_cost_company")
+    def _compute_has_process_cost(self):
+        for row in self:
+            row.has_process_cost = any(line.process_unit_cost or line.process_unit_cost_company for line in row.activity_line_ids)
+
+    @api.depends("discount_amount")
+    def _compute_surcharge_over_list(self):
+        # a price above the list is a negative discount: said as what it is
+        for row in self:
+            row.surcharge_over_list = max(-row.discount_amount, 0.0)
 
     @api.depends("quadrant")
     @api.depends_context("lang")
@@ -228,12 +246,18 @@ class CmcProfitChannel(models.Model):
     served_margin = fields.Monetary()
     channel_cost = fields.Monetary()
     channel_margin = fields.Monetary()
+    channel_label = fields.Char(string="Channel", compute="_compute_channel_label")
+
+    @api.depends("channel_value_id")
+    @api.depends_context("lang")
+    def _compute_channel_label(self):
+        for row in self:
+            row.channel_label = row.channel_value_id.display_name or self.env._("Not assigned")
 
     def action_cmc_open_bill(self):
         """The activities that stay on the channel."""
         self.ensure_one()
         return self._cmc_open_bill(self._cmc_value_objects(self.channel_value_id))
-
 
 
 class CmcProfitLayerRow(models.AbstractModel):
@@ -272,6 +296,13 @@ class CmcProfitAgent(models.Model):
     _rec_name = "salesperson_id"
 
     salesperson_id = fields.Many2one("res.users", string="Agent", index=True)
+    agent_label = fields.Char(string="Agent", compute="_compute_agent_label")
+
+    @api.depends("salesperson_id")
+    @api.depends_context("lang")
+    def _compute_agent_label(self):
+        for row in self:
+            row.agent_label = row.salesperson_id.display_name or self.env._("Not assigned")
 
 
 class CmcProfitWaterfall(models.Model):
@@ -298,7 +329,7 @@ class CmcProfitSupplier(models.Model):
     purchase_amount = fields.Monetary()
     activity_cost = fields.Monetary()
     tco = fields.Monetary(string="Total Cost of Ownership")
-    tco_index = fields.Float(digits=(16, 4), aggregator="avg")
+    tco_index = fields.Float(digits=(16, 4), aggregator=None)
     rank = fields.Integer(aggregator=False)
 
 
@@ -318,9 +349,16 @@ class CmcProfitSbu(models.Model):
     coin_close = fields.Monetary(string="COIN closing")
     pfn = fields.Monetary(string="PFN")
     equity = fields.Monetary(string="Notional equity", help="Closing COIN less net financial position.")
-    roce = fields.Float(digits=(16, 2), string="ROCE %", aggregator="avg")
-    growth = fields.Float(digits=(16, 2), string="g %", aggregator="avg")
+    roce = fields.Float(digits=(16, 2), string="ROCE %", aggregator=None)
+    growth = fields.Float(digits=(16, 2), string="g %", aggregator=None)
     cash_flow = fields.Monetary(string="FCN", help="Net cash flow: MSLC less the COIN growth.")
     sustainable = fields.Boolean()
     capital_charge = fields.Monetary()
     economic_profit = fields.Monetary()
+    sbu_label = fields.Char(string="SBU", compute="_compute_sbu_label")
+
+    @api.depends("sbu_value_id")
+    @api.depends_context("lang")
+    def _compute_sbu_label(self):
+        for row in self:
+            row.sbu_label = row.sbu_value_id.display_name or self.env._("Not assigned")

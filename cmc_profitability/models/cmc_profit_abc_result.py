@@ -1,5 +1,5 @@
 """Rows the ABC statement adds (FS-0408): activities behind a customer, segments, orders, full service cost, checks."""
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from .cmc_abc_activity import PROFIT_LAYERS
@@ -18,26 +18,82 @@ class CmcProfitActivity(models.Model):
     process_id = fields.Many2one("cmc.abc.activity", string="Process")
     layer = fields.Selection(PROFIT_LAYERS)
     driver_qty = fields.Float(string="Driver Quantity")
-    rate = fields.Float(digits=(16, 4), aggregator="avg")
+    rate = fields.Float(digits=(16, 4), aggregator=None)
+    per_minute = fields.Boolean()
+    unit = fields.Char(compute="_compute_unit", compute_sudo=True, help="Unit of the quantity; the rate is per one of it.")
+    can_open = fields.Boolean(string="Has Documents to Open", compute="_compute_can_open")
     amount = fields.Monetary()
-    process_unit_cost = fields.Float(string="Process Cost per Unit", digits=(16, 6), aggregator="avg")
-    process_unit_cost_company = fields.Float(string="Company Cost per Unit", digits=(16, 6), aggregator="avg")
+    process_unit_cost = fields.Float(string="Process Cost per Unit", digits=(16, 6), aggregator=None)
+    process_unit_cost_company = fields.Float(string="Company Cost per Unit", digits=(16, 6), aggregator=None)
+
+    @api.depends("per_minute", "activity_id.driver_id.name", "activity_id.driver_id.uom_id")
+    @api.depends_context("lang")
+    def _compute_unit(self):
+        for row in self:
+            driver = row.activity_id.driver_id
+            row.unit = self.env._("min") if row.per_minute else driver.uom_id.name or driver.name
+
+    @api.depends("activity_id", "run_id")
+    @api.depends_context("uid")
+    def _compute_can_open(self):
+        """A button only for who can read the documents behind the activity."""
+        models_of = {}  # (run, activity) -> document models the action may open
+        for row in self:
+            key = row.run_id.id, row.activity_id.id
+            if key not in models_of:
+                # why sudo: only the names of the document models are read
+                models_of[key] = row.sudo()._cmc_document_model_names()
+            names = models_of[key]
+            row.can_open = bool(names) and all(name in self.env and self.env[name].has_access("read") for name in names)
+
+    def _cmc_document_model_names(self):
+        abc = self.run_id.abc_run_id
+        if "time_cost_ids" in abc._fields:
+            timed = abc.time_cost_ids.filtered(lambda cost: cost.activity_id == self.activity_id)
+            if timed:
+                return set(timed.mapped("document_model"))
+        if self.env["cmc.abc.flow"].search_count([
+            ("run_id", "=", abc.id), ("source_activity_id", "=", self.activity_id.id), ("target_object_id.res_model", "=", "sale.order"),
+        ], limit=1):
+            return {"sale.order"}
+        return set(self.activity_id.driver_id.count_rule_ids.mapped("document_model"))
 
     def action_cmc_open_documents(self):
-        """The orders the cost came through, else the documents the counting rules of the driver read for this customer."""
+        """The documents a time equation timed, else the orders the cost came through, else what the counting rules of the driver read."""
         self.ensure_one()
         self.check_access("read")
         # why sudo: the row is the user's to read; the run and the documents behind it only build the domain of the action
         row = self.sudo()
-        model, ids = "sale.order", row._cmc_order_documents()
-        if not ids:
-            model, ids = row._cmc_rule_documents()
+        model, ids = row._cmc_time_documents()
+        if model is None:  # not a timed activity
+            model, ids = "sale.order", row._cmc_order_documents()
+            if not ids:
+                model, ids = row._cmc_rule_documents()
+        if ids and self.env[model].has_access("read"):  # without the right the button is hidden
+            # why: an empty list would show the sample rows of Odoo; only what the user reads is listed
+            ids = self.env[model].with_context(active_test=False).search([("id", "in", ids)]).ids
         if not ids:
             raise UserError(self.env._("No document behind this activity: its quantity was not counted from the documents."))
         return {
             "type": "ir.actions.act_window", "name": self.env._("Documents"), "res_model": model, "view_mode": "list,form",
-            "domain": [("id", "in", ids)],
+            "domain": [("id", "in", ids)], "context": {"create": False},
         }
+
+    def _cmc_time_documents(self):
+        """(model, ids) of the documents timed for this customer; model None when no equation times the activity.
+        Documents of several types are listed by their costs per document, each with its own button."""
+        abc = self.run_id.abc_run_id
+        if "time_cost_ids" not in abc._fields:
+            return None, []
+        timed = abc.time_cost_ids.filtered(lambda cost: cost.activity_id == self.activity_id)
+        if not timed:
+            return None, []
+        mine = timed.filtered(lambda cost: cost.cost_object_id.res_model in ("res.partner", "sale.order") and self._cmc_commercial_of(
+            self.env[cost.cost_object_id.res_model].browse(cost.cost_object_id.res_id)) == self.partner_id)
+        names = set(mine.mapped("document_model"))
+        if len(names) > 1:
+            return "cmc.abc.time.cost", mine.ids
+        return (names.pop(), mine.mapped("document_id")) if names else ("cmc.abc.time.cost", [])
 
     def _cmc_commercial_of(self, record):
         if record._name == "sale.order":

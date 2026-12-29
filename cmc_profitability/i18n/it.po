@@ -218,6 +218,7 @@ msgstr "Onere del capitale"
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_abc_activity__cmc_profit_layer__channel
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__channel_label
 msgid "Channel"
 msgstr "Canale"
 
@@ -431,7 +432,7 @@ msgstr "Costo di servizio al cliente"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_to_serve_pct
-msgid "Cost To Serve Pct"
+msgid "Cost to Serve %"
 msgstr "Costo di servizio al cliente %"
 
 #. module: cmc_profitability
@@ -1010,7 +1011,7 @@ msgstr "Prezzo negoziato"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__net_margin_pct
-msgid "Net Margin Pct"
+msgid "Net Margin %"
 msgstr "Margine netto %"
 
 #. module: cmc_profitability
@@ -1527,6 +1528,7 @@ msgstr "Elaborazione"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__sbu_value_id
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__sbu_label
 msgid "SBU"
 msgstr "SBU"
 
@@ -2047,6 +2049,7 @@ msgstr "Elaborazione ABC"
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__salesperson_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__agent_ids
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__agent_label
 msgid "Agent"
 msgstr "Agente"
 
@@ -3510,3 +3513,77 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_pricing_form
 msgid "e.g. Minimum order 2027"
 msgstr "es. Ordine minimo 2027"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_form
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
+msgid "<span>%</span>"
+msgstr "<span>%</span>"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__can_open
+msgid "Can Open Journal Items"
+msgstr "Può aprire le registrazioni"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_decision__decision_type
+msgid "Decision Type"
+msgstr "Tipo di decisione"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_waterfall_list
+msgid "Discount (negative: surcharge)"
+msgstr "Sconto (negativo: maggiorazione)"
+
+#. module: cmc_profitability
+#: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_decision__decision_type__drop_line
+msgid "Eliminate Product, Customer or Channel"
+msgstr "Eliminazione di prodotto, cliente o canale"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_activity__can_open
+msgid "Has Documents to Open"
+msgstr "Ha documenti da aprire"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__has_process_cost
+msgid "Has Process Cost"
+msgstr "Ha costo di processo"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_result.py:0
+msgid "Not assigned"
+msgstr "Non assegnato"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_activity__per_minute
+msgid "Per Minute"
+msgstr "Al minuto"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__surcharge_over_list
+msgid "Surcharge over the List"
+msgstr "Maggiorazione sul listino"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_pricing.py:0
+msgid "The amount of an order cannot be negative."
+msgstr "L'importo di un ordine non può essere negativo."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_activity__unit
+msgid "Unit"
+msgstr "Unità"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_activity__unit
+msgid "Unit of the quantity; the rate is per one of it."
+msgstr "Unità della quantità; la tariffa è per una di queste."
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_abc_result.py:0
+msgid "min"
+msgstr "min"

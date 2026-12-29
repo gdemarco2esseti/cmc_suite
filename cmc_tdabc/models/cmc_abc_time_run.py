@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tools import float_compare, formatLang
 
 from odoo.addons.cmc_abc.models.cmc_abc import CmcAbcRun as AbcRun
@@ -74,8 +75,7 @@ class CmcAbcRun(models.Model):
         plan = self._cmc_time_plan()
         if not plan:
             return super()._cmc_propagate_activities(edges, stage1, caps, rounding)
-        acts = self.env["cmc.abc.activity"].browse(sorted(plan.timed))
-        direct = {a.id for a in acts if a.activity_type == "primary" and not a.is_sustaining}
+        direct = set(self._cmc_direct(self.env["cmc.abc.activity"].browse(sorted(plan.timed))).ids)
         clash = direct & {edge["activity_id"] for edge in edges if edge["cost_object_id"]}
         if clash:
             raise UserError(self.env._(
@@ -108,6 +108,39 @@ class CmcAbcRun(models.Model):
                     flow["stage"] = "unallocated"
                     del flow["target_object_id"]
         return rows, flows + plan.flows, acc
+
+    @api.model
+    def _cmc_direct(self, activities):
+        """Of the timed activities, those that reach the objects by their documents."""
+        return activities.filtered(lambda a: a.activity_type == "primary" and not a.is_sustaining)
+
+    def action_cmc_prefill_lines(self):
+        """A timed activity takes no network edge to the objects: the equations charge them."""
+        res = super().action_cmc_prefill_lines()
+        groups = self.model_id.time_group_ids.filtered("resource_ids")
+        timed = self._cmc_direct(self.env["cmc.abc.time.equation"].search([("group_id", "in", groups.ids)]).activity_id)
+        lines = self.line_ids.filtered(lambda line: line.activity_id in timed and line.cost_object_id)
+        if lines:
+            self.line_ids = [Command.delete(line.id) for line in lines]
+        return res
+
+    def _cmc_publish_rates(self, rows, results):
+        """The rate of a timed activity is per minute; a driver that counts executions is worth the average minutes of one."""
+        plan = self._cmc_time_plan()
+        if plan:
+            documents = defaultdict(set)
+            for cost in plan.costs:
+                documents[cost["activity_id"]].add((cost["document_model"], cost["document_id"]))
+            direct = set(self._cmc_direct(self.env["cmc.abc.activity"].browse(list(documents))).ids)
+            published = []
+            for row in rows:
+                act_id = row["activity_id"]
+                if act_id in direct and self.env["cmc.cost.driver"].browse(row["driver_id"]).measure_type == "transaction":
+                    minutes = row["used_qty"] / len(documents[act_id])
+                    row = dict(row, **{fname: row[fname] * minutes for fname in ("rate", "fixed_rate", "variable_rate")})
+                published.append(row)
+            rows = published
+        return super()._cmc_publish_rates(rows, results)
 
     def _cmc_warnings(self):
         warnings = super()._cmc_warnings()
@@ -300,6 +333,14 @@ class CmcAbcTimeCost(models.Model):
     cost = fields.Monetary()
     terms = fields.Json(string="Terms Detail")
     terms_text = fields.Char(string="Terms", compute="_compute_terms_text")
+
+    can_open = fields.Boolean(compute="_compute_can_open")
+
+    @api.depends("document_model")
+    @api.depends_context("uid")
+    def _compute_can_open(self):
+        for row in self:
+            row.can_open = self.env["cmc.abc.time.reader"]._cmc_can_read(row.document_model)
 
     @api.depends("terms")
     def _compute_terms_text(self):

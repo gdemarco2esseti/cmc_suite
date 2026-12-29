@@ -7,8 +7,10 @@
         <field name="arch" type="xml">
             <form string="Product Comparison" create="false" edit="false" delete="false">
                 <header>
-                    <button name="action_open_traditional" type="object" string="Open Full Costing" groups="cmc_base.group_cmc_direction"/>
-                    <button name="action_open_abc" type="object" string="Open ABC" groups="cmc_base.group_cmc_direction"/>
+                    <button name="action_open_traditional" type="object" string="Open Full Costing" groups="cmc_base.group_cmc_direction"
+                            invisible="only_method == 'abc'"/>
+                    <button name="action_open_abc" type="object" string="Open ABC" groups="cmc_base.group_cmc_direction"
+                            invisible="only_method == 'traditional'"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -20,13 +22,13 @@
                     </div>
                     <group>
                         <group>
-                            <field name="volume"/>
-                            <field name="traditional_unit_cost"/>
-                            <field name="traditional_cost"/>
-                            <field name="abc_unit_cost"/>
-                            <field name="abc_cost"/>
-                            <field name="difference_amount"/>
-                            <field name="difference_percent"/>
+                            <field name="volume" invisible="only_method and not volume"/>
+                            <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
+                            <field name="traditional_cost" invisible="only_method == 'abc'"/>
+                            <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                            <field name="abc_cost" invisible="only_method == 'traditional'"/>
+                            <field name="difference_amount" invisible="only_method"/>
+                            <field name="difference_percent" invisible="only_method"/>
                         </group>
                         <group>
                             <field name="costing_flag"/>
@@ -35,13 +37,14 @@
                             <field name="main_activity_id"/>
                             <field name="main_activity_amount" invisible="not main_activity_id"/>
                             <field name="revenue"/>
-                            <field name="traditional_margin"/>
-                            <field name="abc_margin"/>
+                            <field name="traditional_margin" invisible="only_method == 'abc'"/>
+                            <field name="abc_margin" invisible="only_method == 'traditional'"/>
                             <field name="currency_id" invisible="1"/>
+                            <field name="only_method" invisible="1"/>
                         </group>
                     </group>
                     <separator string="Causes of the Difference"/>
-                    <field name="detail_ids">
+                    <field name="detail_ids" readonly="1">
                         <list decoration-bf="is_main_cause">
                             <field name="kind"/>
                             <field name="activity_id"/>
@@ -70,17 +73,18 @@
                 <field name="date_from" optional="hide"/>
                 <field name="date_to" optional="show"/>
                 <field name="product_id"/>
-                <field name="volume"/>
-                <field name="traditional_unit_cost"/>
-                <field name="abc_unit_cost"/>
-                <field name="difference_percent"/>
-                <field name="difference_amount" sum="Total"/>
+                <field name="volume" invisible="only_method and not volume"/>
+                <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
+                <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                <field name="difference_percent" invisible="only_method"/>
+                <field name="difference_amount" sum="Total" invisible="only_method"/>
                 <field name="main_activity_id" optional="show"/>
                 <field name="quadrant" optional="show"/>
                 <field name="note" optional="show"/>
-                <field name="traditional_cost" sum="Total" optional="hide"/>
-                <field name="abc_cost" sum="Total" optional="hide"/>
+                <field name="traditional_cost" sum="Total" optional="hide" invisible="only_method == 'abc'"/>
+                <field name="abc_cost" sum="Total" optional="hide" invisible="only_method == 'traditional'"/>
                 <field name="is_highlighted" column_invisible="1"/>
+                <field name="only_method" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -113,10 +117,10 @@
                 <templates>
                     <t t-name="card">
                         <field name="product_id" class="fw-bold"/>
-                        <div>Volume <field name="volume"/></div>
+                        <div>Volume <field name="volume" invisible="only_method and not volume"/></div>
                         <div>Complexity <field name="complexity_index"/></div>
                         <div t-att-class="record.is_highlighted.raw_value ? 'text-warning fw-bold' : ''">
-                            Difference <field name="difference_amount" widget="monetary"/> (<field name="difference_percent"/>%)
+                            Difference <field name="difference_amount" widget="monetary" invisible="only_method"/> (<field name="difference_percent" invisible="only_method"/>%)
                         </div>
                     </t>
                 </templates>
@@ -130,6 +134,10 @@
         <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('comparison_id', '=', active_id), ('quadrant', '!=', False)]</field>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('cmc_abc_comparison_line_view_kanban')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No product to place in the matrix</p>
+            <p>Only the products held by both methods have a place: the others are listed in Products with their note.</p>
+        </field>
     </record>
 
     <!-- what a Responsible reaches: the lines of his centers, never the header -->
@@ -219,11 +227,13 @@
                             <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
                         </group>
                         <group>
-                            <field name="highlight_percent" readonly="state != 'draft'"/>
+                            <label for="highlight_percent"/>
+                            <div class="o_row"><field name="highlight_percent" class="oe_inline" readonly="state != 'draft'"/><span>%</span></div>
                             <field name="volume_threshold" readonly="state != 'draft'"/>
                             <field name="complexity_threshold" readonly="state != 'draft'"/>
                             <field name="cmc_confirmed_by_id" invisible="not cmc_confirmed"/>
                             <field name="currency_id" invisible="1"/>
+                            <field name="product_ids" invisible="1"/>
                             <field name="cmc_confirmed" invisible="1"/>
                             <field name="cmc_upstream_changed" invisible="1"/>
                         </group>
@@ -253,28 +263,29 @@
                     </p>
                     <notebook>
                         <page string="Products" name="products" invisible="state != 'done'">
-                            <field name="line_ids">
+                            <field name="line_ids" readonly="1">
                                 <list decoration-warning="is_highlighted" create="false" edit="false" delete="false">
                                     <field name="product_id"/>
-                                    <field name="volume"/>
-                                    <field name="traditional_unit_cost"/>
-                                    <field name="abc_unit_cost"/>
-                                    <field name="difference_percent"/>
-                                    <field name="difference_amount" sum="Total"/>
+                                    <field name="volume" invisible="only_method and not volume"/>
+                                    <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
+                                    <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                                    <field name="difference_percent" invisible="only_method"/>
+                                    <field name="difference_amount" sum="Total" invisible="only_method"/>
                                     <field name="main_activity_id"/>
                                     <field name="quadrant" optional="show"/>
                                     <field name="note" optional="show"/>
-                                    <field name="traditional_cost" sum="Total" optional="hide"/>
-                                    <field name="abc_cost" sum="Total" optional="hide"/>
-                                    <field name="traditional_margin" sum="Total" optional="hide"/>
-                                    <field name="abc_margin" sum="Total" optional="hide"/>
+                                    <field name="traditional_cost" sum="Total" optional="hide" invisible="only_method == 'abc'"/>
+                                    <field name="abc_cost" sum="Total" optional="hide" invisible="only_method == 'traditional'"/>
+                                    <field name="traditional_margin" sum="Total" optional="hide" invisible="only_method == 'abc'"/>
+                                    <field name="abc_margin" sum="Total" optional="hide" invisible="only_method == 'traditional'"/>
                                     <field name="is_highlighted" column_invisible="1"/>
+                <field name="only_method" column_invisible="1"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
                         </page>
                         <page string="Perimeter Reconciliation" name="reconciliation" invisible="state != 'done'">
-                            <field name="item_ids">
+                            <field name="item_ids" readonly="1">
                                 <list decoration-bf="code in ('total', 'result')" create="false" edit="false" delete="false">
                                     <field name="label"/>
                                     <field name="traditional_amount"/>
@@ -287,7 +298,7 @@
                         <page string="Quoted Orders" name="orders">
                             <field name="order_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
-                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="product_id" options="{'no_create': True}" domain="[('id', 'in', parent.product_ids)]"/>
                                     <field name="quantity"/>
                                     <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="markup_percent" optional="show"/>

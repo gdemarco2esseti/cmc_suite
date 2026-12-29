@@ -40,6 +40,8 @@ class CmcAbcComparisonLine(models.Model):
         group_expand=True,
     )
     note = fields.Char()
+    only_method = fields.Selection(
+        [("traditional", "Traditional only"), ("abc", "ABC only")], help="The method that alone holds the product; empty when both do.")
     revenue = fields.Monetary(help="Revenue frozen on the full costing run.")
     traditional_margin = fields.Monetary(string="Traditional Margin")
     abc_margin = fields.Monetary(string="ABC Margin")

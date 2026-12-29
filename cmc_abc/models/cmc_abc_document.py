@@ -72,14 +72,19 @@ class CmcAbcDocumentMixin(models.AbstractModel):
             if isinstance(item, str):
                 continue
             path, operator, value = item
-            if not isinstance(path, str) or operator.endswith("!") and operator != "!=":
+            if not isinstance(path, str) or not isinstance(operator, str):
+                return False
+            operator = operator.lower()  # why: the ORM takes "ANY" for "any"
+            if operator.endswith("!") and operator != "!=":
                 return False
             field = self._cmc_walk_field(model, path, to_one=False)
             if not field:
                 return False
-            if operator in ANY_OPERATORS and field.relational and isinstance(value, list):
-                if not self._cmc_domain_allowed(self.env[field.comodel_name].sudo(False), value):
-                    return False
+            # why: the filter runs in sudo: a sub-filter that is not walked here is refused ("id any" needs no relation)
+            if operator in ANY_OPERATORS and not (
+                    field.relational and isinstance(value, (list, tuple))
+                    and self._cmc_domain_allowed(self.env[field.comodel_name].sudo(False), value)):
+                return False
         return True
 
     def _cmc_documents(self, date_from, date_to, company):

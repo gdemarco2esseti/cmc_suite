@@ -17,6 +17,7 @@ from .cmc_abc_time import ORIGINS
 # why: figures and states move through their actions only; an object() cannot travel over RPC
 SYSTEM = object()
 CANCELLED = ("cancel", "1_canceled")
+MIN_OBSERVATIONS = 3  # DL-501: an average of fewer is the time of a person
 REASONS = [
     ("below_min", "Below the minimum"), ("above_max", "Above the maximum"), ("outlier", "Outlier"), ("over_pause", "Beyond the pause"),
     ("no_previous", "No previous event"), ("cancelled", "Cancelled document"),
@@ -25,6 +26,9 @@ STEP_EVENTS = [("enter", "Entering a state or stage"), ("leave", "Leaving a stat
 FIGURES = (
     "event_count", "valid_count", "excluded_count", *("%s_count" % reason for reason, _label in REASONS), "coverage", "average", "median",
     "average_hours", "median_hours", "estimate", "deviation", "message", "outcome", "proposal_id", "observation_ids",
+)
+PROPOSAL_FIGURES = (
+    "measure_id", "equation_id", "term_id", "current_minutes", "proposed_minutes", "detection_ids", "used_cost_effect", "unused_cost_effect",
 )
 
 
@@ -84,6 +88,11 @@ class CmcAbcTimeMeasure(models.Model):
                 measure.activity_id and measure.activity_id != measure.equation_id.activity_id
             ) or measure.term_id and measure.term_id.equation_id != measure.equation_id:
                 raise ValidationError(self.env._("%s: activity, equation and term must match, in the same model version.", measure.name))
+            # why also on an archived measure: it can still be detected
+            if measure.document_model in self.env:
+                for path in (measure.start_field, measure.end_field, measure.minutes_field):
+                    if path:
+                        measure._cmc_check_no_person(measure.document_model, path)
             if not measure.active:
                 continue  # the shipped examples are completed before they are activated
             if measure.source != "estimate" and not measure.document_model:
@@ -301,14 +310,27 @@ class CmcAbcTimeDetection(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if self.env.context.get("cmc_time_system") is not SYSTEM and any(set(FIGURES) & vals.keys() for vals in vals_list):
-            raise UserError(self.env._("The figures of a detection are written by Detect only."))
-        return super().create(vals_list)
+        detections = super().create(vals_list)
+        # checked on the records: a default_average in the context fills vals only inside super()
+        detections._cmc_check_figures(any(detection[fname] for detection in detections for fname in FIGURES))
+        return detections
 
     def write(self, vals):
-        if self.env.context.get("cmc_time_system") is not SYSTEM and set(FIGURES) & vals.keys():
+        self._cmc_check_figures(self.env.context.get("cmc_time_system") is not SYSTEM and bool(set(FIGURES) & vals.keys()))
+        read = {detection: detection._cmc_source() for detection in self if detection.event_count or detection.outcome}
+        res = super().write(vals)
+        if any(detection._cmc_source() != source for detection, source in read.items()):
+            raise UserError(self.env._("A detection that holds figures keeps its measure and its period: create a new one."))
+        self._cmc_check_figures(False)
+        return res
+
+    def _cmc_source(self):
+        return self.measure_id, self.date_from, self.date_to
+
+    def _cmc_check_figures(self, typed):
+        # the type of result is that of the measure: the median beside a process reads it
+        if typed or any(detection.result_type != detection.measure_id.result_type for detection in self):
             raise UserError(self.env._("The figures of a detection are written by Detect only."))
-        return super().write(vals)
 
     def action_cmc_detect(self):
         """Read the events of the period again and replace what the detection held."""
@@ -344,16 +366,20 @@ class CmcAbcTimeDetection(models.Model):
             if event["reason"]:
                 counts[event["reason"]] += 1
         coverage = len(values) / len(events) * 100.0 if events else 0.0
-        average = round(statistics.fmean(values), 6) if values else 0.0
-        median = round(statistics.median(values), 6) if values else 0.0
-        deviation = round((average - estimate) / estimate * 100.0, 6) if estimate and values else 0.0
+        few = len(values) < MIN_OBSERVATIONS
+        average = 0.0 if few else round(statistics.fmean(values), 6)
+        median = 0.0 if few else round(statistics.median(values), 6)
+        deviation = round((average - estimate) / estimate * 100.0, 6) if estimate and not few else 0.0
         message = outcome = False
-        if measure.result_type == "work":
+        if few:
+            outcome = "insufficient"
+            message = self.env._("Fewer than 3 valid observations: no average, median or deviation is computed.")
+        elif measure.result_type == "work":
             if events and float_compare(coverage, measure.min_coverage, precision_digits=4) < 0:
                 outcome = "insufficient"
                 message = self.env._(
                     "Only %s%% of the events can be used: the method is not reliable for this activity.", "%g" % round(coverage, 1))
-            elif not values or len(values) < measure.min_sample:
+            elif len(values) < measure.min_sample:
                 outcome = "insufficient"
             elif estimate and float_compare(abs(deviation), measure.deviation_threshold, precision_digits=4) > 0:
                 outcome = "first_out"
@@ -438,8 +464,8 @@ class CmcAbcTimeProposal(models.Model):
     current_minutes = fields.Float(string="Current Time (min)", readonly=True)
     proposed_minutes = fields.Float(string="Proposed Time (min)", readonly=True)
     detection_ids = fields.Many2many("cmc.abc.time.detection", string="Supporting Periods", readonly=True)
-    used_cost_effect = fields.Monetary(string="Effect on the Used Cost", readonly=True)
-    unused_cost_effect = fields.Monetary(string="Effect on the Unused Capacity", readonly=True)
+    used_cost_effect = fields.Monetary(string="Effect on the Used Cost", readonly=True, groups="cmc_base.group_cmc_direction")
+    unused_cost_effect = fields.Monetary(string="Effect on the Unused Capacity", readonly=True, groups="cmc_base.group_cmc_direction")
     state = fields.Selection(
         [("proposed", "Proposed"), ("approved", "Approved"), ("rejected", "Rejected")], required=True, default="proposed", readonly=True,
         tracking=True)
@@ -454,8 +480,11 @@ class CmcAbcTimeProposal(models.Model):
                 formatLang(self.env, proposal.proposed_minutes, digits=2))
 
     def write(self, vals):
-        if self.env.context.get("cmc_time_system") is not SYSTEM and {"state", "new_equation_id"} & vals.keys():
-            raise UserError(self.env._("A proposal is decided with Approve or Reject."))
+        if self.env.context.get("cmc_time_system") is not SYSTEM:
+            if {"state", "new_equation_id"} & vals.keys():
+                raise UserError(self.env._("A proposal is decided with Approve or Reject."))
+            if set(PROPOSAL_FIGURES) & vals.keys():
+                raise UserError(self.env._("The figures of a proposal are written by the detection only."))
         return super().write(vals)
 
     def _cmc_check_decision(self):

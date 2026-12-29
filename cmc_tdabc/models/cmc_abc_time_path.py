@@ -2,7 +2,7 @@
 from collections import Counter
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 
 
@@ -27,6 +27,22 @@ class CmcAbcTimePath(models.Model):
             message = analysis._cmc_check_tracked(analysis.tracked_field)
             if message:
                 raise ValidationError(message)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        analyses = super().create(vals_list)
+        # checked on the records: a default_document_count in the context fills vals only inside super()
+        analyses._cmc_check_computed_only(any(analysis.document_count or analysis.line_ids for analysis in analyses))
+        return analyses
+
+    def write(self, vals):
+        self._cmc_check_computed_only(bool({"document_count", "line_ids"} & vals.keys()))
+        return super().write(vals)
+
+    def _cmc_check_computed_only(self, typed):
+        # Compute writes them in sudo
+        if typed and not self.env.su:
+            raise UserError(self.env._("The variants are written by Compute only."))
 
     def action_cmc_compute(self):
         self.ensure_one()

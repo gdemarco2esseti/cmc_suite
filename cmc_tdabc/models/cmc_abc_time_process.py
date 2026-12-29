@@ -3,6 +3,8 @@ import statistics
 
 from odoo import models
 
+from .cmc_abc_time_measure import MIN_OBSERVATIONS
+
 
 class CmcAbcRun(models.Model):
     _inherit = "cmc.abc.run"
@@ -22,6 +24,8 @@ class CmcAbcRun(models.Model):
             minutes.setdefault(detection.measure_id, []).extend(values)
         elapsed = dict(super()._cmc_process_elapsed())
         for measure, values in minutes.items():
+            if len(values) < MIN_OBSERVATIONS:
+                continue
             hours = statistics.median(values) / 60.0
             elapsed[measure.process_id.id] = max(hours, elapsed.get(measure.process_id.id, 0.0))
         return elapsed

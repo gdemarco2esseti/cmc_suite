@@ -39,9 +39,11 @@ class CmcAbcTimeGroup(models.Model):
     practical_percent = fields.Float(
         string="Practical (%)", compute="_compute_practical_percent", store=True, readonly=False, precompute=True, copy=True)
     practical_minutes = fields.Float(string="Practical Minutes per Month", compute="_compute_practical_minutes", store=True)
-    rate = fields.Float(string="Cost per Minute", compute="_compute_rate", digits=(16, 6))
-    hourly_rate = fields.Float(string="Cost per Hour", compute="_compute_rate", digits=(16, 4))
-    standard_cost = fields.Monetary(string="Standard Cost per Month", help="Empty: the actual cost of the resources.")
+    # why groups: the Responsible reads the groups of his centres, not what they cost (their resources may be of other centres)
+    rate = fields.Float(string="Cost per Minute", compute="_compute_rate", digits=(16, 6), groups="cmc_base.group_cmc_direction")
+    hourly_rate = fields.Float(string="Cost per Hour", compute="_compute_rate", digits=(16, 4), groups="cmc_base.group_cmc_direction")
+    standard_cost = fields.Monetary(
+        string="Standard Cost per Month", help="Empty: the actual cost of the resources.", groups="cmc_base.group_cmc_direction")
     responsibility_id = fields.Many2one(
         "cmc.responsibility.center", string="Owner of the Unused Capacity", required=True, check_company=True, index=True)
     equation_ids = fields.One2many("cmc.abc.time.equation", "group_id", string="Time Equations")
@@ -173,7 +175,8 @@ class CmcAbcTimeEquation(models.Model):
     model_id = fields.Many2one(related="activity_id.model_id", store=True, precompute=True, index=True)
     company_id = fields.Many2one(related="activity_id.company_id", store=True, precompute=True, index=True)
     group_id = fields.Many2one("cmc.abc.time.group", string="Resource Group", index=True, check_company=True, ondelete="restrict")
-    group_rate = fields.Float(string="Cost per Minute of the Group", related="group_id.rate", digits=(16, 6))
+    group_rate = fields.Float(
+        string="Cost per Minute of the Group", related="group_id.rate", digits=(16, 6), groups="cmc_base.group_cmc_direction")
     document_model = fields.Selection(required=True)
     object_path = fields.Char(string="Path to the Cost Object", required=True, help="E.g. partner_id or order_line.product_id.")
     base_minutes = fields.Float(string="Base Time (min)")
@@ -263,6 +266,9 @@ class CmcAbcTimeEquation(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         equations = super().create(vals_list)
+        # checked on the records: a default_validated_on in the context fills vals only inside super()
+        if any(equation.validated_on or equation.validated_by_id for equation in equations):
+            raise UserError(self.env._("A time is validated with Validate only."))
         equations._cmc_check_unread()
         return equations
 

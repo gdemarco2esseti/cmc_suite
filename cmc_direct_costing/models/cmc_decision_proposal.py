@@ -186,6 +186,10 @@ class CmcDecision(models.Model):
         else:
             sources = {SOURCE_FIELDS[fname] for fname in changed}
             stale = {fname for fname, origin in origins.items() if origin in sources}
+            before_analysis = before.get("capacity_analysis_id")
+            if before_analysis and before_analysis.driver_id != self.capacity_analysis_id.driver_id and self.capacity_analysis_id:
+                # one unit takes hours of the first analysis, square metres of the second
+                stale.add("capacity_per_unit")
         stale -= vals.keys()
         figures = dict.fromkeys(stale, 0.0)
         # an optional figure read from its source is just read again: none there means «not available»

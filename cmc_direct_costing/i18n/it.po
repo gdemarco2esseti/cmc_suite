@@ -6986,3 +6986,27 @@ msgstr "Presentare l'offerta"
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Revenue cap"
 msgstr "Tetto di fatturato"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or type the cost, or remove the row."
+msgstr "Nessuna scheda di costo in vigore dà più questi costi interni: %s. Conferma di nuovo la scheda, oppure scrivi il costo, oppure togli la riga."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "%(row)s: not in this decision, %(sheet)s on the current cost sheet"
+msgstr "%(row)s: non è in questa decisione, %(sheet)s sulla scheda di costo attuale"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_document.py:0
+msgid "The ex-post check is not available for a product mix or an investment: compare the figures by hand."
+msgstr "La verifica a posteriori non è disponibile per un mix di prodotto o un investimento: confronta le cifre a mano."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_run.py:0
+msgid "%(name)s (%(count)s lines: the total is the one of the page)"
+msgstr "%(name)s (%(count)s righe: il totale è quello della pagina)"

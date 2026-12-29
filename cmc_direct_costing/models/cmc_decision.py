@@ -166,7 +166,8 @@ class CmcDecision(models.Model):
         "capacity_qty", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct", "target_margin_pct", "capital_charge",
         "include_idle", "include_sustaining", "idle_burden_pct", "sustaining_burden_pct", "resource_available",
         "fixed_cost", "mix_ranking", "discount_rate", "inflation_rate", "tax_rate", "rate_basis", "flows_basis",
-        "center_id", "cost_object_id", "horizon_periods", "horizon_start", "assumptions", "alternative_ids", "entry_ids", "link_ids",
+        # center, object, horizon and assumptions describe the document: no figure is computed from them (FS-0307)
+        "alternative_ids", "entry_ids", "link_ids",
         "mix_resource_ids", "mix_consumption_ids", "revenue_cap", "integer_quantities",
         "flow_ids", "horizon_years", "flow_timing", "book_value",
     )

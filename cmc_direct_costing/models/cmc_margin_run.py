@@ -19,6 +19,7 @@ BUCKETS = [
     ("variable_indirect", "Indirect variable cost"), ("specific", "Specific fixed cost"), ("common", "Common fixed cost"),
     ("unclassified", "Unclassified cost"),
 ]
+LINES_PER_PAGE = 2000  # limit of view_cmc_margin_line_list
 FACT_KEYS = ("bucket", "level", "product_id", "categ_id", "partner_id", "center_id", "element_id", "driver_id")
 # cost object type read rule -> where a fact keeps that dimension, and the field of the line it comes from
 READ_FIELDS = {
@@ -179,6 +180,9 @@ class CmcMarginRun(models.Model):
         for is_revenue, group, (amount, quantity, ids) in groups:
             values = {name: group[name].id for name in plans if group[name]}
             product, partner = group["product_id"].id if product_field else False, group["partner_id"].id
+            if is_revenue and not product:
+                object_type, res_id = refs.get(group["cmc_cost_object_id"].id, (None, None))
+                product = res_id if object_type == "product" else False
             if not is_revenue:
                 # the partner of a vendor document is a supplier, never a customer; the cost object prevails on both
                 partner = False if group["category"] == "vendor_bill" else partner
@@ -207,6 +211,8 @@ class CmcMarginRun(models.Model):
 
     def _cmc_source_action(self, name, ids, figure):
         """The lines behind a figure; `figure` = "cost" / "amount" / "quantity": the column whose total is the figure."""
+        if len(ids) > LINES_PER_PAGE:
+            name = self.env._("%(name)s (%(count)s lines: the total is the one of the page)", name=name, count=len(ids))
         action = self.env["account.analytic.line"]._cmc_open_lines_action(name, [("id", "in", ids)])
         action["views"][0] = (self.env.ref("cmc_direct_costing.view_cmc_margin_line_list").id, "list")
         if figure != "cost":

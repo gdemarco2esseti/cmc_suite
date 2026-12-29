@@ -727,11 +727,11 @@
                                     <field name="reason"/>
                                 </list>
                             </field>
-                            <div invisible="not expost_ids and document_state != 'approved'">
+                            <div invisible="not expost_ids and (document_state != 'approved' or decision_type in ('mix', 'investment'))">
                                 <separator string="Check Afterwards"/>
                                 <button name="%(cmc_direct_costing.action_cmc_decision_expost)d" type="action" class="btn-link"
                                         string="Record a check" icon="fa-plus" groups="cmc_base.group_cmc_manager"
-                                        invisible="document_state != 'approved'"/>
+                                        invisible="document_state != 'approved' or decision_type in ('mix', 'investment')"/>
                                 <field name="expost_ids" readonly="True">
                                     <list>
                                         <field name="date_from"/>

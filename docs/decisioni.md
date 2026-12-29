@@ -2375,3 +2375,17 @@ importo non ancora scritto non vale zero. · Scartata: «Irrilevante» per tutti
 si potevano inviare in valutazione: servono due alternative e la maschera non permette di scriverle.
 
 **DL-344 — Ipotesi, orizzonte, centro e oggetto si completano anche dopo il calcolo.** Non cambiano le cifre; l'avviso sui mesi si aggiorna.
+
+### Dopo il terzo giro di ronin (RN-162…164)
+
+**DL-345 — Se la scheda di costo non dà più un costo proposto, il make or buy si ferma e nomina la riga.** Un costo nuovo sulla scheda e assente dalla decisione è
+segnalato. · Scartata: togliere la riga, che poteva rovesciare l'esito senza dirlo.
+
+**DL-346 — Niente verifica a posteriori per mix e investimento; il preventivo si misura sull'importo intero.** Il differenziale di un mix è sempre zero e quello di un
+investimento è un valore attuale: confrontarli con il margine di un periodo darebbe quasi sempre «favorevole». · Scartata: un atteso calcolato ora, senza aver deciso
+con il controller quale periodo copre.
+
+**DL-347 — Cambiata l'analisi di capacità, se cambia l'unità di misura la capacità per pezzo si richiede.**
+
+**DL-348 — Centro, oggetto, orizzonte e ipotesi non sono dati di calcolo della decisione:** descrivono il documento. Completa DL-344 rispettando il contratto comune
+delle elaborazioni.

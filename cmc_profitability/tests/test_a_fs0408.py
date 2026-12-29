@@ -389,6 +389,7 @@ class TestFs0408Company(PortfolioCase):
         })
         abc = self.env["cmc.abc.run"].create(self._e_desk_run_vals(desk, (3000, 1000)))
         abc.action_compute()
+        model.with_user(self.controller).action_cmc_approve()
         abc.with_user(self.controller).action_cmc_confirm()
         run = self._a5_run(abc, date_from=date(2028, 1, 1), date_to=date(2028, 1, 31))
         self.assertRecordValues(run.segment_ids.filtered("segment_cost"), [

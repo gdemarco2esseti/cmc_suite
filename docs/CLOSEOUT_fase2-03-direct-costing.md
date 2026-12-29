@@ -43,7 +43,8 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
   cambiano. Su una copia cambiano capacità e avanzamento commesse, ma identici anche aggiornando al codice di partenza: vengono dalle specifiche prima.
 - Prova da utente, in italiano, in quattro giri con Controller, Analista, Direzione, approvatori e Responsabile. Bloccanti trovati e corretti, tra cui:
   make or buy calcolato con costo interno zero, schema modificabile dopo l'uso, preventivo stampato senza prezzo né costi.
-@@SCHERMO@@
+- Conferma finale a schermo sul codice corretto: margini 8 punti su 8, decisioni 6 su 6, cifre mancanti 3 su 3. Prove ostili superate: volumi zero e
+  negativi, doppio clic, indietro e ricarica durante l'approvazione, decisioni e conti di un'altra azienda aperti da indirizzo.
 - Ronin, sette giri: ultimo verdetto «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte accolte; RN-168 e tre residui lievi stanno nei limiti.
 - Motore del mix confrontato con la ricerca esaustiva su 5.994 casi: 0 differenze.
 - Traduzioni: nessun termine mancante nei cinque moduli.
@@ -67,6 +68,8 @@ livelli. Nei primi secondi si vede l'avviso di scadenza del database di prova.
   Se invece l'oggetto è nello schema di un'elaborazione usata da una decisione approvata, la regola resta bloccata.
 - **Eliminazione o investimento con importi tutti a zero:** l'esito esce lo stesso, «mantieni» o «indifferente».
 - **Importo mancante di un'alternativa:** prima di Calcola si legge 0,00 e il confronto mostra già una differenza; Calcola però si ferma e lo nomina.
+- **Stessa bozza aperta in due schede:** vince l'ultimo salvataggio, senza avviso. È il comportamento standard di Odoo.
+- **Decisioni con lo stesso titolo:** nei messaggi di blocco non si distinguono, perché il numero DEC non compare.
 - **Mix:** il consumo scritto sulla riga del prodotto prima di aggiungere la risorsa non si vede fino a Calcola, poi compare nella tabella dei consumi.
 - **Pareggi già salvati con valori negativi:** restano e si ricalcolano; il rifiuto scatta quando si salva il valore.
 - **Sostituzione:** il sistema chiede almeno un flusso per alternativa, non può sapere se sono completi. Le imposte non entrano nel calcolo.

@@ -183,6 +183,8 @@ class TestUxCvr(CvrMixin, TransactionCase):
                 scenario.volume_input = 10
                 self.assertAlmostEqual(scenario.operating_result, 19200, places=2)
                 self.assertAlmostEqual(scenario.delta_result, -800, places=2)
+            row = next(row for row in form.comparison_json["rows"] if row["key"] == "operating_result")
+            self.assertEqual([round(value, 2) for value in row["values"].values()][1:], [19200.0], "the table under the list, before the save")
         self.assertAlmostEqual(analysis.scenario_ids.operating_result, 19200, places=2)
 
     def test_f08_percentages_in_the_language_of_the_user(self):

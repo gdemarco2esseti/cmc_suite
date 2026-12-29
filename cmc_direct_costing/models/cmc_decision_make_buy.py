@@ -68,14 +68,20 @@ class CmcDecision(models.Model):
             ])
             self.unit_cost_warning = False
             return
-        notes = []
+        touched = proposed.filtered(lambda row: float_compare(row.unit_cost, row.proposed_unit_cost, precision_digits=6))
+        if orphans := (proposed - touched).filtered(lambda row: row.source_key not in sheet):
+            # neither the old figure under the name of a sheet that is gone, nor a comparison without it
+            raise UserError(self.env._(
+                "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or type the cost, or remove the row.",
+                ", ".join(orphans.mapped("name")),
+            ))
+        notes = [
+            self.env._("%(row)s: not in this decision, %(sheet)s on the current cost sheet", row=vals["name"], sheet=self._cmc_number(vals["unit_cost"]))
+            for key, vals in sheet.items() if key not in proposed.mapped("source_key")
+        ]
         for row in proposed:
             vals = sheet.get(row.source_key)
-            untouched = not float_compare(row.unit_cost, row.proposed_unit_cost, precision_digits=6)
-            if untouched and not vals:
-                # the sheet it was read from says nothing now: nothing stays under its name
-                row.unlink()
-            elif untouched:
+            if row not in touched:
                 row.write({"unit_cost": vals["unit_cost"], "proposed_unit_cost": vals["unit_cost"]})
             elif not vals or float_compare(row.unit_cost, vals["unit_cost"], precision_digits=6):
                 notes.append(self.env._(

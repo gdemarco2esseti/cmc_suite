@@ -116,3 +116,8 @@ msgstr "L'importo convertito, con il costo letto come valore positivo."
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing_budget.view_cmc_margin_budget_line_list
 msgid "Total"
 msgstr "Totale"
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.constraint,message:cmc_direct_costing_budget.constraint_cmc_budget_line_quantity_positive
+msgid "The quantity of a budget line cannot be negative."
+msgstr "La quantità di una riga di budget non può essere negativa."

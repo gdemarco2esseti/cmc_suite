@@ -10,6 +10,7 @@ from .cmc_decision_entry import EXCLUDED
 from .cmc_margin_run import TOTAL_GROUPS
 
 APPROVER = "cmc_direct_costing.group_cmc_decision_approver"
+NO_EXPOST = ("mix", "investment")
 DOCUMENT_STATES = [
     ("draft", "Draft"), ("evaluation", "In Evaluation"), ("approved", "Approved"), ("rejected", "Rejected"), ("archived", "Archived"),
 ]
@@ -298,7 +299,7 @@ class CmcDecision(models.Model):
                 "name": a.name, "is_current": a.is_current, "benefits": a.benefits, "costs": a.costs, "differential": a.differential,
                 "total_cost": a.total_cost, "excluded_total": a.excluded_total,
             } for a in alternatives],
-            "entries": entries,
+            "entries": entries, "quote": self._cmc_quote_rows(),
             "excluded": self._cmc_excluded_items(),
             "links": [{"name": link.name, "res_model": link.res_model, "res_id": link.res_id} for link in self.link_ids],
         }
@@ -578,7 +579,7 @@ class CmcDecisionExpost(models.Model):
             decision = check.decision_id
             differential = decision.proposed_alternative_id.differential
             # why whole: an order happens once, no share of a horizon
-            if decision.decision_type == "special_order":
+            if decision.decision_type in ("special_order", "quote"):
                 check.expected = differential
                 continue
             horizon = decision.horizon_years * 12 if decision.decision_type == "replace" else decision.horizon_periods
@@ -599,6 +600,9 @@ class CmcDecisionExpost(models.Model):
     def _check_approved(self):
         if any(check.decision_id.document_state != "approved" for check in self):
             raise ValidationError(self.env._("The ex-post check is recorded on approved decisions only."))
+        # why refused: the differential of a mix is zero, the one of an investment a present value: neither is the margin of a period
+        if any(check.decision_id.decision_type in NO_EXPOST for check in self):
+            raise ValidationError(self.env._("The ex-post check is not available for a product mix or an investment: compare the figures by hand."))
 
     @api.constrains("actual", "comment", "date_from", "date_to", "decision_id")
     def _check_comment(self):

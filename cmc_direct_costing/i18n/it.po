@@ -3447,6 +3447,7 @@ msgstr "Costi fissi dedicati all'ordine"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Full cost"
@@ -3872,15 +3873,6 @@ msgstr ""
 "                                <strong>Graduatoria su un solo vincolo:</strong>"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
-msgid ""
-"-\n"
-"                            <strong>Margin:</strong>"
-msgstr ""
-"-\n"
-"                            <strong>Margine:</strong>"
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_alternative__horizon_years
 msgid "0 = the horizon of the decision."
 msgstr "0 = l'orizzonte della decisione."
@@ -3910,11 +3902,6 @@ msgstr "<strong>Tasso di indifferenza %:</strong>"
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "<strong>Proposed outcome:</strong>"
 msgstr "<strong>Esito proposto:</strong>"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
-msgid "<strong>Quote cost:</strong>"
-msgstr "<strong>Costo del preventivo:</strong>"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
@@ -3955,6 +3942,7 @@ msgstr "Azione richiesta"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict_amount
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
@@ -4806,8 +4794,8 @@ msgstr "Nuova revisione"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__no_max_demand
-msgid "No Maximum Demand"
-msgstr "Domanda massima illimitata"
+msgid "No Limit"
+msgstr "Senza limite"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -5551,12 +5539,6 @@ msgstr "flussi a fine anno"
 #: code:addons/cmc_direct_costing/models/cmc_decision_replacement.py:0
 msgid "mid-year flows"
 msgstr "flussi a metà anno"
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
-msgid "name"
-msgstr "name"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -6742,15 +6724,11 @@ msgstr "single_driver"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Advantage (present value)"
 msgstr "Vantaggio (valore attuale)"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
-msgid "Advantage (present value):"
-msgstr "Vantaggio (valore attuale):"
 
 #. module: cmc_direct_costing
 #. odoo-python
@@ -6792,11 +6770,6 @@ msgstr "Le vendite sotto il costo pieno superano la soglia dell'azienda: apri la
 #: model:ir.actions.report,print_report_name:cmc_direct_costing.action_report_margin_statement
 msgid "'Margin statement - %s' % object.name"
 msgstr "'Conto a margini - %s' % object.name"
-
-#. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
-msgid "Advantage:"
-msgstr "Vantaggio:"
 
 #. module: cmc_direct_costing
 #: model:ir.model,name:cmc_direct_costing.model_ir_attachment
@@ -6977,6 +6950,7 @@ msgstr "Adottare il mix migliore"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 msgid "Submit the quote"
 msgstr "Presentare l'offerta"
@@ -6986,3 +6960,92 @@ msgstr "Presentare l'offerta"
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Revenue cap"
 msgstr "Tetto di fatturato"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "No current cost sheet gives these internal costs any more: %s. Confirm the cost sheet again, or type the cost, or remove the row."
+msgstr "Nessuna scheda di costo in vigore dà più questi costi interni: %s. Conferma di nuovo la scheda, oppure scrivi il costo, oppure togli la riga."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "%(row)s: not in this decision, %(sheet)s on the current cost sheet"
+msgstr "%(row)s: non è in questa decisione, %(sheet)s sulla scheda di costo attuale"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_document.py:0
+msgid "The ex-post check is not available for a product mix or an investment: compare the figures by hand."
+msgstr "La verifica a posteriori non è disponibile per un mix di prodotto o un investimento: confronta le cifre a mano."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_run.py:0
+msgid "%(name)s (%(count)s lines: the total is the one of the page)"
+msgstr "%(name)s (%(count)s righe: il totale è quello della pagina)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_entry.py:0
+msgid "Enter these amounts, 0 where the cost or the revenue ends:\n%s"
+msgstr "Inserisci questi importi, 0 dove il costo o il ricavo cessa:\n%s"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_replacement.py:0
+msgid "Enter the flows of: %s."
+msgstr "Inserisci i flussi di: %s."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Below the full cost"
+msgstr "Sotto il costo pieno"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "Below the target margin: %(margin)s%% against %(target)s%%"
+msgstr "Sotto il margine obiettivo: %(margin)s%% contro %(target)s%%"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+msgid "Price of the quote"
+msgstr "Prezzo dell'offerta"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "The fixed costs of your centers that no column of this view can take are not included"
+msgstr "I costi fissi dei tuoi centri che nessuna colonna di questa vista può ricevere non sono compresi"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "A variance is the effect on the result: a higher cost is negative"
+msgstr "Lo scostamento è l'effetto sul risultato: un costo più alto è negativo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Margin of the quote"
+msgstr "Margine dell'offerta"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Save the decision to choose a product or a resource just added."
+msgstr "Salva la decisione per scegliere un prodotto o una risorsa appena aggiunti."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision_mix_line__no_max_demand
+msgid "No maximum demand."
+msgstr "Nessuna domanda massima."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter %s: the previous figures belonged to another product or source."
+msgstr "Inserisci %s: le cifre di prima erano di un altro prodotto o di un'altra fonte."

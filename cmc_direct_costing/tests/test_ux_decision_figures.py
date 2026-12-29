@@ -3,8 +3,8 @@ enters a result. Order of the cases: offer 35, variable 30, quantity 1,000, disp
 
 from datetime import date
 
-from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, tagged
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
@@ -174,6 +174,31 @@ class TestCostSheetReadAgain(SourceCase):
         self.assertRecordValues(decision, [{"differential": -1000.0}])
         self.assertIn("11", decision.unit_cost_warning)
 
+    def test_a_sheet_that_is_gone_stops_the_compute(self):
+        # RN-162: 8 of the sheet + 2 typed against 9.50: buying is worth +500, without the sheet it would say -7,500
+        decision = self._make_or_buy()
+        decision.action_reset_to_draft()
+        decision.write({"buy_price_unit": 9.5, "unit_cost_ids": [(0, 0, {"name": "Tooling", "unit_cost": 2})]})
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": 500.0}])
+        decision.action_reset_to_draft()
+        component_costs = self.registry["cmc.decision"]._cmc_component_costs
+        self.patch(self.registry["cmc.decision"], "_cmc_component_costs", lambda d: [])
+        with self.assertRaisesRegex(UserError, "Variable cost"):
+            decision.action_compute()
+        self.assertEqual(sorted(decision.unit_cost_ids.mapped("unit_cost")), [2.0, 8.0])
+        self.patch(self.registry["cmc.decision"], "_cmc_component_costs", component_costs)
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": 500.0}])
+
+    def test_a_cost_new_on_the_sheet_is_told(self):
+        decision = self._make_or_buy()
+        self.patch(self.registry["cmc.decision"], "_cmc_component_costs", lambda d: [
+            {"name": "Variable cost", "unit_cost": 8, "cost_behavior": "variable"}, {"name": "Fixed cost", "unit_cost": 3, "cost_behavior": "fixed"},
+        ])
+        self._computed(decision)
+        self.assertIn("Fixed cost", decision.unit_cost_warning)
+
     def test_the_mark_is_the_engines(self):
         decision = self._make_or_buy()
         decision.action_reset_to_draft()
@@ -206,3 +231,93 @@ class TestExpectedOfAnOrder(SourceCase):
             "decision_id": decision.id, "date_from": date(2027, 1, 1), "date_to": date(2027, 1, 31), "actual": 0, "comment": "x",
         })
         self.assertEqual(check.expected, decision.differential)
+
+    def test_no_check_on_a_mix(self):
+        # RN-163: the differential of a mix is always zero, any margin would read as favourable
+        decision = self._decision("mix", alternatives=(), resource_available=600, mix_line_ids=[
+            (0, 0, {"name": "A", "price_unit": 8, "variable_unit": 6, "no_max_demand": True})], horizon_periods=12)
+        self._approved(self._computed(decision), self._other(decision))
+        with self.assertRaisesRegex(ValidationError, "not available for a product mix"):
+            self._as(self.controller, self.env["cmc.decision.expost"]).create({
+                "decision_id": decision.id, "date_from": date(2027, 1, 1), "date_to": date(2027, 1, 31), "actual": 300, "comment": "x",
+            })
+
+
+@tagged("post_install", "-at_install")
+class TestCapacityOfAnotherMeasure(SourceCase):
+    def test_unit_capacity_is_asked_again(self):
+        # RN-164: half an hour each on the first analysis, two square metres each on the second
+        drivers = self.env["cmc.cost.driver"].create([{"name": name, "code": name, "company_id": self.company.id} for name in ("HRS", "SQM")])
+        hours = self._capacity(6000, 5000)
+        metres = self._capacity(4000, 3000, center=self.workshop.copy({"name": "Painting"}))
+        hours.driver_id, metres.driver_id = drivers
+        decision = self._order(
+            volume=1000, quote_price=35, variable_unit=30, incremental_cost=0, displaced_mc_unit=20, product_id=self.products["P1"].id,
+            capacity_analysis_id=hours.id, capacity_per_unit=0.5, capacity_qty=0, committed_qty=0)
+        self._computed(decision).action_reset_to_draft()
+        decision.capacity_analysis_id = metres
+        with self.assertRaisesRegex(UserError, "Capacity per Unit"):
+            decision.action_compute()
+        decision.capacity_per_unit = 2
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": -5000.0, "price_advice": "reprice"}])
+
+
+@tagged("post_install", "-at_install")
+class TestAlternativeAddedLater(SourceCase):
+    def test_an_empty_alternative_never_wins(self):
+        decision = self._decision("generic", alternatives=("Outsource",))
+        for name, amounts in (("Wages", (16000, 0)), ("Supplier", (0, 20000)), ("Rent", (35000, 35000))):
+            self._entry(decision, name, amounts)
+        self._computed(decision)
+        self.assertEqual(decision.differential, -4000.0)
+        decision.action_reset_to_draft()
+        third = self.env["cmc.decision.alternative"].create({"decision_id": decision.id, "name": "Partial outsourcing"})
+        with self.assertRaisesRegex(UserError, "Partial outsourcing: Wages"):
+            decision.action_compute()
+        for entry, amount in zip(decision.entry_ids.sorted("id"), (4000, 9000)):
+            entry.write({"amount_ids": [(0, 0, {"alternative_id": third.id, "amount": amount})]})
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": 3000.0, "verdict_label": "Partial outsourcing"}])
+
+
+@tagged("post_install", "-at_install")
+class TestMixAndQuoteOnTheForm(SourceCase):
+    def test_one_resource_is_typed_once(self):
+        # the figure of the line is the consumption of the only resource; no maximum = no limit
+        decision = self._decision("mix", alternatives=(), mix_resource_ids=[(0, 0, {"name": "Machine hours", "capacity": 600})], mix_line_ids=[
+            (0, 0, {"name": "A", "price_unit": 500, "variable_unit": 300, "resource_per_unit": 2, "no_max_demand": True}),
+            (0, 0, {"name": "B", "price_unit": 700, "variable_unit": 400, "resource_per_unit": 5, "no_max_demand": True}),
+        ])
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 60000.0)
+        self.assertEqual(decision.mix_consumption_ids.mapped("quantity"), [2.0, 5.0])
+        decision.action_reset_to_draft()
+        decision.mix_consumption_ids[0].quantity = 3
+        self._computed(decision)
+        self.assertEqual(decision.mix_total_mc, 40000.0, "a consumption typed afterwards is not overwritten")
+
+    def test_a_new_product_has_no_limit_until_one_is_typed(self):
+        with Form(self._as(self.analyst, self.env["cmc.decision"]).with_context(default_decision_type="mix")) as form:
+            form.name = "Mix"
+            with form.mix_line_ids.new() as line:
+                line.name = "A"
+                self.assertTrue(line.no_max_demand)
+                line.max_demand = 50
+                self.assertFalse(line.no_max_demand)
+
+    def test_the_quote_tells_price_cost_and_margin(self):
+        decision = self._decision("quote", alternatives=(), quote_price=75000, target_margin_pct=15, line_ids=[
+            (0, 0, {"name": "Materials", "line_type": "cost", "amount_alternative": 40000}),
+            (0, 0, {"name": "Labour", "line_type": "cost", "amount_alternative": 30000})])
+        self._computed(decision)
+        self.assertRecordValues(decision, [{
+            "verdict": "current", "verdict_label": "Below the target margin: 6.7% against 15.0%", "verdict_amount": 5000.0}])
+        cells = [row["cells"][1] for row in decision._cmc_comparison_blocks()[0]["rows"]]
+        self.assertEqual(cells, [decision._cmc_money(amount) for amount in (75000, 40000, 30000, 70000, 5000)])
+        # what the approver signs carries the price and the costs too
+        self.assertEqual([row[1] for row in decision._cmc_document()["quote"]], [75000.0, 40000.0, 30000.0, 70000.0, 5000.0])
+        html = self.env["ir.actions.report"]._render_qweb_html("cmc_direct_costing.report_cmc_decision", decision.ids)[0].decode()
+        self.assertIn("Materials", html)
+        self.assertIn("75,000.00", html)
+        self.assertNotIn("Benefits", html)

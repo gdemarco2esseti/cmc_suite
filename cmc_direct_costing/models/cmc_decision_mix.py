@@ -7,6 +7,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare
 
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
+
 from . import cmc_mix_solver as solver
 
 MIX_OUTPUTS = ("mix_pct_mc", "mix_pct_gain", "mix_single_mc", "mix_single_gain", "mix_note")
@@ -61,6 +63,17 @@ class CmcDecision(models.Model):
             })
         return rows
 
+    def _cmc_fill_consumptions(self):
+        """With one resource, the figure typed on the line of the product is its consumption: nobody types it twice."""
+        if len(self.mix_resource_ids) != 1:
+            return
+        typed = self.mix_line_ids - self.mix_consumption_ids.mix_line_id
+        # why engine: rows the calculation adds from an input of the same decision
+        self.env["cmc.decision.mix.consumption"].with_context(cmc_run_state=CMC_RUN_STATE).create([
+            {"decision_id": self.id, "mix_line_id": line.id, "resource_id": self.mix_resource_ids.id, "quantity": line.resource_per_unit}
+            for line in typed if line.resource_per_unit
+        ])
+
     def _cmc_mix_bounds(self, lines):
         lower = [_exact(line.min_demand) for line in lines]
         upper = [None if line.no_max_demand else _exact(line.max_demand) for line in lines]
@@ -74,6 +87,7 @@ class CmcDecision(models.Model):
 
     def _cmc_compute_mix(self):
         by_throughput = self.mix_ranking == "throughput"
+        self._cmc_fill_consumptions()
         lines = list(self.mix_line_ids.sorted(lambda ln: (ln.sequence, ln.id)))
         rows = self._cmc_mix_constraints(lines)
         margin = [_exact(line.price_unit) - _exact(line.variable_unit) for line in lines]
@@ -177,7 +191,12 @@ class CmcDecisionMixLine(models.Model):
     _inherit = "cmc.decision.mix.line"
 
     min_demand = fields.Float(string="Minimum Demand", digits="Product Unit")
-    no_max_demand = fields.Boolean(string="No Maximum Demand")
+    no_max_demand = fields.Boolean(string="No Limit", help="No maximum demand.")
+
+    @api.onchange("max_demand")
+    def _onchange_max_demand(self):
+        if self.max_demand:
+            self.no_max_demand = False
 
     @api.constrains("min_demand", "max_demand", "no_max_demand")
     def _check_demand(self):

@@ -18,11 +18,19 @@ class CmcDecision(models.Model):
     items_html = fields.Html(compute="_compute_items_html", sanitize=False)
     statement_html = fields.Html(compute="_compute_statement_html", sanitize=False)
 
-    @api.depends("differential", "has_npv", "npv")
+    @api.depends("differential", "has_npv", "npv", "quote_margin", "decision_type")
     def _compute_verdict_amount(self):
         """The figure the verdict rests on: with a rate it is the net present value, that can have the opposite sign."""
         for decision in self:
+            if decision.decision_type == "quote":
+                decision.verdict_amount = decision.quote_margin
+                continue
             decision.verdict_amount = abs(decision.npv if decision.has_npv else decision.differential)
+
+    def _cmc_verdict_amount_label(self):
+        if self.decision_type == "quote":
+            return self.env._("Margin of the quote")
+        return self.env._("Advantage (present value)") if self.has_npv else self.env._("Advantage")
 
     def _cmc_money(self, value):
         return formatLang(self.env, value, currency_obj=self.currency_id)
@@ -51,6 +59,9 @@ class CmcDecision(models.Model):
         alternatives = self.alternative_ids
         head = [self.env._("Item"), *alternatives.mapped("name")]
         rows = []
+        if quote := self._cmc_quote_rows():
+            return [{"title": False, "head": [self.env._("Item"), self.env._("Amount")], "nums": 1, "rows": [
+                self._cmc_total_row(label, [amount], kind) for label, amount, kind in quote]}]
         if self._cmc_from_flows():
             labels = dict(self.env["cmc.decision.flow"]._fields["kind"]._description_selection(self.env))
             flows = self.flow_ids.filtered("relevant")
@@ -85,6 +96,20 @@ class CmcDecision(models.Model):
                 self.env._("Differential result"), [None if alt.is_current else alt.differential for alt in alternatives], "result",
             ))
         return [{"title": False, "head": head, "nums": len(head) - 1, "rows": rows}]
+
+    def _cmc_quote_rows(self):
+        """[[label, amount, kind]] from the price to the margin, for the screen, the PDF and the Excel file: the costs alone would not add up."""
+        if self.decision_type != "quote" or self.state != "done":
+            return []
+        costs = [(line.name, line.amount_alternative) for line in self.line_ids if line.line_type == "cost" and not line.sunk]
+        costs += [(self._fields[name]._description_string(self.env), self[name]) for name in (
+            "activity_cost", "idle_burden", "sustaining_burden", "capital_charge") if not self.currency_id.is_zero(self[name])]
+        return [
+            [self.env._("Price of the quote"), self.quote_price, ""],
+            *([name, amount, ""] for name, amount in costs),
+            [self.env._("Full cost"), self.quote_cost, "total"],
+            [self.env._("Margin of the quote"), self.quote_margin, "result"],
+        ]
 
     # ---- items: relevant and excluded ---------------------------------------
 

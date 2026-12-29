@@ -6,10 +6,15 @@ class CmcAbcComparisonLine(models.Model):
     _inherit = ["cmc.run.result.mixin"]
     _description = "Traditional and ABC Cost of a Product"
     _order = "comparison_id, product_id"
+    _rec_name = "product_id"
 
     comparison_id = fields.Many2one("cmc.abc.comparison", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="comparison_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="comparison_id.currency_id")
+    # why stored on the line: a Responsible reads the lines and not the header, and groups them by comparison
+    comparison_name = fields.Char(string="Comparison Name", related="comparison_id.name", store=True)
+    date_from = fields.Date(related="comparison_id.date_from", store=True)
+    date_to = fields.Date(related="comparison_id.date_to", store=True)
     product_id = fields.Many2one("product.product", required=True, index=True, ondelete="restrict")
     volume = fields.Float(digits="Product Unit")
     traditional_unit_cost = fields.Float(string="Traditional Unit Cost", digits="Product Price", aggregator=None)
@@ -31,6 +36,7 @@ class CmcAbcComparisonLine(models.Model):
             ("high_volume_high_complexity", "High volume, high complexity"),
             ("low_volume_low_complexity", "Low volume, low complexity"),
         ],
+        group_expand=True,
     )
     note = fields.Char()
     revenue = fields.Monetary(help="Revenue frozen on the full costing run.")
@@ -58,13 +64,14 @@ class CmcAbcComparisonDetail(models.Model):
     _name = "cmc.abc.comparison.detail"
     _inherit = ["cmc.run.result.mixin"]
     _description = "Cause of the Difference of a Product"
-    _order = "line_id, kind, id"
+    _order = "line_id, is_main_cause desc, kind, id"
 
     line_id = fields.Many2one("cmc.abc.comparison.line", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="line_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="line_id.currency_id")
     kind = fields.Selection([("direct", "Direct cost"), ("activity", "Activity"), ("center", "Center"), ("object", "Other cost objects")], required=True)
     activity_id = fields.Many2one("cmc.abc.activity")
+    is_main_cause = fields.Boolean(string="Main Cause")
     center_id = fields.Many2one("account.analytic.account", string="Center")
     driver_id = fields.Many2one("cmc.cost.driver", string="Driver")
     driver_qty = fields.Float(string="Driver Quantity")

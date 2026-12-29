@@ -9,6 +9,8 @@
     "data": [
         "security/cmc_abc_comparison_security.xml",
         "security/ir.model.access.csv",
+        "views/cmc_abc_comparison_views.xml",
+        "views/res_config_settings_views.xml",
     ],
     "installable": True,
     "auto_install": True,

@@ -1129,6 +1129,7 @@ msgstr "Calcola"
 #. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_allocation__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_cash_run__state__done
@@ -2101,6 +2102,7 @@ msgstr "Fermo %"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_allocation__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_cash_run__state__draft

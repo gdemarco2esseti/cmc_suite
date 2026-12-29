@@ -3,6 +3,7 @@ from statistics import median
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import float_compare, float_repr
 
 from odoo.addons.cmc_abc.models.cmc_abc_engine import ALIGNED_PERCENT
@@ -81,6 +82,10 @@ class CmcAbcComparison(models.Model):
 
     def _cmc_run_version(self):
         return self.costing_run_id._cmc_run_version()
+
+    def _cmc_check_period_open(self, recompute=False):
+        # why: it writes no fact of the period and reads two confirmed runs, so a closed month is no reason to refuse it
+        return
 
     def _cmc_snapshot_inputs(self):
         # it reads two frozen runs, never the ledger: a late cost marks the origins
@@ -183,8 +188,11 @@ class CmcAbcComparison(models.Model):
                     costing_flag=("aligned" if abs(percent) < ALIGNED_PERCENT else "over" if percent < 0 else "under") if old else False,
                 )
             by_activity = [row for row in rows if row["kind"] == "activity"]
+            for row in rows:
+                row["is_main_cause"] = False
             if by_activity:
                 main = max(by_activity, key=lambda row: abs(row["difference"]))
+                main["is_main_cause"] = True
                 line.update(main_activity_id=main["activity_id"], main_activity_amount=main["abc_amount"])
             if volume:
                 complex_cost = sum(row["abc_amount"] for row in by_activity if activities[row["activity_id"]].cost_level in ("batch", "product"))
@@ -232,6 +240,7 @@ class CmcAbcComparison(models.Model):
         currency = self.currency_id
         costing, abc = self.costing_run_id, self.abc_run_id
         products = self.env["product.product"].browse([line["product_id"] for line in lines])
+        jobs = self._cmc_job_transfers()
         items = [
             ("product", product.display_name, line["traditional_cost"], line["abc_cost"], product.id)
             for line, product in zip(lines, products, strict=True)
@@ -246,10 +255,11 @@ class CmcAbcComparison(models.Model):
         capacity = costing.capacity_ids
         perimeter = [
             ("period", self.env._("Period costs"), costing._period_pool()[0] - reached, 0.0),
+            ("jobs", self.env._("Timesheet hours transferred to jobs"), jobs, jobs),
             ("structure", self.env._("Business-sustaining cost"), 0.0, abc.sustaining_cost),
             ("unused", self.env._("Unused capacity"), costing.unabsorbed_cost - sum(capacity.mapped("over_absorbed_cost")), abc.unused_capacity_cost),
             ("unallocated", self.env._("Not allocated"), 0.0, abc.unallocated_amount + abc.unassigned_cost),
-            ("other_objects", self.env._("Borne by other cost objects"), sum(capacity.mapped("other_absorbed_cost")), abc.total_object_cost - new_products),
+            ("other_objects", self.env._("Borne by other cost objects"), sum(capacity.mapped("other_absorbed_cost")), abc.total_object_cost - new_products - jobs),
         ]
         perimeter = [(code, label, currency.round(old), currency.round(new)) for code, label, old, new in perimeter]
         old_total = currency.round(old_products + sum(row[2] for row in perimeter))
@@ -274,6 +284,22 @@ class CmcAbcComparison(models.Model):
             "difference_total": currency.round(sum(line["difference_amount"] for line in lines)), "unexplained_difference": unexplained,
             "traditional_result": currency.round(revenue - old_total), "abc_result": currency.round(revenue - new_total),
         }
+
+    def _cmc_job_transfers(self):
+        """Cost a labour transfer moved from the final centers to the jobs. A full costing without cost sheets reads the centers
+        after that relief and only the direct lines of products, so the job side reaches the ABC run alone."""
+        costing = self.costing_run_id
+        if costing._cmc_is_sheet() or not self.abc_run_id.trace_direct:
+            return 0.0
+        legs = costing._final_centers().sudo()._cmc_transfer_legs(costing.date_from, costing.date_to, costing.company_id)
+        # why sudo: a certified figure must not depend on whose lines the user can see; company and period are the scope
+        Line = self.env["account.analytic.line"].sudo()
+        ((booked,),) = Line._cmc_cost_read_group(Domain(Line._cmc_transfer_leg_domain()) & Domain([
+            ("company_id", "=", costing.company_id.id), ("date", ">=", costing.date_from), ("date", "<=", costing.date_to),
+            ("cmc_cost_object_id", "!=", False), ("cmc_cost_object_id.res_model", "!=", "product.product"),
+        ]))
+        relieved = -sum(total for total, *_rest in legs.values())
+        return costing.company_id.currency_id.round(max(min(relieved, booked), 0.0))
 
     def _cmc_set_quadrants(self, lines):
         """Put the products of both methods in the volume/complexity matrix. A volume at the limit is low, a complexity at it is high."""

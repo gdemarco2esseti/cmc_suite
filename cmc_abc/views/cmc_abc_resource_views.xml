@@ -343,5 +343,5 @@
     <menuitem id="menu_cmc_abc_survey" name="Time Surveys" parent="menu_cmc_sec_abc" action="action_cmc_abc_survey" sequence="72"/>
     <!-- not under the ABC section: that tab is closed to the Responsible -->
     <menuitem id="menu_cmc_abc_survey_responsibility" name="Time Surveys" parent="cmc_base.menu_cmc_sec_responsibility"
-              action="action_cmc_abc_survey" groups="cmc_base.group_cmc_responsible" sequence="92"/>
+              action="action_cmc_abc_survey" groups="cmc_base.group_cmc_responsible" sequence="93"/>
 </odoo>

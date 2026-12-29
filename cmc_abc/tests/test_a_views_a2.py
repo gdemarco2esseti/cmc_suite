@@ -220,6 +220,12 @@ class TestA2Rights(ViewsA2Case):
         with Form(model) as form, self.assertRaises(AssertionError):
             form.assumptions = "Changed"
 
+    def test_analyst_moves_no_activity_into_an_approved_version(self):
+        process = self._a_process(self.approved_model, "Moved", "F204MP")
+        activity = self._a_activity(self.model, self.env["cmc.abc.activity"], "Drafted", "F204DR", driver=self.setup_hours).with_user(self.analyst)
+        with self.assertRaises(AccessError):
+            activity.write({"model_id": self.approved_model.id, "process_id": process.id})
+
     def test_the_others_still_read_only(self):
         for user in (self.responsible, self.direction):
             with self.subTest(user=user.login), self.assertRaises(AccessError):

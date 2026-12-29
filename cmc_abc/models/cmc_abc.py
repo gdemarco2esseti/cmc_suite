@@ -250,13 +250,15 @@ class CmcAbcActivity(models.Model):
             stale = self.filtered(lambda a: a.level_confirmed and any(
                 name in vals and vals[name] != (a[name].id if name == "driver_id" else a[name]) for name in ("driver_id", "cost_level")))
         if stale:
-            return super(CmcAbcActivity, stale).write({**vals, "level_confirmed": False}) and (self - stale).write(vals)
+            super(CmcAbcActivity, stale).write({"level_confirmed": False})
         versioned = self.filtered("model_id")
         drivers = {a.id: a.driver_id for a in versioned} if "driver_id" in vals else {}
         values = {a.id: a.cmc_attribute_value_ids for a in versioned} if "cmc_attribute_value_ids" in vals else None
         res = super().write(vals)
         if "model_id" in vals:
             self.model_id._cmc_check_editable()
+            # why again: the record rule of the drafts must hold on the version the activity moves to
+            self.check_access("write")
         for activity in versioned:
             if activity.id in drivers and drivers[activity.id] != activity.driver_id:
                 activity.model_id._cmc_log("driver", self.env._(

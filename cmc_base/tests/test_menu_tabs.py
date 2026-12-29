@@ -159,6 +159,7 @@ ACTIONS_RESPONSIBLE = {
     "cmc_direct_costing.action_cmc_decision",
     # FS-0412: the attributes a responsible judges during a campaign
     "cmc_abc.action_cmc_abc_campaign_line_open",
+    "cmc_abc.action_cmc_abc_survey",  # FS-0402: the time surveys of his groups
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 04 (FS-0403, FS-0412)

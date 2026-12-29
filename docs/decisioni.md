@@ -2627,3 +2627,11 @@ un altro si toglie dal primo; un ordine su un prodotto assente da una delle due 
 **DL-447 — Le soglie dei quadranti stanno nelle Impostazioni e su ogni confronto, senza una voce di menu propria.** Diverso dalla specifica (§6): salvare le Impostazioni richiede un amministratore, quindi la voce non servirebbe al Controller, che cambia le soglie sul confronto.
 
 **DL-448 — Il Responsabile vede i prodotti dei confronti in «Prodotti: tradizionale e ABC»,** senza i pulsanti verso le due elaborazioni, a cui non ha accesso.
+
+**DL-461 — Il questionario dei tempi si può scrivere anche dal Responsabile, ma solo nelle risposte:** ogni altro campo gli viene rifiutato dal server. · Scartata: la sola lettura sul questionario, che bloccava il salvataggio delle quote.
+
+**DL-462 — L'Analista non duplica versioni e non cancella né versioni né risorse;** non può spostare attività o risorse in una versione approvata.
+
+**DL-463 — «Ore da classificare»: l'Analista le vede, ma l'attività delle ore altrui la cambia chi ha i diritti sui fogli ore di tutti.** È la regola standard di Odoo e non viene aggirata. Resta fra le domande aperte.
+
+**DL-464 — Le assegnazioni delle risorse si leggono nell'elaborazione, senza una voce di menu propria.** Diverso dalla specifica (FS-0402 §6): fuori dall'elaborazione quelle righe non hanno un periodo.

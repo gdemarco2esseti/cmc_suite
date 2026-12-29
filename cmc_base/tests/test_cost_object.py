@@ -113,8 +113,9 @@ class TestCostObjectRegistry(TransactionCase):
             self.env.flush_all()
 
     def test_no_hierarchy_on_the_object(self):
-        # AD-106 inv.(3): hierarchies are attributes snapshotted on results, never a stored parent
-        self.assertNotIn("parent_id", self.CO._fields)
+        # AD-106 inv.(3) as amended by DL-412: the base has no stored parent; the one of cmc_abc only groups, no engine reads it
+        field = self.CO._fields.get("parent_id")
+        self.assertNotIn("cmc_base", field._modules if field else ())
 
     def test_analytic_line_field_is_stored_and_indexed(self):
         # AD-106: groupable in read_group/SQL, one join for every engine

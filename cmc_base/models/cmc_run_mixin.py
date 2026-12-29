@@ -123,7 +123,8 @@ class CmcRunMixin(models.AbstractModel):
     def create(self, vals_list):
         if not self._cmc_state_unlocked():
             # planted by hand, the figures of a compute would falsify "what changed" at the next one
-            outputs = set(self._cmc_extended("_cmc_output_fields")) - set(CMC_CONFIRM_FIELDS)
+            # why not the links: a document may be born from another one (the special order from its cost sheet)
+            outputs = {name for name in self._cmc_extended("_cmc_output_fields") if not self._fields[name].relational} - set(CMC_CONFIRM_FIELDS)
             planted = {name for vals in vals_list for name in outputs & vals.keys() if vals[name]}
             if planted or any(self.env.context.get("default_%s" % name) for name in outputs):
                 raise UserError(self.env._("The results of a run are written by Compute only."))

@@ -8,7 +8,7 @@ from odoo.tools import float_compare, float_round
 
 from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, month_start, qty_rounding
 
-from .cmc_abc_extend import LEVELS
+from .cmc_abc_extend import ABC_COPY, LEVELS
 
 # Explicit precision for activity-driver quantities. A bare `if base` truthiness
 # test lets a degenerate 1e-18 through the CHECK(driver_qty > 0) constraint and
@@ -56,10 +56,64 @@ class CmcAbcActivity(models.Model):
              "Follows the cost level (Facility) by default; you can change it by hand.",
     )
 
-    _code_uniq = models.Constraint(
-        "UNIQUE(code, company_id)",
-        "Activity code must be unique per company.",
+    # ---- model version (spec 04): the rules below apply to the activities of a version only (DL-366)
+    model_id = fields.Many2one("cmc.abc.model", string="Model Version", index=True, check_company=True, ondelete="cascade")
+    origin_id = fields.Many2one(
+        "cmc.abc.activity", string="Previous Version", readonly=True, copy=False, index=True, ondelete="set null",
+        help="The same activity in the version this one was copied from.",
     )
+    description = fields.Text(string="Tasks")
+    center_id = fields.Many2one("account.analytic.account", string="Cost Center", index=True, check_company=True)
+    process_id = fields.Many2one(
+        "cmc.abc.activity", string="Process", compute="_compute_process_id", store=True, readonly=False, copy=False, index=True,
+        domain="[('node_type', '=', 'process'), ('model_id', '=', model_id)]",
+    )
+    macro_id = fields.Many2one(
+        "cmc.abc.macro", string="Macro-activity", index=True, check_company=True, domain="[('model_id', '=', model_id)]",
+    )
+    activity_type = fields.Selection([("primary", "Primary"), ("secondary", "Secondary")], required=True, default="primary")
+    reassign_driver_id = fields.Many2one(
+        "cmc.cost.driver", string="Reassignment Basis", check_company=True, help="How a secondary activity reaches the primary ones.",
+    )
+    ideal_object_code = fields.Selection(
+        [("A", "A - Suppliers"), ("B", "B - Products and services"), ("C", "C - Customers"), ("D", "D - Business sustaining"),
+         ("E", "E - Intermediate")],
+    )
+    cost_cause = fields.Text(string="Cost Drivers", help="Causes of the workload, in words.")
+    is_core = fields.Boolean(string="Core to the Mission")
+    attribute_log_ids = fields.One2many("cmc.abc.attribute.log", "activity_id", string="Attribute History")
+    dictionary_warning = fields.Text(compute="_compute_dictionary_warning")
+
+    _code_free_uniq = models.UniqueIndex("(code, company_id) WHERE model_id IS NULL", "Activity code must be unique per company.")
+    _code_version_uniq = models.UniqueIndex(
+        "(model_id, code) WHERE model_id IS NOT NULL", "The activity code must be unique in the model version.")
+
+    @api.depends("parent_id.node_type")
+    def _compute_process_id(self):
+        for activity in self:
+            activity.process_id = activity.parent_id if activity.parent_id.node_type == "process" else False
+
+    @api.model
+    def _cmc_name_is_verb_object(self, name, lang):
+        words = (name or "").lower().split()
+        if len(words) < 2:
+            return False
+        # why: only Italian lets the infinitive be told from the ending; elsewhere two words are enough
+        return words[0].endswith(("are", "ere", "ire", "rre", "arsi", "ersi", "irsi")) if (lang or "").startswith("it") else True
+
+    @api.depends("name", "model_id.kind", "node_type")
+    @api.depends_context("lang")
+    def _compute_dictionary_warning(self):
+        for activity in self:
+            advice = []
+            if activity.model_id and activity.node_type == "activity":
+                name = (activity.name or "").lower()
+                if activity.model_id.kind == "prototype" and (name.startswith("supervis") or "meeting" in name or "riunion" in name):
+                    advice.append(self.env._(
+                        "In the prototype describe the work that serves an object: meetings and supervision belong to the activities they serve."))
+                if not self._cmc_name_is_verb_object(activity.name, self.env.lang):
+                    advice.append(self.env._('Use the form verb + object (e.g. "Set up the machine").'))
+            activity.dictionary_warning = "\n".join(advice) or False
 
     @api.depends("cost_level")
     def _compute_is_sustaining(self):
@@ -72,7 +126,7 @@ class CmcAbcActivity(models.Model):
         for activity in self | self.child_ids:
             parent_type = activity.parent_id.node_type
             if (
-                (activity.node_type == "process" and activity.parent_id)
+                (activity.node_type == "process" and activity.parent_id and not (activity.model_id and parent_type == "process"))
                 or (activity.node_type == "activity" and activity.parent_id and parent_type != "process")
                 or (activity.node_type == "task" and parent_type != "activity")
             ):
@@ -82,6 +136,38 @@ class CmcAbcActivity(models.Model):
                         name=activity.display_name,
                     )
                 )
+
+    @api.constrains("parent_id")
+    def _check_no_loop(self):
+        if self._has_cycle():
+            raise ValidationError(self.env._("A process cannot be placed under itself."))
+
+    @api.constrains("model_id", "company_id", "parent_id", "macro_id")
+    def _check_version_links(self):
+        for activity in self | self.child_ids:
+            if activity.model_id and activity.company_id != activity.model_id.company_id:
+                raise ValidationError(self.env._("%s: an activity belongs to the company of its model version.", activity.display_name))
+            if (activity.parent_id and activity.parent_id.model_id != activity.model_id) or (
+                activity.macro_id and activity.macro_id.model_id != activity.model_id
+            ):
+                raise ValidationError(self.env._(
+                    "%s: process, parent and macro-activity must belong to the same model version.", activity.display_name))
+
+    @api.constrains("model_id", "node_type", "cost_level", "activity_type", "reassign_driver_id", "driver_id")
+    def _check_dictionary(self):
+        for activity in self.filtered(lambda a: a.model_id and a.node_type == "activity"):
+            if not activity.cost_level:
+                raise ValidationError(self.env._("Indicate the hierarchy level of the activity (unit, batch, product, customer, facility)."))
+            if activity.activity_type == "secondary" and not activity.reassign_driver_id:
+                raise ValidationError(self.env._("A secondary activity must indicate the basis that charges it to the primary ones."))
+            if activity.cost_level == "facility" and activity.driver_id:
+                raise ValidationError(self.env._("Facility-level activities are not charged to products and customers."))
+
+    @api.constrains("macro_id", "cost_level", "driver_id")
+    def _check_macro(self):
+        for macro in self.macro_id:
+            if len({(member.cost_level, member.driver_id.id) for member in macro.activity_ids}) > 1:
+                raise ValidationError(self.env._("Only activities with the same level and the same driver can be grouped."))
 
     @api.constrains("driver_id", "cost_level")
     def _check_driver(self):
@@ -94,6 +180,9 @@ class CmcAbcActivity(models.Model):
                         name=activity.display_name,
                     )
                 )
+            # a facility activity of a version takes no driver at all: _check_dictionary says so
+            if activity.model_id and activity.cost_level == "facility":
+                continue
             if activity.cost_level and driver.cmc_abc_level and activity.cost_level != driver.cmc_abc_level:
                 raise ValidationError(
                     self.env._(
@@ -102,6 +191,103 @@ class CmcAbcActivity(models.Model):
                         level=activity.cost_level,
                     )
                 )
+
+    # ---- CRUD ---------------------------------------------------------------
+
+    def _cmc_copying(self):
+        return self.env.context.get("cmc_abc_copy") is ABC_COPY
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [dict(vals) for vals in vals_list]
+        for vals in vals_list:
+            # the process of an activity is its parent node
+            if process := vals.pop("process_id", False):
+                vals["parent_id"] = process
+        activities = super().create(vals_list)
+        if not self._cmc_copying():
+            activities.model_id._cmc_check_editable()
+            activities._cmc_log_attributes({})
+        return activities
+
+    def write(self, vals):
+        if "process_id" in vals:
+            vals = dict(vals)
+            process = vals.pop("process_id")
+            if process or ("parent_id" not in vals and all(a.node_type != "task" for a in self)):
+                vals["parent_id"] = process
+        if self._cmc_copying():
+            return super().write(vals)
+        # archiving stays possible on a version in use
+        if vals.keys() != {"active"} or vals["active"]:
+            self.model_id._cmc_check_editable()
+        if "model_id" in vals:
+            self._cmc_check_model_change(vals["model_id"])
+        versioned = self.filtered("model_id")
+        drivers = {a.id: a.driver_id for a in versioned} if "driver_id" in vals else {}
+        values = {a.id: a.cmc_attribute_value_ids for a in versioned} if "cmc_attribute_value_ids" in vals else None
+        res = super().write(vals)
+        if "model_id" in vals:
+            self.model_id._cmc_check_editable()
+        for activity in versioned:
+            if activity.id in drivers and drivers[activity.id] != activity.driver_id:
+                activity.model_id._cmc_log("driver", self.env._(
+                    "%(activity)s: driver changed: %(old)s → %(new)s", activity=activity.name,
+                    old=self._cmc_driver_nature(drivers[activity.id]), new=self._cmc_driver_nature(activity.driver_id),
+                ))
+        if values is not None:
+            versioned._cmc_log_attributes(values)
+        return res
+
+    def unlink(self):
+        # why sudo: a confirmed run of anybody keeps its activities
+        confirmed = ("run_id.cmc_confirmed", "=", True)
+        ids = self.ids
+        if (
+            self.env["cmc.abc.activity.cost"].sudo().search_count([confirmed, ("activity_id", "in", ids)], limit=1)
+            or self.env["cmc.abc.resource.line"].sudo().search_count([confirmed, ("activity_id", "in", ids)], limit=1)
+            or self.env["cmc.abc.line"].sudo().search_count(
+                [confirmed, "|", ("activity_id", "in", ids), ("target_activity_id", "in", ids)], limit=1)
+        ):
+            raise UserError(self.env._("Activity used in confirmed runs: you can only archive it."))
+        self.model_id._cmc_check_editable()
+        # the next version keeps reaching the older ones through the deleted link (DL-376)
+        successors = self.with_context(active_test=False).search([("origin_id", "in", ids), ("id", "not in", ids)])
+        for successor in successors:
+            successor.with_context(cmc_abc_copy=ABC_COPY).origin_id = successor.origin_id.origin_id
+        return super().unlink()
+
+    def _cmc_check_model_change(self, model_id):
+        moved = self.filtered(lambda a: a.model_id.id != model_id)
+        if moved and (
+            self.env["cmc.abc.resource.line"].sudo().search_count([("activity_id", "in", moved.ids)], limit=1)
+            or self.env["cmc.abc.line"].sudo().search_count(
+                ["|", ("activity_id", "in", moved.ids), ("target_activity_id", "in", moved.ids)], limit=1)
+            or self.env["cmc.abc.capacity"].sudo().search_count([("activity_id", "in", moved.ids)], limit=1)
+        ):
+            raise UserError(self.env._("An activity used in runs cannot move to another model version."))
+
+    def _cmc_driver_nature(self, driver):
+        if not driver.measure_type:
+            return self.env._("none")
+        return dict(driver._fields["measure_type"]._description_selection(self.env))[driver.measure_type].lower()
+
+    def _cmc_log_attributes(self, before):
+        """One history row per attribute of a versioned activity whose value differs from ``before`` {activity id: values}."""
+        today = fields.Date.context_today(self)
+        empty = self.env["cmc.attribute.value"]
+        rows = []
+        for activity in self.filtered("model_id"):
+            old = {value.attribute_id.id: value.id for value in before.get(activity.id, empty)}
+            new = {value.attribute_id.id: value.id for value in activity.cmc_attribute_value_ids}
+            rows += [
+                {"activity_id": activity.id, "attribute_id": attribute, "value_id": new.get(attribute, False),
+                 "user_id": self.env.uid, "date": today}
+                for attribute in {**old, **new} if old.get(attribute) != new.get(attribute)
+            ]
+        if rows:
+            # why sudo: the history is written by the system, users only read it
+            self.env["cmc.abc.attribute.log"].sudo().create(rows)
 
 
 class CmcAbcRun(models.Model):
@@ -118,6 +304,10 @@ class CmcAbcRun(models.Model):
         required=True,
     )
     currency_id = fields.Many2one(related="company_id.currency_id")
+    model_id = fields.Many2one(
+        "cmc.abc.model", string="Model Version", index=True, check_company=True, ondelete="restrict",
+        help="Empty: the run reads the activities and resources that belong to no version.",
+    )
     date_from = fields.Date()
     date_to = fields.Date()
     # ---- inputs
@@ -157,6 +347,7 @@ class CmcAbcRun(models.Model):
     activity_result_ids = fields.One2many("cmc.abc.activity.result", "run_id")
     activity_cost_ids = fields.One2many("cmc.abc.activity.cost", "run_id")
     performance_ids = fields.One2many("cmc.abc.activity.performance", "run_id")
+    check_ids = fields.One2many("cmc.abc.check", "run_id", string="Checks")
     flow_ids = fields.One2many("cmc.abc.flow", "run_id")
     total_resource_cost = fields.Monetary(readonly=True, copy=False, help="Resource pools and activity tags entering the model.")
     total_activity_cost = fields.Monetary(readonly=True, copy=False, help="Sum of the stage-1 cost of the activities.")
@@ -183,10 +374,10 @@ class CmcAbcRun(models.Model):
     )
 
     _cmc_input_fields = (
-        "company_id", "date_from", "date_to", "line_ids", "resource_line_ids", "capacity_line_ids", "trace_direct",
+        "company_id", "model_id", "date_from", "date_to", "line_ids", "resource_line_ids", "capacity_line_ids", "trace_direct",
         "output_measure_id", "defect_measure_id", "traditional_basis", "traditional_driver_id", "traditional_version_id", "compute_burdens",
     )
-    _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids")
+    _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids", "check_ids")
     _cmc_output_fields = (
         "total_resource_cost", "total_activity_cost", "total_traced_cost", "total_object_cost", "unused_capacity_cost", "sustaining_cost",
         "copq_total", "in_scope_cost", "unassigned_cost", "idle_burden_rate", "sustaining_burden_rate", "sustaining_object_id", "compute_warning",
@@ -228,7 +419,7 @@ class CmcAbcRun(models.Model):
         Fact = self.env["cmc.measure.quantity"].sudo()
         Fact._cmc_refresh_feeders(self.date_from, self.date_to, company=self.company_id)
         activities = self.env["cmc.abc.activity"].search([
-            ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"),
+            ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
             ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
         ])
         drivers = activities.driver_id
@@ -426,6 +617,10 @@ class CmcAbcLine(models.Model):
                 line.driver_qty = _batches(line.output_units, line.batch_size)
             else:
                 line.driver_qty = line.driver_qty
+
+    @api.constrains("run_id", "activity_id", "target_activity_id")
+    def _check_version(self):
+        self.run_id._cmc_check_version()
 
     @api.constrains("activity_id", "source_object_id", "target_activity_id", "cost_object_id")
     def _check_edge(self):

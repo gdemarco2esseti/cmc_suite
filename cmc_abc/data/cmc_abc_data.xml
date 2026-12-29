@@ -5,4 +5,6 @@
     <function model="cmc.attribute" name="write"
               eval="[[ref('cmc_base.cmc_attribute_value_added'), ref('cmc_base.cmc_attribute_cost_of_quality'), ref('cmc_base.cmc_attribute_efficiency')],
                      {'target_model_ids': [(4, ref('model_cmc_abc_activity'))]}]"/>
+    <!-- idempotent: creates the judgement attributes a database misses, skipping the codes already in use -->
+    <function model="cmc.attribute" name="_cmc_ship_attributes"/>
 </odoo>

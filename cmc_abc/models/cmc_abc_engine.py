@@ -152,16 +152,75 @@ class CmcAbcRun(models.Model):
                     ))
         # the v1 tag: a direct charge of the activity, kept apart from the resource pools
         tags = defaultdict(_pair)
-        for activity, center, element, behavior, cost in self.env["account.analytic.line"]._cmc_activity_pool_groups(
-            self.date_from, self.date_to, self.company_id
-        ):
-            tags[(activity.id, center.id, element.id)][behavior == "variable"] += cost
+        groups = self.env["account.analytic.line"]._cmc_activity_pool_groups(self.date_from, self.date_to, self.company_id)
+        target_of = self._cmc_tag_targets([group[0] for group in groups])
+        for activity, center, element, behavior, cost in groups:
+            if activity.id in target_of:
+                tags[(target_of[activity.id], center.id, element.id)][behavior == "variable"] += cost
+            elif center in resources.center_id:
+                # a tag of another version on a center of the model: reported, never lost
+                unassigned += cost
         for (act_id, center_id, element_id), pair in tags.items():
             f, v = (float_round(x, precision_rounding=rounding) for x in pair)
             stage1[act_id][0] += f
             stage1[act_id][1] += v
             flows.append(self._cmc_flow("tag", f, v, cost_element_id=element_id, target_activity_id=act_id, center_id=center_id))
         return flows, stage1, in_scope, unassigned, warning
+
+    def _cmc_tag_targets(self, tagged):
+        """{tagged activity id: activity of the run it charges}. A version takes its own tags and those of the activities
+        it descends from (DL-376); a run without a version takes the tags of the activities without one."""
+        if not self.model_id:
+            return {activity.id: activity.id for activity in tagged if not activity.sudo().model_id}
+        # why sudo: the dictionary chain is engine input, whoever presses Compute
+        own = self.sudo().model_id.with_context(active_test=False).activity_ids
+        target_of = {}
+        level = [(activity, activity.id) for activity in own]
+        while level:
+            for activity, target in level:
+                target_of.setdefault(activity.id, target)
+            level = [(activity.origin_id, target) for activity, target in level if activity.origin_id]
+        return target_of
+
+    def _cmc_extra_activity_costs(self):
+        """Activity cost coming from other sources than the resource drivers and the tags, added after stage 1:
+        [{"activity_id", "fixed_amount", "variable_amount", "center_id", "cost_element_id", "source_resource_id"}] (last three optional).
+        Extension point; the rows count as resource cost of the run."""
+        return []
+
+    def _cmc_checks(self):
+        """Values of the ``cmc.abc.check`` rows of the run, read after its results. Extension point."""
+        self.ensure_one()
+        expected = self.total_resource_cost + self.total_traced_cost
+        actual = self.total_object_cost + self.unused_capacity_cost + self.sustaining_cost + self.unallocated_amount
+        return [{
+            "code": "conservation", "label": self.env._("Resources = cost objects + sustaining + unused capacity + unallocated"),
+            "expected": expected, "actual": actual, "difference": actual - expected,
+            "status": "ok" if self.currency_id.is_zero(actual - expected) else "error",
+        }]
+
+    def _cmc_warnings(self):
+        """Texts stored in ``compute_warning``, read after the results. Extension point."""
+        edges = self.line_ids.read(["activity_id", "driver_id"], load=False)
+        warning = self._cmc_edge_driver_warning(edges)
+        return [warning] if warning else []
+
+    def _cmc_materiality(self, rows):
+        """Weight of each activity on the cost of its center; a macro-activity counts as one (DL-375)."""
+        totals, merged = defaultdict(float), defaultdict(float)
+        for row in rows:
+            totals[row["center_id"]] += row["resource_cost"]
+            if row["macro_id"]:
+                merged[(row["center_id"], row["macro_id"])] += row["resource_cost"]
+        threshold = self.model_id.materiality_pct
+        for row in rows:
+            total = totals[row["center_id"]] if row["center_id"] else 0.0
+            row["center_share"] = row["resource_cost"] / total * 100.0 if total else 0.0
+            weight = merged[(row["center_id"], row["macro_id"])] / total * 100.0 if total and row["macro_id"] else row["center_share"]
+            row["materiality_warning"] = (
+                self.env._("Weighs less than %s%%: consider merging it.", "%g" % threshold)
+                if total and self.model_id and float_compare(weight, threshold, precision_digits=4) < 0 else False
+            )
 
     def _cmc_flow(self, stage, fixed, variable, **vals):
         return {
@@ -202,7 +261,7 @@ class CmcAbcRun(models.Model):
         nodes = set(stage1) | set(out) | set(caps) | {dst for _src, dst in arcs}
         order, cyclic = _topological(nodes, arcs)
         acts = {a["id"]: a for a in self.env["cmc.abc.activity"].browse(sorted(nodes)).read(
-            ["name", "driver_id", "cost_level", "parent_id", "is_sustaining"], load=False)}
+            ["name", "driver_id", "cost_level", "parent_id", "is_sustaining", "center_id", "macro_id"], load=False)}
         if cyclic:
             raise UserError(
                 self.env._(
@@ -231,6 +290,7 @@ class CmcAbcRun(models.Model):
             variable = float_round(own[1] + got[1], precision_rounding=rounding)
             row = {
                 "run_id": self.id, "activity_id": act_id, "process_id": info["parent_id"], "cost_level": info["cost_level"],
+                "center_id": info["center_id"], "macro_id": info["macro_id"],
                 "driver_id": info["driver_id"], "driver_type": driver_types.get(info["driver_id"]),
                 "resource_cost": float_round(sum(own), precision_rounding=rounding),
                 "received_cost": float_round(sum(got), precision_rounding=rounding),
@@ -489,7 +549,15 @@ class CmcAbcRun(models.Model):
         )
         caps = {c["activity_id"]: c["practical_capacity"] for c in self.capacity_line_ids.read(["activity_id", "practical_capacity"], load=False)}
         flows, stage1, in_scope, unassigned, warning = self._cmc_stage1(rounding)
-        warnings = [warning, self._cmc_edge_driver_warning(edges)]
+        for extra in self._cmc_extra_activity_costs():
+            fixed, variable = (float_round(extra[key], precision_rounding=rounding) for key in ("fixed_amount", "variable_amount"))
+            stage1[extra["activity_id"]][0] += fixed
+            stage1[extra["activity_id"]][1] += variable
+            flows.append(self._cmc_flow(
+                "resource", fixed, variable, target_activity_id=extra["activity_id"], center_id=extra.get("center_id", False),
+                cost_element_id=extra.get("cost_element_id", False), source_resource_id=extra.get("source_resource_id", False),
+            ))
+        warnings = [warning]
         traced, trace_flows = self._cmc_traced(rounding)
         rows, activity_flows, acc = self._cmc_propagate_activities(edges, stage1, caps, rounding)
         for oid, pair in traced.items():
@@ -511,6 +579,7 @@ class CmcAbcRun(models.Model):
         self._cmc_compare(results, rounding, warnings)
         self._cmc_publish_rates(rows, results)
         self._cmc_abm_snapshot(rows, all_flows, results)
+        self._cmc_materiality(rows)
         self.env["cmc.abc.flow"].create(all_flows)
         self.env["cmc.abc.activity.cost"].create(rows)
         self.env["cmc.abc.activity.performance"].create(self._cmc_performance_vals(rows))
@@ -526,5 +595,6 @@ class CmcAbcRun(models.Model):
             "unassigned_cost": float_round(unassigned, precision_rounding=rounding),
             "idle_burden_rate": idle_rate, "sustaining_burden_rate": sustaining_rate,
             "sustaining_object_id": sustaining_flow["target_object_id"] if sustaining_flow else False,
-            "compute_warning": "\n".join(w for w in warnings if w) or False,
         })
+        self.compute_warning = "\n".join(w for w in warnings + self._cmc_warnings() if w) or False
+        self.env["cmc.abc.check"].create([{**vals, "run_id": self.id} for vals in self._cmc_checks()])

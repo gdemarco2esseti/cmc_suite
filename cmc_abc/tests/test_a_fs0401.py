@@ -55,7 +55,8 @@ class TestFs0401Dictionary(AbcModelCase):
     def setUpClass(cls):
         super().setUpClass()
         if "cmc.abc.model" in cls.env:
-            cls.process = cls._a_process(cls.draft_model)
+            # why its own code: tests also load the fixture dictionary (processes P-PROD, P-PURCH) into this draft model
+            cls.process = cls._a_process(cls.draft_model, "Make", "P-DICT")
 
     def _controller_activity(self, *args, **kwargs):
         return self._a_activity(self.draft_model, self.process, *args, env=self.env(user=self.controller), **kwargs)
@@ -517,7 +518,9 @@ class TestFs0401Campaign(AbcModelCase):
                 self._a_activity_vals(model, process, "Do work %s" % index, "W%03d" % index, center=self.purchasing, driver=self.purchase_orders)
                 for index in range(count)
             ])
-            return self._campaign(model, blind=False).line_ids.with_user(self.responsible)
+            # why browse: the prefetch of an o2m is read from its cache, emptied below: the lines would be computed one by one
+            ids = self._campaign(model, blind=False).line_ids.ids
+            return self.env(user=self.responsible)["cmc.abc.campaign.line"].browse(ids)
 
         fnames = ["activity_id", "center_id", "value_added_id", "importance_id", "performance_id", "efficiency_id", "last_cost"]
         small, big = lines_of(3, 2032), lines_of(40, 2033)

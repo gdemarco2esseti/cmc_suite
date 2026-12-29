@@ -17,6 +17,10 @@ class CmcAbcActivityCost(models.Model):
     # snapshots: the dictionary can change after the run
     process_id = fields.Many2one("cmc.abc.activity", string="Process", index=True)
     cost_level = fields.Selection(LEVELS)
+    center_id = fields.Many2one("account.analytic.account", string="Center", index=True)
+    macro_id = fields.Many2one("cmc.abc.macro", string="Macro-activity", index=True)
+    center_share = fields.Float(string="Share of the Center (%)", digits=(16, 4), aggregator="sum")
+    materiality_warning = fields.Char()
     driver_id = fields.Many2one("cmc.cost.driver")
     driver_type = fields.Selection(
         [("transaction", "Transaction"), ("duration", "Duration"), ("intensity", "Intensity")]

@@ -192,8 +192,8 @@ class TestWp10CvrRangeWarning(TransactionCase):
         # FS-0305: the units of a mix add different products, the range of one line says nothing about them
         cvr = self.env["cmc.cvr.analysis"].create({
             "name": "G1 mix", "is_multiproduct": True, "center_id": self.center.id, "fixed_cost": 90000,
-            "line_ids": [(0, 0, {"name": "A", "qty": 20000, "price_unit": 10, "variable_unit": 6}),
-                         (0, 0, {"name": "B", "qty": 10000, "price_unit": 20, "variable_unit": 12})],
+            "line_ids": [(0, 0, {"qty": 20000, "price_unit": 10, "variable_unit": 6}),
+                         (0, 0, {"qty": 10000, "price_unit": 20, "variable_unit": 12})],
         })
         self.assertNotIn("G1 press line", cvr.range_warning or "")
 

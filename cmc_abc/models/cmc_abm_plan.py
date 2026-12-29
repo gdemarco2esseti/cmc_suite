@@ -29,6 +29,17 @@ class CmcAbmInitiative(models.Model):
     realized_evidence = fields.Text(string="Evidence of the Benefit", copy=False, help="Spending in the ledger or FTE redeployed.")
     elimination_warning = fields.Text(compute="_compute_elimination_warning")
     elimination_confirmed = fields.Boolean(string="Confirmed Anyway", copy=False)
+    # what the form lets this user touch; the server rules are in write and in the actions
+    cmc_moves = fields.Boolean(compute="_compute_cmc_profile")
+    cmc_records = fields.Boolean(compute="_compute_cmc_profile")
+
+    @api.depends("owner_id")
+    @api.depends_context("uid")
+    def _compute_cmc_profile(self):
+        manager = self.env.user.has_group("cmc_base.group_cmc_manager")
+        for action in self:
+            action.cmc_records = manager
+            action.cmc_moves = manager or action.owner_id == self.env.user
 
     def _cmc_in_version(self):
         # why sudo: the owner reads his action, not necessarily its run
@@ -131,6 +142,10 @@ class CmcAbmPlanSummary(models.TransientModel):
     realization_percent = fields.Float(string="Realized (%)", compute="_compute_figures")
     action_count = fields.Integer(string="Actions", compute="_compute_figures")
     abandoned_count = fields.Integer(string="Abandoned Actions", compute="_compute_figures")
+
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        self.display_name = self.env._("Action Plan Summary")
 
     @api.depends("company_id")
     def _compute_figures(self):

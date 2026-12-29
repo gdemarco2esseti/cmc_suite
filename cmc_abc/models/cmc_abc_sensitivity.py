@@ -31,6 +31,10 @@ class CmcAbcSensitivity(models.TransientModel):
     base_total = fields.Monetary(string="Total Before", readonly=True)
     new_total = fields.Monetary(string="Total After", readonly=True)
 
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        self.display_name = self.env._("Sensitivity")
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
@@ -87,7 +91,9 @@ class CmcAbcSensitivity(models.TransientModel):
             "result_ids": [Command.clear(), *vals_list], "base_total": base_total,
             "new_total": base_total + money(sum(received.values()) - sum(forwarded.values())),
         })
-        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id, "view_mode": "form", "target": "new"}
+        return {
+            "type": "ir.actions.act_window", "name": self.display_name, "res_model": self._name, "res_id": self.id, "view_mode": "form",
+            "target": "new"}
 
 
 class CmcAbcSensitivityLine(models.TransientModel):

@@ -1,6 +1,6 @@
 """FS-0412 US-01 and US-03: the Model 0 from total spending and headcount (Cokins), and the profiled groups of customers."""
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import float_compare
 
@@ -14,9 +14,11 @@ LEVEL_OF_CODE = {"A": "batch", "B": "product", "C": "customer", "D": "facility",
 
 class CmcAbcPrototype(models.Model):
     _name = "cmc.abc.prototype"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABC Rapid Prototype"
     _order = "date_from desc, id desc"
     _check_company_auto = True
+    _cmc_system_fields = ("model_id", "total_spending", "warning")
 
     name = fields.Char(required=True, default=lambda self: self.env._("Rapid Prototype"))
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
@@ -61,10 +63,12 @@ class CmcAbcPrototype(models.Model):
     def create(self, vals_list):
         prototypes = super().create(vals_list)
         for prototype in prototypes:
-            prototype.model_id = self.env["cmc.abc.model"].create({
+            model = self.env["cmc.abc.model"].create({
                 "name": self.env._("Model 0 - %s", prototype.date_from.year), "company_id": prototype.company_id.id, "kind": "prototype",
                 "date_from": prototype.date_from, "date_to": prototype.date_to,
             })
+            # why sudo: the version of the prototype is set by the system (same below for every computed field)
+            prototype.sudo().model_id = model
         return prototypes
 
     def action_compute(self):
@@ -82,11 +86,11 @@ class CmcAbcPrototype(models.Model):
                 if float_compare(total, 100.0, precision_digits=2):
                     raise UserError(self.env._("The shares add up to %(total)s%%: they must be 100%%.", total="%g" % total))
             included, registry = sum(prototype.group_ids.mapped("headcount")), prototype.registry_headcount
-            prototype.total_spending = prototype._cmc_total_spending()
-            prototype.warning = self.env._(
+            warning = self.env._(
                 "The headcount of the prototype is %(included)s people out of %(total)s: some functions are left out.",
                 included="%g" % included, total="%g" % registry,
             ) if registry and included < registry else False
+            prototype.sudo().write({"total_spending": prototype._cmc_total_spending(), "warning": warning})
         return True
 
     def _cmc_total_spending(self):
@@ -119,16 +123,19 @@ class CmcAbcPrototype(models.Model):
         Intermediate = self.env["cmc.abc.intermediate"].sudo()
         keys = [frozenset(base.id for bit, base in enumerate(bases) if mask >> bit & 1) for mask in range(2 ** len(bases))]
         found = {frozenset(profile.second_basis_ids.ids): profile for profile in self.profile_ids}
-        (self.profile_ids - self.env["cmc.abc.prototype.profile"].union(*(found[key] for key in keys if key in found))).unlink()
+        # why sudo: the groups are written by this action only, on the intermediate objects it has created itself
+        Profile = self.env["cmc.abc.prototype.profile"].sudo()
+        (self.profile_ids.sudo() - Profile.union(*(found[key] for key in keys if key in found))).unlink()
         missing = [key for key in keys if key not in found]
         if missing:
             names = [" / ".join(base.second_label if base.id in key else base.first_label for base in bases) for key in missing]
             intermediates = Intermediate.create([
                 {"name": name, "company_id": self.company_id.id, "cost_object_driver_id": self.volume_driver_id.id} for name in names])
-            profiles = self.env["cmc.abc.prototype.profile"].create([
+            profiles = Profile.create([
                 {"prototype_id": self.id, "name": name, "second_basis_ids": [Command.set(list(key))], "intermediate_id": intermediate.id}
                 for key, name, intermediate in zip(missing, names, intermediates)])
             found.update(zip(missing, profiles))
+        # why sudo (both writes on intermediates): profile.intermediate_id is set by this action alone, see the profile
         self.profile_ids.intermediate_id.sudo().write({"cost_object_driver_id": self.volume_driver_id.id})
         customers = self.customer_ids
         objects = self.env["cmc.cost.object"]._cmc_ensure_objects(customers.partner_id, company=self.company_id)
@@ -136,15 +143,17 @@ class CmcAbcPrototype(models.Model):
         by_key = customers.grouped(lambda customer: frozenset(customer.second_basis_ids.ids))
         for key in keys:
             members = by_key.get(key, customers.browse())
-            members.profile_id = found[key]
+            members.sudo().profile_id = found[key]
             found[key].intermediate_id.sudo().member_ids = [Command.set([object_of[c.partner_id.id] for c in members])]
 
 
 class CmcAbcPrototypeGroup(models.Model):
     _name = "cmc.abc.prototype.group"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABC Prototype Work Group"
     _order = "prototype_id, id"
     _check_company_auto = True
+    _cmc_system_fields = ("process_id", "resource_id")
 
     prototype_id = fields.Many2one("cmc.abc.prototype", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="prototype_id.company_id", store=True, index=True)
@@ -167,18 +176,20 @@ class CmcAbcPrototypeGroup(models.Model):
 
     def _cmc_build(self, model):
         self.ensure_one()
+        if any(linked and linked.model_id != model for linked in (self.process_id, self.resource_id, *self.line_ids.activity_id)):
+            raise UserError(self.env._("The work group %s points to records outside the model of its prototype.", self.name))
         Activity = self.env["cmc.abc.activity"]
         base = {"model_id": model.id, "company_id": model.company_id.id}
         process_vals = {**base, "name": self.name, "node_type": "process"}
         if self.process_id:
             self.process_id.write({"name": self.name})
         else:
-            self.process_id = Activity.create({**process_vals, "code": "PRO-G%s" % self.id})
+            self.sudo().process_id = Activity.create({**process_vals, "code": "PRO-G%s" % self.id})
         resource_vals = {"name": self.name, "center_id": self.center_id.id, "headcount": self.headcount}
         if self.resource_id:
             self.resource_id.write(resource_vals)
         else:
-            self.resource_id = self.env["cmc.abc.resource"].create({**base, **resource_vals, "code": "PRO-R%s" % self.id})
+            self.sudo().resource_id = self.env["cmc.abc.resource"].create({**base, **resource_vals, "code": "PRO-R%s" % self.id})
         new = []
         for line in self.line_ids:
             facility = line.ideal_object_code == "D"
@@ -193,14 +204,16 @@ class CmcAbcPrototypeGroup(models.Model):
             else:
                 new.append((line, {**vals, "code": "PRO-A%s" % line.id}))
         for (line, _vals), activity in zip(new, Activity.create([vals for _line, vals in new])):
-            line.activity_id = activity
+            line.sudo().activity_id = activity
 
 
 class CmcAbcPrototypeLine(models.Model):
     _name = "cmc.abc.prototype.line"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABC Prototype Activity"
     _order = "group_id, id"
     _check_company_auto = True
+    _cmc_system_fields = ("activity_id",)
 
     group_id = fields.Many2one("cmc.abc.prototype.group", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="group_id.company_id", store=True, index=True)
@@ -256,8 +269,10 @@ class CmcAbcPrototypeBasis(models.Model):
 
 class CmcAbcPrototypeCustomer(models.Model):
     _name = "cmc.abc.prototype.customer"
+    _inherit = ["cmc.abc.typed"]
     _description = "ABC Prototype Customer"
     _order = "prototype_id, id"
+    _cmc_system_fields = ("profile_id",)
 
     prototype_id = fields.Many2one("cmc.abc.prototype", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="prototype_id.company_id", store=True, index=True)
@@ -277,7 +292,32 @@ class CmcAbcPrototypeProfile(models.Model):
     company_id = fields.Many2one(related="prototype_id.company_id", store=True, index=True)
     name = fields.Char(required=True)
     second_basis_ids = fields.Many2many("cmc.abc.prototype.basis", string="At the Second Extreme")
-    intermediate_id = fields.Many2one("cmc.abc.intermediate", string="Intermediate Object", required=True, ondelete="cascade")
+    intermediate_id = fields.Many2one(
+        "cmc.abc.intermediate", string="Intermediate Object", required=True, readonly=True, ondelete="cascade")
+
+    @api.constrains("intermediate_id", "prototype_id")
+    def _check_intermediate_company(self):
+        # why sudo: the company of an object of another company is what is being checked
+        if self.sudo().filtered(lambda profile: profile.intermediate_id.company_id != profile.prototype_id.company_id):
+            raise ValidationError(self.env._("The intermediate object belongs to another company."))
+
+    def _cmc_check_system(self):
+        """The groups decide which objects receive cost: Generate alone writes them."""
+        if not self.env.su:
+            raise UserError(self.env._("The results of a prototype are computed, not typed."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_check_system()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._cmc_check_system()
+        return super().write(vals)
+
+    def unlink(self):
+        self._cmc_check_system()
+        return super().unlink()
 
 
 class CmcAbcIntermediate(models.Model):

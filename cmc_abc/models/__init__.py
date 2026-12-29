@@ -15,6 +15,7 @@ from . import cmc_abc_document
 from . import cmc_abc_count
 from . import cmc_abc_capacity
 from . import cmc_abc_charge
+from . import cmc_abc_typed
 from . import cmc_abm
 from . import cmc_abm_report
 from . import cmc_abm_simulation

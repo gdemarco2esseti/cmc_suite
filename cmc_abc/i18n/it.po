@@ -580,8 +580,12 @@ msgid "ABC Activity Pool Snapshot"
 msgstr "Snapshot del pool di attività ABC"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_aging
 #: model:ir.model,name:cmc_abc.model_cmc_abc_aging
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_aging
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_aging_form
+#: code:addons/cmc_abc/models/cmc_abc_aging.py:0
 msgid "ABC Aging"
 msgstr "ABC aging"
 
@@ -913,6 +917,9 @@ msgstr "Risultato della simulazione ABM"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_variance
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_variance
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_list
 msgid "ABM Variance"
 msgstr "Varianza ABM"
 
@@ -963,7 +970,11 @@ msgid "Action Needed"
 msgstr "Azione richiesta"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_plan_summary
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_plan_summary
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_plan_summary_form
+#: code:addons/cmc_abc/models/cmc_abm_plan.py:0
 msgid "Action Plan Summary"
 msgstr "Riepilogo del piano d'azione"
 
@@ -1237,6 +1248,7 @@ msgstr "Activity-Based Costing"
 
 #. module: cmc_abc
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abm
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abm
 msgid "Activity-Based Management"
 msgstr "Gestione basata sulle attività (ABM)"
 
@@ -1472,6 +1484,7 @@ msgstr "Avviso di approvazione"
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
 msgid "Approve"
 msgstr "Approva"
 
@@ -1673,6 +1686,7 @@ msgstr ""
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype__basis_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
 msgid "Bases of Difference"
 msgstr "Basi di differenza"
 
@@ -1783,12 +1797,15 @@ msgstr "Filiale"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_branch
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_branch
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_branch_type_list
 msgid "Branch Types"
 msgstr "Tipi di filiale"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_branch_type__branch_ids
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__branch_cost_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_branch
 msgid "Branches"
 msgstr "Filiali"
 
@@ -1842,11 +1859,13 @@ msgstr ""
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance__center_line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
 msgid "By Department"
 msgstr "Per reparto"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
 msgid "By Resource"
 msgstr "Per risorsa"
 
@@ -2105,6 +2124,8 @@ msgstr "Classe A"
 
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_count_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_aging_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_sensitivity_form
 msgid "Close"
 msgstr "Chiudi"
 
@@ -2275,6 +2296,11 @@ msgstr "Componente"
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_benchmark_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_aging_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_sensitivity_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
 msgid "Compute"
 msgstr "Calcola"
 
@@ -2570,6 +2596,9 @@ msgstr "Costo degli oggetti"
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_process_cost
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__process_cost_ids
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_process_cost
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_process_cost_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_process_cost_pivot
 msgid "Cost of the Processes"
 msgstr "Costo dei processi"
 
@@ -2939,6 +2968,7 @@ msgstr "Ore di assistenza ai clienti"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype__customer_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
 msgid "Customers"
 msgstr "Clienti"
 
@@ -3249,6 +3279,7 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_row__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_attribute_value__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_typed__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -3437,6 +3468,7 @@ msgstr "Di sforzo (persone)"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__is_eliminable
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search_abm
 msgid "Eliminable"
 msgstr "Eliminabile"
 
@@ -3489,6 +3521,7 @@ msgstr "Vuoto: la spesa di riferimento è quella effettiva."
 
 #. module: cmc_abc
 #: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__model_id
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abm_simulation__model_id
 msgid ""
 "Empty: the run reads the activities and resources that belong to no version."
 msgstr "Vuoto: l'elaborazione legge le attività e le risorse senza versione."
@@ -3836,6 +3869,7 @@ msgstr "Gruppo di persone attraverso cui è passato un superfringe."
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__group_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
 msgid "Groups of People"
 msgstr "Gruppi di persone"
 
@@ -4014,6 +4048,7 @@ msgstr "Come un oggetto intermedio ribalta il suo costo."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_row__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_attribute_value__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_typed__id
 msgid "ID"
 msgstr "ID"
 
@@ -4083,6 +4118,11 @@ msgstr "Importanza"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__quadrant
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_importance
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_importance
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_importance_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_importance_pivot
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search_abm
 msgid "Importance and Performance"
 msgstr "Importanza e performance"
 
@@ -4257,6 +4297,7 @@ msgstr "Intervento"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation__line_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
 msgid "Interventions"
 msgstr "Interventi"
 
@@ -4817,6 +4858,8 @@ msgstr "Model 0 - %s"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_refresh
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_refresh
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
 msgid "Model Refresh"
 msgstr "Refresh del modello"
 
@@ -4833,6 +4876,7 @@ msgstr "Refresh del modello"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_aging__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype__model_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__model_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation__model_id
 msgid "Model Version"
 msgstr "Versione del modello"
 
@@ -4963,11 +5007,13 @@ msgstr "Nuovo totale"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__activity_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
 msgid "New and Removed Activities"
 msgstr "Attività nuove ed eliminate"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__object_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
 msgid "New and Removed Objects"
 msgstr "Oggetti nuovi ed eliminati"
 
@@ -5309,6 +5355,7 @@ msgstr "A mano si scrivono solo le persone di oggi."
 
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_campaign__state__open
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search_plan
 msgid "Open"
 msgstr "Aperta"
 
@@ -5757,6 +5804,7 @@ msgstr "Primaria"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_process_cost__process_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_group__process_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_process_cost_search
 msgid "Process"
 msgstr "Processo"
 
@@ -5778,6 +5826,7 @@ msgstr "Vista per processo"
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__strategic_lever__process
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_abm
 msgid "Processes"
 msgstr "Processi"
 
@@ -5913,6 +5962,8 @@ msgstr "Quantità dell'azione"
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_prototype.py:0
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_prototype
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_prototype
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
 msgid "Rapid Prototype"
 msgstr "Prototipo rapido"
 
@@ -6353,6 +6404,7 @@ msgstr "Risultato"
 #. module: cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation__result_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
 msgid "Results"
 msgstr "Risultati"
 
@@ -6374,6 +6426,7 @@ msgstr "Ruolo"
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_campaign_line__efficiency_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__improvement_value_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_search_abm
 msgid "Room for Improvement"
 msgstr "Margine di miglioramento"
 
@@ -6401,6 +6454,7 @@ msgstr "Margine di miglioramento"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_branch_cost__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_process_cost__run_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_sensitivity__run_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_process_cost_search
 msgid "Run"
 msgstr "Elaborazione"
 
@@ -6481,9 +6535,14 @@ msgid "Segment Capacity Cost"
 msgstr "Capacità di picco a carico dei segmenti"
 
 #. module: cmc_abc
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_sensitivity
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_sensitivity_line__sensitivity_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_sensitivity_result__sensitivity_id
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_sensitivity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_sensitivity
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_sensitivity_form
+#: code:addons/cmc_abc/models/cmc_abc_sensitivity.py:0
 msgid "Sensitivity"
 msgstr "Sensibilità"
 
@@ -6625,11 +6684,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__simulation_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation_line__simulation_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation_result__simulation_id
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
 msgid "Simulation"
 msgstr "Simulazione"
 
 #. module: cmc_abc
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_simulation
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_simulation
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_list
 msgid "Simulations"
 msgstr "Simulazioni"
 
@@ -6843,6 +6905,7 @@ msgstr "Data memorizzata del documento, es. date_order o order_id.date_order."
 #. module: cmc_abc
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__kind__strategic
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abm_initiative__scope__strategic
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search_plan
 msgid "Strategic"
 msgstr "Strategico"
 
@@ -7566,8 +7629,6 @@ msgid "To watch"
 msgstr "Da tenere d'occhio"
 
 #. module: cmc_abc
-#. odoo-javascript
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_pareto_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_quadrant_list
@@ -7588,6 +7649,18 @@ msgstr "Da tenere d'occhio"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_result_list_capacity
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_unused_capacity_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_importance_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_improvement_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_process_cost_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_abm
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_branch
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_sensitivity_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_list_own
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_list_plan
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
 msgid "Total"
 msgstr "Totale"
 
@@ -7798,6 +7871,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_unused_capacity
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_unused_capacity
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_unused_capacity_list
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
 msgid "Unused Capacity"
 msgstr "Capacità inutilizzata"
 
@@ -8176,6 +8250,7 @@ msgstr "Lista dei desideri"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype__group_ids
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
 msgid "Work Groups"
 msgstr "Gruppi di lavoro"
 
@@ -8266,3 +8341,332 @@ msgstr "totale 100%"
 #: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "total more than zero"
 msgstr "totale maggiore di zero"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_branch
+msgid "A type is modelled once: every branch of that type costs the same."
+msgstr ""
+"Il tipo si modella una volta sola: ogni filiale di quel tipo costa lo "
+"stesso."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abm
+msgid "A variance on the ABC cost above it, either way, asks for attention."
+msgstr ""
+"Una varianza sul costo ABC oltre questa soglia, in un senso o nell'altro, va"
+" controllata."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abm
+msgid "ABM Variance Threshold"
+msgstr "Soglia della varianza ABM"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_own
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
+msgid "Abandon"
+msgstr "Abbandona"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "After"
+msgstr "Dopo"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_refresh
+msgid "Aging and Sensitivity"
+msgstr "Invecchiamento e sensibilità"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_own
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
+msgid "An abandoned action cannot be taken up again. Continue?"
+msgstr "Un'azione abbandonata non si riprende più. Continuare?"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "Before"
+msgstr "Prima"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
+msgid "Benefit of the Action"
+msgstr "Beneficio dell'azione"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_branch_type_form
+msgid "Branch Type"
+msgstr "Tipo di filiale"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_prototype
+msgid "Build the Model 0"
+msgstr "Costruisci il Model 0"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_variance
+msgid ""
+"Choose the run of a period: the departments over the threshold stand out."
+msgstr ""
+"Scegli l'elaborazione di un periodo: i reparti oltre soglia risaltano."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__cmc_moves
+msgid "Cmc Moves"
+msgstr "Può far avanzare"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__cmc_records
+msgid "Cmc Records"
+msgstr "Può registrare il beneficio"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_variance
+msgid "Compare spending and ABC cost"
+msgstr "Confronta la spesa con il costo ABC"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_process_cost
+msgid ""
+"Compute a run of a model version: each process shows the cost of its "
+"activities."
+msgstr ""
+"Calcola un'elaborazione di una versione del modello: ogni processo mostra il"
+" costo delle sue attività."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "Create Action"
+msgstr "Crea azione"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+msgid "Customer Groups"
+msgstr "Gruppi di clienti"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_branch
+msgid "Describe a type of branch"
+msgstr "Descrivi un tipo di filiale"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+msgid "Generate Customer Groups"
+msgstr "Genera i gruppi di clienti"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_improvement
+msgid ""
+"Give the activities a class of room for improvement, then compute the run."
+msgstr ""
+"Assegna alle attività una classe di margine di miglioramento, poi calcola "
+"l'elaborazione."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_my_initiative
+msgid "Here are the actions where you remove or redeploy the resources."
+msgstr "Qui ci sono le azioni in cui togli o rialloca le risorse."
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_improvement
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_improvement
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_improvement_list
+msgid "Improvement Potential"
+msgstr "Potenziale di miglioramento"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
+msgid "Launch"
+msgstr "Lancia"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_sensitivity_form
+msgid ""
+"Left empty, the heavy activities (class A) are proposed with the change of "
+"the model."
+msgstr ""
+"Se lasci vuoto, vengono proposte le attività più pesanti (classe A) con la "
+"variazione del modello."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_list
+msgid "Model Refreshes"
+msgstr "Aggiornamenti del modello"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_own
+msgid "My Action"
+msgstr "La mia azione"
+
+#. module: cmc_abc
+#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abm_my_initiative
+#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abm_my_initiative
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_list_own
+msgid "My Actions"
+msgstr "Le mie azioni"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_my_initiative
+msgid "No action to carry out"
+msgstr "Nessuna azione da svolgere"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_improvement
+msgid "No activity judged yet"
+msgstr "Nessuna attività ancora valutata"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_process_cost
+msgid "No process cost yet"
+msgstr "Ancora nessun costo di processo"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_search_plan
+msgid "Plan Status"
+msgstr "Stato del piano"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_list
+msgid "Rapid Prototypes"
+msgstr "Prototipi rapidi"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_refresh
+msgid "Refresh a model version"
+msgstr "Aggiorna una versione del modello"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_refresh
+msgid "Refresh and Aging"
+msgstr "Aggiornamento e invecchiamento"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
+msgid "Run the Tests"
+msgstr "Esegui i test"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_simulation
+msgid "Simulate an improvement"
+msgstr "Simula un miglioramento"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "Spending"
+msgstr "Spesa"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
+msgid "Spending in the ledger or people redeployed"
+msgstr "Spesa in contabilità o persone riallocate"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_own
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form_plan
+msgid "Start"
+msgstr "Avvia"
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abm_simulation
+msgid ""
+"Start from a confirmed run: spending falls only with an action on the "
+"resources."
+msgstr ""
+"Parti da un'elaborazione confermata: la spesa cala solo con un'azione sulle "
+"risorse."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form_refresh
+msgid "Tests of the Refresh"
+msgstr "Test dell'aggiornamento"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
+msgid ""
+"The changed groups receive a survey and the refresh does not change any "
+"more. Continue?"
+msgstr ""
+"I gruppi cambiati ricevono un questionario e l'aggiornamento non si modifica"
+" più. Continuare?"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_prototype.py:0
+#: code:addons/cmc_abc/models/cmc_abc_typed.py:0
+msgid "The results of a prototype are computed, not typed."
+msgstr "I risultati di un prototipo si calcolano, non si scrivono."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_refresh
+msgid "Three tests tell which groups have to answer a survey again."
+msgstr ""
+"Tre test dicono quali gruppi devono compilare di nuovo il questionario."
+
+#. module: cmc_abc
+#: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_prototype
+msgid ""
+"Total spending, headcount and at most three activities a group are enough."
+msgstr ""
+"Bastano la spesa totale, l'organico e al massimo tre attività per gruppo."
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "Used Cost"
+msgstr "Costo usato"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_center__variance_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_line__variance_id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_row__variance_id
+msgid "Variance Report"
+msgstr "Report di varianza"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+msgid "Work Group"
+msgstr "Gruppo di lavoro"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_prototype_form
+msgid "Write into the Model"
+msgstr "Scrivi nel modello"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
+msgid "e.g. Electronic orders"
+msgstr "es. Ordini elettronici"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_variance_form
+msgid "e.g. January"
+msgstr "es. Gennaio"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_refresh_form
+msgid "e.g. Refresh 01/2028"
+msgstr "es. Aggiornamento 01/2028"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_branch_type_form
+msgid "e.g. Small shop"
+msgstr "es. Negozio piccolo"
+
+#. module: cmc_abc
+#: model:ir.model,name:cmc_abc.model_cmc_abc_typed
+msgid "ABC Typed Record"
+msgstr "Scheda con risultati calcolati"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_prototype.py:0
+msgid "The intermediate object belongs to another company."
+msgstr "L'oggetto intermedio appartiene a un'altra azienda."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_prototype.py:0
+msgid ""
+"The work group %s points to records outside the model of its prototype."
+msgstr ""
+"Il gruppo di lavoro %s punta a record che non sono del modello del suo "
+"prototipo."

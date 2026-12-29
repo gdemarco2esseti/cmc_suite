@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Value added: what is not required stands out (FS-0410 US-02) ===== -->
+    <record id="view_cmc_abc_activity_cost_list_abm" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.list.abm</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_cost_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">is_eliminable</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='resource_cost']" position="after">
+                <field name="is_eliminable" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_cost_search_abm" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.search.abm</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_cost_search"/>
+        <field name="arch" type="xml">
+            <filter name="pareto_a" position="after">
+                <filter name="eliminable" string="Eliminable" domain="[('is_eliminable', '=', True)]"/>
+            </filter>
+            <filter name="group_coq" position="after">
+                <filter name="group_quadrant" string="Importance and Performance" context="{'group_by': 'quadrant'}"/>
+                <filter name="group_improvement" string="Room for Improvement" context="{'group_by': 'improvement_value_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- ===== Importance and performance ===== -->
+    <record id="view_cmc_abc_activity_cost_importance_pivot" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.importance.pivot</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <pivot string="Importance and Performance">
+                <field name="quadrant" type="row"/>
+                <field name="activity_id" type="row"/>
+                <field name="run_id" type="col"/>
+                <field name="resource_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_cost_importance_list" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.importance.list</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Importance and Performance" create="false" edit="false" delete="false" default_group_by="quadrant">
+                <field name="run_id"/>
+                <field name="activity_id"/>
+                <field name="importance_value_id"/>
+                <field name="performance_value_id"/>
+                <field name="quadrant"/>
+                <field name="resource_cost" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_abm_importance" model="ir.actions.act_window">
+        <field name="name">Importance and Performance</field>
+        <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cmc_abc_activity_cost_importance_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_cmc_abc_activity_cost_importance_list')})]"/>
+    </record>
+
+    <!-- ===== Improvement potential ===== -->
+    <record id="view_cmc_abc_activity_cost_improvement_list" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.improvement.list</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Improvement Potential" create="false" edit="false" delete="false" default_order="potential_max desc">
+                <field name="run_id"/>
+                <field name="activity_id"/>
+                <field name="improvement_value_id"/>
+                <field name="resource_cost" sum="Total"/>
+                <field name="potential_min" sum="Total"/>
+                <field name="potential_max" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_abm_improvement" model="ir.actions.act_window">
+        <field name="name">Improvement Potential</field>
+        <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cmc_abc_activity_cost_improvement_list"/>
+        <field name="domain">[('improvement_value_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No activity judged yet</p>
+            <p>Give the activities a class of room for improvement, then compute the run.</p>
+        </field>
+    </record>
+
+    <!-- ===== Cost of the processes (FS-0410 US-03): no measure of elapsed time = empty cell ===== -->
+    <record id="view_cmc_abc_process_cost_list" model="ir.ui.view">
+        <field name="name">cmc.abc.process.cost.list</field>
+        <field name="model">cmc.abc.process.cost</field>
+        <field name="arch" type="xml">
+            <list string="Cost of the Processes" create="false" edit="false" delete="false">
+                <field name="run_id"/>
+                <field name="process_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="has_elapsed" column_invisible="1"/>
+                <field name="elapsed_median" invisible="not has_elapsed"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_process_cost_pivot" model="ir.ui.view">
+        <field name="name">cmc.abc.process.cost.pivot</field>
+        <field name="model">cmc.abc.process.cost</field>
+        <field name="arch" type="xml">
+            <pivot string="Cost of the Processes">
+                <field name="process_id" type="row"/>
+                <field name="run_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_process_cost_search" model="ir.ui.view">
+        <field name="name">cmc.abc.process.cost.search</field>
+        <field name="model">cmc.abc.process.cost</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="process_id"/>
+                <field name="run_id"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_process" string="Process" context="{'group_by': 'process_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_run_form_abm" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.abm</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Processes" name="processes" invisible="not process_cost_ids" groups="cmc_base.group_cmc_direction">
+                    <field name="process_cost_ids" readonly="1">
+                        <list create="false" edit="false" delete="false">
+                            <field name="process_id"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="has_elapsed" column_invisible="1"/>
+                            <field name="elapsed_median" invisible="not has_elapsed"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abm_process_cost" name="Cost of the Processes" parent="menu_cmc_sec_abm"
+              action="action_cmc_abm_process_cost" sequence="15"/>
+    <menuitem id="menu_cmc_abm_importance" name="Importance and Performance" parent="menu_cmc_sec_abm"
+              action="action_cmc_abm_importance" sequence="62"/>
+    <menuitem id="menu_cmc_abm_improvement" name="Improvement Potential" parent="menu_cmc_sec_abm"
+              action="action_cmc_abm_improvement" sequence="64"/>
+</odoo>

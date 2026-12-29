@@ -167,6 +167,7 @@ ACTIONS_RESPONSIBLE = {
     "cmc_tdabc.action_cmc_abc_time_equation_validate",
     "cmc_tdabc.action_cmc_abc_time_detection",
     "cmc_tdabc.action_cmc_abc_time_proposal",
+    "cmc_abc.action_cmc_abm_my_initiative",  # FS-0410: the actions he carries out
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 04 (FS-0403, FS-0412)
@@ -181,6 +182,20 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_tdabc.action_cmc_abc_time_observation",
     "cmc_tdabc.action_cmc_lead_time",
     "cmc_tdabc.action_cmc_process_path",
+    "cmc_profitability.action_cmc_profit_order",  # FS-0408
+    "cmc_profitability.action_cmc_profit_pricing",  # FS-0410 US-05
+    # FS-0410, FS-0412: ABM reports and tools of the model
+    "cmc_abc.action_cmc_abm_importance",
+    "cmc_abc.action_cmc_abm_improvement",
+    "cmc_abc.action_cmc_abm_process_cost",
+    "cmc_abc.action_cmc_abm_simulation",
+    "cmc_abc.action_cmc_abm_variance",
+    "cmc_abc.action_cmc_abm_plan_summary",
+    "cmc_abc.action_cmc_abc_prototype",
+    "cmc_abc.action_cmc_abc_refresh",
+    "cmc_abc.action_cmc_abc_aging",
+    "cmc_abc.action_cmc_abc_sensitivity",
+    "cmc_abc.action_cmc_abc_branch",
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
     "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411
@@ -281,8 +296,6 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_profitability.action_cmc_profit_channel",
     "cmc_profitability.action_cmc_profit_customer",
     "cmc_profitability.action_cmc_profit_fact",
-    "cmc_profitability.action_cmc_profit_order",  # FS-0408
-    "cmc_profitability.action_cmc_profit_pricing",  # FS-0410 US-05
     "cmc_profitability.action_cmc_profit_segment",  # FS-0408
     "cmc_profitability.action_cmc_profit_product",
     "cmc_profitability.action_cmc_profit_quadrant",

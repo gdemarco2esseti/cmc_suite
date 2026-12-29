@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abm_simulation_list" model="ir.ui.view">
+        <field name="name">cmc.abm.simulation.list</field>
+        <field name="model">cmc.abm.simulation</field>
+        <field name="arch" type="xml">
+            <list string="Simulations">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="spending_before" optional="show"/>
+                <field name="spending_after" optional="show"/>
+                <field name="benefit"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_simulation_form" model="ir.ui.view">
+        <field name="name">cmc.abm.simulation.form</field>
+        <field name="model">cmc.abm.simulation</field>
+        <field name="arch" type="xml">
+            <form string="Simulation">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="oe_highlight"
+                            groups="cmc_base.group_cmc_user" invisible="state == 'done'"/>
+                    <button name="action_cmc_create_action" type="object" string="Create Action" class="oe_highlight"
+                            groups="cmc_base.group_cmc_user" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not warning">
+                        <field name="warning" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Electronic orders"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id" options="{'no_create': True}"/>
+                            <field name="model_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Interventions" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="activity_id" options="{'no_create': True}"
+                                           domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
+                                    <field name="intervention"/>
+                                    <field name="current_value" invisible="intervention != 'time'"/>
+                                    <field name="value" invisible="intervention == 'eliminate'"/>
+                                    <field name="lost_revenue" invisible="intervention != 'eliminate'"/>
+                                    <field name="resource_action"/>
+                                    <field name="resource_qty" invisible="resource_action == 'none'"/>
+                                    <field name="target_activity_id" options="{'no_create': True}"
+                                           domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"
+                                           invisible="resource_action != 'redeploy'" required="resource_action == 'redeploy'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Results" name="results" invisible="state != 'done'">
+                            <field name="result_ids">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="activity_id"/>
+                                    <field name="cost_object_id" optional="show"/>
+                                    <field name="capacity_before" optional="hide"/>
+                                    <field name="capacity_after" optional="hide"/>
+                                    <field name="used_qty_before" optional="show"/>
+                                    <field name="used_qty_after" optional="show"/>
+                                    <field name="unused_qty_before" optional="hide"/>
+                                    <field name="unused_qty_after" optional="hide"/>
+                                    <field name="rate_before" optional="show"/>
+                                    <field name="rate_after" optional="show"/>
+                                    <field name="used_cost_before" sum="Total"/>
+                                    <field name="used_cost_after" sum="Total"/>
+                                    <field name="unused_cost_before" sum="Total"/>
+                                    <field name="unused_cost_after" sum="Total"/>
+                                    <field name="spending_before" sum="Total"/>
+                                    <field name="spending_after" sum="Total"/>
+                                    <field name="redeployed_cost" sum="Total" optional="hide"/>
+                                    <field name="benefit" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group invisible="state != 'done'">
+                        <group string="Before">
+                            <field name="spending_before" string="Spending"/>
+                            <field name="used_cost_before" string="Used Cost"/>
+                            <field name="unused_cost_before" string="Unused Capacity"/>
+                        </group>
+                        <group string="After">
+                            <field name="spending_after" string="Spending"/>
+                            <field name="used_cost_after" string="Used Cost"/>
+                            <field name="unused_cost_after" string="Unused Capacity"/>
+                            <field name="redeployed_cost" invisible="not redeployed_cost"/>
+                            <field name="benefit" class="fw-bold"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abm_simulation" name="Simulations" parent="menu_cmc_sec_abm" action="action_cmc_abm_simulation" sequence="84"/>
+</odoo>

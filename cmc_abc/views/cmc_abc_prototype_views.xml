@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abc_prototype_list" model="ir.ui.view">
+        <field name="name">cmc.abc.prototype.list</field>
+        <field name="model">cmc.abc.prototype</field>
+        <field name="arch" type="xml">
+            <list string="Rapid Prototypes">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="model_id"/>
+                <field name="total_cost"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_prototype_form" model="ir.ui.view">
+        <field name="name">cmc.abc.prototype.form</field>
+        <field name="model">cmc.abc.prototype</field>
+        <field name="arch" type="xml">
+            <form string="Rapid Prototype">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="oe_highlight" groups="cmc_base.group_cmc_user"/>
+                    <button name="action_cmc_build_model" type="object" string="Write into the Model" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_cmc_generate_groups" type="object" string="Generate Customer Groups"
+                            groups="cmc_base.group_cmc_user" invisible="not basis_ids"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not warning">
+                        <field name="warning" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="average_salary"/>
+                            <field name="registry_headcount"/>
+                            <field name="model_id" invisible="not model_id"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="total_cost"/>
+                            <field name="object_cost"/>
+                            <field name="structure_cost"/>
+                            <field name="total_spending"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work Groups" name="groups">
+                            <field name="group_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="headcount" sum="Total"/>
+                                    <field name="center_id"/>
+                                    <field name="cost" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                                <form string="Work Group">
+                                    <group>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="headcount"/>
+                                        </group>
+                                        <group>
+                                            <field name="center_id"/>
+                                            <field name="cost"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                    <field name="line_ids">
+                                        <list editable="bottom">
+                                            <field name="name"/>
+                                            <field name="percent" sum="Total"/>
+                                            <field name="ideal_object_code"/>
+                                            <field name="driver_id" options="{'no_create': True}" domain="[('measure_kind', '=', 'allocation')]"
+                                                   invisible="ideal_object_code == 'D'"/>
+                                            <field name="driver_qty" invisible="ideal_object_code == 'D'"/>
+                                            <field name="pool_amount" sum="Total"/>
+                                            <field name="rate"/>
+                                            <field name="warning" optional="show"/>
+                                            <field name="currency_id" column_invisible="1"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Bases of Difference" name="bases">
+                            <group>
+                                <field name="volume_driver_id" options="{'no_create': True}" domain="[('measure_kind', '=', 'allocation')]"/>
+                            </group>
+                            <field name="basis_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="first_label"/>
+                                    <field name="second_label"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Customers" name="customers" invisible="not basis_ids">
+                            <field name="customer_ids">
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="second_basis_ids" widget="many2many_tags" options="{'no_create': True}"
+                                           domain="[('prototype_id', '=', parent.id)]"/>
+                                    <field name="profile_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Customer Groups" name="profiles" invisible="not profile_ids">
+                            <field name="profile_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="second_basis_ids" widget="many2many_tags"/>
+                                    <field name="intermediate_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_prototype" name="Rapid Prototype" parent="menu_cmc_sec_abc" action="action_cmc_abc_prototype"
+              groups="cmc_base.group_cmc_user" sequence="8"/>
+</odoo>

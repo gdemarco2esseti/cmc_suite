@@ -100,6 +100,10 @@
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
+                            <p class="text-muted">
+                                Variable costs booked on a center without a product cover the differences of the products in proportion:
+                                a difference between two products can stay hidden there. The total difference is always exact.
+                            </p>
                         </page>
                         <page string="Contribution Statement" name="contribution" invisible="state != 'done'">
                             <field name="contribution_json" widget="cmc_reclass" nolabel="1"/>

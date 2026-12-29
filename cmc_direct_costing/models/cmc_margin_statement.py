@@ -43,6 +43,7 @@ class CmcMarginStatement(models.TransientModel):
     @api.model
     def _cmc_dimensions(self):
         labels = dict(self.env["cmc.cost.object.type"]._fields["object_type"]._description_selection(self.env))
+        labels["center"] = self.env._("Responsibility center")
         return [(key, labels[key]) for key in self.env["cmc.margin.run"]._cmc_dimension_refs(self.env.company)]
 
     @api.depends("run_id", "compare_id", "dimension", "group_by")
@@ -175,7 +176,7 @@ class CmcMarginStatement(models.TransientModel):
         level = scheme_refs.index(ref) + 1 if ref in scheme_refs else 0
         group_level = scheme_refs.index(group_ref) + 1 if group_ref in scheme_refs else 0
         return {
-            "form": "simple" if not scheme_refs else "scheme" if level else "other",
+            "form": "simple" if not scheme_refs and ref != "center_id" else "scheme" if level else "other",
             "ref": ref, "group_ref": group_ref, "level": level, "group_level": max(level, group_level) if group_ref else 0,
             "levels": len(scheme_refs),
         }
@@ -231,11 +232,15 @@ class CmcMarginStatement(models.TransientModel):
                 return "fixed"
             if form["form"] == "scheme":
                 return "specific_%s" % fact["level"] if bucket == "specific" else "common"
-            return "specific_dimension" if bucket == "specific" and dimension_value(fact, form["ref"]) else "not_specific"
+            # why the common ones on a center: common to the products, they are still the costs of the center they are booked on
+            own = bucket == "specific" or form["ref"] == "center_id"
+            return "specific_dimension" if own and dimension_value(fact, form["ref"]) else "not_specific"
         return bucket
 
     def _cmc_on_column(self, fact, form, level):
         """Whether a fact can sit on a column of the given level of the scheme."""
+        if fact["bucket"] == "common" and form["ref"] == "center_id":
+            return bool(fact["center_id"])
         if fact["bucket"] in ("common", "unclassified"):
             return False
         if fact["bucket"] != "specific":

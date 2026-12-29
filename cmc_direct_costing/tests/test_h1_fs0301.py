@@ -186,6 +186,27 @@ class TestFs0301Acceptance(AlfaCase):
         self.assertFalse(run.input_warning)
         self._assert_row(self._alfa_rows(self._alfa_statement(run)), "cm1", {"P1": 198000}, 444000)
 
+    def test_ac13_cost_moved_between_products_after_the_confirmation(self):
+        # the total does not change, the margins of the two products do
+        run = self._alfa_run()
+        run.with_user(self.users["controller"]).action_cmc_confirm()
+        self._alfa_cost("materials", 2000, "variable", product="P1", channel="retail")
+        self._alfa_cost("materials", -2000, "variable", product="P2", channel="retail")
+        run.invalidate_recordset()
+        self.assertAlmostEqual(run.cmc_input_delta, 0.0, places=2)
+        self.assertIn("Source data changed after the confirmation", run.input_warning or "")
+
+    def test_rf_dc_004_margin_by_responsibility_center(self):
+        run = self._alfa_run()
+        rows = self._alfa_rows(self._alfa_statement(run, dimension="center"))
+        facts = run.fact_ids.filtered("center_id")
+        fixed = facts.filtered(lambda fact: fact.bucket in ("specific", "common"))
+        self.assertTrue(fixed)
+        for center in fixed.center_id:
+            own = fixed.filtered(lambda fact, center=center: fact.center_id == center)
+            self.assertAlmostEqual(rows["specific_dimension"]["values"]["center-%s" % center.id], sum(own.mapped("amount")), places=2, msg=center.name)
+        self._assert_row(rows, "result", {}, run.result)
+
     def test_ac14_volume_margin_matrix(self):
         # FS-0301 AC-14 / US-09: median volume 8,000 and average CM% 36.6; a value equal to the threshold is high
         matrix = self._alfa_statement(self._alfa_run())._cmc_matrix()

@@ -2316,3 +2316,30 @@ fatte; totale e scostamento del registro solo alla Direzione. · Scartata: tutto
 
 **DL-325 — I dati d'ingresso dichiarati da più moduli si uniscono,** come già fatto per i risultati. · Scartata: la sovrascrittura, che dipende dall'ordine
 di caricamento.
+
+### Dopo ronin (RN-156…158, 29/12): tutte accolte
+
+**DL-326 — I ponti nuovi si installano anche su chi aggiorna.** `auto_install` agisce solo quando si installa una dipendenza: ora lo fa la migrazione di
+`cmc_direct_costing`, con uno strumento comune in `cmc_base` (era la terza volta). Provato su due copie: tutti e due installati.
+
+**DL-327 — Una cifra proposta non sopravvive al cambio della sua fonte.** Cambiato il prodotto si svuotano anche le cifre digitate: erano dell'altro
+prodotto. Cambiata l'elaborazione o l'analisi di capacità, si svuotano solo le proposte. Uno zero digitato è un valore. · Scartata: «il valore presente non si
+tocca», che teneva il costo variabile del prodotto di prima e poteva rovesciare l'esito.
+
+**DL-328 — Mesi della fonte diversi dall'orizzonte: avviso, non riporto automatico.** A schermo, in stampa e nel documento firmato. La soglia della seconda
+firma guarda il maggiore fra il differenziale e lo stesso riportato all'orizzonte. · Scartata: moltiplicare le cifre, che presume mesi tutti uguali.
+
+**DL-329 — Mix: la soglia della seconda firma guarda il margine totale del mix,** perché il suo differenziale è sempre zero.
+
+**DL-330 — Se servono due firme e gli approvatori sono meno di due, l'invio è rifiutato** con i numeri.
+
+**DL-331 — Il cambio dei dati dopo la conferma si riconosce riga per riga,** non dal totale: un costo spostato da un prodotto a un altro avvisa.
+
+**DL-332 — Conto a margini anche per centro di responsabilità (RF-DC-004).** I costi fissi comuni ai prodotti, se registrati su un centro, sono costi di quel
+centro. Un ricavo senza centro resta fuori dalle colonne e dentro il totale.
+
+**DL-333 — Il Responsabile legge le decisioni del suo centro ma non le propone.** Più stretto della specifica (§3 di FS-0307). · Scartata per ora: la bozza
+aperta al Responsabile, che gli mostrerebbe i costi proposti di altri centri.
+
+**DL-334 — Consolidamento proposto da ronin, da quotare a parte:** due motori di decisione (a righe e a voci) e tre conti a margini. Finché convivono, per il
+risultato del periodo fa fede l'elaborazione direct costing confermata.

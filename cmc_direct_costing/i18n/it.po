@@ -6556,3 +6556,14 @@ msgstr "Allegato"
 #: model:ir.model,name:cmc_direct_costing.model_ir_module_module
 msgid "Module"
 msgstr "Modulo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+msgid "Responsibility center"
+msgstr "Centro di responsabilità"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__cmc_input_digest
+msgid "Cmc Input Digest"
+msgstr "Impronta dei dati di origine"

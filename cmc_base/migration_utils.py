@@ -24,3 +24,19 @@ def reload_menu_translations(cr, module, menu_names):
             importer.load_file(po_path, lang, xmlids=xmlids)
     importer.save(overwrite=True)
     _logger.info("%s: reloaded translations of %d renamed menu(s)", module, len(xmlids))
+
+
+def install_left_out_bridges(cr, names):
+    """Install the auto_install modules `names` whose dependencies are all there.
+
+    why: auto_install acts only while a dependency is being installed, so an update of CMC leaves the new bridges of an
+    existing database uninstalled, without a word (RN-144, RN-156). The loop of load_modules installs them in this same run.
+    """
+    env = api.Environment(cr, api.SUPERUSER_ID, {})
+    ready = ("installed", "to upgrade", "to install")
+    missing = env["ir.module.module"].search([("name", "in", names), ("state", "=", "uninstalled"), ("auto_install", "=", True)]).filtered(
+        lambda module: all(dependency.state in ready for dependency in module.dependencies_id)
+    )
+    if missing:
+        _logger.info("Installing the CMC bridges left out: %s", ", ".join(missing.mapped("name")))
+        missing.button_install()

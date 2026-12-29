@@ -656,3 +656,10 @@ msgstr "− Fissi industriali rilasciati dalle rimanenze iniziali"
 #: code:addons/cmc_full_costing_margin/models/cmc_costing_reconciliation_statement.py:0
 msgid "− Internal margin held in inventories"
 msgstr "− Margine interno nelle rimanenze"
+
+#. module: cmc_full_costing_margin
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_margin.cmc_costing_reconciliation_view_form
+msgid ""
+"Variable costs booked on a center without a product cover the differences of the products in proportion:\n"
+"                                a difference between two products can stay hidden there. The total difference is always exact."
+msgstr "I costi variabili registrati su un centro senza prodotto coprono in proporzione gli scarti dei prodotti: una differenza fra due prodotti può restare nascosta. Lo scarto totale è sempre esatto."

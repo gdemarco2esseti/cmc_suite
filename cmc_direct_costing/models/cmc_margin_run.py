@@ -1,3 +1,5 @@
+import hashlib
+import json
 from collections import defaultdict
 
 from odoo import api, fields, models
@@ -25,14 +27,14 @@ READ_FIELDS = {
     "salesperson": ("cmc_salesperson_id", "cmc_salesperson_id"),
 }
 # dimensions offered without a configured type (an inactive type switches them off)
-DEFAULT_DIMENSIONS = {"product": "product_id", "product_family": "categ_id", "customer": "partner_id"}
+DEFAULT_DIMENSIONS = {"product": "product_id", "product_family": "categ_id", "customer": "partner_id", "center": "center_id"}
 # fact key -> model of the objects, for the dimensions that are not analytic plans or attributes of the lines
-DIMENSION_MODELS = {"product_id": "product.product", "categ_id": "product.category", "partner_id": "res.partner"}
+DIMENSION_MODELS = {"product_id": "product.product", "categ_id": "product.category", "partner_id": "res.partner", "center_id": "account.analytic.account"}
 
 
 def dimension_value(fact, ref):
     """Id of the dimension `ref` on a fact row, False when it has none."""
-    return (fact[ref] if ref in ("product_id", "categ_id", "partner_id") else (fact["keys"] or {}).get(ref)) or False
+    return (fact[ref] if ref in DIMENSION_MODELS else (fact["keys"] or {}).get(ref)) or False
 
 
 class CmcMarginRun(models.Model):
@@ -46,7 +48,7 @@ class CmcMarginRun(models.Model):
 
     _cmc_input_fields = ("company_id", "scheme_id", "version_id", "date_from", "date_to")
     _cmc_result_fields = ("fact_ids",)
-    _cmc_output_fields = (*CMC_CONFIRM_FIELDS, *TOTALS, "cmc_frozen_input_total", "warning_message")
+    _cmc_output_fields = (*CMC_CONFIRM_FIELDS, *TOTALS, "cmc_frozen_input_total", "cmc_input_digest", "warning_message")
 
     name = fields.Char(required=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
@@ -66,6 +68,7 @@ class CmcMarginRun(models.Model):
     common_total = fields.Monetary(string="Common Fixed Costs", readonly=True, copy=False, groups=TOTAL_GROUPS)
     unclassified_total = fields.Monetary(string="Unclassified Costs", readonly=True, copy=False, groups=TOTAL_GROUPS)
     result = fields.Monetary(readonly=True, copy=False, groups=TOTAL_GROUPS)
+    cmc_input_digest = fields.Char(readonly=True, copy=False, groups=TOTAL_GROUPS)
     cmc_frozen_input_total = fields.Monetary(readonly=True, copy=False, groups=TOTAL_GROUPS)
     input_total = fields.Monetary(string="Input Costs", compute="_compute_input_total", groups=TOTAL_GROUPS)
     warning_message = fields.Text(readonly=True, copy=False, groups=TOTAL_GROUPS)
@@ -83,10 +86,8 @@ class CmcMarginRun(models.Model):
     @api.depends("state", "cmc_confirmed")
     def _compute_input_warning(self):
         for run in self:
-            changed = run.state == "done" and run.cmc_confirmed and (
-                run.currency_id.compare_amounts(run._cmc_input_total(), run.cmc_frozen_input_total)
-                or run.currency_id.compare_amounts(run._cmc_revenue_total(), run.revenue_total)
-            )
+            # the rows, not their total: a cost moved from a product to another leaves the total as it was
+            changed = run.state == "done" and run.cmc_confirmed and run._cmc_source_digest() != run.cmc_input_digest
             run.input_warning = self.env._("Source data changed after the confirmation") if changed else False
 
     @api.constrains("date_from", "date_to")
@@ -192,6 +193,15 @@ class CmcMarginRun(models.Model):
             })
         return rows
 
+    def _cmc_source_digest(self):
+        """Fingerprint of the source rows: any amount, quantity or attribute that changes, changes it."""
+        rounding = self.currency_id.round
+        rows = sorted(
+            json.dumps([{**row, "ids": None, "amount": rounding(row["amount"]), "quantity": round(row["quantity"], 4)}], sort_keys=True)
+            for row in self._cmc_source_rows() if rounding(row["amount"]) or round(row["quantity"], 4)
+        )
+        return hashlib.sha256("\n".join(rows).encode()).hexdigest()
+
     def _cmc_source_action(self, name, ids):
         return self.env["account.analytic.line"]._cmc_open_lines_action(name, [("id", "in", ids)])
 
@@ -294,7 +304,7 @@ class CmcMarginRun(models.Model):
         self.env["cmc.margin.fact"].sudo().create(list(facts.values()))
         self.write({
             **{"%s_total" % name: currency.round(totals[name]) for name in ("revenue", "variable", "specific", "common", "unclassified")},
-            "cmc_frozen_input_total": currency.round(input_total),
+            "cmc_frozen_input_total": currency.round(input_total), "cmc_input_digest": self._cmc_source_digest(),
             "result": currency.round(totals["revenue"] - input_total),
             "warning_message": self._cmc_warnings(rows),
         })

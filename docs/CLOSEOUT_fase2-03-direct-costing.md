@@ -37,7 +37,7 @@ Moduli nuovi, 19.0.1.0.0: `cmc_direct_costing_budget`, `cmc_full_costing_margin`
 - **Elaborazioni già calcolate:** le cifre non cambiano.
 
 ## Verifiche
-- Regressione completa sul codice finale (`e796b43`; dopo, solo documenti): **5.475 test, 0 rossi, 0 errori**.
+- Regressione completa sul codice finale (`3ebad29`; dopo, solo documenti): **5.476 test, 0 rossi, 0 errori**.
 - Il primo giro completo aveva 1 rosso, un difetto vero e corretto: tre campi della decisione bloccati e modificabili insieme (DL-348).
 - Aggiornamento vero su copie di due database: 0 errori, i due moduli nuovi si installano da soli. Conti a margini, pareggi e decisioni già calcolati non
   cambiano. Su una copia cambiano capacità e avanzamento commesse, ma identici anche aggiornando al codice di partenza: vengono dalle specifiche prima.

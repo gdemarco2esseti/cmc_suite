@@ -36,10 +36,12 @@ class ResCompany(models.Model):
         companies = companies or env["res.company"].search([])
         Scheme, ObjectType = env["cmc.margin.scheme"], env["cmc.cost.object.type"]
         existing = {(company.id, kind) for company, kind in Scheme._read_group([("company_id", "in", companies.ids)], ["company_id", "scheme_type"])}
+        # the source text is stored as en_US, the other languages are added by _cmc_translate_margin_schemes
+        names = self._cmc_scheme_names("en_US")
         vals_list = []
         for company in companies:
             if (company.id, "simple") not in existing:
-                vals_list.append({"name": self.env._("Simple direct costing"), "company_id": company.id, "scheme_type": "simple"})
+                vals_list.append({"name": names["simple"], "company_id": company.id, "scheme_type": "simple"})
             if (company.id, "evolved") in existing:
                 continue
             levels = []
@@ -48,10 +50,40 @@ class ResCompany(models.Model):
                 levels.append(found.sorted(lambda rec: rec.company_id != company)[:1] or ObjectType.create(
                     {"company_id": company.id, "object_type": object_type}))
             vals_list.append({
-                "name": self.env._("Evolved direct costing (product - family)"), "company_id": company.id, "scheme_type": "evolved",
+                "name": names["evolved"], "company_id": company.id, "scheme_type": "evolved",
                 "level_1_type_id": levels[0].id, "level_2_type_id": levels[1].id,
             })
-        Scheme.create(vals_list)
+        Scheme.with_context(lang="en_US").create(vals_list)
+        self._cmc_translate_margin_schemes()
+
+    @api.model
+    def _cmc_scheme_names(self, lang):
+        """{scheme type: name of the preloaded scheme} in the given language."""
+        env = self.with_context(lang=lang).env
+        return {"simple": env._("Simple direct costing"), "evolved": env._("Evolved direct costing (product - family)")}
+
+    @api.model
+    def _cmc_translate_margin_schemes(self):
+        """Give the preloaded schemes their name in every installed language; a name a person changed stays."""
+        source = self._cmc_scheme_names("en_US")
+        # why sudo: the names the system gave, translated by the system
+        schemes = self.sudo().with_context(active_test=False, lang="en_US").env["cmc.margin.scheme"].search(
+            [("name", "in", list(source.values()))])
+        for code, _language in self.env["res.lang"].get_installed():
+            names = self._cmc_scheme_names(code)
+            for scheme in schemes:
+                english = source[scheme.scheme_type]
+                if scheme.name == english and names[scheme.scheme_type] != english and scheme.with_context(lang=code).name == english:
+                    scheme.update_field_translations("name", {code: names[scheme.scheme_type]})
+
+
+class IrModuleModule(models.Model):
+    _inherit = "ir.module.module"
+
+    def _update_translations(self, filter_lang=None, overwrite=False):
+        # the one step shared by a module update and by a language added later
+        super()._update_translations(filter_lang, overwrite)
+        self.env["res.company"]._cmc_translate_margin_schemes()
 
 
 class ResConfigSettings(models.TransientModel):

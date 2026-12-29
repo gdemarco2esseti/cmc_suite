@@ -468,6 +468,7 @@ class TestFs0405Run(CapacityCase):
         seasonal, _export, regular = self._segments()
         for reason in ("peak", "seasonality"):
             with self.subTest(reason=reason):
+                self.model.resource_ids.active = False  # each case has its own people
                 desk = self._e_desk(code="E%s" % reason[:2].upper(), cost=280000, model=self.model)
                 self._sheet(
                     desk.activity, practical_method="manual", manual_reason="Ten people", capacity_practical=5000, capacity_budget=4000, budget_cost=280000,

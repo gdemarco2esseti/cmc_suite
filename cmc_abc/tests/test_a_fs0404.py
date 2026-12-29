@@ -422,6 +422,7 @@ class TestFs0404Secondary(AbcRunCase):
         # plan invariant 1: cents that do not divide are neither created nor lost in the loop
         for index, amounts in enumerate(((0.01, 0.0), (1000.03, 0.01), (3333.33, 6666.67))):
             with self.subTest(amounts=amounts):
+                self.staff_model.resource_ids.active = False  # each case has its own people
                 r = self._reciprocal(*amounts, suffix=str(index))
                 run = self._e_compute(self._run_vals(r.all, r.edges))
                 self.assertAlmostEqual(self._e_result(run, self.customer).amount, sum(amounts), places=2)
@@ -510,6 +511,7 @@ class TestFs0404Secondary(AbcRunCase):
         # access cost: the loop, the results and the bill of 40 + 40 activities cost about the queries of 3 + 3
         computed, opened = [], []
         for size in (3, 40):
+            self.staff_model.resource_ids.active = False
             run = self.env(user=self.analyst)["cmc.abc.run"].create(self._ring_vals(size))
             computed.append(self._queries(run.action_compute))
             result = self._e_result(run, self.customer)

@@ -442,9 +442,9 @@ class CmcAbcRun(models.Model):
         return res
 
     def _cmc_compute(self):
-        super()._cmc_compute()
-        if not self.model_id:
-            return
+        done = super()._cmc_compute()
+        if not self.model_id or done is False:
+            return done
         idle = self.flow_ids.filtered(lambda f: f.stage == "unallocated").source_activity_id
         for row in self.activity_cost_ids.filtered(lambda r: r.activity_id in idle and r.driver_id and not r.used_qty):
             raise UserError(self.env._(

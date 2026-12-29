@@ -9,7 +9,6 @@ from odoo.tests.common import tagged
 
 from .a_engine_common import AbcRunCase
 
-ENGINE = "odoo.addons.cmc_abc.models.cmc_abc_engine"
 
 
 @tagged("post_install", "-at_install")
@@ -26,9 +25,7 @@ class TestA4RedCheck(AbcRunCase):
 
     def test_red_check_keeps_the_draft_without_figures(self):
         run = self._run(95)
-        # why: stage 1 stops on a row that is not 100% until lot A2 lets it record the gap; the tolerance patch lets it through
-        with patch("%s.PERCENT_TOLERANCE" % ENGINE, 1000.0):
-            run.action_compute()
+        run.action_compute()
         self.assertEqual(run.state, "draft")
         self.assertRecordValues(self._e_check(run), [{"expected": 280000.0, "actual": 266000.0, "difference": 14000.0, "status": "error"}])
         self.assertFalse(run.result_ids or run.activity_cost_ids or run.flow_ids or run.bill_line_ids)
@@ -48,6 +45,7 @@ class TestA4RedCheck(AbcRunCase):
         self.assertFalse(run.result_ids)
 
     def test_loop_member_that_serves_only_the_loop(self):
+        self.desk.resource.active = False  # its cost has no activity in this run
         process = self._e_process("A4P", self.model)
         activities, lines = [], []
         for index, (amount, kind) in enumerate(((100.01, "secondary"), (33.35, "secondary"), (0.0, "primary"))):

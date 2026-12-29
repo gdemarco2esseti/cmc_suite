@@ -1,5 +1,5 @@
 from odoo import fields, models
-from odoo.tools import float_round, formatLang
+from odoo.tools import formatLang
 
 from .cmc_abc_loop import loops
 
@@ -45,7 +45,7 @@ class CmcAbcRun(models.Model):
         entered = self.total_resource_cost + self.total_traced_cost
         actual = (self.total_object_cost + self.sustaining_cost + self.unused_capacity_cost + self.unallocated_amount
                   - self.spending_variance - self.volume_variance)
-        missed, gap = self._cmc_driver_gap()
+        gap = self.matrix_gap_cost
         difference = self.currency_id.round(entered - actual + gap)
         if abs(difference) <= self.company_id.cmc_abc_tolerance + GAP_EPSILON:
             expected, difference, status = entered, 0.0, "ok"
@@ -55,7 +55,7 @@ class CmcAbcRun(models.Model):
                 unused=money(self.unused_capacity_cost),
             )
         else:
-            expected, status = entered + missed, "error"
+            expected, status = entered + max(gap, 0.0), "error"
             message = self.env._("The assigned total differs from the resource total by %s.", money(abs(difference)))
         checks = [{
             "code": "conservation", "label": self.env._("Resources = cost objects + sustaining + unused capacity + unallocated"),
@@ -84,23 +84,3 @@ class CmcAbcRun(models.Model):
                 "message": self.env._("Solved with simultaneous equations between the activities %(names)s.", names=names),
             })
         return checks
-
-    def _cmc_driver_gap(self):
-        """(cost of the pools the resource flows miss, cost the drivers leave uncovered) of the percent resources whose row
-        does not total 100%."""
-        totals = {}
-        for line in self.resource_line_ids:
-            if line.resource_id.driver_basis == "percent":
-                totals[line.resource_id.id] = totals.get(line.resource_id.id, 0.0) + line.percent
-        short = {res_id: total for res_id, total in totals.items() if abs(total - 100.0) > GAP_EPSILON}
-        if not short:
-            return 0.0, 0.0
-        pools = self._cmc_ledger_pools(self.resource_line_ids.resource_id)[0]
-        rounding = self.currency_id.rounding
-        missed = gap = 0.0
-        for res_id, total in short.items():
-            pool = sum(fixed + variable for (resource, _element), (fixed, variable) in pools.items() if resource == res_id)
-            spread_out = sum(self.flow_ids.filtered(lambda f, res_id=res_id: f.stage == "resource" and f.source_resource_id.id == res_id).mapped("amount"))
-            missed += pool - spread_out
-            gap += pool * (100.0 - total) / 100.0
-        return float_round(missed, precision_rounding=rounding), float_round(gap, precision_rounding=rounding)

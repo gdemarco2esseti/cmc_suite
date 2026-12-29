@@ -9,6 +9,7 @@ from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_range
 
 from .cmc_abc import DRIVER_QTY_ROUNDING
 from .cmc_abc_charge import charge, is_constant
+from .cmc_abc_check import GAP_EPSILON
 from .cmc_abc_loop import loops, topological
 
 ALIGNED_PERCENT = 1.0  # |distortion| below this: ABC and traditional costing agree
@@ -131,8 +132,8 @@ class CmcAbcRun(models.Model):
             key = ("resource", ln["activity_id"])
             shares[ln["resource_id"]][key] += ln[kind]
             modes[(ln["resource_id"], ln["activity_id"])] = ln["assignment_mode"]
-        excess = self._cmc_check_matrix(shares, info)
         pools, in_scope, unassigned, warning = self._cmc_center_pools(resources)
+        excess = self._cmc_check_matrix(shares, info, pools)
         warnings = [warning]
         quantities, notes = {}, {}
         fringes, heads = set(), {}
@@ -212,14 +213,20 @@ class CmcAbcRun(models.Model):
             self.matrix_gap_cost = float_round(gap, precision_rounding=rounding)
         return flows, stage1, in_scope, unassigned, "\n".join(dict.fromkeys(w for w in warnings if w)) or False
 
-    def _cmc_check_matrix(self, shares, info):
+    def _cmc_check_matrix(self, shares, info, pools):
         """The hand lines of each resource add up. Without a version a wrong total stops the run; inside one the part not
-        entered becomes a ("gap", False) share (a red check, DL-391) and the returned excess is the cost over 100%."""
+        entered becomes a ("gap", False) share (a red check, DL-391) and the returned excess is the cost over 100%.
+        Rows whose gaps are worth less than the tolerance of the company count as complete."""
+        cost = defaultdict(float)
+        for (res_id, _element, _center), pair in pools.items():
+            cost[res_id] += pair[0] + pair[1]
+        gaps = {}
         for res_id, weights in list(shares.items()):
             total = sum(weights.values())
             percent = info[res_id]["driver_basis"] == "percent"
             empty = float_is_zero(total, precision_rounding=DRIVER_QTY_ROUNDING)
-            wrong = abs(total - 100.0) > PERCENT_TOLERANCE if percent else empty
+            # inside a version the tolerance is the amount of the company, applied below
+            wrong = abs(total - 100.0) > (GAP_EPSILON if self.model_id else PERCENT_TOLERANCE) if percent else empty
             if not wrong:
                 continue
             if not self.model_id:
@@ -232,14 +239,14 @@ class CmcAbcRun(models.Model):
                 )
             if empty:
                 del shares[res_id]
-            elif total < 100.0:
-                weights[("gap", False)] = 100.0 - total
-        over = {res_id: sum(weights.values()) for res_id, weights in shares.items()
-                if info[res_id]["driver_basis"] == "percent" and sum(weights.values()) > 100.0 + PERCENT_TOLERANCE}
-        if not over:
+            else:
+                gaps[res_id] = 100.0 - total
+        if sum(abs(cost[res_id] * gap) / 100.0 for res_id, gap in gaps.items()) <= self.company_id.cmc_abc_tolerance:
             return 0.0
-        pools = self._cmc_center_pools(self.env["cmc.abc.resource"].browse(over))[0]
-        return sum((pair[0] + pair[1]) * (1.0 - over[res_id] / 100.0) for (res_id, _element, _center), pair in pools.items() if res_id in over)
+        for res_id, gap in gaps.items():
+            if gap > 0:
+                shares[res_id][("gap", False)] = gap
+        return sum(cost[res_id] * gap / 100.0 for res_id, gap in gaps.items() if gap < 0)
 
     def _cmc_check_assigned(self, pools, shares, fringes, heads, info):
         """Every resource with cost reaches some activity."""

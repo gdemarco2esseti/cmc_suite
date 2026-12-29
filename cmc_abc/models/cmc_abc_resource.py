@@ -394,7 +394,7 @@ class CmcAbcRun(models.Model):
             checks.append({
                 "code": "resources", "label": self.env._("Resources = activity pools + not assigned"),
                 "expected": expected, "actual": expected - self.matrix_gap_cost, "difference": -self.matrix_gap_cost,
-                "status": "ok" if self.currency_id.is_zero(self.matrix_gap_cost) else "error",
+                "status": "error" if self.matrix_gap_cost else "ok",
             })
         return checks
 

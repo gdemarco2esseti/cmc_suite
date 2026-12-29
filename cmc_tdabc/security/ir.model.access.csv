@@ -73,3 +73,4 @@ access_cmc_abc_time_path_line_direction,cmc.abc.time.path.line.direction,model_c
 access_cmc_abc_time_path_line_user,cmc.abc.time.path.line.user,model_cmc_abc_time_path_line,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_abc_time_path_line_manager,cmc.abc.time.path.line.manager,model_cmc_abc_time_path_line,cmc_base.group_cmc_manager,1,0,0,0
 access_cmc_tdabc_carry_manager,cmc.tdabc.carry.manager,model_cmc_tdabc_carry,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_time_version_wizard_manager,cmc.abc.time.version.wizard.manager,model_cmc_abc_time_version_wizard,cmc_base.group_cmc_manager,1,1,1,0

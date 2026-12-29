@@ -163,6 +163,15 @@ msgstr ""
 "partner)."
 
 #. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_detection
+msgid ""
+"A detection reads the times of a measure in a period and compares them with "
+"the estimate in use."
+msgstr ""
+"Una rilevazione legge i tempi di una misura in un periodo e li confronta con"
+" la stima in uso."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_run__cmc_measures_changed
 msgid ""
 "A measure of the span changed, was added or was deleted since the run was "
@@ -193,6 +202,20 @@ msgstr ""
 msgid "A number of the document, or a list of rows to count (e.g. move_ids)."
 msgstr ""
 "Un numero del documento, o un elenco di righe da contare (es. move_ids)."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_term_form
+msgid "A number of the document, or a list of rows to count."
+msgstr "Un numero del documento, o un elenco di righe da contare."
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_proposal
+msgid ""
+"A proposal appears when a measure stays out of its threshold for consecutive"
+" periods."
+msgstr ""
+"La proposta nasce quando una misura resta fuori soglia per periodi "
+"consecutivi."
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -281,6 +304,7 @@ msgstr "Attività"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_group__share_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
 msgid "Activities at Percent"
 msgstr "Attività in percentuale"
 
@@ -290,6 +314,15 @@ msgid "Activities left out of a scenario by the last computation, and why."
 msgstr "Attività escluse da uno scenario dall'ultimo calcolo, e perché."
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+msgid ""
+"Activities with no time equation that take a fixed share of the practical "
+"capacity."
+msgstr ""
+"Attività senza equazione di tempo che prendono una quota fissa della "
+"capacità pratica."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__activity_id
@@ -297,6 +330,8 @@ msgstr "Attività escluse da uno scenario dall'ultimo calcolo, e perché."
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run_line__activity_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__activity_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_activity_form
 msgid "Activity"
 msgstr "Attività"
@@ -371,9 +406,22 @@ msgid "Analytic Line"
 msgstr "Riga analitica"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_proposal__state__approved
 msgid "Approved"
 msgstr "Approvata"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_search
+msgid "Archived"
+msgstr "Archiviato"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__message_attachment_count
@@ -399,8 +447,18 @@ msgstr "Tempo base (min)"
 #. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
 msgid "Base time"
 msgstr "Tempo base"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_equation
+msgid ""
+"Base time, plus minutes per unit and minutes when a condition holds, for "
+"each document of an activity."
+msgstr ""
+"Tempo base, più minuti per unità e minuti se vale una condizione, per ogni "
+"documento di un'attività."
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__below_min_count
@@ -428,6 +486,12 @@ msgid "Boolean flag"
 msgstr "Flag booleano"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_version_wizard_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_carry_form
+msgid "Cancel"
+msgstr "Annulla"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__cancelled_count
 msgid "Cancelled Documents"
 msgstr "Documenti annullati"
@@ -450,6 +514,9 @@ msgstr "Risultato di capacità"
 #. module: cmc_tdabc
 #: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_time_capacity
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_run__time_capacity_ids
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_capacity
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_capacity_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_capacity_search
 msgid "Capacity Usage"
 msgstr "Uso della capacità"
 
@@ -459,10 +526,27 @@ msgid "Capacity Use %"
 msgstr "Utilizzo capacità %"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+msgid "Capacity of a Month"
+msgstr "Capacità di un mese"
+
+#. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_cockpit.py:0
 msgid "Capacity use"
 msgstr "Utilizzo capacità"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_carry_form
+msgid "Carry"
+msgstr "Riporta"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_tdabc_carry
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_tdabc_carry
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_carry_form
+msgid "Carry into a Model Version"
+msgstr "Riporta in una versione del modello"
 
 #. module: cmc_tdabc
 #: model:ir.model,name:cmc_tdabc.model_cmc_tdabc_carry
@@ -560,12 +644,21 @@ msgid "Company"
 msgstr "Azienda"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_form
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_run_form
 msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_time_cost
+msgid "Compute an ABC run of a model version with time equations."
+msgstr ""
+"Calcola un'elaborazione ABC di una versione del modello con equazioni di "
+"tempo."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__condition_domain
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_term_form
 msgid "Condition"
 msgstr "Condizione"
 
@@ -611,6 +704,7 @@ msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__cost_object_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
 msgid "Cost Object"
 msgstr "Oggetto di costo"
 
@@ -629,6 +723,11 @@ msgstr "Costo in percentuale"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_capacity__equation_cost
 msgid "Cost by Equations"
 msgstr "Costo da equazioni"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+msgid "Cost of the Time"
+msgstr "Costo del tempo"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_resource__cost
@@ -652,13 +751,23 @@ msgid "Cost per Minute"
 msgstr "Costo al minuto"
 
 #. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__group_rate
+msgid "Cost per Minute of the Group"
+msgstr "Costo al minuto del gruppo"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_tdabc_run__cmc_input_delta
 msgid "Cost the run would read now minus the cost it read when computed."
 msgstr ""
 "Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
 
 #. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_time_cost
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_run__time_cost_ids
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_cost
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_run_form_time
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
 msgid "Costs per Document"
 msgstr "Costi per documento"
 
@@ -666,6 +775,16 @@ msgstr "Costi per documento"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__coverage
 msgid "Coverage (%)"
 msgstr "Copertura (%)"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_group
+msgid "Create a time group"
+msgstr "Crea un gruppo di tempo"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_version_wizard_form
+msgid "Create the Version"
+msgstr "Crea la versione"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_capacity__create_uid
@@ -680,6 +799,7 @@ msgstr "Copertura (%)"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__create_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__create_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__create_uid
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__create_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__create_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__create_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__create_uid
@@ -706,6 +826,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__create_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__create_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__create_date
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__create_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__create_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__create_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__create_date
@@ -749,6 +870,7 @@ msgstr "Cliente"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__date
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
 msgid "Date"
 msgstr "Data"
 
@@ -771,6 +893,11 @@ msgstr "Data fine"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__source_date
 msgid "Dated"
 msgstr "In data"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_measure
+msgid "Define a time measure"
+msgstr "Definisci una misura di tempo"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -803,7 +930,27 @@ msgid "Description"
 msgstr "Descrizione"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Detect"
+msgstr "Rileva"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Detect Again"
+msgstr "Rileva di nuovo"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_lead_time
+msgid ""
+"Detect a measure of type lead time: only working hours of its calendar "
+"count."
+msgstr ""
+"Rileva una misura di tipo tempo di attraversamento: contano solo le ore "
+"lavorative del suo calendario."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_observation__detection_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_search
 msgid "Detection"
 msgstr "Rilevazione"
 
@@ -840,6 +987,7 @@ msgstr "Differenza"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_reader__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__display_name
@@ -870,12 +1018,14 @@ msgstr "Documento"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_observation__document_model
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_path__document_model
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_reader__document_model
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__document_model
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__document_model
 msgid "Document Type"
 msgstr "Tipo di documento"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_path__document_count
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
 msgid "Documents"
 msgstr "Documenti"
 
@@ -883,6 +1033,15 @@ msgstr "Documenti"
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_equation__object_path
 msgid "E.g. partner_id or order_line.product_id."
 msgstr "Es. partner_id o order_line.product_id."
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_process_path
+msgid ""
+"Each variant is a sequence of tracked states, with how many documents took "
+"it."
+msgstr ""
+"Ogni variante è una sequenza di stati tracciati, con il numero di documenti "
+"che l'hanno seguita."
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__unused_cost_effect
@@ -923,6 +1082,11 @@ msgstr "Evento finale"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__end_field
 msgid "End Field"
 msgstr "Campo finale"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "End Step"
+msgstr "Passaggio di fine"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__end_value
@@ -975,6 +1139,11 @@ msgid "Event log"
 msgstr "Registro eventi"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Events"
+msgstr "Eventi"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__event_count
 msgid "Events Read"
 msgstr "Eventi letti"
@@ -982,6 +1151,7 @@ msgstr "Eventi letti"
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__excluded_count
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_observation__status__excluded
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_search
 msgid "Excluded"
 msgstr "Esclusi"
 
@@ -1067,6 +1237,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_reader__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__id
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__id
@@ -1126,6 +1297,11 @@ msgid "Is Follower"
 msgstr "È un follower"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+msgid "It proposes the theoretical minutes of one unit."
+msgstr "Propone i minuti teorici di un'unità."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_resource__time_group_id
 msgid ""
 "Its cost makes the cost per minute of the group instead of going through "
@@ -1152,6 +1328,7 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__write_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__write_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__write_uid
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__write_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__write_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__write_uid
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__write_uid
@@ -1178,6 +1355,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__write_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_share__write_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__write_date
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__write_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__write_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__write_date
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__write_date
@@ -1193,6 +1371,8 @@ msgstr "Ultimo aggiornamento il"
 
 #. module: cmc_tdabc
 #: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_lead_time
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_lead_time
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_lead_time_list
 msgid "Lead Times"
 msgstr "Tempi di attraversamento"
 
@@ -1243,6 +1423,7 @@ msgstr "Massimo (x stima)"
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__measure_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__measure_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_search
 msgid "Measure"
 msgstr "Misura"
 
@@ -1328,6 +1509,9 @@ msgstr "Minuti che la risorsa potrebbe lavorare in UN mese."
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_group__model_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__model_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_carry__model_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_search
 msgid "Model Version"
 msgstr "Versione del modello"
 
@@ -1349,9 +1533,17 @@ msgid "Name"
 msgstr "Nome"
 
 #. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_time_new_version
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__new_equation_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_version_wizard_form
 msgid "New Version"
 msgstr "Nuova versione"
+
+#. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_cmc_abc_time_version_wizard
+msgid "New Version of a Time Equation"
+msgstr "Nuova versione di un'equazione di tempo"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -1369,9 +1561,34 @@ msgid "No data in this period"
 msgstr "Nessun dato nel periodo"
 
 #. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_detection
+msgid "No detection yet"
+msgstr "Nessuna rilevazione"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_time_cost
+msgid "No document timed yet"
+msgstr "Nessun documento con i tempi"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_lead_time
+msgid "No lead time measured yet"
+msgstr "Nessun tempo di attraversamento misurato"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_observation__reason__no_previous
 msgid "No previous event"
 msgstr "Senza evento precedente"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_proposal
+msgid "No time to update"
+msgstr "Nessun tempo da aggiornare"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_equation_validate
+msgid "No time waits for your validation"
+msgstr "Nessun tempo attende la tua convalida"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_measure__outlier_rule__none
@@ -1414,6 +1631,20 @@ msgid "Observation"
 msgstr "Osservazione"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Observations"
+msgstr "Osservazioni"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_carry_form
+msgid ""
+"One time group per resource, one activity and equation per activity. Codes "
+"already in the version are left alone."
+msgstr ""
+"Un gruppo di tempo per risorsa, un'attività e un'equazione per attività. I "
+"codici già presenti nella versione non si toccano."
+
+#. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
 msgid ""
@@ -1430,8 +1661,33 @@ msgid "Only a Controlling Manager approves or rejects a proposal."
 msgstr "Solo un Controller approva o respinge una proposta."
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_carry_form
+msgid "Only the Documents that Match"
+msgstr "Solo i documenti che corrispondono"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_list
+msgid "Open Document"
+msgstr "Apri il documento"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_equation_validate
+msgid ""
+"Open an equation of an activity of your centres, check the times and "
+"validate them."
+msgstr ""
+"Apri un'equazione di un'attività dei tuoi centri, controlla i tempi e "
+"convalidali."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__source
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__source
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_search
 msgid "Origin"
 msgstr "Origine"
 
@@ -1441,9 +1697,19 @@ msgid "Origin of the Base Time"
 msgstr "Origine del tempo base"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_term_form
+msgid "Origin of the Time"
+msgstr "Origine del tempo"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_upstream_changed
 msgid "Origins Changed"
 msgstr "A monte con input cambiati"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_search
+msgid "Out of the Threshold"
+msgstr "Fuori soglia"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_detection__outcome__first_out
@@ -1452,6 +1718,7 @@ msgstr "Fuori soglia"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__outcome
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_search
 msgid "Outcome"
 msgstr "Esito"
 
@@ -1512,6 +1779,22 @@ msgid "People or machines that supply the capacity."
 msgstr "Persone o macchine che forniscono la capacità."
 
 #. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_group
+msgid ""
+"People or machines with the same cost per minute of practical capacity."
+msgstr "Persone o macchine con lo stesso costo al minuto di capacità pratica."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_search
+msgid "Period"
+msgstr "Periodo"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "Permanent Change"
+msgstr "Cambio permanente"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_group__practical_percent
 msgid "Practical (%)"
 msgstr "Pratica (%)"
@@ -1559,6 +1842,9 @@ msgstr "Variante di processo"
 #. module: cmc_tdabc
 #: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_process_path
 #: model:ir.model,name:cmc_tdabc.model_cmc_abc_time_path
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_process_path
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_list
 msgid "Process Variants"
 msgstr "Varianti di processo"
 
@@ -1592,6 +1878,11 @@ msgid "Proposed Time (min)"
 msgstr "Tempo proposto (min)"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "Quality Control"
+msgstr "Controllo di qualità"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__quantity_path
 msgid "Quantity"
 msgstr "Quantità"
@@ -1610,6 +1901,8 @@ msgstr "Valutazioni"
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_observation__reason
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__reason
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
 msgid "Reason"
 msgstr "Motivo"
 
@@ -1647,6 +1940,11 @@ msgid "Register the vendor bill"
 msgstr "Registrare la fattura fornitore"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
+msgid "Reject"
+msgstr "Respingi"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_proposal__state__rejected
 msgid "Rejected"
 msgstr "Respinta"
@@ -1655,6 +1953,11 @@ msgstr "Respinta"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__required_time
 msgid "Required Time (min)"
 msgstr "Tempo richiesto (min)"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
+msgid "Required to reject the proposal."
+msgstr "Obbligatoria per respingere la proposta."
 
 #. module: cmc_tdabc
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_run_form
@@ -1685,17 +1988,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_capacity__group_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__group_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__group_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_capacity_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
 msgid "Resource Group"
 msgstr "Gruppo di risorse"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_group__resource_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_resource_list
 msgid "Resources"
 msgstr "Risorse"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__result_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
 msgid "Result"
 msgstr "Risultato"
 
@@ -1716,6 +2024,8 @@ msgstr "Risultati"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_capacity_result__run_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_result__run_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run_line__run_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_capacity_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_search
 msgid "Run"
 msgstr "Elaborazione"
 
@@ -1734,6 +2044,11 @@ msgstr "Scenario"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__scenario_warning
 msgid "Scenario Warnings"
 msgstr "Avvisi sugli scenari"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_process_path
+msgid "See the paths your documents follow"
+msgstr "Guarda i percorsi seguiti dai documenti"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -1797,6 +2112,11 @@ msgid "Start Field"
 msgstr "Campo iniziale"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "Start Step"
+msgstr "Passaggio di inizio"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__start_value
 msgid "Start Value"
 msgstr "Valore iniziale"
@@ -1809,6 +2129,7 @@ msgstr "Stato"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_observation__status
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_search
 msgid "Status"
 msgstr "Stato"
 
@@ -1833,6 +2154,7 @@ msgstr "Costo fornito"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__detection_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
 msgid "Supporting Periods"
 msgstr "Periodi a supporto"
 
@@ -2007,12 +2329,14 @@ msgstr "Valore tecnico dello stato, o id della fase."
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__term_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_proposal__term_id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_activity__term_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_term_form
 msgid "Term"
 msgstr "Termine"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__terms_text
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__term_ids
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
 msgid "Terms"
 msgstr "Termini"
 
@@ -2035,6 +2359,11 @@ msgstr ""
 #: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
 msgid "The condition uses an information that the document %s does not have."
 msgstr "La condizione usa un'informazione che il documento %s non ha."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_version_wizard_form
+msgid "The current version ends the day before the date you give."
+msgstr "La versione attuale finisce il giorno prima della data indicata."
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -2069,6 +2398,11 @@ msgstr "Il gruppo e l'attività appartengono alla stessa versione del modello."
 #: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
 msgid "The minutes of a term cannot be negative."
 msgstr "I minuti di un termine non possono essere negativi."
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "The observations of this period are read again. Continue?"
+msgstr "Le osservazioni di questo periodo vengono rilette. Continuare?"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -2149,24 +2483,95 @@ msgid "Time Absorbed (min)"
 msgstr "Tempo assorbito (min)"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Time Detection"
+msgstr "Rilevazione di tempo"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_detection
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_detection
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_detection_responsibility
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_search
+msgid "Time Detections"
+msgstr "Rilevazioni di tempo"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__equation_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+msgid "Time Equation"
+msgstr "Equazione di tempo"
+
+#. module: cmc_tdabc
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_tdabc_activity_form
 msgid "Time Equation Terms"
 msgstr "Termini equazione di tempo"
 
 #. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_equation
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_group__equation_ids
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_cfg_abc_time_equation
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
 msgid "Time Equations"
 msgstr "Equazioni di tempo"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_resource__time_group_id
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
 msgid "Time Group"
 msgstr "Gruppo di tempo"
 
 #. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_group
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_model__time_group_ids
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_cfg_abc_time_group
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_model_form_time
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_search
 msgid "Time Groups"
 msgstr "Gruppi di tempo"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_run_form_time
+msgid "Time Groups Capacity"
+msgstr "Capacità dei gruppi di tempo"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "Time Measure"
+msgstr "Misura di tempo"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_measure
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_cfg_abc_time_measure
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_search
+msgid "Time Measures"
+msgstr "Misure di tempo"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_observation
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_observation
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_search
+msgid "Time Observations"
+msgstr "Osservazioni dei tempi"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_form
+msgid "Time Update Proposal"
+msgstr "Proposta di aggiornamento del tempo"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_proposal
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_proposal
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_proposal_responsibility
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_search
+msgid "Time Update Proposals"
+msgstr "Proposte di aggiornamento"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -2194,11 +2599,40 @@ msgid "Time-driven ABC"
 msgstr "Time-Driven ABC"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_detection_form
+msgid "Times"
+msgstr "Tempi"
+
+#. module: cmc_tdabc
+#: model:ir.actions.act_window,name:cmc_tdabc.action_cmc_abc_time_equation_validate
+#: model:ir.ui.menu,name:cmc_tdabc.menu_cmc_time_validate_responsibility
+msgid "Times to Validate"
+msgstr "Tempi da convalidare"
+
+#. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_equation__base_source__timesheet
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_measure__source__timesheet
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_term__source__timesheet
 msgid "Timesheet"
 msgstr "Fogli ore"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_proposal_search
+msgid "To Decide"
+msgstr "Da decidere"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_search
+msgid "To Validate"
+msgstr "Da convalidare"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_capacity_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_cost_list
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_form
+msgid "Total"
+msgstr "Totale"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_path__tracked_field
@@ -2212,6 +2646,7 @@ msgstr "Risultato della prova"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__try_document
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
 msgid "Try on a Document"
 msgstr "Prova su un documento"
 
@@ -2306,11 +2741,13 @@ msgstr "La % di utilizzo deve essere tra 0 e 100."
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__valid_count
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_observation__status__valid
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_observation_search
 msgid "Valid"
 msgstr "Valide"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__date_from
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_version_wizard__date_from
 msgid "Valid From"
 msgstr "Valida dal"
 
@@ -2318,6 +2755,11 @@ msgstr "Valida dal"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__date_to
 msgid "Valid To"
 msgstr "Valida al"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+msgid "Validate Times"
+msgstr "Convalida i tempi"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__validated_on
@@ -2366,6 +2808,24 @@ msgid "Website communication history"
 msgstr "Cronologia delle comunicazioni del sito web"
 
 #. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "What is Measured"
+msgstr "Cosa si misura"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "Where the Times Come From"
+msgstr "Da dove arrivano i tempi"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_measure
+msgid ""
+"Which time of an equation is checked against the data, and where the data "
+"comes from."
+msgstr ""
+"Quale tempo di un'equazione si verifica sui dati, e da dove arrivano i dati."
+
+#. module: cmc_tdabc
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_detection__outcome__within
 msgid "Within the threshold"
 msgstr "Entro soglia"
@@ -2385,6 +2845,11 @@ msgstr "Calendario di lavoro"
 #: model:ir.model.fields.selection,name:cmc_tdabc.selection__cmc_abc_time_measure__result_type__work
 msgid "Working time"
 msgstr "Tempo di lavoro"
+
+#. module: cmc_tdabc
+#: model_terms:ir.actions.act_window,help:cmc_tdabc.action_cmc_abc_time_equation
+msgid "Write a time equation"
+msgstr "Scrivi un'equazione di tempo"
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -2415,6 +2880,41 @@ msgstr "consuntivo"
 #: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
 msgid "dangerous goods"
 msgstr "merce pericolosa"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_process_path_form
+msgid "e.g. Deliveries of January"
+msgstr "es. Consegne di gennaio"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
+msgid "e.g. Fulfil the order"
+msgstr "es. Evadere l'ordine"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "e.g. Register the vendor bill"
+msgstr "es. Registrare la fattura fornitore"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_group_form
+msgid "e.g. Warehouse people"
+msgstr "es. Addetti magazzino"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "e.g. assigned"
+msgstr "es. assigned"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_term_form
+msgid "e.g. dangerous goods"
+msgstr "es. merce pericolosa"
+
+#. module: cmc_tdabc
+#: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_measure_form
+msgid "e.g. posted"
+msgstr "es. posted"
 
 #. module: cmc_tdabc
 #. odoo-python

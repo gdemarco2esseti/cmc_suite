@@ -1,9 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ===== Costs per document (FS-0406 par. 5.3) ===== -->
+    <record id="view_cmc_abc_time_cost_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.cost.list</field>
+        <field name="model">cmc.abc.time.cost</field>
+        <field name="arch" type="xml">
+            <list string="Costs per Document" create="false" edit="false" delete="false">
+                <field name="run_id" optional="hide"/>
+                <field name="date"/>
+                <field name="document_name"/>
+                <field name="activity_id"/>
+                <field name="group_id" optional="show"/>
+                <field name="cost_object_id"/>
+                <field name="terms_text"/>
+                <field name="equation_version" optional="hide"/>
+                <field name="minutes" sum="Total"/>
+                <field name="cost" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_cost_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.cost.search</field>
+        <field name="model">cmc.abc.time.cost</field>
+        <field name="arch" type="xml">
+            <search string="Costs per Document">
+                <field name="document_name"/>
+                <field name="cost_object_id"/>
+                <field name="activity_id"/>
+                <field name="group_id"/>
+                <field name="run_id"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_object" string="Cost Object" context="{'group_by': 'cost_object_id'}"/>
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'activity_id'}"/>
+                    <filter name="group_resource_group" string="Resource Group" context="{'group_by': 'group_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- every run holds its own rows: grouped by run, so a total never adds two computes of the same month -->
+    <record id="action_cmc_time_cost" model="ir.actions.act_window">
+        <field name="name">Costs per Document</field>
+        <field name="res_model">cmc.abc.time.cost</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_group_run': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No document timed yet</p>
+            <p>Compute an ABC run of a model version with time equations.</p>
+        </field>
+    </record>
+
+    <!-- ===== Capacity usage (FS-0406 US-04) ===== -->
+    <record id="view_cmc_abc_time_capacity_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.capacity.list</field>
+        <field name="model">cmc.abc.time.capacity</field>
+        <field name="arch" type="xml">
+            <list string="Capacity Usage" create="false" edit="false" delete="false">
+                <field name="run_id" optional="hide"/>
+                <field name="group_id"/>
+                <field name="responsibility_id"/>
+                <field name="unit_count" optional="hide"/>
+                <field name="rate" optional="show"/>
+                <field name="supplied_cost" sum="Total"/>
+                <field name="actual_cost" optional="show" sum="Total"/>
+                <field name="practical_minutes" sum="Total"/>
+                <field name="equation_minutes" optional="hide"/>
+                <field name="equation_cost" optional="hide" sum="Total"/>
+                <field name="share_minutes" optional="hide"/>
+                <field name="share_cost" optional="hide" sum="Total"/>
+                <field name="used_minutes" sum="Total"/>
+                <field name="used_cost" sum="Total"/>
+                <field name="unused_minutes" sum="Total"/>
+                <field name="unused_cost" sum="Total"/>
+                <field name="utilization_rate" decoration-danger="over_minutes"/>
+                <field name="unused_percent" optional="hide"/>
+                <field name="used_fte" optional="show"/>
+                <field name="unused_fte" optional="show"/>
+                <field name="over_minutes" optional="show"/>
+                <field name="gap_note" optional="hide"/>
+                <field name="difference" optional="hide" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_capacity_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.capacity.search</field>
+        <field name="model">cmc.abc.time.capacity</field>
+        <field name="arch" type="xml">
+            <search string="Capacity Usage">
+                <field name="group_id"/>
+                <field name="responsibility_id"/>
+                <field name="run_id"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_resource_group" string="Resource Group" context="{'group_by': 'group_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_time_capacity" model="ir.actions.act_window">
         <field name="name">Capacity Usage</field>
         <field name="res_model">cmc.abc.time.capacity</field>
         <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_group_run': 1}</field>
+    </record>
+
+    <record id="view_cmc_abc_run_form_time" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.time</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="cmc_abc.view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <page name="flows" position="after">
+                <page string="Time Groups Capacity" name="time_capacity" invisible="state != 'done' or not time_capacity_ids">
+                    <field name="time_capacity_ids" readonly="1"/>
+                </page>
+                <page string="Costs per Document" name="time_costs" invisible="state != 'done' or not time_cost_ids">
+                    <field name="time_cost_ids" readonly="1"/>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <!-- ===== Lead times: no amounts (FS-0407 AC-12) ===== -->
+    <record id="view_cmc_lead_time_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.detection.lead.list</field>
+        <field name="model">cmc.abc.time.detection</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Lead Times" create="false" edit="false" delete="false">
+                <field name="measure_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="valid_count"/>
+                <field name="median_hours"/>
+                <field name="average_hours"/>
+            </list>
+        </field>
     </record>
 
     <record id="action_cmc_lead_time" model="ir.actions.act_window">
@@ -11,11 +150,81 @@
         <field name="res_model">cmc.abc.time.detection</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('result_type', '=', 'lead')]</field>
+        <field name="view_id" ref="view_cmc_lead_time_list"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No lead time measured yet</p>
+            <p>Detect a measure of type lead time: only working hours of its calendar count.</p>
+        </field>
+    </record>
+
+    <!-- ===== Process variants (FS-0407 AC-14) ===== -->
+    <record id="view_cmc_process_path_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.path.list</field>
+        <field name="model">cmc.abc.time.path</field>
+        <field name="arch" type="xml">
+            <list string="Process Variants">
+                <field name="name"/>
+                <field name="document_model"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="document_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_process_path_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.path.form</field>
+        <field name="model">cmc.abc.time.path</field>
+        <field name="arch" type="xml">
+            <form string="Process Variants">
+                <header>
+                    <button name="action_cmc_compute" type="object" string="Compute" class="oe_highlight" groups="cmc_base.group_cmc_user"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Deliveries of January"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="document_model" required="1"/>
+                            <field name="tracked_field" widget="field_selector" options="{'model': 'document_model'}"
+                                   invisible="not document_model"/>
+                            <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" required="1"
+                                   invisible="not document_model"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="document_count" invisible="not document_count"/>
+                        </group>
+                    </group>
+                    <group string="Only the Documents that Match" invisible="not document_model" groups="cmc_base.group_cmc_user">
+                        <field name="document_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
+                               colspan="2"/>
+                    </group>
+                    <field name="line_ids" invisible="not line_ids">
+                        <list>
+                            <field name="path"/>
+                            <field name="frequency" sum="Total"/>
+                            <field name="share"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
     </record>
 
     <record id="action_cmc_process_path" model="ir.actions.act_window">
         <field name="name">Process Variants</field>
         <field name="res_model">cmc.abc.time.path</field>
         <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">See the paths your documents follow</p>
+            <p>Each variant is a sequence of tracked states, with how many documents took it.</p>
+        </field>
     </record>
 </odoo>

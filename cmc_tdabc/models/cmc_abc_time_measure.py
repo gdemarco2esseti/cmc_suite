@@ -10,7 +10,7 @@ from pytz import utc
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_date, formatLang
 
 from .cmc_abc_time import ORIGINS
 
@@ -292,7 +292,7 @@ class CmcAbcTimeDetection(models.Model):
     @api.depends("measure_id.name", "date_from")
     def _compute_display_name(self):
         for detection in self:
-            detection.display_name = "%s (%s)" % (detection.measure_id.name, detection.date_from)
+            detection.display_name = "%s (%s)" % (detection.measure_id.name, format_date(self.env, detection.date_from) if detection.date_from else "")
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):
@@ -449,7 +449,9 @@ class CmcAbcTimeProposal(models.Model):
     @api.depends("measure_id.name", "current_minutes", "proposed_minutes")
     def _compute_display_name(self):
         for proposal in self:
-            proposal.display_name = "%s: %g → %g" % (proposal.measure_id.name, proposal.current_minutes, proposal.proposed_minutes)
+            proposal.display_name = "%s: %s → %s" % (
+                proposal.measure_id.name, formatLang(self.env, proposal.current_minutes, digits=2),
+                formatLang(self.env, proposal.proposed_minutes, digits=2))
 
     def write(self, vals):
         if self.env.context.get("cmc_time_system") is not SYSTEM and {"state", "new_equation_id"} & vals.keys():

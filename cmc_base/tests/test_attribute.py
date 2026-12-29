@@ -269,7 +269,7 @@ class TestAttributeFramework(TransactionCase):
         # ABM-02: VA / BVA / NVA classification
         attr = self.env.ref("cmc_base.cmc_attribute_value_added")
         self.assertFalse(attr.company_id)
-        self.assertEqual(attr.value_ids.sorted("sequence").mapped("code"), ["VA", "BVA", "NVA"])
+        self.assertEqual(attr.value_ids.sorted("sequence").mapped("code"), ["VA1", "VA2", "VA3", "VA4", "VA", "BVA", "NVA"])
 
     def test_shipped_cost_of_quality(self):
         # COQ-01: prevention / appraisal / internal failure / external failure (+ error-free)

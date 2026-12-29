@@ -35,3 +35,4 @@ from . import test_a_fs0403
 from . import test_a_oracles
 from . import test_a_fs0404
 from . import test_a_fs0405
+from . import test_a_a1_model

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abc_campaign_line_list" model="ir.ui.view">
+        <field name="name">cmc.abc.campaign.line.list</field>
+        <field name="model">cmc.abc.campaign.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false">
+                <field name="campaign_id"/>
+                <field name="center_id"/>
+                <field name="activity_id"/>
+                <field name="value_added_id" options="{'no_create': True}"/>
+                <field name="importance_id" options="{'no_create': True}"/>
+                <field name="performance_id" options="{'no_create': True}"/>
+                <field name="efficiency_id" options="{'no_create': True}"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="last_cost" groups="cmc_base.group_cmc_direction"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_campaign_line" model="ir.actions.act_window">
+        <field name="name">Attributes to Assign</field>
+        <field name="res_model">cmc.abc.campaign.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cmc_abc_campaign_line_list"/>
+    </record>
+</odoo>

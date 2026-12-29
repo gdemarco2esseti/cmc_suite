@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
 
@@ -26,7 +26,37 @@ class CmcAbcResource(models.Model):
     )
     driver_id = fields.Many2one("cmc.cost.driver", string="Unit", check_company=True)
 
-    _code_uniq = models.Constraint("UNIQUE(code, company_id)", "Resource code must be unique per company.")
+    model_id = fields.Many2one("cmc.abc.model", string="Model Version", index=True, check_company=True, ondelete="cascade")
+
+    _code_free_uniq = models.UniqueIndex("(code, company_id) WHERE model_id IS NULL", "Resource code must be unique per company.")
+    _code_version_uniq = models.UniqueIndex("(model_id, code) WHERE model_id IS NOT NULL", "The resource code must be unique in the model version.")
+
+    @api.constrains("model_id", "company_id")
+    def _check_version_company(self):
+        for resource in self:
+            if resource.model_id and resource.company_id != resource.model_id.company_id:
+                raise ValidationError(self.env._("%s: a resource belongs to the company of its model version.", resource.display_name))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        resources = super().create(vals_list)
+        resources.model_id._cmc_check_editable()
+        return resources
+
+    def write(self, vals):
+        self.model_id._cmc_check_editable()
+        if "model_id" in vals and self.filtered(lambda r: r.model_id.id != vals["model_id"]) and self.env[
+            "cmc.abc.resource.line"
+        ].sudo().search_count([("resource_id", "in", self.ids)], limit=1):
+            raise UserError(self.env._("A resource used in runs cannot move to another model version."))
+        res = super().write(vals)
+        if "model_id" in vals:
+            self.model_id._cmc_check_editable()
+        return res
+
+    def unlink(self):
+        self.model_id._cmc_check_editable()
+        return super().unlink()
 
     def _cmc_ledger_elements(self, centers):
         """{center id: cost element ids that have cost on it}: what 'every element' means today."""
@@ -39,7 +69,7 @@ class CmcAbcResource(models.Model):
                 elements[center.id].add(element.id)
         return elements
 
-    @api.constrains("center_id", "cost_element_ids", "active", "company_id")
+    @api.constrains("center_id", "cost_element_ids", "active", "company_id", "model_id")
     def _check_no_overlap(self):
         """One cost, one resource: two active resources of a center sharing an element would count it twice."""
         active = self.filtered("active")
@@ -53,7 +83,7 @@ class CmcAbcResource(models.Model):
 
         for resource in active:
             for peer in peers - resource:
-                if peer.company_id == resource.company_id and peer.center_id == resource.center_id and (
+                if (peer.company_id, peer.model_id, peer.center_id) == (resource.company_id, resource.model_id, resource.center_id) and (
                     not (resource.cost_element_ids or peer.cost_element_ids) or covers(resource) & covers(peer)
                 ):
                     raise ValidationError(
@@ -82,6 +112,10 @@ class CmcAbcResourceLine(models.Model):
         "CHECK(percent >= 0 AND quantity >= 0)", "Resource drivers cannot be negative."
     )
 
+    @api.constrains("run_id", "resource_id", "activity_id")
+    def _check_version(self):
+        self.run_id._cmc_check_version()
+
     @api.constrains("activity_id")
     def _check_activity_node(self):
         if any(line.activity_id.node_type != "activity" for line in self):
@@ -105,3 +139,7 @@ class CmcAbcCapacity(models.Model):
     _capacity_positive = models.Constraint(
         "CHECK(practical_capacity > 0)", "Practical capacity must be greater than zero."
     )
+
+    @api.constrains("run_id", "activity_id")
+    def _check_version(self):
+        self.run_id._cmc_check_version()

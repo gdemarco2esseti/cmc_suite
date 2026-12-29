@@ -2310,7 +2310,7 @@ nel caso della specifica al 15% dava «mantieni, vantaggio 120.000».
 **DL-322 — Il Responsabile legge la fotografia delle elaborazioni confermate solo per i suoi centri.** Corregge DL-115 e vale anche per le elaborazioni già
 fatte; totale e scostamento del registro solo alla Direzione. · Scartata: tutto visibile, che contraddice DL-290.
 
-**DL-323 — Chi ha modificato una decisione non la approva,** oltre a chi l'ha creata e inviata. Vale anche per l'autore della versione che si rivede.
+**DL-323 — Chi ha modificato una decisione non la approva,** oltre a chi l'ha creata e inviata. Vale anche per chi ha preparato la versione che si rivede.
 
 **DL-324 — Perimetro di clienti, canali e aree legato all'azienda.** Una responsabilità nell'azienda A non apre i dati dell'azienda B.
 

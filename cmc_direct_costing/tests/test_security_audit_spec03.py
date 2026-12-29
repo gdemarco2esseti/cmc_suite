@@ -164,6 +164,14 @@ class TestAuditPreparers(H3Case):
         self._assert_cannot_approve(self._submitted(revision))
         self._assert_cannot_approve(self._submitted(mine.copy()))
 
+    def test_revision_and_copy_start_from_who_changed_the_original(self):
+        decision = self._vans()
+        self._as(self.both, decision).write({"assumptions": "changed"})
+        self._approved(decision)
+        mine = self._as(self.analyst, decision)
+        self._assert_cannot_approve(self._submitted(mine.browse(mine.action_create_revision()["res_id"])))
+        self._assert_cannot_approve(self._submitted(mine.copy()))
+
     def test_chatter_and_checks_are_not_preparation(self):
         decision = self._submitted()
         self._as(self.both, decision).message_post(body="note", subtype_xmlid="mail.mt_note")

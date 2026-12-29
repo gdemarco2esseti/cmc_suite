@@ -6479,3 +6479,9 @@ msgstr "Esportazione della decisione"
 #: model:ir.model,name:cmc_direct_costing.model_cmc_decision_guard_mixin
 msgid "Decision row guard"
 msgstr "Protezione delle righe della decisione"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "The sales below the full cost exceed the threshold of the company: open the decision for the figures."
+msgstr "Le vendite sotto il costo pieno superano la soglia dell'azienda: apri la decisione per le cifre."

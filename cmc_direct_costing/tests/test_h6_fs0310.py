@@ -117,7 +117,9 @@ class TestH6Fs0310Criteria(Fs0310Case):
         message = "The sales below the full cost reach 12% of the revenue of the period (threshold 10%)"
         self.assertRecordValues(decision, [{"document_state": "evaluation", "below_cost_share": 12.0}])
         self.assertIn(message, decision.below_cost_warning or "")
-        notified = self._notified(decision, message)
+        # the message has no figure: center managers read the chatter, the share is of the whole company
+        self.assertFalse(self._notified(decision, "12%"))
+        notified = self._notified(decision, "The sales below the full cost exceed the threshold of the company")
         self.assertIn(self.controller.partner_id, notified)
         self.assertNotIn(self.controller_b.partner_id, notified)
 

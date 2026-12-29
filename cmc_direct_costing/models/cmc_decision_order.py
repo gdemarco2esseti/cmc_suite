@@ -172,8 +172,9 @@ class CmcDecision(models.Model):
             controllers = self.env.ref("cmc_base.group_cmc_manager").sudo().all_user_ids.filtered(
                 lambda user: user.active and not user.share and self.company_id in user.company_ids
             )
+            # the share is of the whole company and the chatter is read by the center managers too: no figure here
             self.sudo().message_post(
-                body=warning, message_type="notification", subtype_xmlid="mail.mt_note", partner_ids=controllers.partner_id.ids,
+                body=self.env._("The sales below the full cost exceed the threshold of the company: open the decision for the figures."), message_type="notification", subtype_xmlid="mail.mt_note", partner_ids=controllers.partner_id.ids,
             )
 
     # ---- document -----------------------------------------------------------

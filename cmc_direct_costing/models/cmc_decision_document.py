@@ -128,12 +128,12 @@ class CmcDecision(models.Model):
                 "archived": self.env._("Decision archived: create a revision."),
             }[closed[0].document_state])
 
-    def _cmc_add_preparer(self, user=None):
-        user = user or self.env.user
+    def _cmc_add_preparer(self, users=None):
+        users = users or self.env.user
         # why sudo: engine field, written on the decision the caller has just been allowed to change
-        missing = self.sudo().filtered(lambda decision: user not in decision.preparer_ids)
+        missing = self.sudo().filtered(lambda decision: users - decision.preparer_ids)
         if missing:
-            missing.with_context(cmc_run_state=CMC_RUN_STATE).write({"preparer_ids": [Command.link(user.id)]})
+            missing.with_context(cmc_run_state=CMC_RUN_STATE).write({"preparer_ids": [Command.link(user.id) for user in users]})
 
     def _cmc_check_editable(self):
         # who cannot write the decision is told that, not why its inputs are locked
@@ -195,7 +195,7 @@ class CmcDecision(models.Model):
             new = super(CmcDecision, decision).copy(default)
             decision._cmc_copy_rows(new)
             # what is copied was written by the author of the original
-            new._cmc_add_preparer(decision.create_uid)
+            new._cmc_add_preparer(decision.create_uid | decision.sudo().preparer_ids)  # why sudo: the whole set, see _cmc_approvers
             copies |= new
         return copies
 

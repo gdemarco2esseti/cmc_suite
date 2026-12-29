@@ -8,28 +8,9 @@ from odoo.tools import float_compare, format_date
 from odoo.tools.misc import format_amount
 
 from .cmc_quality_check import month_label
-from .cmc_utils import largest_remainder, month_range, qty_rounding
+from .cmc_utils import largest_remainder, month_range, qty_rounding, solve_linear
 
 _logger = logging.getLogger(__name__)
-
-
-def _solve_linear(matrix, vector):
-    """Gaussian elimination with partial pivoting for a small dense system
-    matrix @ x = vector. Returns x. Raises ValueError if singular."""
-    n = len(vector)
-    a = [row[:] + [vector[i]] for i, row in enumerate(matrix)]
-    for col in range(n):
-        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
-        if abs(a[pivot][col]) < 1e-12:
-            raise ValueError("singular system")
-        a[col], a[pivot] = a[pivot], a[col]
-        piv = a[col][col]
-        a[col] = [v / piv for v in a[col]]
-        for r in range(n):
-            if r != col and a[r][col]:
-                factor = a[r][col]
-                a[r] = [v - factor * a[col][i] for i, v in enumerate(a[r])]
-    return [a[i][n] for i in range(n)]
 
 
 def _largest_first(weights):
@@ -672,7 +653,7 @@ class CmcClosingRun(models.Model):
                 if key in index:
                     matrix[index[key]][index[provider]] -= weight
         try:
-            solved = _solve_linear(matrix, [amounts.get(provider, 0.0) for provider in providers])
+            solved = solve_linear(matrix, [amounts.get(provider, 0.0) for provider in providers])
         except ValueError as exc:
             raise ValidationError(
                 self.env._("The reciprocal services form an unsolvable system.")

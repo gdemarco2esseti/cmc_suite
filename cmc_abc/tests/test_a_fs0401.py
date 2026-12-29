@@ -208,7 +208,7 @@ class TestFs0401Dictionary(AbcModelCase):
         self._a_cost(quality, 90000)
         resource = self.env["cmc.abc.resource"].create({
             "name": "Quality people", "code": "F204RQ", "center_id": quality.id, "driver_basis": "quantity", "model_id": self.draft_model.id,
-            "company_id": self.company_a.id,
+            "company_id": self.company_a.id, "driver_id": self.setups.id,
         })
         activities = self.env["cmc.abc.activity"]
         for index, (name, coq, value_added) in enumerate((

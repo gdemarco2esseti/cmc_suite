@@ -49,6 +49,25 @@ def spread(total, weights, rounding):
     return largest_remainder(float_round(total, precision_rounding=rounding), raw, rounding)
 
 
+def solve_linear(matrix, vector):
+    """Gaussian elimination with partial pivoting for a small dense system
+    matrix @ x = vector. Returns x. Raises ValueError if singular."""
+    n = len(vector)
+    a = [row[:] + [vector[i]] for i, row in enumerate(matrix)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
+        if abs(a[pivot][col]) < 1e-12:
+            raise ValueError("singular system")
+        a[col], a[pivot] = a[pivot], a[col]
+        piv = a[col][col]
+        a[col] = [v / piv for v in a[col]]
+        for r in range(n):
+            if r != col and a[r][col]:
+                factor = a[r][col]
+                a[r] = [v - factor * a[col][i] for i, v in enumerate(a[r])]
+    return [a[i][n] for i in range(n)]
+
+
 def month_start(day):
     return day.replace(day=1)
 

@@ -284,7 +284,7 @@
                     </div>
                     <div class="alert alert-info" role="alert"
                          invisible="state != 'done' or not unassigned_cost">
-                        Cost of the resource centers that no resource or direct trace picked up (reported, never charged):
+                        Cost of the resource centers not assigned: no resource or direct trace, hours not recorded or to classify (reported, never charged):
                         <field name="unassigned_cost" class="oe_inline"/>
                     </div>
                     <div class="oe_title">
@@ -578,6 +578,7 @@
                 <field name="costing_flag" widget="badge"/>
                 <field name="unit_cost" optional="hide"/>
                 <field name="full_cost" optional="hide"/>
+                <field name="rate_note" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -612,6 +613,7 @@
                 <field name="rate"/>
                 <field name="charged_cost" sum="Total"/>
                 <field name="unused_cost" sum="Total"/>
+                <field name="rate_note" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>

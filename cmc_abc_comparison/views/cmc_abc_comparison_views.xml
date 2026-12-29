@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Product lines: detail, matrix ===== -->
+    <record id="cmc_abc_comparison_line_view_form" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.line.view.form</field>
+        <field name="model">cmc.abc.comparison.line</field>
+        <field name="arch" type="xml">
+            <form string="Product Comparison" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_open_traditional" type="object" string="Open Full Costing" groups="cmc_base.group_cmc_direction"/>
+                    <button name="action_open_abc" type="object" string="Open ABC" groups="cmc_base.group_cmc_direction"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="product_id"/></h1>
+                        <div class="text-muted"><field name="comparison_name"/></div>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not note">
+                        <field name="note"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="volume"/>
+                            <field name="traditional_unit_cost"/>
+                            <field name="traditional_cost"/>
+                            <field name="abc_unit_cost"/>
+                            <field name="abc_cost"/>
+                            <field name="difference_amount"/>
+                            <field name="difference_percent"/>
+                        </group>
+                        <group>
+                            <field name="costing_flag"/>
+                            <field name="quadrant"/>
+                            <field name="complexity_index"/>
+                            <field name="main_activity_id"/>
+                            <field name="main_activity_amount" invisible="not main_activity_id"/>
+                            <field name="revenue"/>
+                            <field name="traditional_margin"/>
+                            <field name="abc_margin"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Causes of the Difference"/>
+                    <field name="detail_ids">
+                        <list decoration-bf="is_main_cause">
+                            <field name="kind"/>
+                            <field name="activity_id"/>
+                            <field name="center_id" optional="show"/>
+                            <field name="driver_id" optional="show"/>
+                            <field name="driver_qty" optional="show"/>
+                            <field name="rate" optional="show"/>
+                            <field name="traditional_amount" sum="Total"/>
+                            <field name="abc_amount" sum="Total"/>
+                            <field name="difference" sum="Total"/>
+                            <field name="is_main_cause" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_abc_comparison_line_view_list" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.line.view.list</field>
+        <field name="model">cmc.abc.comparison.line</field>
+        <field name="arch" type="xml">
+            <list string="Products" create="false" edit="false" delete="false" decoration-warning="is_highlighted">
+                <field name="comparison_name"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="show"/>
+                <field name="product_id"/>
+                <field name="volume"/>
+                <field name="traditional_unit_cost"/>
+                <field name="abc_unit_cost"/>
+                <field name="difference_percent"/>
+                <field name="difference_amount" sum="Total"/>
+                <field name="main_activity_id" optional="show"/>
+                <field name="quadrant" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="traditional_cost" sum="Total" optional="hide"/>
+                <field name="abc_cost" sum="Total" optional="hide"/>
+                <field name="is_highlighted" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_abc_comparison_line_view_search" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.line.view.search</field>
+        <field name="model">cmc.abc.comparison.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="comparison_name"/>
+                <filter name="highlighted" string="Above the Signal" domain="[('is_highlighted', '=', True)]"/>
+                <filter name="period" string="Period" date="date_to"/>
+                <group>
+                    <filter name="group_comparison" string="Comparison" context="{'group_by': 'comparison_name'}"/>
+                    <filter name="group_quadrant" string="Quadrant" context="{'group_by': 'quadrant'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cmc_abc_comparison_line_view_kanban" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.line.view.kanban</field>
+        <field name="model">cmc.abc.comparison.line</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="quadrant" create="false" group_create="false" group_edit="false" group_delete="false" records_draggable="false">
+                <field name="is_highlighted"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="product_id" class="fw-bold"/>
+                        <div>Volume <field name="volume"/></div>
+                        <div>Complexity <field name="complexity_index"/></div>
+                        <div t-att-class="record.is_highlighted.raw_value ? 'text-warning fw-bold' : ''">
+                            Difference <field name="difference_amount" widget="monetary"/> (<field name="difference_percent"/>%)
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_comparison_matrix" model="ir.actions.act_window">
+        <field name="name">Volume / Complexity Matrix</field>
+        <field name="res_model">cmc.abc.comparison.line</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('comparison_id', '=', active_id), ('quadrant', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('cmc_abc_comparison_line_view_kanban')})]"/>
+    </record>
+
+    <!-- what a Responsible reaches: the lines of his centers, never the header -->
+    <record id="action_cmc_abc_comparison_line" model="ir.actions.act_window">
+        <field name="name">Products: Traditional and ABC</field>
+        <field name="res_model">cmc.abc.comparison.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cmc_abc_comparison_line_view_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No compared product yet</p>
+            <p>The products your centers work appear here once a traditional and ABC comparison is computed.</p>
+        </field>
+    </record>
+
+    <!-- ===== Comparison ===== -->
+    <record id="cmc_abc_comparison_view_list" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.view.list</field>
+        <field name="model">cmc.abc.comparison</field>
+        <field name="arch" type="xml">
+            <list string="Comparisons">
+                <field name="name"/>
+                <field name="date_from" optional="show"/>
+                <field name="date_to" optional="show"/>
+                <field name="costing_run_id" optional="show"/>
+                <field name="abc_run_id" optional="show"/>
+                <field name="traditional_total" optional="hide"/>
+                <field name="abc_total" optional="hide"/>
+                <field name="difference_total" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="cmc_confirmed" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_abc_comparison_view_search" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.view.search</field>
+        <field name="model">cmc.abc.comparison</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="costing_run_id"/>
+                <field name="abc_run_id"/>
+                <filter name="computed" string="Computed" domain="[('state', '=', 'done')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('cmc_confirmed', '=', True)]"/>
+                <filter name="period" string="Period" date="date_from"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cmc_abc_comparison_view_form" model="ir.ui.view">
+        <field name="name">cmc.abc.comparison.view.form</field>
+        <field name="model">cmc.abc.comparison</field>
+        <field name="arch" type="xml">
+            <form string="Traditional and ABC Comparison">
+                <header>
+                    <button name="action_compute" type="object" class="oe_highlight" string="Compute Comparison" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cmc_confirm" type="object" class="oe_highlight" string="Confirm" groups="cmc_base.group_cmc_manager"
+                            invisible="state != 'done' or cmc_confirmed"/>
+                    <button name="action_cmc_unconfirm" type="object" string="Unconfirm" groups="cmc_base.group_cmc_manager" invisible="not cmc_confirmed"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" groups="cmc_base.group_cmc_user"
+                            invisible="state != 'done' or cmc_confirmed" confirm="Resetting deletes the computed results. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not cmc_upstream_changed">
+                        The data behind the two source runs changed after they were computed.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_cmc_abc_comparison_matrix)d" type="action" class="oe_stat_button" icon="fa-th-large"
+                                invisible="state != 'done'">
+                            <span>Volume / Complexity</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="costing_run_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="abc_run_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="date_from" invisible="not date_from"/>
+                            <field name="date_to" invisible="not date_to"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="highlight_percent" readonly="state != 'draft'"/>
+                            <field name="volume_threshold" readonly="state != 'draft'"/>
+                            <field name="complexity_threshold" readonly="state != 'draft'"/>
+                            <field name="cmc_confirmed_by_id" invisible="not cmc_confirmed"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cmc_confirmed" invisible="1"/>
+                            <field name="cmc_upstream_changed" invisible="1"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'done'">
+                        <group string="Traditional">
+                            <field name="traditional_product_cost"/>
+                            <field name="traditional_total"/>
+                            <field name="traditional_result"/>
+                        </group>
+                        <group string="ABC">
+                            <field name="abc_product_cost"/>
+                            <field name="abc_total"/>
+                            <field name="abc_result"/>
+                        </group>
+                        <group>
+                            <field name="difference_total"/>
+                            <field name="unexplained_difference"/>
+                        </group>
+                        <group>
+                            <field name="volume_limit"/>
+                            <field name="complexity_limit"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="state != 'draft'">
+                        Choose a confirmed full costing run and a confirmed ABC run of the same period, then compute the comparison.
+                    </p>
+                    <notebook>
+                        <page string="Products" name="products" invisible="state != 'done'">
+                            <field name="line_ids">
+                                <list decoration-warning="is_highlighted" create="false" edit="false" delete="false">
+                                    <field name="product_id"/>
+                                    <field name="volume"/>
+                                    <field name="traditional_unit_cost"/>
+                                    <field name="abc_unit_cost"/>
+                                    <field name="difference_percent"/>
+                                    <field name="difference_amount" sum="Total"/>
+                                    <field name="main_activity_id"/>
+                                    <field name="quadrant" optional="show"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="traditional_cost" sum="Total" optional="hide"/>
+                                    <field name="abc_cost" sum="Total" optional="hide"/>
+                                    <field name="traditional_margin" sum="Total" optional="hide"/>
+                                    <field name="abc_margin" sum="Total" optional="hide"/>
+                                    <field name="is_highlighted" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Perimeter Reconciliation" name="reconciliation" invisible="state != 'done'">
+                            <field name="item_ids">
+                                <list decoration-bf="code in ('total', 'result')" create="false" edit="false" delete="false">
+                                    <field name="label"/>
+                                    <field name="traditional_amount"/>
+                                    <field name="abc_amount"/>
+                                    <field name="code" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Quoted Orders" name="orders">
+                            <field name="order_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
+                                    <field name="markup_percent" optional="show"/>
+                                    <field name="price"/>
+                                    <field name="order_price"/>
+                                    <field name="traditional_cost"/>
+                                    <field name="abc_cost"/>
+                                    <field name="traditional_result"/>
+                                    <field name="abc_result" decoration-danger="abc_result &lt; 0"/>
+                                    <field name="abc_result_percent"/>
+                                    <field name="cost_difference_percent" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <p class="text-muted mt-2"><field name="footer_note"/></p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_comparison" model="ir.actions.act_window">
+        <field name="name">Traditional and ABC Comparison</field>
+        <field name="res_model">cmc.abc.comparison</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">See why ABC costs a product differently</p>
+            <p>Choose a confirmed full costing run and a confirmed ABC run of the same period, then compute the comparison.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_comparison" name="Traditional and ABC Comparison" parent="cmc_base.menu_cmc_sec_analysis"
+              action="action_cmc_abc_comparison" groups="cmc_base.group_cmc_direction" sequence="37"/>
+    <menuitem id="menu_cmc_abc_comparison_line" name="Products: Traditional and ABC" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_comparison_line" groups="cmc_base.group_cmc_responsible" sequence="95"/>
+</odoo>

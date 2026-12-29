@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import float_compare, float_round, formatLang
 
-from odoo.addons.cmc_base.models.cmc_utils import month_end, month_range, month_start
+from odoo.addons.cmc_base.models.cmc_utils import largest_remainder, month_end, month_range, month_start, qty_rounding
 
 from .cmc_abc_document import OBJECT_MODELS
 
@@ -123,8 +123,8 @@ class CmcAbcCount(models.TransientModel):
     _name = "cmc.abc.count"
     _description = "Count Driver Quantities from the System"
 
-    date_from = fields.Date(required=True)
-    date_to = fields.Date(required=True)
+    date_from = fields.Date(required=True, default=lambda self: month_start(fields.Date.context_today(self)))
+    date_to = fields.Date(required=True, default=fields.Date.context_today)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     driver_ids = fields.Many2many(
         "cmc.cost.driver", string="Drivers", domain="[('source', '=', 'documents')]", help="Empty: every active driver with a counting rule.",
@@ -151,7 +151,10 @@ class CmcAbcCount(models.TransientModel):
             "line_ids": [Command.clear()] + [Command.create(row) for row in rows],
             "warning": self.env._("%s documents have no cost object and are not counted.", lost) if lost else False,
         })
-        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id, "view_mode": "form", "target": "new"}
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Count from Odoo"), "res_model": self._name, "res_id": self.id,
+            "views": [(False, "form")], "target": "new",
+        }
 
 
 class CmcAbcCountLine(models.TransientModel):
@@ -289,10 +292,17 @@ class CmcMeasureQuantity(models.Model):
             objects = self.env["cmc.cost.object"]._cmc_ensure_objects(records, company=company, object_type=object_type)
             object_of.update({(object_type, model, record_id): obj.id for record_id, obj in zip(records.ids, objects)})
         digits = self.env["decimal.precision"].precision_get("Product Unit")
-        wanted = defaultdict(float)
+        rounding = qty_rounding(self.env)
+        exact = defaultdict(lambda: defaultdict(float))
         for (driver, month, key), quantity in totals.items():
-            wanted[(driver, month, object_of[key])] += quantity
-        wanted = {slot: float_round(qty, precision_digits=digits) for slot, qty in wanted.items() if float_round(qty, precision_digits=digits)}
+            exact[(driver, month)][object_of[key]] += quantity
+        # the rounded shares re-sum to the documents (three thirds are 1, not 0.99)
+        wanted = {
+            (*slot, obj): quantity
+            for slot, raw in exact.items()
+            for obj, quantity in largest_remainder(float_round(sum(raw.values()), precision_rounding=rounding), raw, rounding).items()
+            if quantity
+        }
         existing = self.search_fetch(
             [("version_id", "=", False), ("company_id", "=", company.id), ("driver_id", "in", drivers.ids), ("date", "in", months),
              ("center_id", "=", False), ("cost_object_id", "!=", False)],
@@ -442,9 +452,9 @@ class CmcAbcRun(models.Model):
         return res
 
     def _cmc_compute(self):
-        super()._cmc_compute()
-        if not self.model_id:
-            return
+        done = super()._cmc_compute()
+        if not self.model_id or done is False:
+            return done
         idle = self.flow_ids.filtered(lambda f: f.stage == "unallocated").source_activity_id
         for row in self.activity_cost_ids.filtered(lambda r: r.activity_id in idle and r.driver_id and not r.used_qty):
             raise UserError(self.env._(

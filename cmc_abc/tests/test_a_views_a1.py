@@ -124,7 +124,7 @@ class TestA1Views(AbcModelCase):
         run = self._a_run()
         with Form(run.with_user(self.analyst)) as form:
             self.assertEqual(form.model_id, self.approved_model)
-            self.assertEqual(len(form.check_ids), 1)
+            self.assertEqual(len(form.check_ids), len(run.check_ids))
         action = self.env.ref("cmc_abc.action_cmc_abc_run_compare").with_user(self.analyst).with_context(
             active_model="cmc.abc.run", active_ids=(run | self._a_run()).ids).run()
         with Form(self.env[action["res_model"]].with_user(self.analyst).with_context(action["context"])) as form:

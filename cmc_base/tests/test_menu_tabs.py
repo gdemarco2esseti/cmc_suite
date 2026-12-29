@@ -137,6 +137,7 @@ ACTIONS_RESPONSIBLE = {
     # spec 02 (lots G1, G2): the cost analysis sheet and the charges inside the perimeter, the internal services
     "cmc_base.action_cmc_qac",
     "cmc_base.action_cmc_closing_quota",
+    "cmc_abc_comparison.action_cmc_abc_comparison_line",  # FS-0411: the products of the own centers
     "cmc_budget.action_cmc_capacity_booking",
     "cmc_budget.action_cmc_internal_price",
     "cmc_budget.action_cmc_closing_tariff",
@@ -156,10 +157,18 @@ ACTIONS_RESPONSIBLE = {
     "cmc_direct_costing.action_cmc_cvr_analysis",
     # FS-0307 §9: the Responsible reads the decisions of the centers of his perimeter
     "cmc_direct_costing.action_cmc_decision",
+    # FS-0412: the attributes a responsible judges during a campaign
+    "cmc_abc.action_cmc_abc_campaign_line_open",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 04 (FS-0403, FS-0412)
+    "cmc_abc.action_cmc_abc_campaign",
+    "cmc_abc.action_cmc_abc_count",
+    "cmc_abc.action_cmc_abc_model",
+    "cmc_abc.action_cmc_abc_version_compare",
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
+    "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411
     # spec 02 (lot G4)
     "cmc_full_costing.action_cmc_inventory_valuation",
     "cmc_full_costing.action_cmc_income_statement",
@@ -285,6 +294,11 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    # spec 04 (FS-0401, FS-0403)
+    "cmc_abc.action_cmc_abc_attribute",
+    "cmc_abc.action_cmc_abc_driver",
+    "cmc_abc.action_cmc_abc_intermediate",
+    "cmc_abc.action_cmc_abc_process",
     "cmc_direct_costing.action_cmc_margin_scheme",  # FS-0301: schemes under Configuration
     "cmc_full_costing.action_cmc_cost_pool",
     "cmc_full_costing.action_cmc_cost_configuration",

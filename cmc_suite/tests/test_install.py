@@ -34,6 +34,8 @@ class TestCmcSuiteInstall(TransactionCase):
             "cmc_full_costing_decision",
             # auto_install: direct costing with budget and with full costing
             "cmc_direct_costing_budget",
+            # auto_install: ABC with full costing
+            "cmc_abc_comparison",
             "cmc_full_costing_margin",
             "cmc_full_costing_mrp",
             "cmc_full_costing_stock",

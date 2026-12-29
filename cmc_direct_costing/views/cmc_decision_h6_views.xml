@@ -1,49 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_cmc_decision_form_h6" model="ir.ui.view">
-        <field name="name">cmc.decision.form.h6</field>
-        <field name="model">cmc.decision</field>
-        <field name="inherit_id" ref="cmc_direct_costing.view_cmc_decision_form"/>
-        <field name="arch" type="xml">
-            <button name="action_compute" position="before">
-                <button name="action_propose_entries" type="object" string="Propose Entries" groups="cmc_base.group_cmc_user"
-                        invisible="state == 'done' or decision_type not in ('drop_line', 'make_or_buy', 'special_order')"/>
-            </button>
-            <field name="volume" position="before">
-                <field name="product_id" readonly="state == 'done'" invisible="decision_type not in ('make_or_buy', 'special_order')"/>
-                <field name="partner_id" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                <field name="period_revenue" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-            </field>
-            <notebook position="inside">
-                <page string="Fixed Costs at Stake" name="drop_costs" invisible="decision_type != 'drop_line'">
-                    <field name="drop_cost_ids" readonly="state == 'done'">
-                        <list editable="bottom">
-                            <field name="name"/>
-                            <field name="kind"/>
-                            <field name="amount"/>
-                            <field name="avoidable_amount"/>
-                            <field name="avoidable_reason"/>
-                            <field name="idle_amount"/>
-                            <field name="currency_id" column_invisible="1"/>
-                        </list>
-                    </field>
-                </page>
-                <page string="Unit Costs" name="unit_costs" invisible="decision_type != 'make_or_buy'">
-                    <field name="unit_cost_ids" readonly="state == 'done'">
-                        <list editable="bottom">
-                            <field name="name"/>
-                            <field name="element_id"/>
-                            <field name="side"/>
-                            <field name="cost_behavior"/>
-                            <field name="unit_cost"/>
-                            <field name="avoidable"/>
-                        </list>
-                    </field>
-                </page>
-            </notebook>
-        </field>
-    </record>
-
     <record id="view_product_product_form_cmc_decision" model="ir.ui.view">
         <field name="name">product.product.form.cmc.decision</field>
         <field name="model">product.product</field>
@@ -55,6 +10,41 @@
                 <button name="action_cmc_decisions" type="object" class="oe_stat_button" icon="fa-gavel" string="Decisions"
                         groups="cmc_base.group_cmc_user,cmc_base.group_cmc_direction,cmc_base.group_cmc_responsible"/>
             </div>
+        </field>
+    </record>
+
+    <record id="view_product_category_form_cmc_decision" model="ir.ui.view">
+        <field name="name">product.category.form.cmc.decision</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <group name="first" position="inside">
+                <field name="cmc_target_markup_pct" groups="cmc_base.group_cmc_user"/>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_res_config_settings_cmc_decision" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cmc.decision</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <app name="cmc_base" position="inside">
+                <block title="Decisions" name="cmc_decision_setting_container">
+                    <setting id="cmc_decision_approval_threshold_setting" string="Second Approval Threshold" company_dependent="1"
+                             help="Differential result, in absolute value, from which a decision needs a second approval.">
+                        <field name="cmc_decision_approval_threshold"/>
+                    </setting>
+                    <setting id="cmc_discount_rate_setting" string="Discount Rate %" company_dependent="1"
+                             help="Proposed on a replacement decision; 0 = none.">
+                        <field name="cmc_discount_rate"/>
+                    </setting>
+                    <setting id="cmc_below_full_cost_threshold_setting" string="Sales Below Full Cost Threshold %" company_dependent="1"
+                             help="Share of the revenue of the month sold below the full cost beyond which the Controllers are warned.">
+                        <field name="cmc_below_full_cost_threshold"/>
+                    </setting>
+                </block>
+            </app>
         </field>
     </record>
 </odoo>

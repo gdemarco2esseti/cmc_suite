@@ -1,0 +1,70 @@
+<odoo>
+    <template id="decision_grid">
+        <div class="w-100">
+            <t t-foreach="blocks" t-as="block">
+                <h5 t-if="block['title']" t-att-class="'mt-3 text-muted' if block.get('muted') else 'mt-3'" t-out="block['title']"/>
+                <div class="table-responsive">
+                    <table t-att-class="'table table-sm mb-2 text-muted' if block.get('muted') else 'table table-sm mb-2'">
+                        <thead>
+                            <tr>
+                                <th t-foreach="block['head']" t-as="label"
+                                    t-att-class="'text-end' if 0 &lt; label_index &lt;= block['nums'] else ''" t-out="label"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="block['rows']" t-as="row"
+                                t-att-class="{'section': 'fw-bold small text-uppercase text-muted', 'total': 'fw-bold', 'result': 'fw-bold table-active', 'changed': 'table-warning'}.get(row['kind'], '')">
+                                <td t-foreach="row['cells']" t-as="cell"
+                                    t-att-class="'text-end text-nowrap' if 0 &lt; cell_index &lt;= block['nums'] else ''" t-out="cell"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="decision_price_levels">
+        <div class="d-flex flex-wrap align-items-stretch gap-2 w-100">
+            <t t-foreach="levels" t-as="level">
+                <div t-att-class="'border rounded p-3 text-center flex-fill ' + ('border-primary border-3 bg-primary-subtle' if level['key'] == 'offered' else 'bg-light')">
+                    <div class="small text-muted" t-out="level['label']"/>
+                    <div class="fs-4 fw-bold text-nowrap" t-out="level['price']"/>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="decision_cost_lines">
+        <div class="d-flex flex-wrap gap-4 align-items-start w-100">
+            <svg xmlns="http://www.w3.org/2000/svg" t-att-viewBox="'0 0 %s %s' % (width, height)" style="max-width: 640px; width: 100%;"
+                 font-size="11">
+                <line t-att-x1="left" t-att-x2="width" t-att-y1="base" t-att-y2="base" stroke="#adb5bd"/>
+                <line t-att-x1="left" t-att-x2="left" y1="0" t-att-y2="base" stroke="#adb5bd"/>
+                <t t-foreach="ticks" t-as="tick">
+                    <text t-att-x="left - 6" t-att-y="tick['y'] + 4" text-anchor="end" fill="#6c757d" t-out="tick['label']"/>
+                </t>
+                <t t-foreach="marks" t-as="mark">
+                    <line t-att-x1="mark['x']" t-att-x2="mark['x']" y1="0" t-att-y2="base" stroke="#6c757d" stroke-dasharray="4 4"/>
+                    <text t-att-x="mark['x'] + 4" t-att-y="base + 13 + mark['row'] * 13" fill="#495057" t-out="mark['label']"/>
+                </t>
+                <polyline t-att-points="make" fill="none" stroke="#0d6efd" stroke-width="2.5"/>
+                <polyline t-att-points="buy" fill="none" stroke="#fd7e14" stroke-width="2.5"/>
+            </svg>
+            <table class="table table-sm w-auto">
+                <thead>
+                    <tr>
+                        <th class="text-end" t-out="head[0]"/>
+                        <th class="text-end" style="color: #0d6efd;" t-out="head[1]"/>
+                        <th class="text-end" style="color: #fd7e14;" t-out="head[2]"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row">
+                        <td t-foreach="row" t-as="cell" class="text-end text-nowrap" t-out="cell"/>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+</odoo>

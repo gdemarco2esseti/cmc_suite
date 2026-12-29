@@ -1,10 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_cmc_decision_h6" inherit_id="cmc_direct_costing.report_cmc_decision">
         <xpath expr="//t[@t-if=&quot;doc['links']&quot;]" position="before">
             <t t-set="results" t-value="doc.get('results')"/>
             <t t-if="results and 'result_with' in results">
-                <table class="table table-sm">
+                <table class="table table-sm" t-if="doc.get('with_without')">
+                    <thead>
+                        <tr><th/><th class="text-end">With the object</th><th class="text-end">Without the object</th></tr>
+                    </thead>
+                    <tr t-foreach="doc['with_without']" t-as="row">
+                        <th>
+                            <t t-if="row['key'] == 'cm1'">1st contribution margin</t>
+                            <t t-if="row['key'] == 'fixed'">Fixed costs</t>
+                            <t t-if="row['key'] == 'result'">Result</t>
+                        </th>
+                        <td class="text-end"><span t-out="row['with']" t-options="money"/></td>
+                        <td class="text-end"><span t-out="row['without']" t-options="money"/></td>
+                    </tr>
+                </table>
+                <table class="table table-sm" t-if="doc.get('drop_costs')">
+                    <thead>
+                        <tr><th>Fixed cost at stake</th><th class="text-end">Amount</th><th class="text-end">Avoidable</th><th>Reason</th></tr>
+                    </thead>
                     <tr t-foreach="doc.get('drop_costs', [])" t-as="cost">
                         <td t-out="cost['name']"/>
                         <td class="text-end"><span t-out="cost['amount']" t-options="money"/></td>

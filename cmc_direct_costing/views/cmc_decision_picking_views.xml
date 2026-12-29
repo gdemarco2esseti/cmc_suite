@@ -1,0 +1,31 @@
+<odoo>
+    <!-- picking of the attached runs and of the objects to drop by model + id: the one block to swap for a Reference field -->
+    <record id="view_cmc_decision_form_picking" model="ir.ui.view">
+        <field name="name">cmc.decision.form.picking</field>
+        <field name="model">cmc.decision</field>
+        <field name="inherit_id" ref="cmc_direct_costing.view_cmc_decision_form"/>
+        <field name="arch" type="xml">
+            <div name="drop_objects" position="inside">
+                <separator string="Objects to Drop"/>
+                <field name="drop_object_ids" readonly="state == 'done' or document_state != 'draft'"
+                       context="{'default_res_model': drop_model}">
+                    <list editable="bottom">
+                        <field name="res_model" column_invisible="True"/>
+                        <field name="res_id" widget="many2one_reference" options="{'no_create': True}"/>
+                    </list>
+                </field>
+            </div>
+
+            <page name="links" position="inside">
+                <p class="text-muted">Computed analyses (break-even, scenario, direct costing run) the decision rests on.</p>
+                <field name="link_ids" readonly="state == 'done' or document_state != 'draft'">
+                    <list editable="bottom">
+                        <field name="res_model" string="Model"/>
+                        <field name="res_id" widget="many2one_reference" string="Analysis" options="{'no_create': True}"/>
+                        <field name="name" optional="hide"/>
+                    </list>
+                </field>
+            </page>
+        </field>
+    </record>
+</odoo>

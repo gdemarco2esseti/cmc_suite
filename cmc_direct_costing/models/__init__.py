@@ -20,3 +20,4 @@ from . import cmc_decision_proposal
 from . import cmc_decision_drop
 from . import cmc_decision_make_buy
 from . import cmc_decision_order
+from . import cmc_decision_display

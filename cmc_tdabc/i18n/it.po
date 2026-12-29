@@ -971,6 +971,8 @@ msgstr "Differenza"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity_cost__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_model__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_resource__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_run__display_name
@@ -1002,7 +1004,6 @@ msgstr "Differenza"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_product_template__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_res_partner__display_name
-#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1222,6 +1223,8 @@ msgstr ""
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__id
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity_cost__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_model__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_resource__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_run__id
@@ -1253,7 +1256,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_product_template__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_res_partner__id
-#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__id
 msgid "ID"
 msgstr "ID"
 

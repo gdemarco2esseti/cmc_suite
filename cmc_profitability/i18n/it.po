@@ -216,9 +216,9 @@ msgstr "Onere del capitale"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__channel_value_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__channel_ids
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_abc_activity__cmc_profit_layer__channel
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_list
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__channel_label
 msgid "Channel"
 msgstr "Canale"
 
@@ -1528,7 +1528,7 @@ msgstr "Elaborazione"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu_input__sbu_value_id
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__sbu_label
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_list
 msgid "SBU"
 msgstr "SBU"
 
@@ -2049,7 +2049,7 @@ msgstr "Elaborazione ABC"
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__salesperson_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__agent_ids
-#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__agent_label
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_agent_list
 msgid "Agent"
 msgstr "Agente"
 
@@ -3593,3 +3593,18 @@ msgstr "min"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_is_manager
 msgid "Is Controller"
 msgstr "È Controller"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_agent__agent_label
+msgid "Agent Name"
+msgstr "Nome dell'agente"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__channel_label
+msgid "Channel Name"
+msgstr "Nome del canale"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__sbu_label
+msgid "SBU Name"
+msgstr "Nome della SBU"

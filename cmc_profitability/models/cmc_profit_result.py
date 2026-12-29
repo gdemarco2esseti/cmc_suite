@@ -246,7 +246,7 @@ class CmcProfitChannel(models.Model):
     served_margin = fields.Monetary()
     channel_cost = fields.Monetary()
     channel_margin = fields.Monetary()
-    channel_label = fields.Char(string="Channel", compute="_compute_channel_label")
+    channel_label = fields.Char(string="Channel Name", compute="_compute_channel_label")
 
     @api.depends("channel_value_id")
     @api.depends_context("lang")
@@ -296,7 +296,7 @@ class CmcProfitAgent(models.Model):
     _rec_name = "salesperson_id"
 
     salesperson_id = fields.Many2one("res.users", string="Agent", index=True)
-    agent_label = fields.Char(string="Agent", compute="_compute_agent_label")
+    agent_label = fields.Char(string="Agent Name", compute="_compute_agent_label")
 
     @api.depends("salesperson_id")
     @api.depends_context("lang")
@@ -355,7 +355,7 @@ class CmcProfitSbu(models.Model):
     sustainable = fields.Boolean()
     capital_charge = fields.Monetary()
     economic_profit = fields.Monetary()
-    sbu_label = fields.Char(string="SBU", compute="_compute_sbu_label")
+    sbu_label = fields.Char(string="SBU Name", compute="_compute_sbu_label")
 
     @api.depends("sbu_value_id")
     @api.depends_context("lang")

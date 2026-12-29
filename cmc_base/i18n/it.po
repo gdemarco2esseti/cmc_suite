@@ -636,7 +636,6 @@ msgid "Attributes"
 msgstr "Attributi"
 
 #. module: cmc_base
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__step_order__auto
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_measure_quantity__origin__automatic
 msgid "Automatic"
 msgstr "Automatico"
@@ -1127,6 +1126,7 @@ msgstr "Calcola"
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__done
@@ -1136,17 +1136,20 @@ msgstr "Calcola"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_variance_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_coge_reconciliation__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_reconciliation__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_evm_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_feature_costing__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_fin_analysis__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_job_cost_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_joint_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kpi_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_labour_transfer__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_profit_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_run_mixin__state__done
@@ -1161,9 +1164,6 @@ msgstr "Calcola"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_tlc_run_mixin__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__done
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
-#: code:addons/cmc_base/models/cmc_closing_qac.py:0
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__done
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -2028,7 +2028,12 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__display_name
@@ -2037,53 +2042,50 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_line_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_product_template__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_company__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_res_partner__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_res_partner__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_res_users__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__display_name
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -2492,7 +2494,12 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_capacity_analysis__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_cost_report__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_step__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cockpit__id
@@ -2501,53 +2508,50 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_control_period_reopen_wizard__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_controllability_exception__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_analysis_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_driver__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_evaluate__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_step__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_data_check_wizard_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_month_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version_assumption__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_summary_line__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_line_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_register__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_result_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_snapshot__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_usage__id
+#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__id
 #: model:ir.model.fields,field_description:cmc_base.field_product_template__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_company__id
-#: model:ir.model.fields,field_description:cmc_base.field_res_partner__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_object_type__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_quality_check_result__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_import__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_measure_quantity_history__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_config_settings__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_behavior__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_cost_function_observation__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_group_nature__id
-#: model:ir.model.fields,field_description:cmc_base.field_ir_rule__id
+#: model:ir.model.fields,field_description:cmc_base.field_res_partner__id
 #: model:ir.model.fields,field_description:cmc_base.field_res_users__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_compare_line__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_rule_product__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule_line__id
-#: model:ir.model.fields,field_description:cmc_base.field_cmc_rule_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -4929,13 +4933,14 @@ msgstr "Conferma prima %(origins)s, da cui questa elaborazione dipende."
 
 #. module: cmc_base
 #. odoo-python
+#: code:addons/cmc_base/models/cmc_closing_qac.py:0
+#: code:addons/cmc_base/models/cmc_run_mixin.py:0
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_allocation__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_plan_version__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_run_mixin__cmc_confirmed
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_run_register__state__confirmed
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
-#: code:addons/cmc_base/models/cmc_closing_qac.py:0
 msgid "Confirmed"
 msgstr "Confermata"
 
@@ -7916,8 +7921,6 @@ msgstr ""
 "La natura di gruppo deve avere la stessa classe economica della natura"
 
 #. module: cmc_base
-#. odoo-python
-#: model:ir.model.constraint,message:cmc_base.constraint_cmc_group_nature__code_uniq
 #: model:ir.model.constraint,message:cmc_base.constraint_cmc_group_nature_code_uniq
 msgid "The group nature code must be unique"
 msgstr "Il codice della natura di gruppo deve essere univoco"
@@ -9024,6 +9027,7 @@ msgid "Charge"
 msgstr "Addebito"
 
 #. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_closing_rule
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_center_service__rule_id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_closing_quota__closing_rule_id
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_closing_rule_form
@@ -9188,18 +9192,6 @@ msgstr "Apri le righe di origine"
 msgid "Unfavourable"
 msgstr "Sfavorevole"
 
-#~ msgid "%s (copy)"
-#~ msgstr "%s (copia)"
-
-#~ msgid ""
-#~ "Version %(versions)s is approved. Reset it to draft before changing it."
-#~ msgstr ""
-#~ "La versione %(versions)s è approvata. Riportala in bozza prima di "
-#~ "modificarla."
-
-#~ msgid "%(count)s lines of %(company)s: activate that company"
-#~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"
-
 #. module: cmc_base
 #: model:ir.model,name:cmc_base.model_cmc_closing_quota
 msgid "Closing Charge"
@@ -9246,3 +9238,15 @@ msgid ""
 msgstr ""
 "Questo calcolo è confermato: riportandolo in bozza si cancellano i risultati"
 " confermati. Continuare?"
+
+#~ msgid "%s (copy)"
+#~ msgstr "%s (copia)"
+
+#~ msgid ""
+#~ "Version %(versions)s is approved. Reset it to draft before changing it."
+#~ msgstr ""
+#~ "La versione %(versions)s è approvata. Riportala in bozza prima di "
+#~ "modificarla."
+
+#~ msgid "%(count)s lines of %(company)s: activate that company"
+#~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"

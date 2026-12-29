@@ -388,7 +388,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
                 <field name="run_id" optional="hide"/>
-                <field name="channel_label"/>
+                <field name="channel_label" string="Channel"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="served_margin" sum="M3"/>
                 <field name="channel_cost" sum="Channel cost"/>
@@ -435,7 +435,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
                 <field name="run_id" optional="hide"/>
-                <field name="agent_label"/>
+                <field name="agent_label" string="Agent"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="product_margin" sum="Product Margin"/>
                 <field name="distribution_cost" sum="Distribution"/>
@@ -499,7 +499,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-danger="not sustainable">
                 <field name="run_id" optional="hide"/>
-                <field name="sbu_label"/>
+                <field name="sbu_label" string="SBU"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="mslc" sum="MSLC"/>
                 <field name="coin_open"/>

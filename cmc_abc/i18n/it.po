@@ -265,8 +265,6 @@ msgid "(unit cost - best) / best x 100."
 msgstr "(costo unitario - migliore) / migliore x 100."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i1
 msgid "1 - Below 5%"
 msgstr "1 - Sotto il 5%"
@@ -277,29 +275,21 @@ msgid "1 = costliest activity of the run (stage-1 cost)."
 msgstr "1 = attività più costosa dell'elaborazione (costo di fase 1)."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i2
 msgid "2 - 5 to 15%"
 msgstr "2 - Dal 5 al 15%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i3
 msgid "3 - 15 to 25%"
 msgstr "3 - Dal 15 al 25%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i4
 msgid "4 - 25 to 50%"
 msgstr "4 - Dal 25 al 50%"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_improvement_i5
 msgid "5 - 50 to 100%"
 msgstr "5 - Dal 50 al 100%"
@@ -1264,7 +1254,6 @@ msgstr "Icona del tipo di attività"
 
 #. module: cmc_abc
 #: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_activity_code_free_uniq
-#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_activity_code_uniq
 msgid "Activity code must be unique per company."
 msgstr "Il codice attività deve essere univoco per azienda."
 
@@ -1301,9 +1290,6 @@ msgid "Activity x Center Matrix"
 msgstr "Matrice attività x centro"
 
 #. module: cmc_abc
-#. odoo-python
-#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_runs
-#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_run
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_sec_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.res_config_settings_view_form_cmc_abc
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_cost_driver_form_abc_count
@@ -1794,8 +1780,6 @@ msgid "Before"
 msgstr "Prima"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_below
 msgid "Below expectations"
 msgstr "Sotto le attese"
@@ -1857,13 +1841,10 @@ msgid "Bill of Activities"
 msgstr "Distinta delle attività"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_result.py:0
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_bill_of_costs
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_bill_of_costs
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_form
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_cost_list_bill
-#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_capacity
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_run_form_resources
 msgid "Bill of Costs"
 msgstr "Distinta dei costi"
@@ -2319,8 +2300,6 @@ msgid "Collect receivables"
 msgstr "Incassare i crediti"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_variability_committed
 msgid "Committed"
 msgstr "Impegnata"
@@ -3098,8 +3077,6 @@ msgid "Created on"
 msgstr "Creato il"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_critical
 msgid "Critical"
 msgstr "Critica"
@@ -3290,8 +3267,6 @@ msgid "Defects per 100 output units."
 msgstr "Difetti ogni 100 unità di output."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_deferrable
 msgid "Deferrable"
 msgstr "Rinviabile"
@@ -3443,6 +3418,7 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_intermediate__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__display_name
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_links_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__display_name
@@ -3453,7 +3429,6 @@ msgstr "Tracciamento diretto sull'oggetto"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_group__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_line__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_profile__display_name
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_typed__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh_activity__display_name
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh_group__display_name
@@ -3790,8 +3765,6 @@ msgid "Error"
 msgstr "Errore"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_essential
 msgid "Essential"
 msgstr "Essenziale"
@@ -3807,8 +3780,6 @@ msgid "Evidence of the Benefit"
 msgstr "Evidenza del beneficio"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_exceeds
 msgid "Exceeds expectations"
 msgstr "Supera le attese"
@@ -3945,8 +3916,6 @@ msgid "Fixed Rate"
 msgstr "Tariffa fissa"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_variability_flexible
 msgid "Flexible"
 msgstr "Flessibile"
@@ -4241,6 +4210,7 @@ msgstr "Come un oggetto intermedio ribalta il suo costo."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_flow__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_intermediate__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_line__id
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_links_mixin__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_macro__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_model_log__id
@@ -4251,7 +4221,6 @@ msgstr "Come un oggetto intermedio ribalta il suo costo."
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_group__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_line__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_profile__id
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_typed__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh_activity__id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_refresh_group__id
@@ -4348,8 +4317,6 @@ msgstr ""
 "comunque controllato al salvataggio."
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_importance
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__cmc_importance_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__importance_value_id
@@ -5121,8 +5088,6 @@ msgid "Median Elapsed Time (working hours)"
 msgstr "Tempo di attraversamento mediano (ore lavorative)"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_performance_meets
 msgid "Meets expectations"
 msgstr "Soddisfa le attese"
@@ -5307,8 +5272,6 @@ msgid "Name"
 msgstr "Nome"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute.value,name:cmc_abc.cmc_attribute_value_importance_necessary
 msgid "Necessary"
 msgstr "Necessaria"
@@ -6773,7 +6736,6 @@ msgstr "Avviso sulla risorsa"
 
 #. module: cmc_abc
 #: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_resource_code_free_uniq
-#: model:ir.model.constraint,message:cmc_abc.constraint_cmc_abc_resource_code_uniq
 msgid "Resource code must be unique per company."
 msgstr "Il codice risorsa deve essere univoco per azienda."
 
@@ -6835,7 +6797,6 @@ msgstr "Risorse = pool di attività + non assegnato"
 #. module: cmc_abc
 #. odoo-python
 #: code:addons/cmc_abc/models/cmc_abc_check.py:0
-#: code:addons/cmc_abc/models/cmc_abc_engine.py:0
 msgid "Resources = cost objects + sustaining + unused capacity + unallocated"
 msgstr ""
 "Risorse = oggetti di costo + struttura + capacità inutilizzata + non "
@@ -6891,8 +6852,6 @@ msgid "Room for Improvement"
 msgstr "Margine di miglioramento"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_improvement
 msgid "Room for improvement"
 msgstr "Margine di miglioramento"
@@ -7147,8 +7106,6 @@ msgid "Short-term Variability"
 msgstr "Variabilità di breve periodo"
 
 #. module: cmc_abc
-#. odoo-python
-#: code:addons/cmc_abc/models/cmc_abc_campaign.py:0
 #: model:cmc.attribute,name:cmc_abc.cmc_attribute_variability
 msgid "Short-term variability"
 msgstr "Variabilità a breve"
@@ -8456,9 +8413,6 @@ msgstr ""
 "del driver."
 
 #. module: cmc_abc
-#: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_unused_capacity
-#: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_unused_capacity
-#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_unused_capacity_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_simulation_form
 msgid "Unused Capacity"
 msgstr "Capacità inutilizzata"
@@ -8613,7 +8567,6 @@ msgstr "Valido al"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_attribute_log__value_id
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation_line__value
 msgid "Value"
 msgstr "Valore"
 
@@ -8657,11 +8610,8 @@ msgstr "Tariffa variabile"
 
 #. module: cmc_abc
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_center__variance_amount
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_center__variance_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_line__variance_amount
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_line__variance_id
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_row__variance_amount
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance_row__variance_id
 msgid "Variance"
 msgstr "Varianza"
 

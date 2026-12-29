@@ -867,6 +867,13 @@ class CmcCostingRun(models.Model):
     def _figurative_costs(self, products, prod_units):
         """Figurative costs (economico-tecnico only): direct ones map to their
         product, indirect ones are spread by units. Conserves the pool."""
+        result, indirect_pool = self._cmc_figurative_amounts(products)
+        for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
+            result[p] += amount
+        return result
+
+    def _cmc_figurative_amounts(self, products):
+        """({product id: direct figurative cost}, indirect figurative cost) of the period."""
         self.ensure_one()
         figs = self._cmc_legacy_figuratives()
         result = defaultdict(float)
@@ -894,9 +901,7 @@ class CmcCostingRun(models.Model):
             else:
                 indirect_pool += amount
         indirect_pool += sum(cost for _element, cost in self._cmc_figurative_line_costs())
-        for p, amount in self._spread_by_units(indirect_pool, prod_units).items():
-            result[p] += amount
-        return result
+        return result, indirect_pool
 
     def _reference_prices(self, products):
         """Reference unit price per product, resolved ONCE for the whole set

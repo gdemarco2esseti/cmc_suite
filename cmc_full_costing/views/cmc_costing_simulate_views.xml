@@ -4,16 +4,24 @@
         <field name="name">cmc.costing.capacity.list</field>
         <field name="model">cmc.costing.capacity</field>
         <field name="arch" type="xml">
-            <list string="Practical Capacity" create="false" edit="false">
+            <list string="Rates and Capacity" create="false" edit="false">
+                <field name="name" optional="show"/>
                 <field name="center_id"/>
+                <field name="driver_id" optional="show"/>
+                <field name="reference_level" optional="show"/>
                 <field name="fixed_cost" sum="Fixed"/>
                 <field name="variable_cost" sum="Variable" optional="hide"/>
                 <field name="capacity_practical"/>
                 <field name="capacity_used"/>
-                <field name="fixed_rate"/>
+                <field name="variable_rate" digits="[16, 4]" optional="hide"/>
+                <field name="fixed_rate" digits="[16, 4]"/>
+                <field name="coefficient" digits="[16, 4]" optional="show"/>
+                <field name="absorbed_cost" sum="Absorbed" optional="show"/>
+                <field name="over_absorbed_cost" sum="Over-absorbed" optional="hide"/>
                 <field name="fixed_charged" sum="Charged"/>
                 <field name="unabsorbed_cost" sum="Unabsorbed" decoration-danger="unabsorbed_cost > 0"/>
                 <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_curve" type="object" string="Curve" icon="fa-line-chart"/>
             </list>
         </field>
     </record>

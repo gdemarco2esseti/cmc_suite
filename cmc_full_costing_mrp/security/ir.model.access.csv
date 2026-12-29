@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cmc_workcenter_rate_direction,cmc.workcenter.rate.direction,model_cmc_workcenter_rate,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_workcenter_rate_manager,cmc.workcenter.rate.manager,model_cmc_workcenter_rate,cmc_base.group_cmc_manager,1,1,1,1
+access_mrp_workcenter_cmc_manager,mrp.workcenter.cmc.manager,mrp.model_mrp_workcenter,cmc_base.group_cmc_direction,1,0,0,0

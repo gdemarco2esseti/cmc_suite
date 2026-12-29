@@ -25,3 +25,5 @@ from . import test_acc_fs0207_i3
 from . import test_ronin_l2
 from . import test_ts009_currency
 from . import test_rn003_multi_center
+from . import test_f2_02c_cost_pools
+from . import test_f2_02d_cost_sheet

@@ -63,5 +63,68 @@
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+
+        <record id="cmc_cost_pool_company_rule" model="ir.rule">
+            <field name="name">CMC cost pool: multi-company</field>
+            <field name="model_id" ref="model_cmc_cost_pool"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_cost_pool_standard_company_rule" model="ir.rule">
+            <field name="name">CMC standard use of a pool: multi-company</field>
+            <field name="model_id" ref="model_cmc_cost_pool_standard"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_cost_configuration_company_rule" model="ir.rule">
+            <field name="name">CMC cost configuration: multi-company</field>
+            <field name="model_id" ref="model_cmc_cost_configuration"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_cost_configuration_line_company_rule" model="ir.rule">
+            <field name="name">CMC cost configuration level: multi-company</field>
+            <field name="model_id" ref="model_cmc_cost_configuration_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_costing_sheet_line_company_rule" model="ir.rule">
+            <field name="name">CMC cost sheet line: multi-company</field>
+            <field name="model_id" ref="model_cmc_costing_sheet_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_costing_capacity_responsible_rule" model="ir.rule">
+            <field name="name">CMC unused capacity: own centers (responsible)</field>
+            <field name="model_id" ref="model_cmc_costing_capacity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_costing_capacity_direction_rule" model="ir.rule">
+            <field name="name">CMC unused capacity: all (direction)</field>
+            <field name="model_id" ref="model_cmc_costing_capacity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="cmc_costing_sheet_line_responsible_rule" model="ir.rule">
+            <field name="name">CMC cost sheet line: own centers (responsible)</field>
+            <field name="model_id" ref="model_cmc_costing_sheet_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_costing_sheet_line_direction_rule" model="ir.rule">
+            <field name="name">CMC cost sheet line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_costing_sheet_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

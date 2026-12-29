@@ -130,6 +130,10 @@ ANCESTOR = {
 # Activity Benchmark, hidden from the Responsible by its section); the unclassified-lines menu now opens the server
 # action ``action_cmc_unclassified_queue`` (F04, group_cmc_user) instead of the window action.
 ACTIONS_RESPONSIBLE = {
+    # spec 02 (lot G3): the rates, the unused capacity and the weight of the own centers on the products
+    "cmc_full_costing.action_cmc_costing_rate",
+    "cmc_full_costing.action_cmc_costing_unused",
+    "cmc_full_costing.action_cmc_costing_sheet_line",
     # spec 02 (lots G1, G2): the cost analysis sheet and the charges inside the perimeter, the internal services
     "cmc_base.action_cmc_qac",
     "cmc_base.action_cmc_closing_quota",
@@ -146,6 +150,9 @@ ACTIONS_RESPONSIBLE = {
     "cmc_base.action_cmc_measure_quantity",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 02 (lot G3)
+    "cmc_full_costing.action_cmc_costing_sheet",
+    "cmc_full_costing_mrp.action_cmc_workcenter_rate",
     "cmc_base.action_cmc_group_nature_costs",  # FS-0111 AC-11, DL-225
     "cmc_base.action_cmc_run_register",
     # DL-025: the analyst reads the control periods (read-only), next to the register
@@ -260,6 +267,8 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    "cmc_full_costing.action_cmc_cost_pool",
+    "cmc_full_costing.action_cmc_cost_configuration",
     # spec 02 (lot G1): the rules sit under Configuration
     "cmc_base.action_cmc_localization_rule",
     "cmc_base.action_cmc_closing_rule",

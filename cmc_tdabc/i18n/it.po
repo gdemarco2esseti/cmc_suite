@@ -2943,20 +2943,32 @@ msgstr "capacità inutilizzata o attività non tracciata"
 #. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
-msgid "A time is never tied to a person: users, employees and who created or changed a record cannot be used (%s)."
-msgstr "Un tempo non è mai legato a una persona: non si possono usare utenti, dipendenti né chi ha creato o modificato un record (%s)."
+msgid ""
+"A time is never tied to a person: users, employees and who created or "
+"changed a record cannot be used (%s)."
+msgstr ""
+"Un tempo non è mai legato a una persona: non si possono usare utenti, "
+"dipendenti né chi ha creato o modificato un record (%s)."
 
 #. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
-msgid "Fewer than 3 valid observations: no average, median or deviation is computed."
-msgstr "Meno di 3 osservazioni valide: media, mediana e scostamento non vengono calcolati."
+msgid ""
+"Fewer than 3 valid observations: no average, median or deviation is "
+"computed."
+msgstr ""
+"Meno di 3 osservazioni valide: media, mediana e scostamento non vengono "
+"calcolati."
 
 #. module: cmc_tdabc
 #. odoo-python
 #: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
-msgid "A detection that holds figures keeps its measure and its period: create a new one."
-msgstr "Una rilevazione che ha già i dati tiene la sua misura e il suo periodo: creane una nuova."
+msgid ""
+"A detection that holds figures keeps its measure and its period: create a "
+"new one."
+msgstr ""
+"Una rilevazione che ha già i dati tiene la sua misura e il suo periodo: "
+"creane una nuova."
 
 #. module: cmc_tdabc
 #. odoo-python
@@ -2969,3 +2981,42 @@ msgstr "I dati di una proposta li scrive solo la rilevazione."
 #: code:addons/cmc_tdabc/models/cmc_abc_time_path.py:0
 msgid "The variants are written by Compute only."
 msgstr "Le varianti le scrive solo Calcola."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid ""
+"The executions have very different durations: consider a duration or "
+"weighted driver."
+msgstr ""
+"Le esecuzioni hanno durate molto diverse: valuta un driver di durata o "
+"pesato."
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_measure__variation_threshold
+msgid ""
+"Coefficient of variation above which a transaction driver does not follow "
+"the consumption."
+msgstr ""
+"Coefficiente di variazione oltre il quale un driver di transazione non segue"
+" il consumo."
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__driver_warning
+msgid "Driver Warning"
+msgstr "Avviso sul driver"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_detection__variation
+msgid "Spread (%)"
+msgstr "Dispersione (%)"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__variation_threshold
+msgid "Spread Threshold (%)"
+msgstr "Soglia di dispersione (%)"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,help:cmc_tdabc.field_cmc_abc_time_detection__variation
+msgid "Standard deviation of the valid times over their average."
+msgstr "Deviazione standard dei tempi validi rispetto alla loro media."

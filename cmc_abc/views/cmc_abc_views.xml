@@ -124,7 +124,7 @@
                             <field name="driver_id" domain="[('measure_kind', '=', 'allocation')]"
                                    invisible="node_type != 'activity' or (model_id and cost_level == 'facility' and not driver_id)"/>
                             <field name="ideal_object_code" invisible="not model_id or node_type != 'activity'"/>
-                            <field name="is_core" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="mission_role" invisible="not model_id or node_type != 'activity'"/>
                             <field name="origin_id" invisible="not origin_id"/>
                             <field name="active"/>
                             <field name="company_id" groups="base.group_multi_company"/>

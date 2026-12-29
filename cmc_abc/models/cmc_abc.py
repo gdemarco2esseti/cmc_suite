@@ -82,7 +82,7 @@ class CmcAbcActivity(models.Model):
          ("E", "E - Intermediate")],
     )
     cost_cause = fields.Text(string="Cost Drivers", help="Causes of the workload, in words.")
-    is_core = fields.Boolean(string="Core to the Mission")
+    mission_role = fields.Selection([("core", "Core"), ("enabling", "Enabling")], default="core", help="Enabling: it supports the mission without being part of it.")
     attribute_log_ids = fields.One2many("cmc.abc.attribute.log", "activity_id", string="Attribute History")
     dictionary_warning = fields.Text(compute="_compute_dictionary_warning")
 

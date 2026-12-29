@@ -15,6 +15,9 @@ class CmcAbcModel(models.Model):
     kind = fields.Selection(
         [("prototype", "Prototype"), ("strategic", "Strategic"), ("operational", "Operational")], required=True, default="strategic",
     )
+    maturity = fields.Selection(
+        [("repeatable", "Repeatable Base"), ("integrated", "Integrated System")], string="Stage", required=True, default="repeatable",
+        help="A repeatable base is computed again every period; an integrated system also feeds budgets, prices and decisions.")
     date_from = fields.Date(string="Valid From", required=True)
     date_to = fields.Date(string="Valid To", required=True)
     state = fields.Selection(

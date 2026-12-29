@@ -187,6 +187,23 @@ class TestFs0407Bills(BillCase):
         defaults = self.env[MEASURE].default_get(["min_sample", "result_type"])
         self.assertEqual(defaults, {"min_sample": 30, "result_type": "work"})
 
+    def test_spread_of_the_times_warns_on_a_transaction_driver(self):
+        # FS-0403 par. 11, rule 2: 10, 10, 100: spread 106 %: the count of the bills does not follow the work
+        message = "The executions have very different durations: consider a duration or weighted driver."
+        measure = self._timed([10, 10, 100], estimate=40, max_factor=0, min_sample=1)
+        activity = measure.equation_id.activity_id
+        detection = self._detect(measure)
+        self.assertAlmostEqual(detection.variation, 106.07, places=2)
+        self.assertFalse(detection.driver_warning, "no transaction driver")
+        driver = self.env["cmc.cost.driver"].create({"name": "Bills", "code": "T-BILLS", "measure_type": "transaction", "cmc_abc_level": "batch"})
+        activity.driver_id = driver
+        self.assertEqual(detection.with_user(self.controller).driver_warning, message)
+        measure.variation_threshold = 110
+        self.assertFalse(detection.driver_warning)
+        measure.variation_threshold = 50
+        driver.measure_type = "duration"
+        self.assertFalse(detection.driver_warning)
+
     def test_ac02_step_that_is_not_tracked(self):
         # FS-0407 AC-02: the reference of a bill leaves no trace in its history: refused, at the start and at the end
         label = dict(self.env[MEASURE]._cmc_document_models())["account.move"]

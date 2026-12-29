@@ -25,7 +25,7 @@ REASONS = [
 STEP_EVENTS = [("enter", "Entering a state or stage"), ("leave", "Leaving a state or stage")]
 FIGURES = (
     "event_count", "valid_count", "excluded_count", *("%s_count" % reason for reason, _label in REASONS), "coverage", "average", "median",
-    "average_hours", "median_hours", "estimate", "deviation", "message", "outcome", "proposal_id", "observation_ids",
+    "average_hours", "median_hours", "estimate", "deviation", "variation", "message", "outcome", "proposal_id", "observation_ids",
 )
 PROPOSAL_FIGURES = (
     "measure_id", "equation_id", "term_id", "current_minutes", "proposed_minutes", "detection_ids", "used_cost_effect", "unused_cost_effect",
@@ -65,6 +65,8 @@ class CmcAbcTimeMeasure(models.Model):
     min_sample = fields.Integer(string="Minimum Sample", default=30)
     min_coverage = fields.Float(string="Minimum Coverage (%)", default=60.0)
     deviation_threshold = fields.Float(string="Deviation Threshold (%)", default=10.0)
+    variation_threshold = fields.Float(
+        string="Spread Threshold (%)", default=50.0, help="Coefficient of variation above which a transaction driver does not follow the consumption.")
     permanent_periods = fields.Integer(string="Consecutive Periods for a Permanent Change", default=2)
     calendar_id = fields.Many2one("resource.calendar", string="Working Calendar", check_company=True)
 
@@ -292,11 +294,24 @@ class CmcAbcTimeDetection(models.Model):
     median_hours = fields.Float(string="Median (h)", readonly=True, aggregator=None)
     estimate = fields.Float(string="Estimate in Use (min)", readonly=True, aggregator=None)
     deviation = fields.Float(string="Deviation (%)", readonly=True, aggregator=None)
+    variation = fields.Float(string="Spread (%)", readonly=True, aggregator=None, help="Standard deviation of the valid times over their average.")
+    driver_warning = fields.Char(compute="_compute_driver_warning")
     message = fields.Char(readonly=True)
     outcome = fields.Selection(
         [("insufficient", "Not enough data"), ("within", "Within the threshold"), ("first_out", "Out of the threshold"),
          ("proposal", "Update proposed")], readonly=True)
     proposal_id = fields.Many2one("cmc.abc.time.proposal", string="Proposal", readonly=True, index=True, ondelete="set null")
+
+    @api.depends("variation", "measure_id.variation_threshold", "measure_id.activity_id.driver_id.measure_type", "measure_id.equation_id.activity_id.driver_id")
+    def _compute_driver_warning(self):
+        """FS-0403 par. 11, rule 2: a count of executions stands for the consumption only when they last about the same."""
+        for detection in self:
+            # why sudo: the driver of the activity is configuration, and only its type is used
+            measure = detection.measure_id.sudo()
+            driver = (measure.activity_id or measure.equation_id.activity_id).driver_id
+            spread = float_compare(detection.variation, measure.variation_threshold, precision_digits=4) > 0
+            detection.driver_warning = driver.measure_type == "transaction" and spread and self.env._(
+                "The executions have very different durations: consider a duration or weighted driver.")
 
     @api.depends("measure_id.name", "date_from")
     def _compute_display_name(self):
@@ -370,6 +385,7 @@ class CmcAbcTimeDetection(models.Model):
         average = 0.0 if few else round(statistics.fmean(values), 6)
         median = 0.0 if few else round(statistics.median(values), 6)
         deviation = round((average - estimate) / estimate * 100.0, 6) if estimate and not few else 0.0
+        variation = round(statistics.pstdev(values) / average * 100.0, 6) if average else 0.0
         message = outcome = False
         if few:
             outcome = "insufficient"
@@ -389,7 +405,7 @@ class CmcAbcTimeDetection(models.Model):
             **{"%s_count" % reason: count for reason, count in counts.items()},
             "event_count": len(events), "valid_count": len(values), "excluded_count": len(events) - len(values), "coverage": coverage,
             "average": average, "median": median, "average_hours": average / 60.0, "median_hours": median / 60.0, "estimate": estimate,
-            "deviation": deviation, "message": message, "outcome": outcome, "proposal_id": False,
+            "deviation": deviation, "variation": variation, "message": message, "outcome": outcome, "proposal_id": False,
         }
 
     def _cmc_propose(self, equation, term, estimate):

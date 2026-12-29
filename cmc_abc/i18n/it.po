@@ -8717,3 +8717,47 @@ msgstr "Costo della non conformità"
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_total
 msgid "Quality Cost"
 msgstr "Costo della qualità"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_model__maturity
+msgid ""
+"A repeatable base is computed again every period; an integrated system also "
+"feeds budgets, prices and decisions."
+msgstr ""
+"Una base ripetibile si ricalcola a ogni periodo; un sistema integrato "
+"alimenta anche budget, prezzi e decisioni."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_res_company__cmc_abc_campaign_ids
+msgid "ABC Campaigns"
+msgstr "Campagne ABC"
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__mission_role__core
+msgid "Core"
+msgstr "Core"
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__mission_role__enabling
+msgid "Enabling"
+msgstr "Di supporto"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity__mission_role
+msgid "Enabling: it supports the mission without being part of it."
+msgstr "Di supporto: aiuta la missione senza farne parte."
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__maturity__integrated
+msgid "Integrated System"
+msgstr "Sistema integrato"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity__mission_role
+msgid "Mission Role"
+msgstr "Ruolo nella missione"
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_model__maturity__repeatable
+msgid "Repeatable Base"
+msgstr "Base ripetibile"

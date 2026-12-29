@@ -98,6 +98,7 @@
             <list string="ABC Models">
                 <field name="name"/>
                 <field name="kind"/>
+                <field name="maturity" optional="hide"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="origin_id"/>
@@ -163,6 +164,7 @@
                     <group>
                         <group>
                             <field name="kind" readonly="cmc_readonly"/>
+                            <field name="maturity" readonly="cmc_readonly" invisible="kind == 'prototype'"/>
                             <field name="date_from" readonly="cmc_readonly"/>
                             <field name="date_to" readonly="cmc_readonly"/>
                             <field name="origin_id" invisible="not origin_id"/>

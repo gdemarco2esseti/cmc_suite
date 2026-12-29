@@ -2790,3 +2790,9 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-507 — Il Responsabile commenta una proposta di aggiornamento dei tempi senza vederne l'effetto in euro;** legge i gruppi di tempo dei suoi centri senza costo né tariffa, e non apre le varianti di processo.
 
 **DL-508 — Una rilevazione che ha già le cifre non cambia misura né periodo:** se ne crea un'altra.
+
+**DL-509 — Il processo è un livello del dizionario attività, non un'anagrafica a parte:** stessa gerarchia, stessi attributi, un solo posto dove cercarlo. · Scartata: una nuova entità «Processo», come scrive la FS-0401 §5.2, che duplicherebbe codice, centro e versione.
+
+**DL-510 — «Tipo» e «Uso» di una versione (FS-0412 §5.1) sono due campi:** il primo dice prototipo, strategico o operativo; il secondo, «Stadio», dice base ripetibile o sistema integrato, e nel prototipo non compare.
+
+**DL-511 — L'avviso «durate molto diverse» compare sulla rilevazione dei tempi,** quando la dispersione supera la soglia della misura (50% di partenza, modificabile) e l'attività ha un driver di transazione.

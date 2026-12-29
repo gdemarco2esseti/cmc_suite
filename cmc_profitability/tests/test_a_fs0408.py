@@ -189,6 +189,17 @@ class TestFs0408Customer(A5Case):
         run.action_compute()
         self._assert_bryant(run)
 
+    def test_the_abc_run_under_a_confirmed_profitability_stays(self):
+        # FS-0404 AC-13 end to end: the real consumer holds the ABC run it read
+        abc = self._bryant_abc()
+        run = self._a5_run(abc, cost_version_id=self.standard.id)
+        run.with_user(self.controller).action_cmc_confirm()
+        for method in ("action_reset_to_draft", "action_cmc_unconfirm"):
+            with self.subTest(method=method), self.assertRaises(UserError) as caught:
+                getattr(abc.with_user(self.controller), method)()
+            self.assertIn("Customer profitability 2026", str(caught.exception))
+        self.assertEqual((abc.state, abc.cmc_confirmed), ("done", True))
+
     def test_ac12_abc_run_is_needed(self):
         # FS-0408 par. 5.1: the ABC run is mandatory with this method; the shortcuts of the layered one do not replace it
         run = self._a5_run(False, compute=False, without_service_costs=True)

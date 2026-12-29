@@ -160,6 +160,7 @@ class TestFs0410Reports(A8Case):
         self.assertEqual([row["activity"] for row in case], [answer[0]])
         self._money(case[0], {"cost": 117000, "potential_min": 17550, "potential_max": 29250})
         self.assertEqual(case[0]["centers"], {service.id: 38000.0, sales.id: 50000.0, shipping.id: 29000.0})
+        self.assertEqual(sum(amount for center, amount in case[0]["centers"].items() if center != service.id), 79000.0)
         row = self._e_row(run, answer[0])
         self.assertAlmostEqual(row.potential_max, 29250.0, places=2)
         # the split is on the screen of the business case, largest first

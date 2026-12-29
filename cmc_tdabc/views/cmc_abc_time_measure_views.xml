@@ -98,6 +98,7 @@
                         </group>
                         <group string="Permanent Change" invisible="result_type == 'lead'">
                             <field name="deviation_threshold"/>
+                            <field name="variation_threshold"/>
                             <field name="permanent_periods"/>
                         </group>
                     </group>
@@ -170,6 +171,9 @@
                     <div class="alert alert-warning" role="alert" invisible="not message">
                         <field name="message" nolabel="1"/>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not driver_warning">
+                        <field name="driver_warning" nolabel="1"/>
+                    </div>
                     <group>
                         <group>
                             <field name="measure_id" options="{'no_create': True}" readonly="outcome or event_count"/>
@@ -203,6 +207,7 @@
                             <field name="median_hours" invisible="result_type != 'lead'"/>
                             <field name="estimate" invisible="result_type == 'lead'"/>
                             <field name="deviation" invisible="result_type == 'lead'"/>
+                            <field name="variation" invisible="result_type == 'lead'"/>
                         </group>
                     </group>
                     <notebook groups="cmc_base.group_cmc_user">

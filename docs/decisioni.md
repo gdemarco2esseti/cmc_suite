@@ -2281,3 +2281,38 @@ caso AC-05 dà 6.667 e consiglia di produrre mentre il confronto dei costi consi
 **DL-311 — Redditività e conto a margini restano indipendenti;** il costo orario per attività ha solo il punto di aggancio.
 
 **DL-312 — Difetto precedente corretto: ogni stampa ha il suo nome interno.** Quattro azioni usavano lo stesso e Odoo prende la prima.
+
+### Integrazione e controlli (29/12)
+
+**DL-313 — L'elaborazione di redditività può alimentare la decisione di eliminazione,** in alternativa al conto a margini, mai insieme. · Scartata: tutte
+e due, che conterebbero due volte gli stessi costi.
+
+**DL-314 — Eliminazione di un canale: entrano solo i costi specifici del canale.** Quelli dei suoi clienti restano ai clienti.
+
+**DL-315 — Elaborazioni allegabili a una decisione: elenco chiuso nel codice.** · Scartata: un riferimento libero a qualsiasi modello, che aprirebbe dati non previsti.
+
+**DL-316 — Riconciliazione direct/full: il costo variabile di centro senza prodotto spiega in proporzione gli scarti dei prodotti.** Serve solo a dire su
+quali prodotti cade una differenza: lo scarto totale non cambia e blocca il calcolo come prima. Limite: con più prodotti la ripartizione è una stima, oggi
+scritta solo qui. Le versioni di budget sono rifiutate.
+
+**DL-317 — La capacità inutilizzata resta fuori dai costi di servizio presi dall'ABC.** Un cliente non paga ciò che nessuno usa.
+
+**DL-318 — Mix: nessun avviso di campo di validità sulle funzioni di costo di centro.** Le unità del mix non sono quelle del driver del centro. Le
+correzioni motivate restano quando cambia un prodotto.
+
+**DL-319 — Sostituzione: con un tasso, il «Vantaggio» è il valore attuale.** È la cifra su cui si basa l'esito. · Scartata: l'importo non attualizzato, che
+nel caso della specifica al 15% dava «mantieni, vantaggio 120.000».
+
+**DL-320 — Il simulatore non salva nulla per la Direzione;** lo scenario lo salva l'Analista.
+
+**DL-321 — Termini italiani:** «Conto a margini», «1°/2°/3° MC», «Situazione attuale» per l'alternativa di partenza. Menu nuovo «Decisioni da approvare».
+
+**DL-322 — Il Responsabile legge la fotografia delle elaborazioni confermate solo per i suoi centri.** Corregge DL-115 e vale anche per le elaborazioni già
+fatte; totale e scostamento del registro solo alla Direzione. · Scartata: tutto visibile, che contraddice DL-290.
+
+**DL-323 — Chi ha modificato una decisione non la approva,** oltre a chi l'ha creata e inviata. Vale anche per l'autore della versione che si rivede.
+
+**DL-324 — Perimetro di clienti, canali e aree legato all'azienda.** Una responsabilità nell'azienda A non apre i dati dell'azienda B.
+
+**DL-325 — I dati d'ingresso dichiarati da più moduli si uniscono,** come già fatto per i risultati. · Scartata: la sovrascrittura, che dipende dall'ordine
+di caricamento.

@@ -45,7 +45,7 @@
                             <field name="markup_percent" invisible="criterion != 'cost_plus'" readonly="state == 'done'"/>
                             <field name="market_price" invisible="criterion != 'market'" readonly="state == 'done'"/>
                             <field name="negotiated_price" invisible="criterion != 'negotiated'" readonly="state == 'done'"/>
-                            <field name="abc_activity_id" invisible="criterion != 'abc'" required="criterion == 'abc'" readonly="state == 'done'"/>
+                            <field name="abc_activity_id" context="{'cmc_show_version': True}" invisible="criterion != 'abc'" required="criterion == 'abc'" readonly="state == 'done'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>

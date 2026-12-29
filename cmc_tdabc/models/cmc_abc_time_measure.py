@@ -42,7 +42,7 @@ class CmcAbcTimeMeasure(models.Model):
     name = fields.Char(required=True)
     active = fields.Boolean(default=True)
     model_id = fields.Many2one("cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
-    company_id = fields.Many2one(related="model_id.company_id", store=True, precompute=True, index=True)
+    company_id = fields.Many2one("res.company", compute="_compute_company_id", store=True, precompute=True, index=True)
     activity_id = fields.Many2one("cmc.abc.activity", ondelete="cascade", index=True, check_company=True)
     equation_id = fields.Many2one("cmc.abc.time.equation", ondelete="cascade", index=True, check_company=True)
     term_id = fields.Many2one("cmc.abc.time.term", string="Term", ondelete="cascade", help="Empty: the base time.", check_company=True)
@@ -69,6 +69,30 @@ class CmcAbcTimeMeasure(models.Model):
         string="Spread Threshold (%)", default=50.0, help="Coefficient of variation above which a transaction driver does not follow the consumption.")
     permanent_periods = fields.Integer(string="Consecutive Periods for a Permanent Change", default=2)
     calendar_id = fields.Many2one("resource.calendar", string="Working Calendar", check_company=True)
+    # text for who has no use for technical names (Responsible, Direction)
+    date_field_label = fields.Char(string="Reference Date Field", compute="_compute_labels")
+    minutes_field_label = fields.Char(string="Recorded Minutes", compute="_compute_labels")
+    start_field_label = fields.Char(string="Starting Field", compute="_compute_labels")
+    end_field_label = fields.Char(string="Ending Field", compute="_compute_labels")
+    start_value_label = fields.Char(string="Starting State", compute="_compute_labels")
+    end_value_label = fields.Char(string="Ending State", compute="_compute_labels")
+    condition_label = fields.Char(string="Condition in Words", compute="_compute_labels")
+
+    @api.depends("model_id.company_id")
+    def _compute_company_id(self):
+        for measure in self:
+            measure.company_id = measure.model_id.company_id or self.env.company
+
+    @api.depends("document_model", "document_domain", "date_field", "minutes_field", "start_field", "start_value", "end_field", "end_value")
+    @api.depends_context("lang")
+    def _compute_labels(self):
+        for measure in self:
+            model = measure.document_model
+            for fname in ("date_field", "minutes_field", "start_field", "end_field"):
+                measure["%s_label" % fname] = measure._cmc_path_label(model, measure[fname])
+            measure.start_value_label = measure._cmc_state_label(model, measure.start_field, measure.start_value)
+            measure.end_value_label = measure._cmc_state_label(model, measure.end_field, measure.end_value)
+            measure.condition_label = measure._cmc_condition_label(model, measure.document_domain)
 
     @api.constrains("document_model", "document_domain", "date_field", "source")
     def _check_reader(self):
@@ -286,7 +310,7 @@ class CmcAbcTimeDetection(models.Model):
     _check_company_auto = True
 
     measure_id = fields.Many2one("cmc.abc.time.measure", required=True, ondelete="cascade", index=True, check_company=True)
-    company_id = fields.Many2one(related="measure_id.company_id", store=True, precompute=True, index=True)
+    company_id = fields.Many2one("res.company", compute="_compute_company_id", store=True, precompute=True, index=True)
     result_type = fields.Selection(related="measure_id.result_type", store=True)
     date_from = fields.Date(required=True)
     date_to = fields.Date(required=True)
@@ -315,6 +339,11 @@ class CmcAbcTimeDetection(models.Model):
          ("proposal", "Update proposed")], readonly=True)
     proposal_id = fields.Many2one("cmc.abc.time.proposal", string="Proposal", readonly=True, index=True, ondelete="set null")
 
+    @api.depends("measure_id.company_id")
+    def _compute_company_id(self):
+        for detection in self:
+            detection.company_id = detection.measure_id.company_id or self.env.company
+
     @api.depends("variation", "measure_id.variation_threshold", "measure_id.activity_id.driver_id.measure_type", "measure_id.equation_id.activity_id.driver_id")
     def _compute_driver_warning(self):
         """FS-0403 par. 11, rule 2: a count of executions stands for the consumption only when they last about the same."""
@@ -329,6 +358,9 @@ class CmcAbcTimeDetection(models.Model):
     @api.depends("measure_id.name", "date_from")
     def _compute_display_name(self):
         for detection in self:
+            if not detection.measure_id:
+                detection.display_name = self.env._("New")
+                continue
             detection.display_name = "%s (%s)" % (detection.measure_id.name, format_date(self.env, detection.date_from) if detection.date_from else "")
 
     @api.constrains("date_from", "date_to")
@@ -482,6 +514,13 @@ class CmcAbcTimeObservation(models.Model):
     minutes = fields.Float(aggregator="avg")
     status = fields.Selection([("valid", "Valid"), ("excluded", "Excluded")], required=True)
     reason = fields.Selection(REASONS)
+    can_open = fields.Boolean(compute="_compute_can_open")
+
+    @api.depends("document_model")
+    @api.depends_context("uid")
+    def _compute_can_open(self):
+        for row in self:
+            row.can_open = self.env["cmc.abc.time.reader"]._cmc_can_read(row.document_model)
 
     def action_cmc_open_document(self):
         self.ensure_one()
@@ -544,6 +583,8 @@ class CmcAbcTimeProposal(models.Model):
             confirmed = self.env["cmc.abc.run"].sudo().search(
                 [("cmc_confirmed", "=", True), ("model_id", "=", equation.model_id.id)], order="date_to desc", limit=1)
             day = max(last, confirmed.date_to or last) + timedelta(days=1)
+            if equation.model_id.date_to and day > equation.model_id.date_to:
+                raise UserError(proposal._cmc_after_version_message(equation, day))
             new = equation.browse(equation.action_cmc_new_version(day)["res_id"])
             origin = {"source": proposal.measure_id.source, "source_date": fields.Date.context_today(self), "source_user_id": self.env.uid}
             term = proposal.term_id
@@ -554,6 +595,24 @@ class CmcAbcTimeProposal(models.Model):
                 new.write({"base_minutes": proposal.proposed_minutes, **{"base_%s" % key: value for key, value in origin.items()}})
             proposal.with_context(cmc_time_system=SYSTEM).write({"state": "approved", "new_equation_id": new.id})
         return True
+
+    def _cmc_after_version_message(self, equation, day):
+        """What to do when the change starts after the model version ends; a later copy that holds the equation is named."""
+        message = self.env._(
+            "The change starts on %(date)s, after the end of the version %(name)s: open the new version and type the time there.",
+            date=format_date(self.env, day), name=equation.model_id.name)
+        activities, versions = equation.activity_id, equation.model_id
+        while versions:
+            versions = versions.search([("origin_id", "in", versions.ids)])
+            activities = activities.search([("origin_id", "in", activities.ids), ("model_id", "in", versions.ids)])
+            found = self.env["cmc.abc.time.equation"].search(
+                [("activity_id", "in", activities.ids), ("document_model", "=", equation.document_model)])
+            for version in found.model_id:
+                # why sudo: a confirmed run of anybody locks a version
+                locked = self.env["cmc.abc.run"].sudo().search_count([("model_id", "=", version.id), ("cmc_confirmed", "=", True)], limit=1)
+                if version.state != "archived" and not locked:
+                    return "%s %s" % (message, self.env._("The version %s already holds this equation: type the time there.", version.name))
+        return message
 
     def action_cmc_reject(self):
         self._cmc_check_decision()

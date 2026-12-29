@@ -20,7 +20,8 @@
                 <field name="discount_amount" sum="Discount" optional="hide"/>
                 <field name="floor_status" widget="badge" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
-                <button name="action_cmc_open_journal_items" type="object" icon="fa-list" title="Journal items"/>
+                <field name="can_open" column_invisible="1"/>
+                <button name="action_cmc_open_journal_items" type="object" icon="fa-list" title="Journal items" invisible="not can_open"/>
             </list>
         </field>
     </record>
@@ -133,13 +134,15 @@
                             <field name="served_margin" invisible="not channel_cost"/>
                             <field name="channel_cost" invisible="not channel_cost"/>
                             <field name="customer_profit" string="Customer Margin"/>
-                            <field name="customer_margin_pct"/>
+                            <label for="customer_margin_pct"/>
+                            <div class="o_row"><field name="customer_margin_pct" class="oe_inline"/><span>%</span></div>
                             <field name="caution_label" invisible="caution_label == 'none'"/>
                             <field name="caution_hint" invisible="not caution_hint"/>
                         </group>
                         <group string="Price waterfall and capital">
                             <field name="list_amount"/>
-                            <field name="discount_amount"/>
+                            <field name="discount_amount" invisible="discount_amount &lt; 0"/>
+                            <field name="surcharge_over_list" invisible="discount_amount &gt;= 0"/>
                             <field name="off_invoice_amount"/>
                             <field name="pocket_amount"/>
                             <field name="receivable_balance"/>
@@ -153,15 +156,17 @@
                         <field name="cost_to_serve"/>
                         <field name="suggested_actions" invisible="not suggested_actions"/>
                     </group>
-                    <field name="activity_line_ids" invisible="not activity_line_ids">
+                    <field name="activity_line_ids" readonly="1" invisible="not activity_line_ids">
                         <list create="false" edit="false" delete="false">
                             <field name="activity_id"/>
                             <field name="layer"/>
                             <field name="driver_qty"/>
+                            <field name="unit"/>
                             <field name="rate"/>
                             <field name="amount" sum="Total"/>
                             <field name="currency_id" column_invisible="1"/>
-                            <button name="action_cmc_open_documents" type="object" icon="fa-list" title="Documents"/>
+                            <field name="can_open" column_invisible="1"/>
+                            <button name="action_cmc_open_documents" type="object" icon="fa-list" title="Documents" invisible="not can_open"/>
                         </list>
                     </field>
                 </sheet>
@@ -222,7 +227,7 @@
                 <field name="run_id" optional="hide"/>
                 <field name="partner_id"/>
                 <field name="list_amount" sum="List"/>
-                <field name="discount_amount" sum="On-invoice discount"/>
+                <field name="discount_amount" string="Discount (negative: surcharge)" sum="On-invoice discount"/>
                 <field name="revenue" sum="Invoice price"/>
                 <field name="off_invoice_amount" sum="Off-invoice"/>
                 <field name="pocket_amount" sum="Pocket price"/>
@@ -320,16 +325,16 @@
             <list create="false" edit="false" delete="false" decoration-danger="floor_status == 'below_variable'"
                   decoration-warning="floor_status == 'below_full'">
                 <field name="run_id" optional="hide"/>
-                <field name="rank" optional="show"/>
-                <field name="product_id"/>
-                <field name="sbu_value_id" optional="show"/>
+                <field name="rank" optional="hide"/>
+                <field name="product_id" width="320px"/>
+                <field name="sbu_value_id" optional="hide"/>
                 <field name="quantity" sum="Quantity"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="contribution_margin" sum="M1"/>
                 <field name="product_margin" sum="M2"/>
-                <field name="avg_price"/>
-                <field name="variable_unit_cost" optional="show"/>
-                <field name="full_unit_cost" optional="show"/>
+                <field name="avg_price" optional="hide"/>
+                <field name="variable_unit_cost" optional="hide"/>
+                <field name="full_unit_cost" optional="hide"/>
                 <field name="floor_status" widget="badge"/>
                 <field name="cumulative_profit_pct" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -383,7 +388,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
                 <field name="run_id" optional="hide"/>
-                <field name="channel_value_id"/>
+                <field name="channel_label"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="served_margin" sum="M3"/>
                 <field name="channel_cost" sum="Channel cost"/>
@@ -430,7 +435,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
                 <field name="run_id" optional="hide"/>
-                <field name="salesperson_id"/>
+                <field name="agent_label"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="product_margin" sum="Product Margin"/>
                 <field name="distribution_cost" sum="Distribution"/>
@@ -494,7 +499,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-danger="not sustainable">
                 <field name="run_id" optional="hide"/>
-                <field name="sbu_value_id"/>
+                <field name="sbu_label"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="mslc" sum="MSLC"/>
                 <field name="coin_open"/>

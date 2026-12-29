@@ -1002,6 +1002,7 @@ msgstr "Differenza"
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_product_template__display_name
 #: model:ir.model.fields,field_description:cmc_tdabc.field_res_partner__display_name
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -1252,6 +1253,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_term__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_product_template__id
 #: model:ir.model.fields,field_description:cmc_tdabc.field_res_partner__id
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_activity__id
 msgid "ID"
 msgstr "ID"
 
@@ -3060,3 +3062,149 @@ msgid ""
 msgstr ""
 "Il tempo base da solo non spiega lo scostamento: misura i termini "
 "dell'equazione."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid " and "
+msgstr " e "
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid " or "
+msgstr " o "
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "%s is empty"
+msgstr "%s è vuoto"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "%s is set"
+msgstr "%s è valorizzato"
+
+#. module: cmc_tdabc
+#: model:ir.model,name:cmc_tdabc.model_cmc_abc_activity
+msgid "ABC Activity"
+msgstr "Attività ABC"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_cost__can_open
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_observation__can_open
+msgid "Can Open"
+msgstr "Può aprire"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__condition_label
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__condition_label
+msgid "Condition in Words"
+msgstr "Condizione a parole"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__object_path_label
+msgid "Cost Object Field"
+msgstr "Campo dell'oggetto di costo"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_term__quantity_label
+msgid "Counted Field"
+msgstr "Campo contato"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__end_field_label
+msgid "Ending Field"
+msgstr "Campo finale"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__end_value_label
+msgid "Ending State"
+msgstr "Stato finale"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid "New"
+msgstr "Nuova"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__minutes_field_label
+msgid "Recorded Minutes"
+msgstr "Minuti registrati"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_equation__date_field_label
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__date_field_label
+msgid "Reference Date Field"
+msgstr "Campo della data di riferimento"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__start_field_label
+msgid "Starting Field"
+msgstr "Campo iniziale"
+
+#. module: cmc_tdabc
+#: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_abc_time_measure__start_value_label
+msgid "Starting State"
+msgstr "Stato iniziale"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid ""
+"The change starts on %(date)s, after the end of the version %(name)s: open "
+"the new version and type the time there."
+msgstr ""
+"La modifica parte dal %(date)s, dopo la fine della versione %(name)s: apri "
+"la nuova versione e scrivi lì il tempo."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid "The version %s already holds this equation: type the time there."
+msgstr "La versione %s contiene già questa equazione: scrivi lì il tempo."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "contains"
+msgstr "contiene"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "does not contain"
+msgstr "non contiene"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "is"
+msgstr "è"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "is none of"
+msgstr "non è tra"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "is not"
+msgstr "non è"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "is one of"
+msgstr "è tra"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_reader.py:0
+msgid "not (%s)"
+msgstr "non (%s)"

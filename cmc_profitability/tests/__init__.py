@@ -22,3 +22,4 @@ from . import test_a_fs0409
 from . import test_a_fs0410_pricing
 from . import test_a_profit_resources
 from . import test_a_views_a5
+from . import test_a_ux_screens

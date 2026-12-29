@@ -17,7 +17,8 @@
                 <field name="minutes" sum="Total"/>
                 <field name="cost" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>
-                <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link"/>
+                <field name="can_open" column_invisible="1"/>
+                <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link" invisible="not can_open"/>
             </list>
         </field>
     </record>

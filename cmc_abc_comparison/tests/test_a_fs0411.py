@@ -650,6 +650,9 @@ class TestFs0411Perimeter(ComparisonCase):
         for line in (only_traditional, only_abc):
             self.assertEqual((line.difference_amount, line.difference_percent, line.is_highlighted), (0, 0, False))
             self.assertFalse(line.costing_flag or line.quadrant)
+        # the screen leaves the cells of the missing method empty
+        self.assertEqual((only_traditional.only_method, only_abc.only_method), ("traditional", "abc"))
+        self.assertFalse(self._c_line(comparison, self.shop.products["X"]).only_method)
         # par. 8.5: they are still inside the reconciliation
         self._c_assert_item(comparison, "product", 14228.26, 0, self.shop.products["T"])
         self._c_assert_item(comparison, "product", 0, 57268.75, self.shop.products["A"])
@@ -677,6 +680,17 @@ class TestFs0411Perimeter(ComparisonCase):
         for record in (comparison, comparison.item_ids):
             with self.subTest(model=record._name), self.assertRaises(AccessError):
                 record.with_user(self.users["chief"]).read(["company_id"])
+
+
+@tagged("post_install", "-at_install")
+class TestUxComparisonScreens(TrimakeCase):
+    def test_quoted_order_only_on_a_product_of_both_runs(self):
+        comparison = self._c_comparison()
+        both = comparison.costing_run_id.result_ids.product_id & comparison.abc_run_id.result_ids.product_id
+        self.assertTrue(both)
+        self.assertEqual(comparison.product_ids, both)
+        arch = self.env["cmc.abc.comparison"].get_view(view_type="form")["arch"]
+        self.assertIn("parent.product_ids", arch)
 
 
 @tagged("post_install", "-at_install")

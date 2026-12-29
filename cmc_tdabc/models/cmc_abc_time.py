@@ -27,7 +27,7 @@ class CmcAbcTimeGroup(models.Model):
 
     name = fields.Char(required=True)
     model_id = fields.Many2one("cmc.abc.model", string="Model Version", required=True, ondelete="cascade", index=True, check_company=True)
-    company_id = fields.Many2one(related="model_id.company_id", store=True, precompute=True, index=True)
+    company_id = fields.Many2one("res.company", compute="_compute_company_id", store=True, precompute=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     resource_ids = fields.One2many("cmc.abc.resource", "time_group_id", string="Resources")
     unit_count = fields.Float(
@@ -48,6 +48,12 @@ class CmcAbcTimeGroup(models.Model):
         "cmc.responsibility.center", string="Owner of the Unused Capacity", required=True, check_company=True, index=True)
     equation_ids = fields.One2many("cmc.abc.time.equation", "group_id", string="Time Equations")
     share_ids = fields.One2many("cmc.abc.time.share", "group_id", string="Activities at Percent", copy=True)
+
+    # why not related: empty on a new record, the check_company lookups would answer "No records"
+    @api.depends("model_id.company_id")
+    def _compute_company_id(self):
+        for group in self:
+            group.company_id = group.model_id.company_id or self.env.company
 
     @api.depends("resource_ids.headcount")
     def _compute_unit_count(self):
@@ -173,7 +179,7 @@ class CmcAbcTimeEquation(models.Model):
     active = fields.Boolean(default=True)
     activity_id = fields.Many2one("cmc.abc.activity", required=True, ondelete="cascade", index=True, check_company=True)
     model_id = fields.Many2one(related="activity_id.model_id", store=True, precompute=True, index=True)
-    company_id = fields.Many2one(related="activity_id.company_id", store=True, precompute=True, index=True)
+    company_id = fields.Many2one("res.company", compute="_compute_company_id", store=True, precompute=True, index=True)
     group_id = fields.Many2one("cmc.abc.time.group", string="Resource Group", index=True, check_company=True, ondelete="restrict")
     group_rate = fields.Float(
         string="Cost per Minute of the Group", related="group_id.rate", digits=(16, 6), groups="cmc_base.group_cmc_direction")
@@ -194,6 +200,27 @@ class CmcAbcTimeEquation(models.Model):
     # the "Try on a document" box of the form
     try_document = fields.Reference(selection="_cmc_document_models", string="Try on a Document", store=False)
     try_result = fields.Char(compute="_compute_try_result")
+
+    # text for who has no use for technical names (Responsible, Direction)
+    date_field_label = fields.Char(string="Reference Date Field", compute="_compute_path_labels")
+    object_path_label = fields.Char(string="Cost Object Field", compute="_compute_path_labels")
+
+    @api.depends("activity_id.company_id")
+    def _compute_company_id(self):
+        for equation in self:
+            equation.company_id = equation.activity_id.company_id or self.env.company
+
+    @api.depends("name", "version")
+    def _compute_display_name(self):
+        for equation in self:
+            equation.display_name = "%s v%s" % (equation.name, equation.version) if equation.version > 1 else equation.name
+
+    @api.depends("document_model", "date_field", "object_path")
+    @api.depends_context("lang")
+    def _compute_path_labels(self):
+        for equation in self:
+            equation.date_field_label = equation._cmc_path_label(equation.document_model, equation.date_field)
+            equation.object_path_label = equation._cmc_path_label(equation.document_model, equation.object_path)
 
     @api.depends("try_document", "base_minutes", "term_ids", "group_id")
     def _compute_try_result(self):
@@ -380,6 +407,16 @@ class CmcAbcTimeTerm(models.Model):
     source = fields.Selection(ORIGINS, string="Origin", required=True, default="estimate")
     source_date = fields.Date(string="Dated", default=fields.Date.context_today)
     source_user_id = fields.Many2one("res.users", string="Given by", default=lambda self: self.env.user)
+    quantity_label = fields.Char(string="Counted Field", compute="_compute_labels")
+    condition_label = fields.Char(string="Condition in Words", compute="_compute_labels")
+
+    @api.depends("equation_id.document_model", "quantity_path", "condition_domain")
+    @api.depends_context("lang")
+    def _compute_labels(self):
+        for term in self:
+            equation = term.equation_id
+            term.quantity_label = equation._cmc_path_label(equation.document_model, term.quantity_path)
+            term.condition_label = equation._cmc_condition_label(equation.document_model, term.condition_domain)
 
     @api.constrains("equation_id", "kind", "minutes", "quantity_path", "condition_domain", "characteristic_id")
     def _check_term(self):

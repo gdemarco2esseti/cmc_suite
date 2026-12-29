@@ -241,6 +241,7 @@ msgstr "Calcola confronto"
 
 #. module: cmc_abc_comparison
 #: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__done
 msgid "Computed"
 msgstr "Calcolata"
 
@@ -331,6 +332,7 @@ msgstr "Nome visualizzato"
 
 #. module: cmc_abc_comparison
 #: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_search
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -753,3 +755,68 @@ msgstr "presente solo nel metodo ABC"
 #: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
 msgid "present only in the traditional method"
 msgstr "presente solo nel metodo tradizionale"
+
+#. module: cmc_abc_comparison
+#: model_terms:ir.ui.view,arch_db:cmc_abc_comparison.cmc_abc_comparison_view_form
+msgid "<span>%</span>"
+msgstr "<span>%</span>"
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_line__only_method__abc
+msgid "ABC only"
+msgstr "Solo ABC"
+
+#. module: cmc_abc_comparison
+#. odoo-python
+#: code:addons/cmc_abc_comparison/models/cmc_abc_comparison.py:0
+msgid ""
+"In the common perimeter the totals differ by %s. Check that both runs read "
+"the same period and the same cost base; the tolerance is set in the "
+"Settings."
+msgstr ""
+"Nel perimetro comune i totali differiscono di %s. Controlla che i due "
+"calcoli leggano lo stesso periodo e la stessa base di costo; la tolleranza "
+"si imposta nelle Impostazioni."
+
+#. module: cmc_abc_comparison
+#: model_terms:ir.actions.act_window,help:cmc_abc_comparison.action_cmc_abc_comparison_matrix
+msgid "No product to place in the matrix"
+msgstr "Nessun prodotto da collocare nella matrice"
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison_line__only_method
+msgid "Only Method"
+msgstr "Solo metodo"
+
+#. module: cmc_abc_comparison
+#: model_terms:ir.actions.act_window,help:cmc_abc_comparison.action_cmc_abc_comparison_matrix
+msgid ""
+"Only the products held by both methods have a place: the others are listed "
+"in Products with their note."
+msgstr ""
+"Hanno un posto solo i prodotti presenti in entrambi i metodi: gli altri sono"
+" elencati in Prodotti con la loro nota."
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields,field_description:cmc_abc_comparison.field_cmc_abc_comparison__product_ids
+msgid "Products of the Runs"
+msgstr "Prodotti dei calcoli"
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison_line__only_method
+msgid "The method that alone holds the product; empty when both do."
+msgstr ""
+"L'unico metodo che contiene il prodotto; vuoto quando lo contengono "
+"entrambi."
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields,help:cmc_abc_comparison.field_cmc_abc_comparison__product_ids
+msgid "The products both runs hold: an order is quoted on one."
+msgstr ""
+"I prodotti presenti in entrambi i calcoli: un ordine si quota su uno di "
+"questi."
+
+#. module: cmc_abc_comparison
+#: model:ir.model.fields.selection,name:cmc_abc_comparison.selection__cmc_abc_comparison_line__only_method__traditional
+msgid "Traditional only"
+msgstr "Solo tradizionale"

@@ -48,6 +48,11 @@ class CmcProfitPricing(models.Model):
         if any(pricing.proportional_pct >= 100 for pricing in self):
             raise ValidationError(self.env._("Without a margin no order breaks even: the proportional cost must be below 100%."))
 
+    @api.constrains("order_amount")
+    def _check_order_amount(self):
+        if any(pricing.order_amount < 0 for pricing in self):
+            raise ValidationError(self.env._("The amount of an order cannot be negative."))
+
     @api.constrains("profit_run_id")
     def _check_profit_run(self):
         if any(run.state != "done" or run.statement_method != "abc" for run in self.profit_run_id):
@@ -72,17 +77,15 @@ class CmcProfitPricingLine(models.Model):
 
     @api.depends("activity_ids", "pricing_id.profit_run_id", "pricing_id.proportional_pct", "pricing_id.order_amount")
     def _compute_amounts(self):
-        # one grouped read of the rates for every simulation of the list
+        # one read of the rates for every simulation of the list
         runs = self.pricing_id.profit_run_id.abc_run_id
-        rates = {
-            (run.id, activity.id): rate
-            for run, activity, rate in self.env["cmc.abc.activity.cost"]._read_group(
-                [("run_id", "in", runs.ids), ("activity_id", "in", self.activity_ids.ids)], ["run_id", "activity_id"], ["rate:max"])
-        }
+        costs = {}  # (run, activity) -> cost of one execution: the rate of a timed activity is per minute
+        for row in self.env["cmc.abc.activity.cost"].search([("run_id", "in", runs.ids), ("activity_id", "in", self.activity_ids.ids)]):
+            costs[row.run_id.id, row.activity_id.id] = row.run_id._cmc_executions_qty(row, 1) * row.rate
         for line in self:
             pricing = line.pricing_id
             abc = pricing.profit_run_id.abc_run_id
-            cost = sum(rates.get((abc.id, activity.id), 0.0) for activity in line.activity_ids)
+            cost = sum(costs.get((abc.id, activity.id), 0.0) for activity in line.activity_ids)
             margin = pricing.margin_pct / 100
             line.order_cost = cost
             line.break_even_amount = cost / margin if margin > 0 else 0.0

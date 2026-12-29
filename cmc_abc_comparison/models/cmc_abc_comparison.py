@@ -4,7 +4,7 @@ from statistics import median
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_repr
+from odoo.tools import float_compare, formatLang
 
 from odoo.addons.cmc_abc.models.cmc_abc_engine import ALIGNED_PERCENT
 from odoo.addons.cmc_base.models.cmc_utils import spread
@@ -45,6 +45,13 @@ class CmcAbcComparison(models.Model):
     traditional_result = fields.Monetary(string="Traditional Result", readonly=True, copy=False)
     abc_result = fields.Monetary(string="ABC Result", readonly=True, copy=False)
     footer_note = fields.Char(compute="_compute_footer_note")
+    product_ids = fields.Many2many(
+        "product.product", string="Products of the Runs", compute="_compute_product_ids", help="The products both runs hold: an order is quoted on one.")
+
+    @api.depends("costing_run_id", "abc_run_id")
+    def _compute_product_ids(self):
+        for comparison in self:
+            comparison.product_ids = comparison.costing_run_id.result_ids.product_id & comparison.abc_run_id.result_ids.product_id
 
     _cmc_input_fields = (
         "company_id", "costing_run_id", "abc_run_id", "highlight_percent", "volume_threshold", "complexity_threshold", "order_ids")
@@ -170,10 +177,11 @@ class CmcAbcComparison(models.Model):
                 "abc_margin": revenue - new if sheet and activity_based else 0.0,
                 "center_ids": sheet.quota_ids.center_id.ids if sheet else [],
                 "difference_amount": 0.0, "difference_percent": 0.0, "is_highlighted": False, "costing_flag": False, "quadrant": False,
-                "main_activity_id": False, "main_activity_amount": 0.0, "complexity_index": 0.0, "note": False,
+                "main_activity_id": False, "main_activity_amount": 0.0, "complexity_index": 0.0, "note": False, "only_method": False,
             }
             if not (sheet and activity_based):
                 line["note"] = self.env._("present only in the traditional method") if sheet else self.env._("present only in the ABC method")
+                line["only_method"] = "traditional" if sheet else "abc"
             else:
                 difference = currency.round(new - old)
                 percent = difference / old * 100 if old else 0.0
@@ -262,7 +270,8 @@ class CmcAbcComparison(models.Model):
         unexplained = currency.round(old_total - new_total)
         if float_compare(abs(unexplained), self.company_id.cmc_abc_tolerance, precision_rounding=currency.rounding) > 0:
             raise UserError(self.env._(
-                "In the common perimeter the totals differ by %s: check the runs.", float_repr(abs(unexplained), currency.decimal_places)))
+                "In the common perimeter the totals differ by %s. Check that both runs read the same period and the same cost base;"
+                " the tolerance is set in the Settings.", formatLang(self.env, abs(unexplained), currency_obj=currency)))
         revenue = currency.round(sum(line["revenue"] for line in lines) + costing.other_revenue)
         perimeter += [
             ("total", self.env._("Total cost"), old_total, new_total),

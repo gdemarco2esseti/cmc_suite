@@ -153,3 +153,37 @@ class TestUxDecisionForm(H3Case):
                             for fname, value in row.items():
                                 setattr(line, fname, value)
                 self.assertTrue(form.record.number)
+
+    def test_types_without_typed_alternatives_reach_the_approval(self):
+        cases = {
+            "mix": ({"resource_available": 600}, "mix_line_ids", {"name": "A", "price_unit": 8, "variable_unit": 6, "resource_per_unit": 1}),
+            "quote": ({"quote_price": 100}, "line_ids", {"name": "Material", "amount_alternative": 60}),
+            "investment": ({}, "cash_flow_ids", {"amount": -100}),
+        }
+        for decision_type, (values, rows, row) in cases.items():
+            with self.subTest(decision_type):
+                with Form(self._as(self.analyst, self.env["cmc.decision"])) as form:
+                    form.name = "By hand %s" % decision_type
+                    form.decision_type = decision_type
+                    form.center_id = self.workshop
+                    for fname, value in values.items():
+                        setattr(form, fname, value)
+                    with getattr(form, rows).new() as line:
+                        for fname, value in row.items():
+                            setattr(line, fname, value)
+                decision = form.record
+                decision.action_compute()
+                self.assertEqual(len(decision.alternative_ids), 2)
+                self._as(self.analyst, decision).write({"assumptions": "typed", "horizon_periods": 12, "horizon_start": YEAR_FROM})
+                self._approved(decision, self._other(decision))
+                self.assertEqual(decision.document_state, "approved")
+
+    def test_excel_carries_the_result_of_a_mix(self):
+        decision = self._as(self.analyst, self.env["cmc.decision"]).create({
+            "name": "Mix", "decision_type": "mix", "resource_available": 600, "mix_line_ids": [
+                Command.create({"name": "Product A", "price_unit": 8, "variable_unit": 6, "resource_per_unit": 1, "no_max_demand": True})],
+        })
+        decision.action_compute()
+        rows = decision._cmc_xlsx_type_rows()
+        self.assertIn(["Product A", 2.0, 600.0, 1200.0], rows)
+        self.assertIn(["Total contribution of the mix", 1200.0], rows)

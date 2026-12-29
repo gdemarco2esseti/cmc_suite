@@ -66,6 +66,7 @@ msgstr "Utile dopo le imposte"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__verdict__alternative
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_activity__side__alternative
@@ -370,6 +371,8 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__contribution
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Contribution"
@@ -1065,6 +1068,7 @@ msgstr "Inflazione %"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "Invest"
 msgstr "Investi"
@@ -1539,6 +1543,8 @@ msgid "Price and variable cost cannot be negative."
 msgstr "Prezzo e costo variabile non possono essere negativi."
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__product_id
@@ -2086,6 +2092,7 @@ msgstr "Costo variabile"
 
 #. module: cmc_direct_costing
 #. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
@@ -2123,6 +2130,8 @@ msgid "Volume (Q)"
 msgstr "Volume (Q)"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__year
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__year
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__year
@@ -2463,6 +2472,8 @@ msgid "Create a direct costing run"
 msgstr "Crea un'elaborazione direct costing"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__partner_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__partner_id
 msgid "Customer"
@@ -3943,6 +3954,8 @@ msgid "Action Needed"
 msgstr "Azione richiesta"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict_amount
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Advantage"
@@ -4108,6 +4121,8 @@ msgid "Cancel"
 msgstr "Annulla"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__capacity
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__capacity
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
@@ -4197,6 +4212,8 @@ msgid "Computed analyses (break-even, scenario, direct costing run) the decision
 msgstr "Analisi calcolate (punto di pareggio, scenario, elaborazione di direct costing) su cui si fonda la decisione."
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Constraint"
 msgstr "Vincolo"
@@ -4246,6 +4263,8 @@ msgid "Covered by a minimum contract: paid in every alternative."
 msgstr "Coperto da un contratto minimo: si paga in ogni alternativa."
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Cumulative present value"
 msgstr "Valore attuale cumulato"
@@ -4394,6 +4413,8 @@ msgid "Differential Flows by Year"
 msgstr "Flussi differenziali per anno"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Differential flow"
 msgstr "Flusso differenziale"
@@ -4943,6 +4964,8 @@ msgid "Outcome Proposed"
 msgstr "Esito proposto"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Planned quantity"
 msgstr "Quantità pianificata"
@@ -4954,6 +4977,8 @@ msgid "Prepared by"
 msgstr "Preparata da"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Present value"
 msgstr "Valore attuale"
@@ -5220,6 +5245,8 @@ msgid "Salvage of the Old Asset"
 msgstr "Realizzo del vecchio cespite"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__saturation
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Saturation %"
@@ -5389,16 +5416,22 @@ msgid "To Approve"
 msgstr "Da approvare"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Total contribution of the mix"
 msgstr "Margine di contribuzione totale del mix"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Unit contribution"
 msgstr "MC unitario"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__used_qty
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Used"
@@ -6311,11 +6344,6 @@ msgid "Result to Reach"
 msgstr "Risultato da ottenere"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-msgid "Results (on saving)"
-msgstr "Risultati (al salvataggio)"
-
-#. module: cmc_direct_costing
 #. odoo-javascript
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.js:0
 msgid "Revenue (solid line)"
@@ -6659,12 +6687,6 @@ msgid "Why the value read was changed"
 msgstr "Perché il valore letto è stato modificato"
 
 #. module: cmc_direct_costing
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
-#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
-msgid "by / to"
-msgstr "di / a"
-
-#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr_results.py:0
 msgid "by a basis not stated"
@@ -6719,6 +6741,8 @@ msgid "single_driver"
 msgstr "single_driver"
 
 #. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Advantage (present value)"
 msgstr "Vantaggio (valore attuale)"
@@ -6796,12 +6820,6 @@ msgid "Cmc Input Digest"
 msgstr "Impronta dei dati di origine"
 
 #. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
-msgid "Enter %s: the previous figure belonged to another product or source."
-msgstr "Indica %s: il valore precedente apparteneva a un altro prodotto o a un'altra fonte."
-
-#. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__figure_origins
 msgid "Figure Origins"
 msgstr "Origine dei valori"
@@ -6876,6 +6894,8 @@ msgstr "Esclusi i costi comuni registrati sul centro"
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_simulator_form
 msgid "Unchanged"
 msgstr "Invariato"
+
+#. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
 msgid "%(row)s: %(typed)s typed, %(sheet)s on the current cost sheet"
@@ -6948,3 +6968,21 @@ msgstr "Salva prima la decisione: gli importi si inseriscono sulle alternative s
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 msgid "Compute the decision before printing or exporting it: its inputs may have changed."
 msgstr "Calcola la decisione prima di stamparla o esportarla: i suoi dati possono essere cambiati."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Adopt the best mix"
+msgstr "Adottare il mix migliore"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Submit the quote"
+msgstr "Presentare l'offerta"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+msgid "Revenue cap"
+msgstr "Tetto di fatturato"

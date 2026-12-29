@@ -11,6 +11,7 @@
                         <table class="table table-sm table-borderless">
                             <tr><th>Type</th><td t-out="doc['type']"/></tr>
                             <tr><th>Object</th><td t-out="doc['object']"/></tr>
+                            <tr t-if="doc.get('customer')"><th>Customer</th><td t-out="doc['customer']"/></tr>
                             <tr><th>Horizon</th><td t-out="doc['horizon']"/></tr>
                             <tr><th>Assumptions</th><td t-out="doc['assumptions']"/></tr>
                             <tr t-if="o.method_statement"><th>Method</th><td><span t-field="o.method_statement"/></td></tr>
@@ -83,7 +84,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-sm" t-if="len(doc['alternatives']) > 1">
+                        <table class="table table-sm" t-if="any(a['benefits'] or a['costs'] or a['differential'] for a in doc['alternatives'])">
                             <thead>
                                 <tr>
                                     <th>Alternative</th>

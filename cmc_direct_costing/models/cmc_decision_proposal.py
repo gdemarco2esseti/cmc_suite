@@ -291,8 +291,10 @@ class CmcDecision(models.Model):
         return self.margin_run_id
 
     def _cmc_alternative_name(self):
-        """Name of the alternative the proposal creates."""
-        raise NotImplementedError
+        """Name of the alternative the engine creates for the types whose alternatives are not typed."""
+        return {
+            "mix": self.env._("Adopt the best mix"), "quote": self.env._("Submit the quote"), "investment": self.env._("Invest"),
+        }.get(self.decision_type, self.env._("Alternative"))
 
     def _cmc_proposal_lines(self):
         """[(name, entry type, classification, current amount, alternative amount)]; fills the input rows as well."""
@@ -302,6 +304,11 @@ class CmcDecision(models.Model):
 
     def _cmc_compute(self):
         super()._cmc_compute()
+        # the outcome is chosen between two alternatives: only these two types have the user type them
+        self.env["cmc.decision.alternative"].create([
+            {"decision_id": decision.id, "name": decision._cmc_alternative_name(), "sequence": 20}
+            for decision in self if decision.decision_type not in ("generic", "replace") and len(decision.alternative_ids) == 1
+        ])
         for decision in self.filtered(lambda d: d.decision_type in ("drop_line", "special_order")):
             if run := decision._cmc_source_run():
                 # why sudo: the usage pins the source run whatever the user's rules show

@@ -31,6 +31,30 @@ class CmcDecision(models.Model):
     def _cmc_classification_labels(self):
         return dict(self.env["cmc.decision.entry"]._fields["classification"]._description_selection(self.env))
 
+    def _cmc_xlsx_type_rows(self):
+        """Verdict and results of the types that compute from their own rows, as printed."""
+        self.ensure_one()
+        if self.state != "done":
+            return []
+        rows = []
+        if self.verdict_label:
+            advantage = self.env._("Advantage (present value)") if self.has_npv else self.env._("Advantage")
+            rows += [[], [self.env._("Verdict"), self.verdict_label], [advantage, self.verdict_amount]]
+        if self.mix_result_ids:
+            rows += [
+                [], [self.env._("Product"), self.env._("Unit contribution"), self.env._("Planned quantity"), self.env._("Contribution")],
+                *([row.mix_line_id.name, row.mc_unit, row.planned_qty, row.contribution] for row in self.mix_result_ids),
+                [self.env._("Total contribution of the mix"), self.mix_total_mc],
+                [], [self.env._("Constraint"), self.env._("Capacity"), self.env._("Used"), self.env._("Saturation %")],
+                *([row.resource_id.name or self.env._("Revenue cap"), row.capacity, row.used_qty, row.saturation] for row in self.mix_resource_result_ids),
+            ]
+        if self.cash_flow_result_ids:
+            rows += [
+                [], [self.env._("Year"), self.env._("Differential flow"), self.env._("Present value"), self.env._("Cumulative present value")],
+                *([row.year, row.net_flow, row.present_value, row.cumulative_pv] for row in self.cash_flow_result_ids),
+            ]
+        return rows
+
     def _cmc_xlsx_content(self):
         document = self._cmc_document()
         labels = self._cmc_classification_labels()
@@ -39,6 +63,7 @@ class CmcDecision(models.Model):
             [self.env._("Decision"), document["number"], document["title"]],
             [self.env._("Type"), document["type"]],
             [self.env._("Object"), document["object"]],
+            *([[self.env._("Customer"), document["customer"]]] if document.get("customer") else []),
             [self.env._("Horizon"), document["horizon"]],
             [self.env._("Assumptions"), document["assumptions"]],
             [],
@@ -55,7 +80,10 @@ class CmcDecision(models.Model):
                     (self.env._("Benefits"), "benefits"), (self.env._("Costs"), "costs"),
                     (self.env._("Differential result"), "differential"), (self.env._("Excluded items"), "excluded_total"),
                 )
+                # a type that computes from its own rows has nothing here: a row of zeros would read as a result
+                if any(alternative[key] for alternative in document["alternatives"])
             ),
+            *self._cmc_xlsx_type_rows(),
             [],
             *([self.env._("Excluded"), item["name"], labels[item["classification"]], item["amount"]] for item in document["excluded"]),
             *([self.env._("Attached analysis"), link["name"]] for link in document["links"]),

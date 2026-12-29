@@ -290,6 +290,7 @@ class CmcDecision(models.Model):
         return {
             "number": self.number, "title": self.name,
             "type": dict(self._fields["decision_type"]._description_selection(self.env))[self.decision_type],
+            "customer": self.partner_id.display_name or "",
             "object": self.center_id.display_name or self.cost_object_id.display_name or "",
             "horizon": self._cmc_horizon_label(), "assumptions": self.assumptions or "",
             "qualitative_aspects": self.qualitative_aspects or "", "proposed_outcome": self.proposed_alternative_id.name or "",

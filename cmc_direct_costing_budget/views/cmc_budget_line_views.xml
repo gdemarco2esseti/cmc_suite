@@ -12,4 +12,21 @@
             </field>
         </field>
     </record>
+    <record id="view_cmc_margin_budget_line_list" model="ir.ui.view">
+        <field name="name">cmc.margin.budget.line.list</field>
+        <field name="model">cmc.budget.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Budget Lines" create="false" delete="false" limit="2000">
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="element_id"/>
+                <field name="center_id" optional="show"/>
+                <field name="quantity" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'quantity'"/>
+                <field name="cmc_cost_amount_company" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'cost'"/>
+                <field name="amount_company" string="Amount" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'amount'"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
 </odoo>

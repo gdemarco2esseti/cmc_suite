@@ -15,14 +15,15 @@
                         </div>
                         <div t-if="p['check']" class="mb-3 cmc_margin_check" t-out="p['check']"/>
                         <div t-foreach="p['blocks']" t-as="block" style="page-break-inside: avoid;">
-                            <table class="table table-sm mb-4 cmc_margin_print" style="table-layout: fixed; width: 100%; font-size: 11px;">
+                            <!-- why: a short last block is narrower, so its columns keep the width of the others -->
+                            <t t-set="column_width" t-value="75.0 / (6 if o.compare_id else 7)"/>
+                            <t t-set="table_width" t-value="25 + column_width * len(block)"/>
+                            <table class="table table-sm mb-4 cmc_margin_print" t-attf-style="table-layout: fixed; width: {{ table_width }}%; font-size: 11px;">
                                 <thead>
                                     <tr>
-                                        <th style="width: 25%;">Item</th>
+                                        <th t-attf-style="width: {{ 2500.0 / table_width }}%;">Item</th>
                                         <th t-foreach="block" t-as="column" class="text-end px-1"
-                                            t-attf-style="width: {{ 75.0 / (6 if o.compare_id else 7) }}%;" t-out="column['label']"/>
-                                        <!-- why: an empty cell keeps the width of the columns equal on a short last block -->
-                                        <th t-if="len(block) &lt; (6 if o.compare_id else 7)"/>
+                                            t-attf-style="width: {{ column_width * 100.0 / table_width }}%;" t-out="column['label']"/>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -30,7 +31,6 @@
                                         t-att-class="'fw-bold' if row['kind'] in ('subtotal', 'result') else 'fst-italic text-muted' if row['kind'] == 'percent' else ''">
                                         <td t-out="row['label']"/>
                                         <td t-foreach="block" t-as="column" class="text-end text-nowrap px-1" t-out="row['cells'][column['key']]"/>
-                                        <td t-if="len(block) &lt; (6 if o.compare_id else 7)"/>
                                     </tr>
                                 </tbody>
                             </table>

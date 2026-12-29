@@ -37,3 +37,4 @@ from . import test_h6_display
 from . import test_h1_fs0301_gaps
 from . import test_security_audit_spec03
 from . import test_f5_decision_review
+from . import test_ux_h3_margin_cvr

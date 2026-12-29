@@ -52,13 +52,14 @@
                             invisible="not id or is_multiproduct"/>
                 </header>
                 <sheet>
-                    <widget name="web_ribbon" title="No Break-even" bg_color="text-bg-danger" invisible="has_breakeven"/>
+                    <widget name="web_ribbon" title="No Break-even" bg_color="text-bg-danger" invisible="not breakeven_missing"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <field name="currency_id" invisible="1"/>
                     <field name="has_breakeven" invisible="1"/>
+                    <field name="breakeven_missing" invisible="1"/>
                     <field name="source_json" invisible="1"/>
                     <field name="show_change_reason" invisible="1"/>
                     <group name="source">
@@ -93,7 +94,7 @@
                         <group string="Parameters">
                             <field name="price_unit" widget="cmc_sourced_float" options="{'min_display_digits': 2}" invisible="is_multiproduct"/>
                             <field name="variable_unit" widget="cmc_sourced_float" options="{'min_display_digits': 2}" invisible="is_multiproduct"/>
-                            <field name="fixed_cost" widget="cmc_sourced_monetary" readonly="mode == 'consuntivo' and source_type == 'manual'"/>
+                            <field name="fixed_cost" widget="cmc_sourced_monetary" readonly="mode == 'consuntivo' and source_type == 'manual' and center_id"/>
                             <field name="common_fixed_share" invisible="source_type == 'manual' and not common_fixed_share"/>
                             <field name="volume" widget="cmc_sourced_float" invisible="is_multiproduct and (mix_basis != 'quantity')"/>
                             <field name="planned_revenue" invisible="not is_multiproduct or mix_basis == 'quantity'"/>
@@ -114,7 +115,7 @@
                         </group>
                     </group>
                     <separator string="Results"/>
-                    <div class="alert alert-danger" role="alert" invisible="has_breakeven">
+                    <div class="alert alert-danger" role="alert" invisible="not breakeven_missing">
                         No break-even: the unit margin is null or negative, or the mix cannot be read.
                     </div>
                     <group name="results" col="4">
@@ -212,21 +213,35 @@
                                     <group>
                                         <field name="name"/>
                                     </group>
-                                    <group string="Lever Changes">
-                                        <group>
-                                            <field name="price_mode" string="Price"/>
-                                            <field name="variable_unit_mode" string="Unit Variable Cost"/>
-                                            <field name="fixed_cost_mode" string="Fixed Cost"/>
-                                            <field name="volume_mode" string="Volume"/>
-                                        </group>
-                                        <group>
-                                            <field name="price_input" string="by / to" options="{'min_display_digits': 2}"/>
-                                            <field name="variable_unit_input" string="by / to" options="{'min_display_digits': 2}"/>
-                                            <field name="fixed_cost_input" string="by / to" options="{'min_display_digits': 2}"/>
-                                            <field name="volume_input" string="by / to" options="{'min_display_digits': 2}"/>
+                                    <group>
+                                        <group string="Lever Changes" colspan="2">
+                                            <label for="price_mode" string="Price"/>
+                                            <div class="d-flex align-items-baseline gap-3">
+                                                <field name="price_mode" class="w-50" placeholder="Unchanged"/>
+                                                <span class="text-muted text-nowrap">by / to</span>
+                                                <field name="price_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                                            </div>
+                                            <label for="variable_unit_mode" string="Unit Variable Cost"/>
+                                            <div class="d-flex align-items-baseline gap-3">
+                                                <field name="variable_unit_mode" class="w-50" placeholder="Unchanged"/>
+                                                <span class="text-muted text-nowrap">by / to</span>
+                                                <field name="variable_unit_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                                            </div>
+                                            <label for="fixed_cost_mode" string="Fixed Cost"/>
+                                            <div class="d-flex align-items-baseline gap-3">
+                                                <field name="fixed_cost_mode" class="w-50" placeholder="Unchanged"/>
+                                                <span class="text-muted text-nowrap">by / to</span>
+                                                <field name="fixed_cost_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                                            </div>
+                                            <label for="volume_mode" string="Volume"/>
+                                            <div class="d-flex align-items-baseline gap-3">
+                                                <field name="volume_mode" class="w-50" placeholder="Unchanged"/>
+                                                <span class="text-muted text-nowrap">by / to</span>
+                                                <field name="volume_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                                            </div>
                                         </group>
                                     </group>
-                                    <group string="Results (on saving)">
+                                    <group string="Results">
                                         <group>
                                             <field name="operating_result"/>
                                             <field name="delta_result"/>
@@ -316,18 +331,32 @@
                 <field name="currency_id" invisible="1"/>
                 <field name="has_breakeven" invisible="1"/>
                 <p class="text-muted">Nothing is saved on the analysis.</p>
-                <group string="What if">
-                    <group>
-                        <field name="price_mode" string="Price"/>
-                        <field name="variable_unit_mode" string="Unit Variable Cost"/>
-                        <field name="fixed_cost_mode" string="Fixed Cost"/>
-                        <field name="volume_mode" string="Volume"/>
-                    </group>
-                    <group>
-                        <field name="price_input" string="by / to" options="{'min_display_digits': 2}"/>
-                        <field name="variable_unit_input" string="by / to" options="{'min_display_digits': 2}"/>
-                        <field name="fixed_cost_input" string="by / to" options="{'min_display_digits': 2}"/>
-                        <field name="volume_input" string="by / to" options="{'min_display_digits': 2}"/>
+                <group>
+                    <group string="What if" colspan="2">
+                        <label for="price_mode" string="Price"/>
+                        <div class="d-flex align-items-baseline gap-3">
+                            <field name="price_mode" class="w-50" placeholder="Unchanged"/>
+                            <span class="text-muted text-nowrap">by / to</span>
+                            <field name="price_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                        </div>
+                        <label for="variable_unit_mode" string="Unit Variable Cost"/>
+                        <div class="d-flex align-items-baseline gap-3">
+                            <field name="variable_unit_mode" class="w-50" placeholder="Unchanged"/>
+                            <span class="text-muted text-nowrap">by / to</span>
+                            <field name="variable_unit_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                        </div>
+                        <label for="fixed_cost_mode" string="Fixed Cost"/>
+                        <div class="d-flex align-items-baseline gap-3">
+                            <field name="fixed_cost_mode" class="w-50" placeholder="Unchanged"/>
+                            <span class="text-muted text-nowrap">by / to</span>
+                            <field name="fixed_cost_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                        </div>
+                        <label for="volume_mode" string="Volume"/>
+                        <div class="d-flex align-items-baseline gap-3">
+                            <field name="volume_mode" class="w-50" placeholder="Unchanged"/>
+                            <span class="text-muted text-nowrap">by / to</span>
+                            <field name="volume_input" nolabel="1" options="{'min_display_digits': 2}"/>
+                        </div>
                     </group>
                 </group>
                 <group>

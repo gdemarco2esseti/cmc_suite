@@ -91,3 +91,28 @@ msgstr "Prodotto"
 #: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__quantity
 msgid "Quantity"
 msgstr "Quantità"
+
+#. module: cmc_direct_costing_budget
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing_budget.view_cmc_margin_budget_line_list
+msgid "Amount"
+msgstr "Importo"
+
+#. module: cmc_direct_costing_budget
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing_budget.view_cmc_margin_budget_line_list
+msgid "Budget Lines"
+msgstr "Righe di budget"
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,field_description:cmc_direct_costing_budget.field_cmc_budget_line__cmc_cost_amount_company
+msgid "Cost"
+msgstr "Costo"
+
+#. module: cmc_direct_costing_budget
+#: model:ir.model.fields,help:cmc_direct_costing_budget.field_cmc_budget_line__cmc_cost_amount_company
+msgid "The converted amount, a cost read as a positive figure."
+msgstr "L'importo convertito, con il costo letto come valore positivo."
+
+#. module: cmc_direct_costing_budget
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing_budget.view_cmc_margin_budget_line_list
+msgid "Total"
+msgstr "Totale"

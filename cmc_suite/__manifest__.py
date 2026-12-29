@@ -18,7 +18,7 @@ models of its own.
 * Odoo apps pulled in by the bridges: Accounting, Timesheet, Manufacturing, Inventory.
 * The app appears in the main menu as "Controllo di gestione".
 """,
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "category": "Accounting/Accounting",
     "license": "LGPL-3",
     "author": "Giulia De Marco",

@@ -343,23 +343,24 @@ class CmcAbmInitiative(models.Model):
         help="Run that repeats the model after the improvement, to verify the benefit.",
     )
     expected_driver_reduction = fields.Float(string="Expected Reduction (%)")
-    baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True)
+    # why the groups: with these the owner would read the cost of the activity during a blind campaign (DL-498)
+    baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True, groups="cmc_base.group_cmc_direction")
     manual_saving = fields.Boolean(
         string="Manual amount",
         help="Off: the expected saving follows the baseline cost x the expected reduction. On: the amount you type is kept.",
     )
     expected_annual_saving = fields.Monetary(
-        compute="_compute_expected_annual_saving", store=True, readonly=False,
+        compute="_compute_expected_annual_saving", store=True, readonly=False, groups="cmc_base.group_cmc_direction",
         help="Baseline annual cost x expected reduction, unless the manual amount is set.",
     )
     one_time_cost = fields.Monetary()
     payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4))
     payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2))
-    realized_annual_saving = fields.Monetary(compute="_compute_benefit", store=True)
+    realized_annual_saving = fields.Monetary(compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction")
     realization_percent = fields.Float(compute="_compute_benefit", store=True, digits=(16, 2))
     freed_capacity_qty = fields.Float(compute="_compute_benefit", store=True)
     freed_capacity_cost = fields.Monetary(
-        compute="_compute_benefit", store=True, help="Freed quantity x baseline rate: not a saving until spending falls."
+        compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction", help="Freed quantity x baseline rate: not a saving until spending falls."
     )
     resource_action = fields.Selection([("grow", "Grow the business"), ("redeploy", "Redeploy"), ("remove", "Remove")])
     benefit_status = fields.Selection(

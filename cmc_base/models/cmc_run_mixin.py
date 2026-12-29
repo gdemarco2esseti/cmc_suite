@@ -121,6 +121,12 @@ class CmcRunMixin(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self._cmc_state_unlocked():
+            # planted by hand, the figures of a compute would falsify "what changed" at the next one
+            outputs = set(self._cmc_extended("_cmc_output_fields")) - set(CMC_CONFIRM_FIELDS)
+            planted = {name for vals in vals_list for name in outputs & vals.keys() if vals[name]}
+            if planted or any(self.env.context.get("default_%s" % name) for name in outputs):
+                raise UserError(self.env._("The results of a run are written by Compute only."))
         runs = super().create(vals_list)
         # checked on the records: a default_* in the context fills vals only inside super().create()
         if not self._cmc_state_unlocked():

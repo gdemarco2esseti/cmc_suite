@@ -3,7 +3,7 @@
 from lxml import etree
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 
 from .a_common import JAN_FROM, JAN_TO, AbcModelCase
@@ -96,6 +96,22 @@ class TestSecurityBlind(AbcModelCase):
         for model, domain in sources.items():
             with self.subTest(user=user.login, model=model):
                 self.assertEqual(bool(self.env(user=user)[model].search(domain)), readable)
+
+    def test_owner_of_an_action_reads_no_cost_of_the_activity(self):
+        # DL-498: baseline and savings follow from the cost of the activity
+        costs = {"baseline_annual_cost", "expected_annual_saving", "realized_annual_saving", "freed_capacity_cost"}
+        for user, seen in ((self.responsible, set()), (self.direction, costs)):
+            with self.subTest(user=user.login):
+                self.assertEqual(costs & self.env(user=user)["cmc.abm.initiative"].fields_get().keys(), seen)
+
+    def test_figures_of_a_compute_are_not_planted_at_creation(self):
+        runs = self.env(user=self.analyst)["cmc.abc.run"]
+        vals = {"name": "Planted", "company_id": self.company_a.id, "date_from": JAN_FROM, "date_to": JAN_TO}
+        planted = {"total_activity_cost": 5.0}
+        for create in (lambda: runs.create({**vals, **planted}), lambda: runs.with_context(default_total_activity_cost=5.0).create(vals)):
+            with self.assertRaisesRegex(UserError, "The results of a run are written by Compute only."):
+                create()
+        self.assertTrue(runs.create(vals))
 
     def test_his_menus_open_without_a_campaign(self):
         sources = self._sources()

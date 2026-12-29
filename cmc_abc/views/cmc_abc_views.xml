@@ -908,7 +908,7 @@
                 <field name="manual_saving" optional="hide"/>
                 <field name="expected_annual_saving" sum="Total"/>
                 <field name="one_time_cost" sum="Total"/>
-                <field name="payback_months" invisible="expected_annual_saving &lt;= 0"/>
+                <field name="payback_months" invisible="expected_annual_saving &lt;= 0" groups="cmc_base.group_cmc_direction"/>
                 <field name="realized_annual_saving" sum="Total"/>
                 <field name="realization_percent"/>
                 <field name="benefit_status" widget="badge" decoration-warning="benefit_status == 'not_assessable'"
@@ -942,7 +942,7 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
-                        <group string="Business case">
+                        <group string="Business case" groups="cmc_base.group_cmc_direction">
                             <field name="baseline_annual_cost"/>
                             <field name="manual_saving"/>
                             <field name="expected_annual_saving" readonly="not manual_saving"/>

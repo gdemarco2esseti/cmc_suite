@@ -2796,3 +2796,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-510 — «Tipo» e «Uso» di una versione (FS-0412 §5.1) sono due campi:** il primo dice prototipo, strategico o operativo; il secondo, «Stadio», dice base ripetibile o sistema integrato, e nel prototipo non compare.
 
 **DL-511 — L'avviso «durate molto diverse» compare sulla rilevazione dei tempi,** quando la dispersione supera la soglia della misura (50% di partenza, modificabile) e l'attività ha un driver di transazione.
+
+**DL-512 — Nel confronto il Responsabile vede solo le attività dei suoi centri;** un'attività senza centro non la vede, e l'attività principale della riga è per la Direzione. · Scartata: mostrarle, perché sono costi di altri.
+
+**DL-513 — Con una campagna aperta sulla versione, i quattro giudizi li scrive direttamente solo il Controller;** gli altri passano dalla campagna. Precisa la DL-403.
+
+**DL-514 — Il titolare di un'azione legge obiettivi e scadenze, non il costo dell'attività né i risparmi calcolati.** Durante una campagna alla cieca si chiudono anche le attività dietro i suoi clienti; i margini restano.
+
+**DL-515 — Le cifre di un calcolo non si possono scrivere alla creazione di un'elaborazione,** in tutta la suite: prima erano rifiutate solo in modifica.

@@ -445,6 +445,13 @@ class TestFs0408Company(PortfolioCase):
         for model in ("cmc.profit.check", "cmc.profit.segment", "cmc.profit.order", "cmc.profit.full.service"):
             with self.subTest(model=model), self.assertRaises(AccessError):
                 env[model].search([])
+        # DL-498: the activities behind the customer are ABC costs: closed while the judgements are collected blind
+        model = self.env["cmc.abc.model"].create({"name": "Next", "company_id": self.company.id, "date_from": "2028-01-01", "date_to": "2028-12-31"})
+        campaign = self.env(user=self.controller)["cmc.abc.campaign"].create({"name": "Judge", "model_id": model.id, "blind": True})
+        campaign.action_cmc_open()
+        self.env.invalidate_all()
+        self.assertFalse(env["cmc.profit.activity"].search([("run_id", "=", run.id)]))
+        self.assertTrue(env["cmc.profit.customer"].search([("run_id", "=", run.id)]), "his margins stay")
 
     def test_direction_computes_nothing(self):
         # FS-0408 par. 3: the Direction reads; it is the Analyst who computes, and the Controller who confirms

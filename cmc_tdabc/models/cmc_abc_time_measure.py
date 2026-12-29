@@ -464,8 +464,8 @@ class CmcAbcTimeProposal(models.Model):
     current_minutes = fields.Float(string="Current Time (min)", readonly=True)
     proposed_minutes = fields.Float(string="Proposed Time (min)", readonly=True)
     detection_ids = fields.Many2many("cmc.abc.time.detection", string="Supporting Periods", readonly=True)
-    used_cost_effect = fields.Monetary(string="Effect on the Used Cost", readonly=True)
-    unused_cost_effect = fields.Monetary(string="Effect on the Unused Capacity", readonly=True)
+    used_cost_effect = fields.Monetary(string="Effect on the Used Cost", readonly=True, groups="cmc_base.group_cmc_direction")
+    unused_cost_effect = fields.Monetary(string="Effect on the Unused Capacity", readonly=True, groups="cmc_base.group_cmc_direction")
     state = fields.Selection(
         [("proposed", "Proposed"), ("approved", "Approved"), ("rejected", "Rejected")], required=True, default="proposed", readonly=True,
         tracking=True)

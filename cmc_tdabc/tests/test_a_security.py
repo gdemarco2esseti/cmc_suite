@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, TransactionCase, tagged
 
 from .a_common import CAPACITY, COST, GROUP, JAN_DAY, JAN_FROM, JAN_TO, SHARE, TimeCase
-from .test_a_fs0407 import DETECTION, OBSERVATION, PATH, PATH_LINE, BillCase, Fs0407Case
+from .test_a_fs0407 import DETECTION, OBSERVATION, PATH, PATH_LINE, PROPOSAL, BillCase, Fs0407Case
 
 MSG_PERSON = "A time is never tied to a person"
 MSG_FEW = "Fewer than 3 valid observations: no average, median or deviation is computed."
@@ -36,6 +36,8 @@ class TestSecurityPeople(BillCase):
             {"document_domain": "[('invoice_user_id.name', 'ilike', 'Adele')]"},
             {"document_domain": "[('partner_id', 'any', [('user_ids', '!=', False)])]"},
             {"document_domain": "[('line_ids', 'not any', (('write_uid', '=', %d),))]" % clerk},
+            {"document_domain": "[('message_ids.author_id', '=', %d)]" % self.clerk.partner_id.id},
+            {"document_domain": "[('message_partner_ids', 'in', [%d])]" % self.clerk.partner_id.id},
             {"date_field": "create_uid.create_date"},
             {"object_path": "create_uid.partner_id"},
             {"object_path": "invoice_user_id.partner_id"},
@@ -76,6 +78,13 @@ class TestSecurityPeople(BillCase):
 
 @tagged("post_install", "-at_install")
 class TestSecurityFigures(Fs0407Case):
+    def test_responsible_comments_a_proposal_without_its_amounts(self):
+        # DL-498: a cost read there would leak during a blind campaign
+        amounts = {"used_cost_effect", "unused_cost_effect"}
+        for user, seen in ((self.responsible, set()), (self.direction, amounts)):
+            with self.subTest(user=user.login):
+                self.assertEqual(amounts & self.env(user=user)[PROPOSAL].fields_get().keys(), seen)
+
     def test_dl501_no_average_under_three_observations(self):
         measure = self._timed([80], min_sample=1, permanent_periods=1)
         empty = {"average": 0.0, "median": 0.0, "average_hours": 0.0, "median_hours": 0.0, "deviation": 0.0, "outcome": "insufficient", "message": MSG_FEW}

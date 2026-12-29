@@ -6,8 +6,8 @@ from odoo.exceptions import ValidationError
 
 TIME_DOCUMENT_MODELS = ("project.task", "helpdesk.ticket", "crm.lead")
 # a time is never tied to a person (DL-500): no path through these records, nor through who created or changed one
-PERSON_MODELS = ("res.users", "hr.employee", "hr.employee.public")
-PERSON_FIELDS = ("create_uid", "write_uid")
+PERSON_MODELS = ("res.users", "hr.employee", "hr.employee.public", "mail.message", "mail.followers", "mail.activity")
+PERSON_FIELDS = ("create_uid", "write_uid", "message_partner_ids")
 
 
 class CmcAbcTimeReader(models.AbstractModel):

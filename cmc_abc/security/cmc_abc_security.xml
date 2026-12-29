@@ -216,5 +216,65 @@
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
+        <record id="cmc_abc_resource_origin_company_rule" model="ir.rule">
+            <field name="name">CMC ABC resource origin: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_resource_origin"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_company_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('center_id', 'in', user.cmc_perimeter_center_ids.ids), ('user_id', '=', user.id)]</field>
+        </record>
+        <record id="cmc_abc_survey_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_survey_user_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: all (analyst)</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('survey_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('survey_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_survey_line_user_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: all (analyst)</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

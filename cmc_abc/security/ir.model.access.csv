@@ -81,3 +81,14 @@ access_cmc_abc_version_compare_line_manager,cmc.abc.version.compare.line.manager
 access_cmc_attribute_abc_responsible,cmc.attribute.abc.responsible,cmc_base.model_cmc_attribute,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_attribute_value_abc_responsible,cmc.attribute.value.abc.responsible,cmc_base.model_cmc_attribute_value,cmc_base.group_cmc_responsible,1,0,0,0
 access_cmc_abc_activity_responsible,cmc.abc.activity.responsible,model_cmc_abc_activity,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_resource_origin_direction,cmc.abc.resource.origin.direction,model_cmc_abc_resource_origin,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_resource_origin_user,cmc.abc.resource.origin.user,model_cmc_abc_resource_origin,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_resource_origin_manager,cmc.abc.resource.origin.manager,model_cmc_abc_resource_origin,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_survey_responsible,cmc.abc.survey.responsible,model_cmc_abc_survey,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_survey_direction,cmc.abc.survey.direction,model_cmc_abc_survey,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_survey_user,cmc.abc.survey.user,model_cmc_abc_survey,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_abc_survey_manager,cmc.abc.survey.manager,model_cmc_abc_survey,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_survey_line_responsible,cmc.abc.survey.line.responsible,model_cmc_abc_survey_line,cmc_base.group_cmc_responsible,1,1,0,0
+access_cmc_abc_survey_line_direction,cmc.abc.survey.line.direction,model_cmc_abc_survey_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_survey_line_user,cmc.abc.survey.line.user,model_cmc_abc_survey_line,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_abc_survey_line_manager,cmc.abc.survey.line.manager,model_cmc_abc_survey_line,cmc_base.group_cmc_manager,1,1,1,1

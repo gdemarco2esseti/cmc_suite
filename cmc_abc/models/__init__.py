@@ -6,9 +6,10 @@ from . import cmc_abc_macro
 from . import cmc_abc_campaign
 from . import cmc_abc_check
 from . import cmc_abc_compare
-from . import cmc_abc_resource
 from . import cmc_abc_result
 from . import cmc_abc_engine
+from . import cmc_abc_resource
+from . import cmc_abc_survey
 from . import cmc_abm
 from . import cmc_cockpit
 from . import cmc_rate_holder

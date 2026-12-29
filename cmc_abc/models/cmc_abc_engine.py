@@ -3,7 +3,7 @@ from collections import defaultdict
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_is_zero, float_round
+from odoo.tools import float_compare, float_is_zero, float_round, formatLang
 
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
 
@@ -53,23 +53,34 @@ class CmcAbcRun(models.Model):
         return base, stamped
 
     def _cmc_ledger_pools(self, resources):
-        """({(resource id, element id): [fixed, variable]}, in-scope cost, unassigned cost, warning).
+        """({(resource id, element id): [fixed, variable]}, in-scope cost, unassigned cost, warning)."""
+        by_center, in_scope, unassigned, warning = self._cmc_center_pools(resources)
+        pools = defaultdict(_pair)
+        for (res_id, element_id, _center_id), (fixed, variable) in by_center.items():
+            pools[(res_id, element_id)][0] += fixed
+            pools[(res_id, element_id)][1] += variable
+        return pools, in_scope, unassigned, warning
+
+    def _cmc_center_pools(self, resources):
+        """({(resource id, element id, center id): [fixed, variable]}, in-scope cost, unassigned cost, warning).
 
         A pool is the cost of center x element x behavior, without the lines tagged to an activity
         (a direct charge of the activity) and the stamped direct ones (traced to their object).
+        Inside a model version the hour lines carry no cost (DL-379).
         Semi-variable cost is split by the cost function of the center (AD-126)."""
         # why sudo: a certified pool must not depend on who presses Compute; the company domain is the scope
         Line = self.env["account.analytic.line"].sudo()
         base, stamped = self._cmc_ledger_domains()
+        if self.model_id:
+            base &= ~Line._cmc_hour_domain()
         pooled = Domain("cmc_activity_id", "=", False) & ~stamped
-        by_center = defaultdict(list)
-        for res in resources.read(["center_id", "cost_element_ids"], load=False):
-            by_center[res["center_id"]].append(res)
+        cover = resources._cmc_coverage()
         groups = []
         in_scope = unassigned = 0.0
-        for plan, centers in resources.center_id.sudo().grouped("plan_id").items():
+        centers = self.env["account.analytic.account"].sudo().browse(cover)
+        for plan, plan_centers in centers.grouped("plan_id").items():
             col = plan._column_name()
-            scope = base & Domain(col, "in", centers.ids) & Line._cmc_first_center_domain(col)
+            scope = base & Domain(col, "in", plan_centers.ids) & Line._cmc_first_center_domain(col)
             in_scope += Line._cmc_cost_read_group(scope)[0][0]
             groups += Line._cmc_cost_read_group(scope & pooled, [col, "cmc_cost_element_id", "cmc_behavior", "date:month"])
             if not self.trace_direct:
@@ -80,7 +91,7 @@ class CmcAbcRun(models.Model):
         self._cmc_add_assumptions(split["assumptions"])
         pools = defaultdict(_pair)
         for center, element, behavior, month, cost in groups:
-            covering = [r for r in by_center[center.id] if not r["cost_element_ids"] or element.id in r["cost_element_ids"]]
+            covering = [res_id for res_id, elements in cover[center.id].items() if elements is None or element.id in elements]
             if len(covering) > 1:
                 raise UserError(
                     self.env._(
@@ -91,7 +102,7 @@ class CmcAbcRun(models.Model):
             if not covering:
                 unassigned += cost
                 continue
-            pool = pools[(covering[0]["id"], element.id)]
+            pool = pools[(covering[0], element.id, center.id)]
             if behavior == "semi_variable":
                 part = split["split"][(center.id, element.id or False, month)]
                 pool[0] += part["fixed"]
@@ -116,56 +127,151 @@ class CmcAbcRun(models.Model):
     # ---- stage 1: resources and tags -> activities --------------------------
 
     def _cmc_stage1(self, rounding):
-        """(flows, {activity id: [fixed, variable]}, in-scope cost, unassigned cost, warning)."""
-        lines = self.resource_line_ids.read(["resource_id", "activity_id", "percent", "quantity"], load=False)
+        """(flows, {activity id: [fixed, variable]}, in-scope cost, unassigned cost, warning).
+
+        Without a version the drivers are the lines of the run. Inside one, every resource of the version takes part: the
+        lines of the run win, else the time survey or the recorded hours; superfringe goes through the groups (DL-382)."""
+        lines = self.resource_line_ids.read(["resource_id", "activity_id", "percent", "quantity", "assignment_mode"], load=False)
         resources = self.resource_line_ids.resource_id
-        basis = {r["id"]: r for r in resources.read(["name", "driver_basis", "center_id"], load=False)}
-        weights = defaultdict(lambda: defaultdict(float))
+        if self.model_id:
+            resources |= self.model_id.resource_ids
+        info = {r["id"]: r for r in resources.read(["name", "driver_basis", "center_id", "cost_type", "headcount", "active"], load=False)}
+        # {resource id: {(stage, activity id): weight}}
+        shares = defaultdict(lambda: defaultdict(float))
+        modes = {}
         for ln in lines:
-            kind = "percent" if basis[ln["resource_id"]]["driver_basis"] == "percent" else "quantity"
-            weights[ln["resource_id"]][ln["activity_id"]] += ln[kind]
-        for res_id, shares in weights.items():
-            total = sum(shares.values())
-            percent = basis[res_id]["driver_basis"] == "percent"
-            if (abs(total - 100.0) > PERCENT_TOLERANCE) if percent else float_is_zero(total, precision_rounding=DRIVER_QTY_ROUNDING):
-                raise UserError(
-                    self.env._(
-                        "Resource %(name)s: its drivers add up to %(total)s, they must %(rule)s.",
-                        name=basis[res_id]["name"], total=total,
-                        rule=self.env._("total 100%") if percent else self.env._("total more than zero"),
-                    )
-                )
-        pools, in_scope, unassigned, warning = self._cmc_ledger_pools(resources)
+            kind = "percent" if info[ln["resource_id"]]["driver_basis"] == "percent" else "quantity"
+            key = ("resource", ln["activity_id"])
+            shares[ln["resource_id"]][key] += ln[kind]
+            modes[(ln["resource_id"], ln["activity_id"])] = ln["assignment_mode"]
+        excess = self._cmc_check_matrix(shares, info)
+        pools, in_scope, unassigned, warning = self._cmc_center_pools(resources)
+        warnings = [warning]
+        quantities, notes = {}, {}
+        fringes, heads = set(), {}
+        if self.model_id:
+            fringes = {r for r, data in info.items() if data["cost_type"] == "superfringe" and r not in shares}
+            heads = {r: data["headcount"] for r, data in info.items() if data["cost_type"] == "effort" and data["active"] and data["headcount"] > 0}
+            others = resources.browse([r for r in info if r not in shares and r not in fringes])
+            driven, quantities, notes, coverage = self._cmc_driver_shares(others)
+            shares.update(driven)
+            warnings += coverage
+        self._cmc_check_assigned(pools, shares, fringes, heads, info)
         stage1 = defaultdict(_pair)
         flows = []
-        for (res_id, element_id), (fixed, variable) in pools.items():
-            fixed_shares = spread(fixed, weights[res_id], rounding)
-            variable_shares = spread(variable, weights[res_id], rounding)
-            for act_id in weights[res_id]:
-                f, v = fixed_shares[act_id], variable_shares[act_id]
-                if f or v:
+        gap = excess
+        counted = set()
+
+        def distribute(res_id, element_id, center_id, pair, weights, group_id=False):
+            nonlocal unassigned, gap
+            fixed_shares = spread(pair[0], weights, rounding)
+            variable_shares = spread(pair[1], weights, rounding)
+            for key in weights:
+                f, v = fixed_shares[key], variable_shares[key]
+                if not (f or v):
+                    continue
+                stage, act_id = key
+                vals = {"source_resource_id": res_id, "cost_element_id": element_id, "center_id": center_id}
+                driver = group_id or res_id
+                # why: the hours belong to the group, not to each cost element: written on its first row only
+                if not group_id and (res_id, key) not in counted:
+                    counted.add((res_id, key))
+                    vals["driver_qty"] = quantities.get(res_id, {}).get(key, 0.0)
+                if stage == "resource":
                     stage1[act_id][0] += f
                     stage1[act_id][1] += v
-                    flows.append(self._cmc_flow(
-                        "resource", f, v, source_resource_id=res_id, cost_element_id=element_id, target_activity_id=act_id,
-                        center_id=basis[res_id]["center_id"],
-                    ))
+                    mode = "allocated" if group_id else modes.get((res_id, act_id)) or self._cmc_assignment_mode(info[res_id])
+                    vals.update(target_activity_id=act_id, assignment_mode=mode)
+                else:
+                    unassigned += f + v
+                    if stage == "gap":
+                        gap += f + v
+                        stage = "unassigned"
+                vals.update(source_note=notes.get(driver, False), group_resource_id=group_id)
+                flows.append(self._cmc_flow(stage, f, v, **vals))
+
+        for (res_id, element_id, center_id), pair in pools.items():
+            if res_id in fringes and heads:
+                fixed_heads, variable_heads = spread(pair[0], heads, rounding), spread(pair[1], heads, rounding)
+                for group_id in heads:
+                    if shares.get(group_id):
+                        distribute(res_id, element_id, center_id, (fixed_heads[group_id], variable_heads[group_id]), shares[group_id], group_id)
+                    else:
+                        unassigned += fixed_heads[group_id] + variable_heads[group_id]
+            elif shares.get(res_id):
+                distribute(res_id, element_id, center_id, pair, shares[res_id])
+            else:
+                unassigned += pair[0] + pair[1]
         # the v1 tag: a direct charge of the activity, kept apart from the resource pools
         tags = defaultdict(_pair)
-        groups = self.env["account.analytic.line"]._cmc_activity_pool_groups(self.date_from, self.date_to, self.company_id)
+        Line = self.env["account.analytic.line"]
+        groups = Line._cmc_activity_pool_groups(
+            self.date_from, self.date_to, self.company_id, extra=~Line._cmc_hour_domain() if self.model_id else Domain.TRUE)
         target_of = self._cmc_tag_targets([group[0] for group in groups])
+        centers = self.env["account.analytic.account"].browse(resources._cmc_coverage())
         for activity, center, element, behavior, cost in groups:
             if activity.id in target_of:
                 tags[(target_of[activity.id], center.id, element.id)][behavior == "variable"] += cost
-            elif center in resources.center_id:
+            elif center in centers:
                 # a tag of another version on a center of the model: reported, never lost
                 unassigned += cost
         for (act_id, center_id, element_id), pair in tags.items():
             f, v = (float_round(x, precision_rounding=rounding) for x in pair)
             stage1[act_id][0] += f
             stage1[act_id][1] += v
-            flows.append(self._cmc_flow("tag", f, v, cost_element_id=element_id, target_activity_id=act_id, center_id=center_id))
-        return flows, stage1, in_scope, unassigned, warning
+            flows.append(self._cmc_flow(
+                "tag", f, v, cost_element_id=element_id, target_activity_id=act_id, center_id=center_id, assignment_mode="traced"))
+        if self.model_id:
+            self.matrix_gap_cost = float_round(gap, precision_rounding=rounding)
+        return flows, stage1, in_scope, unassigned, "\n".join(dict.fromkeys(w for w in warnings if w)) or False
+
+    def _cmc_check_matrix(self, shares, info):
+        """The hand lines of each resource add up. Without a version a wrong total stops the run; inside one the part not
+        entered becomes a ("gap", False) share (a red check, DL-391) and the returned excess is the cost over 100%."""
+        for res_id, weights in list(shares.items()):
+            total = sum(weights.values())
+            percent = info[res_id]["driver_basis"] == "percent"
+            empty = float_is_zero(total, precision_rounding=DRIVER_QTY_ROUNDING)
+            wrong = abs(total - 100.0) > PERCENT_TOLERANCE if percent else empty
+            if not wrong:
+                continue
+            if not self.model_id:
+                raise UserError(
+                    self.env._(
+                        "Resource %(name)s: its drivers add up to %(total)s, they must %(rule)s.",
+                        name=info[res_id]["name"], total=total,
+                        rule=self.env._("total 100%") if percent else self.env._("total more than zero"),
+                    )
+                )
+            if empty:
+                del shares[res_id]
+            elif total < 100.0:
+                weights[("gap", False)] = 100.0 - total
+        over = {res_id: sum(weights.values()) for res_id, weights in shares.items()
+                if info[res_id]["driver_basis"] == "percent" and sum(weights.values()) > 100.0 + PERCENT_TOLERANCE}
+        if not over:
+            return 0.0
+        pools = self._cmc_center_pools(self.env["cmc.abc.resource"].browse(over))[0]
+        return sum((pair[0] + pair[1]) * (1.0 - over[res_id] / 100.0) for (res_id, _element, _center), pair in pools.items() if res_id in over)
+
+    def _cmc_check_assigned(self, pools, shares, fringes, heads, info):
+        """Every resource with cost reaches some activity."""
+        cost = defaultdict(float)
+        for (res_id, _element, _center), pair in pools.items():
+            cost[res_id] += pair[0] + pair[1]
+        need = defaultdict(float)
+        for res_id, amount in cost.items():
+            if res_id in fringes and heads:
+                for group_id, share in spread(amount, heads, self.currency_id.rounding).items():
+                    need[group_id] += share
+            else:
+                need[res_id] += amount
+        for res_id in info:
+            if not self.currency_id.is_zero(need.get(res_id, 0.0)) and not shares.get(res_id):
+                raise UserError(self.env._(
+                    "The resource %(name)s (%(amount)s) is not assigned to any activity.",
+                    name=info[res_id]["name"], amount=formatLang(self.env, need[res_id], currency_obj=self.currency_id),
+                ))
 
     def _cmc_tag_targets(self, tagged):
         """{tagged activity id: activity of the run it charges}. A version takes its own tags and those of the activities
@@ -229,22 +335,29 @@ class CmcAbcRun(models.Model):
         }
 
     def _cmc_traced(self, rounding):
-        """({cost object id: [fixed, variable]}, flows): stamped direct lines straight to their object."""
+        """({cost object id: [fixed, variable]}, flows): stamped direct lines straight to their object, one row per element."""
         if not self.trace_direct:
             return {}, []
+        Line = self.env["account.analytic.line"].sudo()
         base, stamped = self._cmc_ledger_domains()
+        if self.model_id:
+            base &= ~Line._cmc_hour_domain()
         by_center = defaultdict(_pair)
-        groups = self.env["account.analytic.line"].sudo()._cmc_cost_by_center(
-            base & Domain("cmc_activity_id", "=", False) & stamped, ["cmc_cost_object_id", "cmc_center_id", "cmc_behavior"]
+        groups = Line._cmc_cost_by_center(
+            base & Domain("cmc_activity_id", "=", False) & stamped,
+            ["cmc_cost_object_id", "cmc_center_id", "cmc_cost_element_id", "cmc_behavior"],
         )
-        for obj, center, behavior, cost in groups:
-            by_center[(obj.id, center.id)][behavior == "variable"] += cost
+        for obj, center, element, behavior, cost in groups:
+            by_center[(obj.id, center.id, element.id)][behavior == "variable"] += cost
         traced = defaultdict(_pair)
-        for (oid, _center_id), pair in by_center.items():
+        for (oid, _center_id, _element_id), pair in by_center.items():
             pair[:] = [float_round(x, precision_rounding=rounding) for x in pair]
             traced[oid][0] += pair[0]
             traced[oid][1] += pair[1]
-        flows = [self._cmc_flow("trace", f, v, target_object_id=oid, center_id=center_id) for (oid, center_id), (f, v) in by_center.items()]
+        flows = [
+            self._cmc_flow("trace", f, v, target_object_id=oid, center_id=center_id, cost_element_id=element_id)
+            for (oid, center_id, element_id), (f, v) in by_center.items()
+        ]
         return traced, flows
 
     # ---- stages 2-3: activities -> activities -> objects -> objects ---------

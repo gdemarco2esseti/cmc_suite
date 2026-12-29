@@ -5,7 +5,7 @@
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
     "author": "Giulia De Marco",
-    "depends": ["cmc_base", "product"],
+    "depends": ["cmc_base", "mail", "product"],
     "data": [
         "security/ir.model.access.csv",
         "security/cmc_abc_security.xml",

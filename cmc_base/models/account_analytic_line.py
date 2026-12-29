@@ -284,6 +284,20 @@ class AccountAnalyticLine(models.Model):
         domain = self._cmc_perimeter_neutral_domain()
         return domain if (operator == "=") == value else ~domain
 
+    def _cmc_group_center(self):
+        """{line id: center of the group of people whose time the line is}; a hook for the bridges."""
+        fnames = self._get_plan_fnames()
+        # why: fetched together, the center compute reads the accounts one line at a time
+        accounts = self.env["account.analytic.account"].union(*(self.mapped(fname) for fname in fnames))
+        accounts.mapped("cmc_center_type")
+        accounts.mapped("cmc_is_period")
+        return {line.id: line.cmc_center_id for line in self}
+
+    @api.model
+    def _cmc_group_center_domain(self, centers):
+        """The lines whose group may be one of ``centers``: a superset, ``_cmc_group_center`` decides."""
+        return Domain.OR(Domain(fname, "in", centers.ids) for fname in self._get_plan_fnames())
+
     def _cmc_perimeter_center(self):
         return self.cmc_center_id
 

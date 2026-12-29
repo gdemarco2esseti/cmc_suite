@@ -526,11 +526,11 @@ class TestFs0403Drivers(Fs0403Case):
         base, after = self._pool_run(model), self._pool_run(new)
         compare = self.env(user=self.analyst)["cmc.abc.version.compare"].create({"base_run_id": base.id, "new_run_id": after.id})
         compare.action_compute()
-        for obj, before, now, percent in ((self.obj_p1, 50000.0, 10344.83, -79.3), (self.obj_p2, 10000.0, 49655.17, 396.6)):
+        for obj, before, now, percent in ((self.obj_p1, 50000.0, 10344.83, -79.31), (self.obj_p2, 10000.0, 49655.17, 396.55)):
             line = compare.line_ids.filtered(lambda row, obj=obj: row.cost_object_id == obj)
             self.assertAlmostEqual(line.base_amount, before, places=2)
             self.assertAlmostEqual(line.new_amount, now, places=2)
-            self.assertAlmostEqual(line.difference_percent, percent, places=1)
+            self.assertAlmostEqual(line.difference_percent, percent, places=2)
         self.assertAlmostEqual(compare.base_total, 60000.0, places=2)
         self.assertAlmostEqual(compare.new_total, 60000.0, places=2)
         self.assertIn("driver changed: transaction → duration", "\n".join(compare.log_ids.mapped("description")))

@@ -40,6 +40,8 @@ class CmcAbcActivity(models.Model):
         "cmc.cost.driver", string="Default Activity Driver", check_company=True,
         help="Cost driver that typically measures this activity's output.",
     )
+    level_warning = fields.Char(string="Driver Level Advice", compute="_compute_level_warning")
+    level_confirmed = fields.Boolean(string="Level Confirmed", help="Confirmed anyway: the driver measures another level.")
     measure_line_ids = fields.One2many("cmc.abc.activity.measure", "activity_id", string="Performance Measures", copy=True)
     node_type = fields.Selection(
         [("process", "Process"), ("activity", "Activity"), ("task", "Task")],
@@ -115,6 +117,23 @@ class CmcAbcActivity(models.Model):
                     advice.append(self.env._('Use the form verb + object (e.g. "Set up the machine").'))
             activity.dictionary_warning = "\n".join(advice) or False
 
+    @api.depends("cost_level", "driver_id.cmc_abc_level")
+    @api.depends_context("lang")
+    def _compute_level_warning(self):
+        for activity in self:
+            activity.level_warning = activity._cmc_level_message() if activity.model_id and activity._cmc_level_differs() else False
+
+    def _cmc_level_differs(self):
+        level, driver_level = self.cost_level, self.driver_id.cmc_abc_level
+        return bool(level and driver_level and level != driver_level and level != "facility")
+
+    def _cmc_level_message(self):
+        labels = dict(self._fields["cost_level"]._description_selection(self.env))
+        return self.env._(
+            "Driver of level %(driver_level)s on an activity of level %(activity_level)s: risk of distortion.",
+            driver_level=labels[self.driver_id.cmc_abc_level].lower(), activity_level=labels[self.cost_level].lower(),
+        )
+
     @api.depends("cost_level")
     def _compute_is_sustaining(self):
         for activity in self:
@@ -169,7 +188,7 @@ class CmcAbcActivity(models.Model):
             if len({(member.cost_level, member.driver_id.id) for member in macro.activity_ids}) > 1:
                 raise ValidationError(self.env._("Only activities with the same level and the same driver can be grouped."))
 
-    @api.constrains("driver_id", "cost_level")
+    @api.constrains("driver_id", "cost_level", "level_confirmed")
     def _check_driver(self):
         for activity in self.filtered("driver_id"):
             driver = activity.driver_id
@@ -181,7 +200,9 @@ class CmcAbcActivity(models.Model):
                     )
                 )
             # a facility activity of a version takes no driver at all: _check_dictionary says so
-            if activity.model_id and activity.cost_level == "facility":
+            if activity.model_id:
+                if activity._cmc_level_differs() and not activity.level_confirmed:
+                    raise ValidationError(activity._cmc_level_message())
                 continue
             if activity.cost_level and driver.cmc_abc_level and activity.cost_level != driver.cmc_abc_level:
                 raise ValidationError(
@@ -223,6 +244,13 @@ class CmcAbcActivity(models.Model):
             self.model_id._cmc_check_editable()
         if "model_id" in vals:
             self._cmc_check_model_change(vals["model_id"])
+        # a confirmation covers the pair it was given for
+        stale = self.browse()
+        if "level_confirmed" not in vals:
+            stale = self.filtered(lambda a: a.level_confirmed and any(
+                name in vals and vals[name] != (a[name].id if name == "driver_id" else a[name]) for name in ("driver_id", "cost_level")))
+        if stale:
+            return super(CmcAbcActivity, stale).write({**vals, "level_confirmed": False}) and (self - stale).write(vals)
         versioned = self.filtered("model_id")
         drivers = {a.id: a.driver_id for a in versioned} if "driver_id" in vals else {}
         values = {a.id: a.cmc_attribute_value_ids for a in versioned} if "cmc_attribute_value_ids" in vals else None
@@ -422,28 +450,14 @@ class CmcAbcRun(models.Model):
             ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
             ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
         ])
-        drivers = activities.driver_id
-        measured = drivers.filtered(lambda d: not d.cmc_component_ids) | drivers.cmc_component_ids.component_driver_id
-        facts = defaultdict(dict)  # driver id -> {cost object id: quantity}
-        for driver, obj, qty in Fact._read_group(
-            self._cmc_fact_domain([("driver_id", "in", measured.ids), ("cost_object_id", "!=", False)]),
-            ["driver_id", "cost_object_id"], ["quantity:sum"],
-        ):
-            facts[driver.id][obj.id] = qty
+        facts = self._cmc_edge_quantities(activities.driver_id)
         qty_step = qty_rounding(self.env)
         lines = []
         for activity in activities:
-            driver = activity.driver_id
-            quantities = defaultdict(float)
-            if driver.cmc_component_ids:
-                for comp in driver.cmc_component_ids:
-                    for obj, qty in facts[comp.component_driver_id.id].items():
-                        quantities[obj] += comp.weight * qty
-            else:
-                quantities.update(facts[driver.id])
+            driver = activity.driver_id._cmc_effective_driver()
             lines += [
                 {"activity_id": activity.id, "cost_object_id": obj, "driver_id": driver.id, "driver_qty": qty}
-                for obj, qty in quantities.items() if float_compare(qty, 0.0, precision_rounding=qty_step) > 0
+                for obj, qty in facts[activity.driver_id.id].items() if float_compare(qty, 0.0, precision_rounding=qty_step) > 0
             ]
         if not lines:
             raise UserError(self.env._(
@@ -453,6 +467,30 @@ class CmcAbcRun(models.Model):
         replaced = self.line_ids.filtered(lambda ln: ln.activity_id in activities and ln.cost_object_id)
         self.line_ids = [Command.delete(ln.id) for ln in replaced] + [Command.create(vals) for vals in lines]
         return True
+
+    def _cmc_edge_quantities(self, drivers):
+        """{driver id: {cost object id: actual quantity of the period}}, through the substitute of a wish-list driver."""
+        effective = {driver.id: driver._cmc_effective_driver() for driver in drivers}
+        used = self.env["cmc.cost.driver"].union(*effective.values())
+        measured = used.filtered(lambda d: not d.cmc_component_ids) | used.cmc_component_ids.component_driver_id
+        facts = defaultdict(dict)  # driver id -> {cost object id: quantity}
+        # why sudo: engine; facts of the run company are not the user's business
+        for driver, obj, qty in self.env["cmc.measure.quantity"].sudo()._read_group(
+            self._cmc_fact_domain([("driver_id", "in", measured.ids), ("cost_object_id", "!=", False)]),
+            ["driver_id", "cost_object_id"], ["quantity:sum"],
+        ):
+            facts[driver.id][obj.id] = qty
+        quantities = defaultdict(dict)
+        for driver_id, driver in effective.items():
+            if not driver.cmc_component_ids:
+                quantities[driver_id] = facts[driver.id]
+                continue
+            total = defaultdict(float)
+            for comp in driver.cmc_component_ids:
+                for obj, qty in facts[comp.component_driver_id.id].items():
+                    total[obj] += comp.weight * qty
+            quantities[driver_id] = total
+        return quantities
 
     # ---- drill-back -------------------------------------------------------
 

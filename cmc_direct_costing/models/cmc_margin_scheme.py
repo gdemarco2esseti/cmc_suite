@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 LEVEL_FIELDS = ("level_1_type_id", "level_2_type_id", "level_3_type_id")
 LEVEL_DOMAIN = "[('company_id', 'parent_of', company_id)]"
@@ -17,6 +17,19 @@ class CmcMarginScheme(models.Model):
     level_1_type_id = fields.Many2one("cmc.cost.object.type", string="Level 1", domain=LEVEL_DOMAIN, ondelete="restrict")
     level_2_type_id = fields.Many2one("cmc.cost.object.type", string="Level 2", domain=LEVEL_DOMAIN, ondelete="restrict")
     level_3_type_id = fields.Many2one("cmc.cost.object.type", string="Level 3", domain=LEVEL_DOMAIN, ondelete="restrict")
+
+    def write(self, vals):
+        structure = {"scheme_type", "company_id", *LEVEL_FIELDS} & vals.keys()
+        before = {scheme: [scheme[fname] for fname in structure] for scheme in self} if structure else {}
+        result = super().write(vals)
+        if changed := self.browse([scheme.id for scheme, values in before.items() if values != [scheme[fname] for fname in structure]]):
+            # why sudo: a run the user does not see would read its statement on the new levels too
+            runs = self.env["cmc.margin.run"].sudo().search([("scheme_id", "in", changed.ids), ("state", "=", "done")], limit=5)
+            if runs:
+                raise UserError(self.env._(
+                    "Computed runs use this scheme: %s. Create another scheme, or reset those runs to draft first.", ", ".join(runs.mapped("name")),
+                ))
+        return result
 
     @api.constrains("scheme_type", *LEVEL_FIELDS)
     def _check_levels(self):

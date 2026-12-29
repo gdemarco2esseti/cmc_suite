@@ -2,6 +2,7 @@
 enters a result. Order of the cases: offer 35, variable 30, quantity 1,000, displaced margin 20."""
 
 from datetime import date
+from unittest.mock import patch
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
@@ -276,6 +277,24 @@ class TestCapacityOfAnotherMeasure(SourceCase):
         decision.capacity_analysis_id = hours
         decision.write({"capacity_analysis_id": metres.id, "capacity_per_unit": 3})
         self.assertEqual(decision.capacity_per_unit, 3.0)
+
+
+@tagged("post_install", "-at_install")
+class TestNothingEntered(SourceCase):
+    def test_compute_reads_the_sheet_without_the_proposal_button(self):
+        vals = {"product_id": self.products["P1"].id, "volume": 500, "buy_price_unit": 100}
+        decision = self._decision("make_or_buy", alternatives=(), **vals)
+        with self.assertRaisesRegex(UserError, "internal costs"):
+            decision.action_compute()
+        costs = [{"name": "Materials", "side": "make", "cost_behavior": "variable", "unit_cost": 60.0}]
+        with patch.object(type(self.env["cmc.decision"]), "_cmc_component_costs", lambda decision: [dict(row) for row in costs]):
+            self._computed(decision)
+        self.assertRecordValues(decision, [{"make_unit_cost": 60.0, "differential": -20000.0}])
+
+    def test_an_empty_decision_has_no_verdict(self):
+        for decision_type, vals in (("generic", {}), ("replace", {}), ("quote", {"quote_price": 1000})):
+            with self.subTest(decision_type=decision_type), self.assertRaises(UserError):
+                self._decision(decision_type, alternatives=(), **vals).action_compute()
 
 
 @tagged("post_install", "-at_install")

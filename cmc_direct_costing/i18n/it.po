@@ -7055,3 +7055,21 @@ msgstr "Inserisci %s: le cifre di prima erano di un altro prodotto o di un'altra
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 msgid "At the full cost, no margin"
 msgstr "Pari al costo pieno, nessun margine"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Enter the costs and the revenues of the decision before computing: without them every result is zero."
+msgstr "Inserisci costi e ricavi della decisione prima di calcolare: senza, ogni risultato è zero."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_margin_scheme.py:0
+msgid "Computed runs use this scheme: %s. Create another scheme, or reset those runs to draft first."
+msgstr "Questo schema è usato da elaborazioni calcolate: %s. Crea un altro schema, oppure riporta prima in bozza quelle elaborazioni."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
+msgid "Fixed cost and volume cannot be negative."
+msgstr "Costo fisso e volume non possono essere negativi."

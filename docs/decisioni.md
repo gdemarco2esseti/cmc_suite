@@ -2418,3 +2418,16 @@ sostituzione. Completa DL-349. · Scartata: controllare solo le voci di oggi, ch
 
 **DL-357 — Una quantità negativa nel budget è rifiutata:** falserebbe prezzo e pareggio. Resi e storni previsti si scrivono come minore quantità. · Scartata: accettarla
 con un avviso.
+
+### Dopo la terza prova da utente
+
+**DL-358 — Calcola senza voci si ferma.** Un make or buy legge da solo la scheda di costo, e se non la trova chiede i costi interni; generica, sostituzione e
+preventivo chiedono costi e ricavi. · Scartata: calcolare con zero, che dava «Produci» con costo interno nullo.
+
+**DL-359 — Tipo e livelli di uno schema usato da un'elaborazione calcolata non cambiano;** il nome sì. Il messaggio elenca le elaborazioni. · Scartata: copiare lo schema
+dentro ogni elaborazione, cioè una seconda copia della stessa configurazione.
+
+**DL-360 — Cambiando prodotto, prezzo di acquisto e volume restano.** Sono scritti da chi prepara la decisione e stanno accanto al prodotto; si azzera solo ciò che veniva
+da una fonte del prodotto di prima. · Scartata: azzerare anche questi.
+
+**DL-361 — Negli elenchi di redditività le percentuali non si aggregano:** la media delle percentuali non è la percentuale del gruppo.

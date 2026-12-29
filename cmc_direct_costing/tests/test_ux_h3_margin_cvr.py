@@ -2,7 +2,7 @@
 
 from lxml import etree
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -193,3 +193,11 @@ class TestUxCvr(CvrMixin, TransactionCase):
         for html in (analysis.iso_profit_html, analysis.structure_html):
             self.assertRegex(str(html), r"\d,\d\d")
             self.assertNotRegex(str(html), r"\.\d\d(?!\d)")
+
+
+@tagged("post_install", "-at_install")
+class TestCvrTypedFigures(TransactionCase):
+    def test_negative_quantities_are_refused(self):
+        for vals in ({"fixed_cost": -1000}, {"volume": -100}):
+            with self.subTest(vals=vals), self.assertRaises(ValidationError):
+                self.env["cmc.cvr.analysis"].create({"name": "CVR", "price_unit": 50, "variable_unit": 30, **vals})

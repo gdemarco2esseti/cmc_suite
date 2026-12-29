@@ -473,6 +473,19 @@ class TestFs0301Scheme(AlfaCase):
                 self.env["cmc.margin.scheme"].create({"name": "Wrong", "company_id": self.alfa.id, "scheme_type": "evolved", **levels})
 
 
+    def test_the_structure_of_a_used_scheme_is_kept(self):
+        # the statement reads the levels live: a simple scheme under an evolved run lost 160,000 of specific costs
+        run = self._alfa_run()
+        scheme = run.scheme_id.with_user(self.users["controller"])
+        customer = self._alfa_object_type("customer")
+        for vals in ({"scheme_type": "simple"}, {"level_1_type_id": customer.id}):
+            with self.subTest(vals=vals), self.assertRaisesRegex(UserError, run.name), self.env.cr.savepoint():
+                scheme.write(vals)
+        scheme.write({"name": "Renamed", "scheme_type": "evolved"})
+        run.action_reset_to_draft()
+        scheme.write({"scheme_type": "simple"})
+
+
 @tagged("post_install", "-at_install")
 class TestFs0301Security(AlfaCase):
     def test_analyst_computes_but_does_not_confirm(self):

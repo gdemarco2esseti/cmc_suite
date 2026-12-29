@@ -225,12 +225,21 @@ class CmcDecision(models.Model):
         self.check_access("write")
         # the inputs are the only source of a proposed decision: read them again before computing
         for decision in self.filtered(lambda d: d.state == "draft" and d.decision_type in PROPOSED_TYPES):
-            if decision._cmc_is_proposed() or decision.drop_object_ids or decision.unit_cost_ids:
+            unfilled = decision.decision_type != "special_order" and not decision._cmc_has_items()
+            if decision._cmc_is_proposed() or decision.drop_object_ids or decision.unit_cost_ids or unfilled:
                 decision._cmc_propose()
+        for decision in self.filtered(lambda d: d.state == "draft" and d.decision_type in ("generic", "replace", "quote")):
+            if not decision._cmc_has_items() and not decision.capital_charge:
+                raise UserError(self.env._("Enter the costs and the revenues of the decision before computing: without them every result is zero."))
         self.filtered(lambda d: d.state == "draft" and d.document_state == "draft")._cmc_recompute_rows()
         return super().action_compute()
 
     # ---- proposal ----------------------------------------------------------
+
+    def _cmc_has_items(self):
+        """Something to compare: with nothing entered a result would be read as a verdict."""
+        self.ensure_one()
+        return bool(self.entry_ids or self.line_ids or self.activity_ids or self.flow_ids)
 
     def _cmc_is_proposed(self):
         self.ensure_one()

@@ -8801,3 +8801,13 @@ msgstr ""
 "Il periodo dell'elaborazione è fuori dalla validità del modello %(name)s "
 "(%(start)s - %(end)s): l'elaborazione serve a un confronto e non si può "
 "confermare."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abm_simulation.py:0
+msgid ""
+"%s serves another activity of the simulation, which already carries its "
+"cost: simulate them separately."
+msgstr ""
+"%s serve un'altra attività della simulazione, che ne contiene già il costo: "
+"simulale separatamente."

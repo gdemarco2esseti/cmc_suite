@@ -243,11 +243,24 @@ class CmcAbcTimeMeasure(models.Model):
             elif self.start_event == "previous_same_user" and event["minutes"] > self.pause_minutes:
                 event["reason"] = "over_pause"
 
-    def _cmc_quality(self, events, estimate):
+    def _cmc_expected(self, equation, events, date_from, date_to):
+        """{document id: minutes of the equation}: a measure of the whole document is read against the whole equation, terms included.
+        Under the key False, the average of the period, for the events that are not documents of the equation."""
+        Reader = self.env[self.document_model]
+        documents = Reader.browse({event["document_id"] for event in events}) if self.document_model == equation.document_model else Reader
+        minutes = {doc_id: time["minutes"] for doc_id, time in equation._cmc_evaluate(documents).items()}
+        if not minutes:
+            others = equation._cmc_documents(date_from, date_to, self.company_id)
+            times = [time["minutes"] for time in equation._cmc_evaluate(others).values()]
+            minutes[False] = statistics.fmean(times) if times else equation.base_minutes
+        return minutes
+
+    def _cmc_quality(self, events, estimate, expected=None):
         """Set the reason of the events outside the thresholds; return the minutes of the valid ones."""
+        expected = expected or {}
         if self.source != "timesheet":
-            maximum = self.max_factor * estimate
             for event in events:
+                maximum = self.max_factor * expected.get(event["document_id"], expected.get(False, estimate))
                 if event["reason"]:
                     continue
                 # a lead time of no working minutes is a real one (sent and confirmed on a closing day)
@@ -357,7 +370,12 @@ class CmcAbcTimeDetection(models.Model):
         equation, term = measure._cmc_current(self.date_to)
         estimate = term.minutes if term else equation.base_minutes
         events = measure._cmc_events(self.date_from, self.date_to)
-        values = measure._cmc_quality(events, estimate)
+        whole = measure.result_type == "work" and equation.term_ids and not term
+        expected = measure._cmc_expected(equation, events, self.date_from, self.date_to) if whole else {}
+        values = measure._cmc_quality(events, estimate, expected)
+        if whole and values:
+            estimate = round(statistics.fmean(
+                expected.get(event["document_id"], expected.get(False, estimate)) for event in events if not event["reason"]), 6)
         # why sudo: observations and older readings of the period are written by the system only
         self.sudo().observation_ids.unlink()
         older = self.sudo().search([
@@ -411,18 +429,25 @@ class CmcAbcTimeDetection(models.Model):
     def _cmc_propose(self, equation, term, estimate):
         """A permanent change (N adjacent periods out of the threshold, DL-430) becomes a proposal."""
         measure = self.measure_id
+        # the whole document was measured: the base takes the difference, the terms keep their minutes
+        current = estimate if term else equation.base_minutes
+        proposed = current + self.average - estimate
+        if float_compare(proposed, 0.0, precision_digits=4) < 0:
+            self.with_context(cmc_time_system=SYSTEM).message = self.env._(
+                "The base time alone does not explain the deviation: measure the terms of the equation.")
+            return
         Proposal = self.env["cmc.abc.time.proposal"].sudo()  # why sudo: proposals are raised by the system for the Controller
-        streak = current = self
+        streak = oldest = self
         while True:
             previous = self.search([
-                ("measure_id", "=", measure.id), ("date_to", "=", current.date_from - timedelta(days=1)),
+                ("measure_id", "=", measure.id), ("date_to", "=", oldest.date_from - timedelta(days=1)),
                 ("outcome", "in", ("first_out", "proposal")),
             ], limit=1)
             # a decided proposal starts the count again
             if not previous or Proposal.search_count([("detection_ids", "in", previous.ids), ("state", "!=", "proposed")], limit=1):
                 break
             streak |= previous
-            current = previous
+            oldest = previous
         if len(streak) < measure.permanent_periods:
             return
         documents = equation._cmc_documents(self.date_from, self.date_to, self.company_id)
@@ -431,8 +456,8 @@ class CmcAbcTimeDetection(models.Model):
             units = sum(term._cmc_minutes(documents.sudo()).values()) / term.minutes if term.minutes else 0.0
         effect = self.company_id.currency_id.round((self.average - estimate) * units * equation.group_id._cmc_rate())
         vals = {
-            "measure_id": measure.id, "equation_id": equation.id, "term_id": term.id, "current_minutes": estimate,
-            "proposed_minutes": self.average, "used_cost_effect": effect, "unused_cost_effect": -effect,
+            "measure_id": measure.id, "equation_id": equation.id, "term_id": term.id, "current_minutes": current,
+            "proposed_minutes": round(proposed, 6), "used_cost_effect": effect, "unused_cost_effect": -effect,
             "detection_ids": [Command.set(streak.ids)],
         }
         proposal = Proposal.search([("measure_id", "=", measure.id), ("term_id", "=", term.id), ("state", "=", "proposed")], limit=1)

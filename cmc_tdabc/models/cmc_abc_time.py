@@ -298,7 +298,16 @@ class CmcAbcTimeEquation(models.Model):
     def unlink(self):
         self.check_access("unlink")
         self._cmc_check_unread()
-        return super().unlink()
+        # undoing a version gives its period back to the one before
+        ends = {}
+        for equation in self.sorted("version", reverse=True):  # the latest first: a chain is undone link by link
+            end, previous = ends.pop(equation, equation.date_to), equation.previous_id
+            if previous and equation.date_from and previous.date_to == equation.date_from - timedelta(days=1):
+                ends[previous] = end
+        res = super().unlink()
+        for previous, end in ends.items():
+            previous.with_context(cmc_abc_copy=ABC_COPY).date_to = end
+        return res
 
     def action_cmc_validate(self):
         """The Responsible validates the times of the activities of his centres."""

@@ -292,6 +292,10 @@ class CmcAbcRun(models.Model):
         Extension point; the rows count as resource cost of the run."""
         return []
 
+    def _cmc_executions_qty(self, row, executions):
+        """Quantity of the activity row for a number of executions: the same number, unless it is measured in time. Extension point."""
+        return executions
+
     def _cmc_warnings(self):
         """Texts stored in ``compute_warning``, read after the results. Extension point."""
         edges = self.line_ids.read(["activity_id", "driver_id"], load=False)

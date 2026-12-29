@@ -1,4 +1,6 @@
 """FS-0410 US-04: what-if on a confirmed run. The run is read, never written; spending falls only with an action on the resources."""
+from collections import defaultdict
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, formatLang
@@ -116,7 +118,7 @@ class CmcAbmSimulation(models.Model):
                 elif cost_object:
                     raise UserError(self.env._("A cost object can only be eliminated."))
                 elif line.intervention == "executions":
-                    used = line.value
+                    used = run._cmc_executions_qty(row, line.value)
                 elif line.intervention == "time":
                     used = used * line.value / line.current_value
                 else:
@@ -166,15 +168,29 @@ class CmcAbmSimulation(models.Model):
         return vals_list, warning
 
     def _cmc_check_no_double_count(self, lines):
-        """An activity and a cost object it serves would count the same resources twice."""
-        if not (lines.activity_id and lines.cost_object_id):
+        """The cost of an activity is inside the activities and the objects it serves, also through others: one of them at a time."""
+        activities, objects = lines.activity_id, lines.cost_object_id
+        if len(activities) + len(objects) < 2 or not activities:
             return
-        shared = self.env["cmc.abc.flow"].search_count([
-            ("run_id", "=", self.run_id.id), ("source_activity_id", "in", lines.activity_id.ids),
-            ("target_object_id", "in", lines.cost_object_id.ids),
-        ], limit=1)
-        if shared:
-            raise UserError(self.env._("Simulate the activities and the cost objects they serve separately: the cost would count twice."))
+        served, targets = defaultdict(set), defaultdict(set)
+        for flow in self.env["cmc.abc.flow"].search_read(
+                [("run_id", "=", self.run_id.id), ("source_activity_id", "!=", False)],
+                ["source_activity_id", "target_activity_id", "target_object_id"], load=False):
+            if flow["target_activity_id"]:
+                served[flow["source_activity_id"]].add(flow["target_activity_id"])
+            if flow["target_object_id"]:
+                targets[flow["source_activity_id"]].add(flow["target_object_id"])
+        for activity in activities:
+            reached, todo = {activity.id}, [activity.id]
+            while todo:
+                fresh = served[todo.pop()] - reached
+                reached |= fresh
+                todo += fresh
+            if (reached - {activity.id}) & set(activities.ids):
+                raise UserError(self.env._(
+                    "%s serves another activity of the simulation, which already carries its cost: simulate them separately.", activity.display_name))
+            if set().union(*(targets[act_id] for act_id in reached)) & set(objects.ids):
+                raise UserError(self.env._("Simulate the activities and the cost objects they serve separately: the cost would count twice."))
 
     def action_cmc_create_action(self):
         self.ensure_one()

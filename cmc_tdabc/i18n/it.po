@@ -3040,3 +3040,23 @@ msgstr "Vuota: senza fine."
 #: model_terms:ir.ui.view,arch_db:cmc_tdabc.view_cmc_abc_time_equation_form
 msgid "No end"
 msgstr "Senza fine"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_run.py:0
+msgid ""
+"No time equation is valid in a part of the period: the documents of those "
+"days take no time. Activities: %s."
+msgstr ""
+"In una parte del periodo nessuna equazione di tempo è valida: i documenti di"
+" quei giorni non prendono tempo. Attività: %s."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_measure.py:0
+msgid ""
+"The base time alone does not explain the deviation: measure the terms of the"
+" equation."
+msgstr ""
+"Il tempo base da solo non spiega lo scostamento: misura i termini "
+"dell'equazione."

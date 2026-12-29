@@ -2810,3 +2810,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-517 — Un'elaborazione fuori dalla validità della sua versione si calcola con un avviso, ma non si conferma.** · Scartata: blocco al calcolo, che impedirebbe il confronto di FS-0412 US-02.
 
 **DL-518 — I centri con costi e senza una risorsa nel modello compaiono nei controlli in giallo, con nomi e importo.** Non fermano il calcolo: un centro può restare fuori apposta.
+
+**DL-519 — In una simulazione due attività collegate, anche attraverso altre, si simulano una alla volta;** lo stesso vale per un'attività e un oggetto che la riceve attraverso altre. Il costo della prima è già dentro la seconda: sommarle prometterebbe un risparmio più alto della spesa. Estende la DL-484.
+
+**DL-520 — «Meno esecuzioni» su un'attività a tempo conta i documenti, non i minuti:** il minutaggio medio per documento resta quello dell'elaborazione.
+
+**DL-521 — La misura senza un termine scelto si confronta con l'equazione intera, e la proposta sposta solo la base della differenza.** I termini restano. Se la base diventasse negativa non nasce una proposta: il messaggio dice di misurare i termini. · Scartata: durata del documento al posto della base, che contava due volte i termini.
+
+**DL-522 — I giorni senza una versione valida dell'equazione si segnalano nell'elaborazione,** e l'eliminazione dell'ultima versione restituisce il periodo alla precedente.

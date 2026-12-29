@@ -633,6 +633,37 @@ class TestFs0406Run(Fs0406Case):
         with self.assertRaisesRegex(UserError, "outside the validity"):
             old.with_user(self.controller).action_cmc_confirm()
 
+    def test_fewer_executions_of_a_timed_activity(self):
+        # FS-0410 US-04 on an activity in minutes: 8,000 picks of 15 minutes instead of 9,000, not 8,000 minutes
+        self._t_equation(self.pick, 15)
+        self._t_jobs("Pick", 9000)
+        self._a_cost(self.warehouse, 80000)
+        (self.pack | self.air).active = False
+        self._t_approve()
+        run = self._t_run()
+        run.with_user(self.controller).action_cmc_confirm()
+        simulation = self.env(user=self.analyst)["cmc.abm.simulation"].create({
+            "name": "Fewer picks", "company_id": self.company_a.id, "run_id": run.id,
+            "line_ids": [Command.create({"activity_id": self.pick.id, "intervention": "executions", "value": 8000})]})
+        simulation.action_compute()
+        self.assertAlmostEqual(simulation.used_cost_before, 68181.82, places=2)
+        self.assertAlmostEqual(simulation.used_cost_after, 60606.06, places=2)
+
+    def test_gap_between_two_versions_of_an_equation(self):
+        # days without a valid version take no time: told; undoing the second version gives its days back to the first
+        first = self._t_equation(self.pick, 15)
+        first.with_user(self.controller).action_cmc_new_version(date(2027, 1, 10))
+        second = self.env[EQUATION].search([("previous_id", "=", first.id)])
+        self._t_jobs("Pick", 9000)
+        self._a_cost(self.warehouse, 80000)
+        self.assertNotIn("No time equation is valid", self._t_run().compute_warning or "")
+        second.with_user(self.controller).date_from = date(2027, 1, 20)
+        self.assertIn("No time equation is valid in a part of the period", self._t_run().compute_warning)
+        second.with_user(self.controller).date_from = date(2027, 1, 10)
+        second.with_user(self.controller).unlink()
+        self.assertFalse(first.date_to)
+        self.assertNotIn("No time equation is valid", self._t_run().compute_warning or "")
+
     def test_reset_deletes_the_results(self):
         # AD-001: the rows of a run live and die with its results
         self._month()

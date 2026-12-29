@@ -314,6 +314,21 @@ class TestFs0410Simulation(SimulationCase):
         removed = self._simulation(run, {**line, "resource_action": "reduce", "resource_qty": 0})
         self._money(removed, {"used_cost_after": 0, "unused_cost_after": 0, "spending_after": 0, "benefit": 280000})
 
+    def test_linked_activities_are_simulated_apart(self):
+        # the cost of a support activity is inside the activity it serves: cutting both would save more than is spent
+        support = self._work("Support", [(self._e_center("IT"), 100000)])
+        handle = self._work("Handle", [(self._e_center("Orders"), 50000)])
+        support[0].write({"activity_type": "secondary", "reassign_driver_id": self.setups.id, "driver_id": False})
+        vals = self._run_vals([support, handle], quantities={support[0]: [], handle[0]: [(self.obj_p1, 10)]})
+        vals["line_ids"] = [self._e_edge(support[0], handle[0], 5), self._e_edge(handle[0], self.obj_p1, 10)]
+        run = self._confirmed(vals)
+        lines = [{"activity_id": work[0].id, "intervention": "eliminate", "resource_action": "reduce", "resource_qty": 0} for work in (support, handle)]
+        with self.assertRaisesRegex(UserError, "Support serves another activity of the simulation"):
+            self._simulation(run, *lines)
+        with self.assertRaisesRegex(UserError, "the cost would count twice"):  # the product, through Handle
+            self._simulation(run, lines[0], {"cost_object_id": self.obj_p1.id, "intervention": "eliminate"})
+        self._money(self._simulation(run, lines[1]), {"spending_before": 150000, "benefit": 150000})
+
     def test_ac08_less_time_per_piece(self):
         # FS-0410 AC-08: 700 pieces from 1.00 to 0.45 h: used hours 700 -> 315, unused 300 -> 685, same spending
         desk = self._e_desk("Assemble the pieces", "EH", cost=30000, model=self.model, level="unit", mtype="duration")

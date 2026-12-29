@@ -638,6 +638,34 @@ class TestFs0407Proposals(Fs0407Case):
         self.assertEqual(len(self._proposals(self.measure).filtered(lambda p: p.state == "proposed")), 1)
         self.assertTrue(proposal)
 
+    def _terms_measured(self, minutes):
+        """The equation 8 + 5 if foreign on documents that lasted ``minutes``: the last detection."""
+        self.equation.with_user(self.controller).term_ids = [Command.create(self._t_condition(5, "[('unit_amount', '>', 0)]", "foreign"))]
+        for period in (NOVEMBER, DECEMBER):
+            self._month(period, minutes=minutes, count=40)
+            detection = self._detect(self.measure, period)
+        return detection
+
+    def test_measure_of_the_base_reads_the_whole_equation(self):
+        # the measured time is that of the document: base and terms together, or the terms would count twice
+        self.assertRecordValues(self._terms_measured(13), [{"estimate": 13.0, "deviation": 0.0, "outcome": "within"}])
+        self.assertFalse(self._proposals(self.measure))
+
+    def test_proposal_on_the_base_keeps_the_terms(self):
+        detection = self._terms_measured(16)
+        self.assertRecordValues(detection, [{"estimate": 13.0, "average": 16.0, "outcome": "proposal"}])
+        proposal = self._proposals(self.measure)
+        self.assertRecordValues(proposal, [{"current_minutes": 8.0, "proposed_minutes": 11.0, "used_cost_effect": 72.0}])
+        proposal.with_user(self.controller).action_cmc_approve()
+        document = self.env["account.analytic.line"].search([("name", "=", "Register the vendor bill")], limit=1)
+        self.assertEqual(proposal.new_equation_id._cmc_evaluate(document)[document.id]["minutes"], 16.0)
+
+    def test_base_that_cannot_explain_the_deviation(self):
+        detection = self._terms_measured(4)
+        self.assertEqual(detection.outcome, "first_out")
+        self.assertIn("measure the terms", detection.message)
+        self.assertFalse(self._proposals(self.measure))
+
     def test_ac10_approval_opens_a_new_version(self):
         # FS-0407 AC-10: v2 from January 2028 with 6.8 minutes, its origin written; the confirmed December keeps its 5,760.00
         proposal = self._proposal()

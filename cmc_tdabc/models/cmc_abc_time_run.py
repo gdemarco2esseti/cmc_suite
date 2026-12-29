@@ -1,5 +1,6 @@
 """The time groups inside the ABC run: their used cost enters the activities, the engine of cmc_abc carries it to the objects."""
 from collections import Counter, defaultdict
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -113,6 +114,12 @@ class CmcAbcRun(models.Model):
         plan = self._cmc_time_plan()
         return warnings + plan.warnings if plan else warnings
 
+    def _cmc_executions_qty(self, row, executions):
+        # the used quantity of a timed activity is in minutes: fewer executions keep the average minutes of a document
+        rows = self.time_cost_ids.filtered(lambda r: r.activity_id == row.activity_id)
+        documents = len({(r.document_model, r.document_id) for r in rows})
+        return executions * row.used_qty / documents if documents else super()._cmc_executions_qty(row, executions)
+
     def _cmc_resources_outside_activities(self):
         return super()._cmc_resources_outside_activities() + sum(r.actual_cost - r.used_cost for r in self.time_capacity_ids)
 
@@ -123,6 +130,7 @@ class CmcAbcRun(models.Model):
         equations = self.env["cmc.abc.time.equation"].search(
             [("group_id", "in", plan.groups.ids), ("activity_id.active", "=", True)])
         found, lost = defaultdict(lambda: defaultdict(list)), set()
+        self._cmc_warn_gaps(equations, plan)
         for equation in equations:
             plan.timed.add(equation.activity_id.id)
             valid_from, valid_to = equation._cmc_validity()
@@ -162,6 +170,24 @@ class CmcAbcRun(models.Model):
             plan.warnings.append(self.env._(
                 "%s documents have no cost object: their time is used and their cost stays unallocated.", len(lost)))
         return found
+
+    def _cmc_warn_gaps(self, equations, plan):
+        """Days of the run on which no version of an equation is valid: their documents would take no time in silence."""
+        gaps = []
+        for (activity, _model), versions in equations.grouped(lambda e: (e.activity_id, e.document_model)).items():
+            day = self.date_from
+            for start, end in sorted(version._cmc_validity() for version in versions):
+                if start > day:
+                    break
+                if end >= self.date_to:
+                    day = False
+                    break
+                day = max(day, end + timedelta(days=1))
+            if day:
+                gaps.append(activity.name)
+        if gaps:
+            plan.warnings.append(self.env._(
+                "No time equation is valid in a part of the period: the documents of those days take no time. Activities: %s.", ", ".join(dict.fromkeys(gaps))))
 
     def _cmc_time_rows(self, plan):
         """Cents go from each group to its activities and from each activity to its documents (DL-424). Fills ``plan``

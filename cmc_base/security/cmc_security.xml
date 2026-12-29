@@ -214,6 +214,55 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="cmc_localization_rule_company_rule" model="ir.rule">
+            <field name="name">CMC localization rule: multi-company</field>
+            <field name="model_id" ref="model_cmc_localization_rule"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_localization_rule_line_company_rule" model="ir.rule">
+            <field name="name">CMC localization rule line: multi-company</field>
+            <field name="model_id" ref="model_cmc_localization_rule_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_closing_rule_company_rule" model="ir.rule">
+            <field name="name">CMC closing rule: multi-company</field>
+            <field name="model_id" ref="model_cmc_closing_rule"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_closing_rule_product_company_rule" model="ir.rule">
+            <field name="name">CMC closing rule product: multi-company</field>
+            <field name="model_id" ref="model_cmc_closing_rule_product"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_closing_quota_company_rule" model="ir.rule">
+            <field name="name">CMC closing charge: multi-company</field>
+            <field name="model_id" ref="model_cmc_closing_quota"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="cmc_closing_quota_perimeter_rule" model="ir.rule">
+            <field name="name">CMC closing charge: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_closing_quota"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('receiver_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_closing_quota_direction_rule" model="ir.rule">
+            <field name="name">CMC closing charge: all (direction)</field>
+            <field name="model_id" ref="model_cmc_closing_quota"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
         <record id="cmc_closing_step_company_rule" model="ir.rule">
             <field name="name">CMC closing step: multi-company</field>
             <field name="model_id" ref="model_cmc_closing_step"/>

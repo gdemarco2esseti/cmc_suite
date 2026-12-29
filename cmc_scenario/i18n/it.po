@@ -116,6 +116,7 @@ msgid "Add uncertain inputs"
 msgstr "Aggiungi input incerti"
 
 #. module: cmc_scenario
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation_line__amount
 msgid "Amount"
 msgstr "Importo"
@@ -184,6 +185,7 @@ msgid "Choose the child versions to consolidate."
 msgstr "Scegliere le versioni figlie da consolidare."
 
 #. module: cmc_scenario
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_bin__company_id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__company_id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison_line__company_id
@@ -227,6 +229,7 @@ msgid "Consolidations"
 msgstr "Consolidamenti"
 
 #. module: cmc_scenario
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison_line__center_id
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation_line__center_id
 msgid "Cost Center"
@@ -531,6 +534,7 @@ msgid "Monte Carlo Simulation"
 msgstr "Simulazione Monte Carlo"
 
 #. module: cmc_scenario
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison_line__date
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation_line__date
 msgid "Month"
@@ -597,6 +601,7 @@ msgid "Parent Version"
 msgstr "Versione madre"
 
 #. module: cmc_scenario
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_scenario.view_cmc_scenario_comparison_form
 msgid "Profit"
 msgstr "Utile"
@@ -896,6 +901,8 @@ msgid "Tornado Swing %"
 msgstr "Oscillazione tornado %"
 
 #. module: cmc_scenario
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_scenario.view_cmc_scenario_comparison_form
 #: model_terms:ir.ui.view,arch_db:cmc_scenario.view_cmc_scenario_consolidation_form
 msgid "Total"
@@ -990,6 +997,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_scenario
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_comparison__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_consolidation__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_scenario.field_cmc_scenario_run_mixin__cmc_confirmed

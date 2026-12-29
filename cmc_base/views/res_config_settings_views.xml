@@ -17,6 +17,16 @@
                             <field name="cmc_measure_due_workday"/>
                         </setting>
                     </block>
+                    <block title="Closing of the Centers" name="cmc_closing_setting_container">
+                        <setting id="cmc_closing_method_setting" string="Closing Method" company_dependent="1"
+                                 help="Proposed on a new closing run. Reciprocal is advised when the auxiliary centers serve each other for more than 10% of their base.">
+                            <field name="cmc_closing_method"/>
+                        </setting>
+                        <setting id="cmc_closing_tolerance_setting" string="Closing Tolerance" company_dependent="1"
+                                 help="Difference between the input cost and the allocated cost a closing accepts.">
+                            <field name="cmc_closing_tolerance"/>
+                        </setting>
+                    </block>
                     <block title="Capacity" name="cmc_capacity_setting_container">
                         <setting id="cmc_practical_capacity_percent_setting" string="Practical Capacity %"
                                  help="Share of the theoretical capacity proposed as practical.">

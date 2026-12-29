@@ -219,9 +219,9 @@ class TestTs009DashboardMatchesMatrix(CoherenceCase):
             by_element[line.element_id.display_name] = by_element.get(line.element_id.display_name, 0.0) + line.amount
         self.assertEqual(dict(zip(data["chart"]["labels"], data["chart"]["values"])), by_element)
 
-    def test_t1_period_center_is_a_center_outside_the_matrix(self):
-        # a period center (TS-006) is a center: its cost is booked, not an anomaly. By design it stays out of
-        # the closing matrix (it is consumed at the "complessivo" level), so the matrix is short of it exactly
+    def test_t1_period_center_is_a_center_of_the_matrix(self):
+        # a period center (TS-006) is a center: its cost is booked, not an anomaly. Since FS-0202 (DL-256) it has its
+        # column in the matrix, where it stays as it is: the closing neither empties it nor charges it
         period_center = self.env["account.analytic.account"].create(
             {"name": "TS9 Sales", "plan_id": self.plan.id, "cmc_is_period": True, "company_id": self.company.id}
         )
@@ -231,7 +231,8 @@ class TestTs009DashboardMatchesMatrix(CoherenceCase):
         self.assertAlmostEqual(booked, 5500.0)
         self.assertNotIn("base.outside_centers", alerts)
         matrix = sum(self._matrix("pre").mapped("amount"))
-        self.assertAlmostEqual(booked + alerts["base.unclassified"]["amount"], matrix + 300.0)
+        self.assertAlmostEqual(booked + alerts["base.unclassified"]["amount"], matrix)
+        self.assertAlmostEqual(sum(self._matrix("post").filtered(lambda line: line.center_id == period_center).mapped("amount")), 300.0)
 
     def test_t1_closing_card_equals_closing_lines(self):
         card = by_key(self._dash()["cards"], "base.closing")

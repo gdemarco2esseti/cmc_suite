@@ -39,6 +39,11 @@ class AccountAnalyticAccount(models.Model):
     cmc_is_grouping = fields.Boolean(
         string="Grouping Center", help="Summary only: the center receives no cost and sums its children."
     )
+    cmc_keeps_common_cost = fields.Boolean(
+        string="Keeps Common Cost",
+        help="The center has sub-centers and still takes costs of its own: the ones common to the sub-centers that no rule allocates.",
+    )
+    cmc_localization_line_ids = fields.One2many("cmc.localization.rule.line", "center_id", string="Localization Rules", readonly=True)
     cmc_center_type = fields.Selection(
         selection=[
             ("auxiliary", "Auxiliary"),
@@ -149,9 +154,9 @@ class AccountAnalyticAccount(models.Model):
                 raise ValidationError(self.env._("The code %(code)s is already used by another center.", code=center.code))
 
     def _cmc_is_summary_only(self):
-        """A grouping center, flagged or with sub-centers, receives no cost."""
+        """A grouping center, flagged or with sub-centers, receives no cost, unless it keeps the cost common to them."""
         self.ensure_one()
-        return self.cmc_is_grouping or bool(self.cmc_child_ids)
+        return self.cmc_is_grouping or bool(self.cmc_child_ids and not self.cmc_keeps_common_cost)
 
     def unlink(self):
         Line = self.env["account.analytic.line"].sudo().with_context(active_test=False)  # why sudo: the guard sees every user's lines

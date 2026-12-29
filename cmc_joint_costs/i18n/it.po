@@ -65,6 +65,7 @@ msgstr ""
 "prodotti congiunti."
 
 #. module: cmc_joint_costs
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_line__company_id
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_result__company_id
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_run__company_id
@@ -199,6 +200,7 @@ msgid "Joint Cost Runs"
 msgstr "Elaborazioni costi congiunti"
 
 #. module: cmc_joint_costs
+#. odoo-python
 #: model:ir.actions.act_window,name:cmc_joint_costs.action_cmc_joint_run
 #: model:ir.ui.menu,name:cmc_joint_costs.menu_cmc_sec_joint
 msgid "Joint Costs"
@@ -290,6 +292,7 @@ msgid "Physical Units"
 msgstr "Unità fisiche"
 
 #. module: cmc_joint_costs
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_line__product_id
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_result__product_id
 msgid "Product"
@@ -397,6 +400,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_joint_costs
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_joint_costs.field_cmc_joint_run__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"

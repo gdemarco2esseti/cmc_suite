@@ -58,6 +58,7 @@ msgid "ABC Coverage %"
 msgstr "Copertura ABC %"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__abc_run_id
 msgid "ABC Run"
 msgstr "Elaborazione ABC"
@@ -93,6 +94,7 @@ msgid "Aggressive (low margin, high cost-to-serve)"
 msgstr "Aggressivo (margine basso, costo di servizio al cliente alto)"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__amount
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_waterfall_list
 msgid "Amount"
@@ -304,11 +306,13 @@ msgid "Closing COIN less net financial position."
 msgstr "COIN di chiusura meno posizione finanziaria netta."
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_price_element__code
 msgid "Code"
 msgstr "Codice"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__company_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__company_id
@@ -375,6 +379,7 @@ msgid "Contribution Total"
 msgstr "Contributo totale"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_transfer_charge_form
 msgid "Cost"
 msgstr "Costo"
@@ -395,6 +400,7 @@ msgid "Cost Management Cockpit"
 msgstr "Cruscotto controllo di gestione"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__cost_object_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__cost_object_id
@@ -493,6 +499,7 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__partner_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__customer_ids
@@ -632,6 +639,7 @@ msgid "Fact"
 msgstr "Fatto"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__fin_analysis_id
 msgid "Financial Analysis"
 msgstr "Analisi di bilancio"
@@ -654,6 +662,7 @@ msgid "Full Unit Cost"
 msgstr "Costo unitario pieno"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_transfer_charge__criterion__full
 msgid "Full cost"
 msgstr "Costo pieno"
@@ -854,6 +863,7 @@ msgid "Markup Percent"
 msgstr "Percentuale di ricarico"
 
 #. module: cmc_profitability
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 msgid "Month"
 msgstr "Mese"
@@ -1056,6 +1066,7 @@ msgid "Price waterfall and capital"
 msgstr "Cascata dei prezzi e capitale"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__product_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__product_ids
@@ -1243,6 +1254,7 @@ msgid "Receivers"
 msgstr "Riceventi"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_run_form
 msgid "Reconciliation"
 msgstr "Riconciliazione"
@@ -1711,6 +1723,7 @@ msgid "Variable Unit Cost"
 msgstr "Costo unitario variabile"
 
 #. module: cmc_profitability
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
 msgid "Variable cost"
 msgstr "Costo variabile"
@@ -1809,6 +1822,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_profitability
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_transfer_charge__cmc_confirmed
 msgid "Confirmed"

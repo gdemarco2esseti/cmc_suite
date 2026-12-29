@@ -54,13 +54,14 @@ class CmcReclassMixin(models.AbstractModel):
         return ""
 
     @api.model
-    def _reclass_fmt(self, value, kind, ccy):
+    def _reclass_fmt(self, value, kind, ccy, digits=0):
         """Server-side formatting shared by the PDF template (the OWL widget has
-        its own JS mirror). Italian thousands, integer money, comma percent."""
+        its own JS mirror). Italian thousands, integer money unless the payload
+        carries `digits`, comma percent."""
         if value is None:
             return ""
         if kind == "percent":
             return ("%.1f%%" % value).replace(".", ",")
-        s = "{:,.0f}".format(abs(value)).replace(",", ".")
+        s = "{:,.{}f}".format(abs(value), digits or 0).translate(str.maketrans(",.", ".,"))
         sign = "–" if value < 0 else ""
         return "%s%s %s" % (sign, ccy, s) if ccy else "%s%s" % (sign, s)

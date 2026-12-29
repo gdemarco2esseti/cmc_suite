@@ -1,0 +1,56 @@
+<odoo>
+    <record id="cmc_income_statement_view_form" model="ir.ui.view">
+        <field name="name">cmc.income.statement.view.form</field>
+        <field name="model">cmc.income.statement</field>
+
+        <field name="arch" type="xml">
+            <form string="Management Income Statement" create="false" delete="false">
+                <header>
+                    <button name="action_print" type="object" class="oe_highlight" string="Print"
+                            invisible="not is_reconciled"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="is_reconciled">
+                        <field name="reconciliation_message" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="scheme"/>
+                            <field name="column_by"/>
+                        </group>
+                        <group>
+                            <field name="valuation_id" options="{'no_create': True}"/>
+                            <field name="compare_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
+                    <group string="Reconciliation">
+                        <group>
+                            <field name="period_cost"/>
+                            <field name="closing_value"/>
+                            <field name="opening_value"/>
+                            <field name="margin_change" invisible="not margin_change"/>
+                            <field name="expected_cost"/>
+                        </group>
+                        <group>
+                            <field name="statement_cost"/>
+                            <field name="rounding_difference"/>
+                            <field name="is_reconciled"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_income_statement" model="ir.actions.server">
+        <field name="name">Management Income Statement</field>
+        <field name="model_id" ref="model_cmc_income_statement"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_last()</field>
+    </record>
+
+    <menuitem id="menu_cmc_income_statement" name="Management Income Statement" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_income_statement" sequence="8"/>
+</odoo>

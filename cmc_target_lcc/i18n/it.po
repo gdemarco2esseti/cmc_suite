@@ -89,6 +89,7 @@ msgid "Active"
 msgstr "Attivo"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year__is_actual
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__is_actual
 msgid "Actual"
@@ -121,6 +122,7 @@ msgid "Allowable cost - assembly cost."
 msgstr "Costo ammissibile - costo di assemblaggio."
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_result__alternative_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__alternative_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_violation__alternative_id
@@ -134,6 +136,7 @@ msgid "Alternatives"
 msgstr "Alternative"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__amount
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__amount
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_phase_result__amount
@@ -217,6 +220,7 @@ msgid "Committed Cost"
 msgstr "Costo impegnato"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_design_guideline__company_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__company_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__company_id
@@ -287,6 +291,7 @@ msgid "Confirmed Zero"
 msgstr "Zero confermato"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__cost
 msgid "Cost"
 msgstr "Costo"
@@ -302,6 +307,7 @@ msgid "Cost Gap"
 msgstr "Scostamento di costo"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
@@ -335,6 +341,7 @@ msgstr ""
 "Costo del metodo rispetto a quello base (SMT 1,0x, robot 3x, a mano 6x)."
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__costing_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_result__costing_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__costing_id
@@ -442,6 +449,7 @@ msgid "Current Cost"
 msgstr "Costo attuale"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__partner_id
 msgid "Customer"
 msgstr "Cliente"
@@ -1148,6 +1156,7 @@ msgid "Probability %"
 msgstr "Probabilità %"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__product_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__product_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__product_id
@@ -1292,6 +1301,7 @@ msgid "Results"
 msgstr "Risultati"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__revenue
 msgid "Revenue"
 msgstr "Ricavi"
@@ -1595,6 +1605,7 @@ msgid "What happened, used in an actual year."
 msgstr "Che cosa è accaduto, usato in un anno effettivo."
 
 #. module: cmc_target_lcc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__year
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year__year
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__year
@@ -1635,6 +1646,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_confirmed

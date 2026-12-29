@@ -107,6 +107,7 @@ msgid "Companies"
 msgstr "Aziende"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__company_id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__company_id
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate_propose__company_id
@@ -125,6 +126,7 @@ msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_search
 msgid "Computed"
 msgstr "Calcolato"
@@ -135,6 +137,7 @@ msgid "Config Settings"
 msgstr "Impostazioni di configurazione"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
 msgid "Cost Center"
@@ -405,6 +408,7 @@ msgid "Measure Quantity"
 msgstr "Quantità della misura"
 
 #. module: cmc_hr_timesheet
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_rate_search
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate_propose__month
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer_read__date
@@ -595,6 +599,8 @@ msgstr ""
 "Ore del foglio ore con costo zero: impostare il costo orario del dipendente."
 
 #. module: cmc_hr_timesheet
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_hr_timesheet.view_cmc_labour_transfer_form
 msgid "Total"
 msgstr "Totale"
@@ -644,6 +650,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_transfer__cmc_confirmed
 msgid "Confirmed"
 msgstr "Confermata"
@@ -795,6 +802,7 @@ msgid "Base Version"
 msgstr "Versione di base"
 
 #. module: cmc_hr_timesheet
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_hr_timesheet.selection__res_company__cmc_labour_rate_base__budget
 msgid "Budget"
 msgstr "Budget"
@@ -980,6 +988,7 @@ msgid "Timesheet hours anomalies"
 msgstr "Anomalie delle ore"
 
 #. module: cmc_hr_timesheet
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_hr_timesheet.field_cmc_labour_rate_propose__warning
 msgid "Warning"
 msgstr "Avviso"

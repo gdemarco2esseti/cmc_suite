@@ -1,0 +1,40 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_full_costing_decision
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 11:46+0000\n"
+"PO-Revision-Date: 2026-12-29 11:46+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: cmc_full_costing_decision
+#. odoo-python
+#: code:addons/cmc_full_costing_decision/models/cmc_offer_check.py:0
+msgid "Check the offer first."
+msgstr "Prima verificare l'offerta."
+
+#. module: cmc_full_costing_decision
+#: model_terms:ir.ui.view,arch_db:cmc_full_costing_decision.cmc_full_costing_cmc_offer_check_view_form_inherit
+msgid "Open Special Order Analysis"
+msgstr "Apri analisi ordine speciale"
+
+#. module: cmc_full_costing_decision
+#. odoo-python
+#: code:addons/cmc_full_costing_decision/models/cmc_offer_check.py:0
+msgid "Special Order"
+msgstr "Ordine speciale"
+
+#. module: cmc_full_costing_decision
+#. odoo-python
+#: code:addons/cmc_full_costing_decision/models/cmc_offer_check.py:0
+msgid "Special order: %s"
+msgstr "Ordine speciale: %s"

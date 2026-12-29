@@ -25,6 +25,7 @@
                                domain="[('id', '!=', id)]"
                                options="{'no_quick_create': True}"/>
                         <field name="cmc_is_grouping"/>
+                        <field name="cmc_keeps_common_cost" invisible="cmc_is_grouping"/>
                         <field name="cmc_date_from"/>
                         <field name="cmc_date_to"/>
                         <field name="cmc_is_period" readonly="cmc_center_typology"/>

@@ -10,6 +10,71 @@
                 <field name="gpk_version_id" invisible="allocation_basis != 'dual_rate'"
                        required="allocation_basis == 'dual_rate'" readonly="state != 'draft'"/>
             </xpath>
+            <xpath expr="//page[@name='charges']" position="after">
+                <page string="Set-price Centers" name="tariffs" invisible="not tariff_ids">
+                    <field name="tariff_ids" readonly="1">
+                        <list string="Set-price Centers" create="false" edit="false" delete="false">
+                            <field name="provider_id"/>
+                            <field name="charge_method"/>
+                            <field name="driver_id" optional="hide"/>
+                            <field name="quantity"/>
+                            <field name="price" optional="show"/>
+                            <field name="variable_rate" optional="show"/>
+                            <field name="spent_fixed" optional="hide"/>
+                            <field name="spent_variable" optional="hide"/>
+                            <field name="charged"/>
+                            <field name="retained"/>
+                            <field name="variance_fixed"/>
+                            <field name="variance_variable"/>
+                            <field name="unbooked_quantity" optional="show"/>
+                            <field name="unbooked_amount" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_quota_list_budget" model="ir.ui.view">
+        <field name="name">cmc.closing.quota.list.budget</field>
+        <field name="model">cmc.closing.quota</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_closing_quota_list"/>
+        <field name="arch" type="xml">
+            <field name="base_total" position="after">
+                <field name="planned_value" optional="hide"/>
+                <field name="unit_price" optional="show"/>
+            </field>
+            <field name="amount" position="before">
+                <field name="amount_fixed" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_quota_form_budget" model="ir.ui.view">
+        <field name="name">cmc.closing.quota.form.budget</field>
+        <field name="model">cmc.closing.quota</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_closing_quota_form"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="before">
+                <field name="planned_value" invisible="not planned_value"/>
+                <field name="unit_price" invisible="not unit_price"/>
+                <field name="amount_fixed"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_rule_form_budget" model="ir.ui.view">
+        <field name="name">cmc.closing.rule.form.budget</field>
+        <field name="model">cmc.closing.rule</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_closing_rule_form"/>
+        <field name="arch" type="xml">
+            <field name="structure" position="after">
+                <field name="charge_method"/>
+                <field name="charge_version_id" invisible="charge_method not in ('dual_rate', 'reserved')" required="charge_method in ('dual_rate', 'reserved')"/>
+                <field name="budget_fixed" invisible="charge_method not in ('dual_rate', 'reserved')"/>
+                <field name="budget_variable_rate" invisible="charge_method not in ('dual_rate', 'reserved')"/>
+            </field>
         </field>
     </record>
 </odoo>

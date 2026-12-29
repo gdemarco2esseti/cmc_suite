@@ -220,6 +220,7 @@ msgid "Activities %s have no activity driver."
 msgstr "Le attività %s non hanno un driver di attività."
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__activity_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_bill_line__activity_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_driver_override__activity_id
@@ -279,6 +280,7 @@ msgid "Activity-based budgeting"
 msgstr "Budgeting basato sulle attività (ABB)"
 
 #. module: cmc_abb
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_run_form
 msgid "Actual"
@@ -315,6 +317,7 @@ msgstr ""
 "scenario what-if."
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_object_result__amount
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_whatif_form
@@ -397,6 +400,7 @@ msgid "Bottlenecks"
 msgstr "Colli di bottiglia"
 
 #. module: cmc_abb
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_run_form
 msgid "Budget"
@@ -561,6 +565,7 @@ msgid "Committed Units"
 msgstr "Unità impegnate"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_activity_result__company_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_bill_line__company_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_capacity_state__company_id
@@ -599,6 +604,7 @@ msgstr ""
 "calcolati."
 
 #. module: cmc_abb
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_search
 msgid "Computed"
 msgstr "Calcolato"
@@ -647,6 +653,7 @@ msgid "Constraining resource"
 msgstr "Risorsa vincolante"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_capacity_state__cost
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_capacity_state_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
@@ -655,6 +662,7 @@ msgid "Cost"
 msgstr "Costo"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__center_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_line__center_id
 msgid "Cost Center"
@@ -667,6 +675,7 @@ msgid "Cost Element"
 msgstr "Elemento di costo"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_bill_line__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_object_result__cost_object_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_warning__cost_object_id
@@ -971,6 +980,7 @@ msgid "Line"
 msgstr "Riga"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_abb.selection__cmc_abb_capacity_state__mode__maintenance
 #: model:ir.model.fields.selection,name:cmc_abb.selection__cmc_abb_time_state__mode__maintenance
 msgid "Maintenance"
@@ -1008,6 +1018,7 @@ msgid "Mode"
 msgstr "Modalità"
 
 #. module: cmc_abb
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_search
 msgid "Month"
 msgstr "Mese"
@@ -1213,6 +1224,7 @@ msgstr ""
 "tariffe prospettiche di questa elaborazione. Continuare?"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_capacity_state__resource_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_resource_result__resource_id
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_time_state__resource_id
@@ -1507,6 +1519,8 @@ msgstr ""
 "Gli scostamenti della risorsa %s non si riconciliano con il suo budget."
 
 #. module: cmc_abb
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_run_form
 msgid "Total"
 msgstr "Totale"
@@ -1591,6 +1605,7 @@ msgid "Unused Qty"
 msgstr "Quantità inutilizzata"
 
 #. module: cmc_abb
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_capacity_state_search
 msgid "Unused capacity"
 msgstr "Capacità inutilizzata"
@@ -1610,6 +1625,7 @@ msgstr ""
 "dell'arco temporale."
 
 #. module: cmc_abb
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_abb.view_cmc_abb_variance_run_form
 msgid "Utilisation"
@@ -1636,6 +1652,7 @@ msgid "Volume Version"
 msgstr "Versione dei volumi"
 
 #. module: cmc_abb
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__warning_ids
 msgid "Warning"
 msgstr "Avviso"
@@ -1689,6 +1706,7 @@ msgid "ABC Resource"
 msgstr "Risorsa ABC"
 
 #. module: cmc_abb
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_abb.field_cmc_abb_variance_run__cmc_confirmed
 msgid "Confirmed"

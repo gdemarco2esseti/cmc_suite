@@ -240,6 +240,7 @@ msgid "Actual Cost (AC)"
 msgstr "Costo effettivo (AC)"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__amount
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_cost_run_form
 msgid "Amount"
@@ -374,6 +375,7 @@ msgid "Category"
 msgstr "Categoria"
 
 #. module: cmc_job_costing
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet_labour__center_id
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_rate_search
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_form_evm
@@ -405,6 +407,7 @@ msgid "Common Cost Share"
 msgstr "Quota dei costi comuni"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_baseline_line__company_id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_change_request__company_id
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve__company_id
@@ -448,6 +451,7 @@ msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_job_rate__rate_mode__computed
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_rate_search
 msgid "Computed"
@@ -489,6 +493,7 @@ msgid "Cost Most Likely"
 msgstr "Costo più probabile"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
@@ -584,6 +589,7 @@ msgid "Currency"
 msgstr "Valuta"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_plan_version_search_evm
 msgid "Current"
 msgstr "Corrente"
@@ -866,6 +872,7 @@ msgid "Forecast"
 msgstr "Previsione"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_plan_version__evm_cost_basis__full
 msgid "Full cost"
 msgstr "Costo pieno"
@@ -1191,6 +1198,7 @@ msgstr ""
 " di commessa."
 
 #. module: cmc_job_costing
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_curve_series__month
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_evm_status
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_rate_search
@@ -1382,6 +1390,7 @@ msgid "Percent, 0 to 100."
 msgstr "Percentuale, da 0 a 100."
 
 #. module: cmc_job_costing
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_job_cost_sheet
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_sheet_form
 msgid "Period"
@@ -1466,6 +1475,7 @@ msgid "Prime Cost"
 msgstr "Costo primo"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_job_cost_run__overhead_base__direct_cost
 #: model:ir.model.fields.selection,name:cmc_job_costing.selection__cmc_plan_version__evm_cost_basis__direct
 msgid "Prime cost"
@@ -1607,6 +1617,7 @@ msgid "Result"
 msgstr "Risultato"
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_sheet__revenue
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.report_job_cost_sheet
 #: model_terms:ir.ui.view,arch_db:cmc_job_costing.view_cmc_job_cost_run_form
@@ -1977,6 +1988,7 @@ msgstr ""
 "calcolo dell'elaborazione."
 
 #. module: cmc_job_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_evm_run__cmc_confirmed
 #: model:ir.model.fields,field_description:cmc_job_costing.field_cmc_job_cost_run__cmc_confirmed
 msgid "Confirmed"

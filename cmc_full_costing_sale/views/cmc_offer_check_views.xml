@@ -1,0 +1,13 @@
+<odoo>
+    <record id="cmc_full_costing_cmc_offer_check_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.full.costing.cmc.offer.check.view.form.inherit</field>
+        <field name="model">cmc.offer.check</field>
+        <field name="inherit_id" ref="cmc_full_costing.cmc_offer_check_view_form"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="sale_order_id" invisible="not sale_order_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

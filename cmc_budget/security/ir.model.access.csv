@@ -31,3 +31,11 @@ access_cmc_budget_variance_line_direction,cmc.budget.variance.line.direction,mod
 access_cmc_budget_cash_run_direction,cmc.budget.cash.run.direction,model_cmc_budget_cash_run,cmc_base.group_cmc_direction,1,0,0,0
 access_cmc_budget_cash_line_direction,cmc.budget.cash.line.direction,model_cmc_budget_cash_line,cmc_base.group_cmc_direction,1,0,0,0
 access_res_currency_cmc_direction,res.currency.cmc.direction,base.model_res_currency,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_capacity_booking_responsible,cmc.capacity.booking.responsible,model_cmc_capacity_booking,cmc_base.group_cmc_responsible,1,1,1,1
+access_cmc_internal_price_responsible,cmc.internal.price.responsible,model_cmc_internal_price,cmc_base.group_cmc_responsible,1,1,0,0
+access_cmc_internal_price_manager,cmc.internal.price.manager,model_cmc_internal_price,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_closing_tariff_responsible,cmc.closing.tariff.responsible,model_cmc_closing_tariff,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_closing_tariff_user,cmc.closing.tariff.user,model_cmc_closing_tariff,cmc_base.group_cmc_user,1,0,1,0
+access_cmc_closing_tariff_manager,cmc.closing.tariff.manager,model_cmc_closing_tariff,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_internal_price_compare_direction,cmc.internal.price.compare.direction,model_cmc_internal_price_compare,cmc_base.group_cmc_direction,1,1,1,1
+access_cmc_internal_price_compare_line_direction,cmc.internal.price.compare.line.direction,model_cmc_internal_price_compare_line,cmc_base.group_cmc_direction,1,1,1,1

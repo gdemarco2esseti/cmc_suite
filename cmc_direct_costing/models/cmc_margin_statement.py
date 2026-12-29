@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
 
-from .cmc_margin_run import dimension_value
+from .cmc_margin_run import DIMENSION_MODELS, dimension_value
 
 VARIABLES = ("variable_industrial", "variable_commercial", "variable_indirect", "variable_unattributed")
 # rows the Responsible never reads: they are, or give away, figures of the company
@@ -208,8 +208,7 @@ class CmcMarginStatement(models.TransientModel):
         return heads
 
     def _cmc_record_names(self, ref, ids):
-        fields_by_ref = {"product_id": "product.product", "categ_id": "product.category", "partner_id": "res.partner"}
-        model = fields_by_ref.get(ref) or self.env["account.analytic.line"]._fields[ref].comodel_name
+        model = DIMENSION_MODELS.get(ref) or self.env["account.analytic.line"]._fields[ref].comodel_name
         # why sudo: the names on a statement the user may read
         return {record.id: record.display_name for record in self.env[model].sudo().browse(ids)}
 

@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare, float_round
+from odoo.tools import float_compare, float_round, formatLang
 
 from odoo.addons.cmc_base.models import cmc_utils
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
@@ -260,22 +260,22 @@ class CmcDecision(models.Model):
         differential = qty * (price - unit_var) - relevant
         covers_variable = currency.compare_amounts(price, unit_var) > 0
         has_target = currency.compare_amounts(self.full_cost_unit, 0.0) > 0
+        # why: rounded UP, a price rounded down would fall short of the relevant costs
+        min_price = float_round(unit_var + relevant / qty, precision_rounding=currency.rounding, rounding_method="UP")
         warning = False
         if not covers_variable:
             warning = self.env._(
-                "The offered price (%(price).2f) does not cover the variable cost (%(cost).2f): the order loses money on every unit.",
-                price=price, cost=unit_var,
+                "The offered price (%(price)s) does not cover the variable cost (%(cost)s): every unit sold reduces the profit.",
+                price=formatLang(self.env, price, digits=2), cost=formatLang(self.env, unit_var, digits=2),
             )
-        elif has_target and currency.compare_amounts(price, self.full_cost_unit) < 0:
+        elif has_target and currency.compare_amounts(price, self.full_cost_unit) < 0 and currency.compare_amounts(price, min_price) >= 0:
             warning = self.env._(
-                "The offered price (%(price).2f) covers the relevant costs but not the full cost (%(full).2f): accept it as an incremental order only.",
-                price=price, full=self.full_cost_unit,
+                "The price covers the relevant costs but not the full cost: acceptable only as an incremental order, not as a list price."
             )
         self._cmc_finish(
             0.0, differential, verdict="alternative" if currency.compare_amounts(differential, 0.0) > 0 and covers_variable else "current",
             displaced_qty=displaced_qty, displaced_cost=displaced_cost,
-            # rounded UP: a price rounded down would fall short of the relevant costs
-            min_price=float_round(unit_var + relevant / qty, precision_rounding=currency.rounding, rounding_method="UP") if qty else 0.0,
+            min_price=min_price,
             has_target_price=has_target, target_price=currency.round(self.full_cost_unit * (1 + self.markup_pct / 100)) if has_target else 0.0,
             price_warning=warning,
         )

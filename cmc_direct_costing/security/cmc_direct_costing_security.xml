@@ -384,5 +384,77 @@
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
+        <record id="cmc_decision_drop_object_company_rule" model="ir.rule">
+            <field name="name">CMC decision drop object: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_drop_object"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_object_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision drop object: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_drop_object"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_object_direction_rule" model="ir.rule">
+            <field name="name">CMC decision drop object: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_drop_object"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_drop_cost_company_rule" model="ir.rule">
+            <field name="name">CMC decision drop cost: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_drop_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_cost_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision drop cost: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_drop_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_cost_direction_rule" model="ir.rule">
+            <field name="name">CMC decision drop cost: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_drop_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_drop_effect_company_rule" model="ir.rule">
+            <field name="name">CMC decision drop effect: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_drop_effect"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_effect_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision drop effect: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_drop_effect"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_drop_effect_direction_rule" model="ir.rule">
+            <field name="name">CMC decision drop effect: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_drop_effect"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_decision_unit_cost_company_rule" model="ir.rule">
+            <field name="name">CMC decision unit cost: multi-company</field>
+            <field name="model_id" ref="model_cmc_decision_unit_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_decision_unit_cost_perimeter_rule" model="ir.rule">
+            <field name="name">CMC decision unit cost: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_decision_unit_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('decision_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_decision_unit_cost_direction_rule" model="ir.rule">
+            <field name="name">CMC decision unit cost: all (direction)</field>
+            <field name="model_id" ref="model_cmc_decision_unit_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

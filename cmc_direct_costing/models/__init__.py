@@ -16,3 +16,7 @@ from . import cmc_decision_replacement
 from . import cmc_decision_entry
 from . import cmc_decision_document
 from . import cmc_decision_report
+from . import cmc_decision_proposal
+from . import cmc_decision_drop
+from . import cmc_decision_make_buy
+from . import cmc_decision_order

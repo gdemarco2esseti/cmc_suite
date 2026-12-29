@@ -177,7 +177,9 @@ class CmcDecision(models.Model):
             rows = self[fname]
             if rows:
                 rows.create([{**vals, "decision_id": new.id} for vals in rows.copy_data()])
-        self.env["cmc.decision.entry"].create([{
+        # why engine: a revision keeps the proposed entries as such
+        self.env["cmc.decision.entry"].with_context(cmc_run_state=CMC_RUN_STATE).create([{
+            "is_proposed": entry.is_proposed, "engine_classification": entry.engine_classification,
             "decision_id": new.id, "sequence": entry.sequence, "name": entry.name, "entry_type": entry.entry_type,
             "element_id": entry.element_id.id, "minimum_commitment": entry.minimum_commitment,
             "chosen_classification": entry.chosen_classification, "classification_reason": entry.classification_reason,
@@ -275,13 +277,16 @@ class CmcDecision(models.Model):
             raise UserError(self.env._("Enter the proposed outcome and the qualitative aspects before submitting for evaluation."))
         horizon = ("horizon_years",) if self.decision_type == "replace" else ("horizon_periods",)
         missing = [fname for fname in (*horizon, "horizon_start", "assumptions") if not self[fname]]
-        if not (self.center_id or self.cost_object_id):
+        if not self._cmc_has_object():
             missing.insert(0, "center_id")
         if missing:
             labels = self.fields_get(missing, ["string"])
             raise UserError(self.env._(
                 "Enter %s before submitting for evaluation.", ", ".join(labels[fname]["string"] for fname in missing)
             ))
+
+    def _cmc_has_object(self):
+        return bool(self.center_id or self.cost_object_id)
 
     def _cmc_approvers(self):
         """Users of the company who may approve this decision: who prepared it may not."""

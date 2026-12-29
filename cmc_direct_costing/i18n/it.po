@@ -1633,26 +1633,6 @@ msgstr "Imponibile"
 
 #. module: cmc_direct_costing
 #. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
-msgid ""
-"The offered price (%(price).2f) covers the relevant costs but not the full "
-"cost (%(full).2f): accept it as an incremental order only."
-msgstr ""
-"Il prezzo offerto (%(price).2f) copre i costi rilevanti ma non il costo "
-"pieno (%(full).2f): accettalo solo come ordine incrementale."
-
-#. module: cmc_direct_costing
-#. odoo-python
-#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
-msgid ""
-"The offered price (%(price).2f) does not cover the variable cost "
-"(%(cost).2f): the order loses money on every unit."
-msgstr ""
-"Il prezzo offerto (%(price).2f) non copre il costo variabile (%(cost).2f): "
-"l'ordine perde su ogni unità."
-
-#. module: cmc_direct_costing
-#. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
 msgid "The tax rate must be at least 0 and below 100%."
 msgstr "L'aliquota fiscale deve essere almeno 0 e inferiore a 100%."
@@ -1889,3 +1869,546 @@ msgid ""
 msgstr ""
 "Funzioni di costo alla base del costo fisso e mesi fuori dal loro "
 "intervallo."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "%s (avoidable)"
+msgstr "%s (evitabili)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "%s (not avoidable)"
+msgstr "%s (non evitabili)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "%s - revenue"
+msgstr "%s - ricavi"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "%s - variable costs"
+msgstr "%s - costi variabili"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+#, python-format
+msgid "%s is negative: the analysis needs positive amounts."
+msgstr "%s è negativo: l'analisi richiede importi positivi."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "A proposal compares the current situation with one alternative only."
+msgstr "La proposta confronta la situazione attuale con una sola alternativa."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "A unit cost cannot be negative."
+msgstr "Un costo unitario non può essere negativo."
+
+#. module: cmc_direct_costing
+msgid "Accept"
+msgstr "Accettare"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Accept the order"
+msgstr "Accettare l'ordine"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "An avoidable common cost needs a reason."
+msgstr "Un costo comune evitabile richiede una motivazione"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "An extra cost of the purchase is a variable unit cost."
+msgstr "Un costo aggiuntivo dell'acquisto è un costo unitario variabile."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "An object is dropped once: remove the duplicate row."
+msgstr "Un oggetto si elimina una volta sola: rimuovi la riga doppia."
+
+#. module: cmc_direct_costing
+msgid "Below Cost Warning"
+msgstr "Avviso sotto costo pieno"
+
+#. module: cmc_direct_costing
+msgid "Buy Unit Cost"
+msgstr "Costo unitario buy"
+
+#. module: cmc_direct_costing
+msgid "Buy cost per unit"
+msgstr "Costo unitario buy"
+
+#. module: cmc_direct_costing
+msgid "Capacity Analysis"
+msgstr "Analisi di capacità"
+
+#. module: cmc_direct_costing
+msgid "Capacity Left Unused"
+msgstr "Capacità che resta inutilizzata"
+
+#. module: cmc_direct_costing
+msgid "Capacity Warning"
+msgstr "Avviso di capacità"
+
+#. module: cmc_direct_costing
+msgid "Capacity left unused"
+msgstr "Capacità che resta inutilizzata"
+
+#. module: cmc_direct_costing
+msgid "Capacity per Unit"
+msgstr "Capacità per unità"
+
+#. module: cmc_direct_costing
+msgid "Cautions"
+msgstr "Cautele"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Choose the direct costing run and the dimension the figures come from."
+msgstr "Scegli l'elaborazione direct costing e la dimensione da cui leggere i dati."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Choose the objects to drop."
+msgstr "Scegli gli oggetti da eliminare."
+
+#. module: cmc_direct_costing
+msgid "Company 1st Margin"
+msgstr "1° margine aziendale"
+
+#. module: cmc_direct_costing
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "Customer marked \"%s\": evaluate the life cycle before dropping it."
+msgstr "Cliente marcato \"%s\": valuta il ciclo di vita prima di eliminarlo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Describe the induced effect."
+msgstr "Descrivi l'effetto indotto"
+
+#. module: cmc_direct_costing
+msgid "Description"
+msgstr "Descrizione"
+
+#. module: cmc_direct_costing
+msgid "Dimension"
+msgstr "Dimensione"
+
+#. module: cmc_direct_costing
+msgid "Direct Costing Run"
+msgstr "Elaborazione direct costing"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Displaced sales"
+msgstr "Vendite spiazzate"
+
+#. module: cmc_direct_costing
+msgid "Drop Model"
+msgstr "Modello degli oggetti"
+
+#. module: cmc_direct_costing
+msgid "Effect Type"
+msgstr "Tipo di effetto"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Eliminate"
+msgstr "Eliminare"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "Elimination - %s"
+msgstr "Eliminazione - %s"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "Enter the internal costs of the component."
+msgstr "Inserisci i costi interni del componente."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Enter the reason for dropping an object marked with a caution."
+msgstr "Indica il motivo per eliminare un oggetto marcato con cautela."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Enter the reason for the avoidable costs."
+msgstr "Inserisci la motivazione dei costi evitabili."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Entries are proposed for eliminations, make or buy and special orders only."
+msgstr "Le voci si propongono solo per eliminazioni, make or buy e ordini speciali."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "External purchase"
+msgstr "Acquisto esterno"
+
+#. module: cmc_direct_costing
+msgid "Fixed Costs at Stake"
+msgstr "Costi fissi in gioco"
+
+#. module: cmc_direct_costing
+msgid "Fixed cost at stake of an elimination"
+msgstr "Costo fisso in gioco in un'eliminazione"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Fixed costs dedicated to the order"
+msgstr "Costi fissi dedicati all'ordine"
+
+#. module: cmc_direct_costing
+msgid "Full cost"
+msgstr "Costo pieno"
+
+#. module: cmc_direct_costing
+msgid "Indifference Note"
+msgstr "Nota di indifferenza"
+
+#. module: cmc_direct_costing
+msgid "Induced Effects"
+msgstr "Effetti indotti"
+
+#. module: cmc_direct_costing
+msgid "Induced Effects Total"
+msgstr "Totale effetti indotti"
+
+#. module: cmc_direct_costing
+msgid "Induced effect of an elimination"
+msgstr "Effetto indotto di un'eliminazione"
+
+#. module: cmc_direct_costing
+msgid "Induced effects"
+msgstr "Effetti indotti"
+
+#. module: cmc_direct_costing
+msgid "Left Unused"
+msgstr "Inutilizzati"
+
+#. module: cmc_direct_costing
+msgid "Lost 1st Margin"
+msgstr "1° margine perso"
+
+#. module: cmc_direct_costing
+msgid "Lost 1st margin"
+msgstr "1° margine perso"
+
+#. module: cmc_direct_costing
+msgid "Make Unit Cost"
+msgstr "Costo unitario make"
+
+#. module: cmc_direct_costing
+msgid "Make cost per unit"
+msgstr "Costo unitario make"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "Making is cheaper at any volume."
+msgstr "Make conviene a qualsiasi volume"
+
+#. module: cmc_direct_costing
+msgid "Margin gained"
+msgstr "Margine guadagnato"
+
+#. module: cmc_direct_costing
+msgid "Margin lost"
+msgstr "Margine perso"
+
+#. module: cmc_direct_costing
+msgid "Minimum price"
+msgstr "Prezzo minimo"
+
+#. module: cmc_direct_costing
+msgid "Model of the objects of the dimension."
+msgstr "Modello degli oggetti della dimensione."
+
+#. module: cmc_direct_costing
+msgid "Not available"
+msgstr "Non disponibile"
+
+#. module: cmc_direct_costing
+msgid "Object to drop"
+msgstr "Oggetto da eliminare"
+
+#. module: cmc_direct_costing
+msgid "Objects to Drop"
+msgstr "Oggetti da eliminare"
+
+#. module: cmc_direct_costing
+msgid "Offered price"
+msgstr "Prezzo offerto"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "Opportunity cost of the capacity"
+msgstr "Costo opportunità della capacità"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Order revenue"
+msgstr "Ricavi dell'ordine"
+
+#. module: cmc_direct_costing
+msgid "Price Advice"
+msgstr "Indicazione sul prezzo"
+
+#. module: cmc_direct_costing
+msgid "Price levels"
+msgstr "Livelli di prezzo"
+
+#. module: cmc_direct_costing
+msgid "Propose Entries"
+msgstr "Proponi voci"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "Proposed entries are written by the proposal only."
+msgstr "Le voci proposte sono scritte solo dalla proposta."
+
+#. module: cmc_direct_costing
+msgid "Proposed on the special orders of the family; empty = the one of the parent family."
+msgstr "Proposto sugli ordini speciali della famiglia; vuoto = quello della famiglia superiore."
+
+#. module: cmc_direct_costing
+msgid "Reason for Dropping Despite the Caution"
+msgstr "Motivo dell'eliminazione nonostante la cautela"
+
+#. module: cmc_direct_costing
+msgid "Reject or reprice"
+msgstr "Rifiutare o riprezzare"
+
+#. module: cmc_direct_costing
+msgid "Result With the Object"
+msgstr "Utile con l'oggetto"
+
+#. module: cmc_direct_costing
+msgid "Result Without the Object"
+msgstr "Utile senza l'oggetto"
+
+#. module: cmc_direct_costing
+msgid "Result with the object"
+msgstr "Utile con l'oggetto"
+
+#. module: cmc_direct_costing
+msgid "Result without the object"
+msgstr "Utile senza l'oggetto"
+
+#. module: cmc_direct_costing
+msgid "Revenue of the Month"
+msgstr "Fatturato del mese"
+
+#. module: cmc_direct_costing
+msgid "Revenue of the month, this order included."
+msgstr "Fatturato del mese, questo ordine compreso."
+
+#. module: cmc_direct_costing
+msgid "Sales Below Full Cost %"
+msgstr "% vendite sotto il costo pieno"
+
+#. module: cmc_direct_costing
+msgid "Sales Below Full Cost Threshold %"
+msgstr "Soglia % vendite sotto il costo pieno"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "Select the columns of single objects: a group or a total cannot be dropped."
+msgstr "Seleziona le colonne di singoli oggetti: un gruppo o un totale non si può eliminare."
+
+#. module: cmc_direct_costing
+msgid "Share of the revenue of the month sold below the full cost beyond which the Controllers are warned."
+msgstr "Quota del fatturato del mese venduta sotto il costo pieno oltre la quale i Controller sono avvisati."
+
+#. module: cmc_direct_costing
+msgid "Source Warning"
+msgstr "Avviso sull'origine"
+
+#. module: cmc_direct_costing
+msgid "Specific"
+msgstr "Specifico"
+
+#. module: cmc_direct_costing
+msgid "Target Mark-up %"
+msgstr "Mark-up obiettivo %"
+
+#. module: cmc_direct_costing
+msgid "Target price"
+msgstr "Prezzo obiettivo"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The amount of an induced effect cannot be negative."
+msgstr "L'importo di un effetto indotto non può essere negativo."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#, python-format
+msgid "The avoidable costs (%(avoidable)s) cannot exceed the specific fixed costs of the object (%(amount)s)."
+msgstr "I costi evitabili (%(avoidable)s) non possono superare i fissi specifici dell'oggetto (%(amount)s)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The avoidable costs cannot be negative."
+msgstr "I costi evitabili non possono essere negativi."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "The capacity used by one unit must be greater than zero."
+msgstr "La capacità usata da un'unità deve essere maggiore di zero."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "The entries come from the inputs of the decision: change the inputs."
+msgstr "Le voci derivano dai dati della decisione: modifica i dati."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "The external price does not exceed the internal variable cost: buying is cheaper at any volume."
+msgstr "Il prezzo esterno non supera il costo variabile interno: buy conviene a qualsiasi volume"
+
+#. module: cmc_direct_costing
+msgid "The fixed unit costs were measured at this volume."
+msgstr "I costi unitari fissi sono misurati a questo volume."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The name of the object is written by the proposal."
+msgstr "Il nome dell'oggetto è scritto dalla proposta."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The objects to drop do not belong to the chosen dimension."
+msgstr "Gli oggetti da eliminare non appartengono alla dimensione scelta."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+#, python-format
+msgid "The offered price (%(price)s) does not cover the variable cost (%(cost)s): every unit sold reduces the profit."
+msgstr "Il prezzo offerto (%(price)s) non copre il costo variabile (%(cost)s): ogni unità venduta riduce l'utile"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision.py:0
+msgid "The price covers the relevant costs but not the full cost: acceptable only as an incremental order, not as a list price."
+msgstr "Il prezzo copre i costi rilevanti ma non il costo pieno: accettabile solo come ordine incrementale, non come prezzo di listino"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#, python-format
+msgid "The quantity requires %s h beyond the practical capacity: add the costs of the additional capacity."
+msgstr "La quantità richiede %s h oltre la capacità pratica: aggiungi i costi di capacità aggiuntiva"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+#, python-format
+msgid "The sales below the full cost reach %(share)s%% of the revenue of the period (threshold %(threshold)s%%)."
+msgstr "Le vendite sotto il costo pieno raggiungono il %(share)s%% del fatturato del periodo (soglia %(threshold)s%%)"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "The source run is not confirmed."
+msgstr "L'elaborazione di origine non è confermata"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The specific fixed costs are written by the proposal: add common costs only."
+msgstr "I fissi specifici sono scritti dalla proposta: aggiungi solo costi comuni."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+msgid "The specific fixed costs are written by the proposal: declare the avoidable part only."
+msgstr "I fissi specifici sono scritti dalla proposta: dichiara solo la parte evitabile."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid "This decision has entries typed by hand: remove them before proposing from the inputs."
+msgstr "La decisione ha voci inserite a mano: rimuovile prima di proporre dai dati."
+
+#. module: cmc_direct_costing
+msgid "Total cost"
+msgstr "Costo totale"
+
+#. module: cmc_direct_costing
+msgid "Unit Cost"
+msgstr "Costo unitario"
+
+#. module: cmc_direct_costing
+msgid "Unit Costs"
+msgstr "Costi unitari"
+
+#. module: cmc_direct_costing
+msgid "Unit cost of a make or buy"
+msgstr "Costo unitario di un make or buy"
+
+#. module: cmc_direct_costing
+msgid "Units of the capacity driver used by one unit of the product."
+msgstr "Unità della base di capacità usate da un'unità di prodotto."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_order.py:0
+msgid "Variable cost of the order"
+msgstr "Costo variabile dell'ordine"
+
+#. module: cmc_direct_costing
+msgid "Volume of the Unit Costs"
+msgstr "Volume dei costi unitari"

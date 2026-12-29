@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_decision_form_h6" model="ir.ui.view">
+        <field name="name">cmc.decision.form.h6</field>
+        <field name="model">cmc.decision</field>
+        <field name="inherit_id" ref="cmc_direct_costing.view_cmc_decision_form"/>
+        <field name="arch" type="xml">
+            <button name="action_compute" position="before">
+                <button name="action_propose_entries" type="object" string="Propose Entries" groups="cmc_base.group_cmc_user"
+                        invisible="state == 'done' or decision_type not in ('drop_line', 'make_or_buy', 'special_order')"/>
+            </button>
+            <field name="volume" position="before">
+                <field name="product_id" readonly="state == 'done'" invisible="decision_type not in ('make_or_buy', 'special_order')"/>
+                <field name="partner_id" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+                <field name="period_revenue" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
+            </field>
+            <notebook position="inside">
+                <page string="Fixed Costs at Stake" name="drop_costs" invisible="decision_type != 'drop_line'">
+                    <field name="drop_cost_ids" readonly="state == 'done'">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="amount"/>
+                            <field name="avoidable_amount"/>
+                            <field name="avoidable_reason"/>
+                            <field name="idle_amount"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Unit Costs" name="unit_costs" invisible="decision_type != 'make_or_buy'">
+                    <field name="unit_cost_ids" readonly="state == 'done'">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="element_id"/>
+                            <field name="side"/>
+                            <field name="cost_behavior"/>
+                            <field name="unit_cost"/>
+                            <field name="avoidable"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="view_product_product_form_cmc_decision" model="ir.ui.view">
+        <field name="name">product.product.form.cmc.decision</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_cmc_make_or_buy" type="object" class="oe_stat_button" icon="fa-balance-scale"
+                        string="Make or Buy" groups="cmc_base.group_cmc_user"/>
+                <button name="action_cmc_decisions" type="object" class="oe_stat_button" icon="fa-gavel" string="Decisions"
+                        groups="cmc_base.group_cmc_user,cmc_base.group_cmc_direction,cmc_base.group_cmc_responsible"/>
+            </div>
+        </field>
+    </record>
+</odoo>

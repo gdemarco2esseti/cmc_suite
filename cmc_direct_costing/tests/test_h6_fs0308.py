@@ -287,7 +287,10 @@ class TestH6Fs0308Rules(Fs0308Case):
     def test_new_proposal_keeps_what_was_declared(self):
         # §1: proposing again neither doubles the rows nor loses the avoidable amount and its reason
         decision = self._case(avoidable=59000)
+        # the entries follow the inputs at the next proposal, not at the declaration
+        decision.action_propose_entries()
         before = self._rows(decision)
+        self.assertIn(("irrelevant", 60000.0, 60000.0), before)
         decision.action_propose_entries()
         self.assertEqual(self._rows(decision), before)
         self.assertRecordValues(decision.drop_cost_ids, [

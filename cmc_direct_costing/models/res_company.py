@@ -14,6 +14,10 @@ class ResCompany(models.Model):
         help="Differential result, in absolute value, from which a decision needs a second approval.",
     )
     cmc_discount_rate = fields.Float(string="Discount Rate %", digits=(16, 4), help="Proposed on a replacement decision; 0 = none.")
+    cmc_below_full_cost_threshold = fields.Float(
+        string="Sales Below Full Cost Threshold %", default=10.0, digits=(16, 2),
+        help="Share of the revenue of the month sold below the full cost beyond which the Controllers are warned.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -53,3 +57,4 @@ class ResConfigSettings(models.TransientModel):
     cmc_margin_tolerance = fields.Float(related="company_id.cmc_margin_tolerance", readonly=False)
     cmc_decision_approval_threshold = fields.Float(related="company_id.cmc_decision_approval_threshold", readonly=False)
     cmc_discount_rate = fields.Float(related="company_id.cmc_discount_rate", readonly=False)
+    cmc_below_full_cost_threshold = fields.Float(related="company_id.cmc_below_full_cost_threshold", readonly=False)

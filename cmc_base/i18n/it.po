@@ -1129,6 +1129,7 @@ msgstr "Calcola"
 #. odoo-python
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_allocation__state__done
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_cash_run__state__done
@@ -2101,23 +2102,27 @@ msgstr "Fermo %"
 #. module: cmc_base
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abb_variance_run__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_comparison__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_abc_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_allocation__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_cash_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_budget_variance_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_closing_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_coge_reconciliation__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_reconciliation__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_costing_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_decision__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_evm_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_feature_costing__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_fin_analysis__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_job_cost_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_joint_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kaizen_target__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_kpi_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_labour_transfer__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_lcc_model__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__state__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_plan_version__status__draft
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_process_run__state__draft
@@ -2135,8 +2140,6 @@ msgstr "Fermo %"
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_transfer_charge__state__draft
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__draft
-#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -9206,3 +9209,23 @@ msgstr "Quota di chiusura"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__element_ids
 msgid "Cost Elements"
 msgstr "Elementi di costo"
+
+#. module: cmc_base
+#: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_va1
+msgid "1 - Required, cannot be improved now"
+msgstr "1 - Richiesta, non migliorabile ora"
+
+#. module: cmc_base
+#: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_va2
+msgid "2 - Required, can be improved"
+msgstr "2 - Richiesta ma migliorabile"
+
+#. module: cmc_base
+#: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_va3
+msgid "3 - Not required, removable by changing the process"
+msgstr "3 - Non richiesta, eliminabile cambiando processo"
+
+#. module: cmc_base
+#: model:cmc.attribute.value,name:cmc_base.cmc_attribute_value_va4
+msgid "4 - Not required, removable at once"
+msgstr "4 - Non richiesta, eliminabile subito"

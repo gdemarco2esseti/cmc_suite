@@ -218,6 +218,23 @@ class AccountAnalyticLine(models.Model):
         """The job hours the transfer reads; a hook for the modules that narrow them."""
         return self._cmc_job_hours_domain(company)
 
+    def _cmc_group_center(self):
+        """Hours on a project belong to the group of the employee; excluded projects to none."""
+        centers = super()._cmc_group_center()
+        # why sudo: the center of the employee is read by the engine whatever the user sees
+        for line in self.sudo().filtered(lambda line: line.project_id and line.employee_id):
+            if line.project_id.cmc_timesheet_usage == "excluded":
+                centers[line.id] = self.env["account.analytic.account"]
+            elif line.employee_id.cmc_center_id:
+                centers[line.id] = line.employee_id.cmc_center_id
+        return centers
+
+    @api.model
+    def _cmc_group_center_domain(self, centers):
+        return super()._cmc_group_center_domain(centers) | (
+            Domain("project_id", "!=", False) & Domain("employee_id.cmc_center_id", "in", centers.ids)
+        )
+
     def _cmc_stamp_project_object(self):
         """Hours on a project are cost of that project (AD-106); one batch per company."""
         # why sudo: employees logging hours have no CMC group nor rights on the registry

@@ -3,6 +3,40 @@
     <!-- record rules live OUTSIDE noupdate: a domain fix must be able to
          reach databases that already have the module installed -->
     <data>
+        <record id="cmc_abc_count_rule_company_rule" model="ir.rule">
+            <field name="name">CMC ABC counting rule: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_count_rule"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_intermediate_company_rule" model="ir.rule">
+            <field name="name">CMC ABC intermediate object: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_intermediate"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_count_company_rule" model="ir.rule">
+            <field name="name">CMC ABC count: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_count"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_count_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC counted quantity: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_count_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('count_id.company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- read only: writing stays limited to the measures of his centres (cmc_base rule) -->
+        <record id="cmc_abc_measure_quantity_driver_rule" model="ir.rule">
+            <field name="name">CMC measure quantity: drivers of the activities of the responsible</field>
+            <field name="model_id" ref="cmc_base.model_cmc_measure_quantity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('driver_id.cmc_abc_activity_ids.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
         <record id="cmc_abc_activity_company_rule" model="ir.rule">
             <field name="name">CMC ABC activity: multi-company</field>
             <field name="model_id" ref="model_cmc_abc_activity"/>
@@ -110,6 +144,336 @@
             <field name="model_id" ref="model_cmc_abm_benchmark_line"/>
             <field name="global" eval="True"/>
             <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_model_company_rule" model="ir.rule">
+            <field name="name">CMC ABC model: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_model"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_model_log_company_rule" model="ir.rule">
+            <field name="name">CMC ABC model log: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_model_log"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_macro_company_rule" model="ir.rule">
+            <field name="name">CMC ABC macro-activity: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_macro"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_campaign_company_rule" model="ir.rule">
+            <field name="name">CMC ABC campaign: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_campaign"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_campaign_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC campaign line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_campaign_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_attribute_log_company_rule" model="ir.rule">
+            <field name="name">CMC ABC attribute history: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_attribute_log"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_check_company_rule" model="ir.rule">
+            <field name="name">CMC ABC check: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_check"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- activities: the Responsible reads those of his centers, the Analyst writes the drafts only -->
+        <record id="cmc_abc_activity_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC activity: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_activity_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC activity: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_activity_draft_rule" model="ir.rule">
+            <field name="name">CMC ABC activity: the analyst writes draft versions</field>
+            <field name="model_id" ref="model_cmc_abc_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[('model_id.state', '=', 'draft')]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="cmc_abc_activity_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC activity: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="cmc_abc_campaign_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC campaign line: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_campaign_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+        <record id="cmc_abc_campaign_line_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC campaign line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_campaign_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_campaign_line_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC campaign line: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_campaign_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_abc_resource_origin_company_rule" model="ir.rule">
+            <field name="name">CMC ABC resource origin: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_resource_origin"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_company_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('center_id', 'in', user.cmc_perimeter_center_ids.ids), ('user_id', '=', user.id)]</field>
+        </record>
+        <record id="cmc_abc_survey_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_survey_user_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey: all (analyst)</field>
+            <field name="model_id" ref="model_cmc_abc_survey"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('survey_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('survey_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="cmc_abc_survey_line_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_survey_line_user_rule" model="ir.rule">
+            <field name="name">CMC ABC time survey line: all (analyst)</field>
+            <field name="model_id" ref="model_cmc_abc_survey_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="cmc_abc_bill_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC bill of activities: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_bill_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_capacity_sheet_company_rule" model="ir.rule">
+            <field name="name">CMC ABC capacity sheet: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_cam_report_company_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I report: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_cam_report"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_abc_cam_line_company_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I hours: multi-company</field>
+            <field name="model_id" ref="model_cmc_abc_cam_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- the Responsible reads the runs of the versions; without a version nothing changes for him (DL-366) -->
+        <record id="cmc_abc_run_responsible_rule" model="ir.rule">
+            <field name="name">CMC ABC run: versions only (responsible)</field>
+            <field name="model_id" ref="model_cmc_abc_run"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('model_id', '!=', False)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_run_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC run: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_run"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_activity_cost_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC activity cost: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_activity_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids), '!', ('run_id.model_id.campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_activity_cost_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC activity cost: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_activity_cost"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_flow_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC flow: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('target_activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), '!', ('run_id.model_id.campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_flow_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC flow: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_flow"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_capacity_sheet_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC capacity sheet: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">['|', ('activity_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_capacity_sheet_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC capacity sheet: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_cam_report_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I report: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_cam_report"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_cam_report_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I report: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_cam_report"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_cam_line_perimeter_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I hours: perimeter of the responsible</field>
+            <field name="model_id" ref="model_cmc_abc_cam_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('report_id.resource_id.center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_cam_line_direction_rule" model="ir.rule">
+            <field name="name">CMC ABC CAM-I hours: all (direction)</field>
+            <field name="model_id" ref="model_cmc_abc_cam_line"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="cmc_abc_capacity_sheet_draft_rule" model="ir.rule">
+            <field name="name">CMC ABC capacity sheet: the analyst writes draft versions</field>
+            <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+            <field name="domain_force">[('model_id.state', '=', 'draft')]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="cmc_abc_capacity_sheet_manager_rule" model="ir.rule">
+            <field name="name">CMC ABC capacity sheet: all (controller)</field>
+            <field name="model_id" ref="model_cmc_abc_capacity_sheet"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
         </record>
     </data>
 </odoo>

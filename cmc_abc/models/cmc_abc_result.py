@@ -1,4 +1,6 @@
 from odoo import fields, models
+from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 from .cmc_abc_extend import LEVELS
 
@@ -17,6 +19,10 @@ class CmcAbcActivityCost(models.Model):
     # snapshots: the dictionary can change after the run
     process_id = fields.Many2one("cmc.abc.activity", string="Process", index=True)
     cost_level = fields.Selection(LEVELS)
+    center_id = fields.Many2one("account.analytic.account", string="Center", index=True)
+    macro_id = fields.Many2one("cmc.abc.macro", string="Macro-activity", index=True)
+    center_share = fields.Float(string="Share of the Center (%)", digits=(16, 4), aggregator="sum")
+    materiality_warning = fields.Char()
     driver_id = fields.Many2one("cmc.cost.driver")
     driver_type = fields.Selection(
         [("transaction", "Transaction"), ("duration", "Duration"), ("intensity", "Intensity")]
@@ -34,6 +40,14 @@ class CmcAbcActivityCost(models.Model):
     charged_cost = fields.Monetary(help="Rate x used quantity: what the consumers are charged.")
     unused_cost = fields.Monetary(help="Unused practical capacity x fixed rate: reported, never charged.")
     period = fields.Date(related="run_id.date_from", store=True, string="Period")
+    responsibility_id = fields.Many2one("cmc.responsibility.center", string="Owner of the Unused Capacity", index=True)
+    supplied_cost = fields.Monetary(help="Reference spending: the budget of the capacity sheet, or the actual cost.")
+    unused_planned_cost = fields.Monetary(string="Unused, Planned")
+    unused_unplanned_cost = fields.Monetary(string="Unused, Unplanned")
+    spending_variance = fields.Monetary(help="Reference spending minus actual cost: positive is favourable.")
+    volume_variance = fields.Monetary(help="Charged minus reference spending, rate not at practical capacity: positive is favourable.")
+    utilization_rate = fields.Float(string="Usage (%)", digits=(16, 4), aggregator=None)
+    rate_note = fields.Char(related="run_id.rate_note")
     # snapshots of the activity attributes, frozen at compute (AD-106 inv.3)
     va_class_value_id = fields.Many2one("cmc.attribute.value", string="Value-Added Class", index=True)
     coq_value_id = fields.Many2one("cmc.attribute.value", string="Cost of Quality", index=True)
@@ -42,6 +56,15 @@ class CmcAbcActivityCost(models.Model):
     cost_share = fields.Float(digits=(16, 4), help="% of the total activity cost.")
     cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.")
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
+
+    def action_cmc_bill_of_costs(self):
+        self.ensure_one()
+        self.check_access("read")
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Bill of Costs"), "res_model": "cmc.abc.flow", "view_mode": "list",
+            "domain": [("run_id", "=", self.run_id.id), ("target_activity_id", "=", self.activity_id.id),
+                       ("stage", "in", ("resource", "tag", "activity"))],
+        }
 
 
 class CmcAbcFlow(models.Model):
@@ -64,6 +87,9 @@ class CmcAbcFlow(models.Model):
             ("unused", "Unused capacity"),
             ("sustaining", "Business-sustaining"),
             ("unallocated", "Unallocated"),
+            ("peak", "Peak capacity held"),
+            ("spending_variance", "Spending variance"),
+            ("volume_variance", "Volume variance"),
         ],
         required=True, index=True,
     )
@@ -79,3 +105,65 @@ class CmcAbcFlow(models.Model):
     amount = fields.Monetary()
     fixed_amount = fields.Monetary()
     variable_amount = fields.Monetary()
+
+    def action_cmc_open_entries(self):
+        """The analytic lines of the resource (or of the activity tag) of this flow, in the period of the run."""
+        self.ensure_one()
+        self.check_access("read")
+        if self.stage not in ("resource", "tag") or not self.center_id:
+            raise UserError(self.env._("Only a cost coming from a resource or from an activity tag has analytic entries."))
+        run = self.run_id
+        Line = self.env["account.analytic.line"]
+        column = self.center_id.sudo().plan_id._column_name()
+        domain = (Domain(Line._cmc_cost_base_domain()) & Domain("company_id", "in", [False, run.company_id.id])
+                  & Domain(column, "=", self.center_id.id) & Domain("cmc_cost_element_id", "=", self.cost_element_id.id))
+        if self.stage == "tag":
+            domain &= Domain("cmc_activity_id", "!=", False)
+        else:
+            domain &= Domain("cmc_activity_id", "=", False) & ~Domain([("cmc_directness", "=", "direct"), ("cmc_cost_object_id", "!=", False)])
+        if run.date_from:
+            domain &= Domain("date", ">=", fields.Date.to_string(run.date_from))
+        if run.date_to:
+            domain &= Domain("date", "<=", fields.Date.to_string(run.date_to))
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Analytic Entries"), "res_model": "account.analytic.line",
+            "view_mode": "list", "domain": list(domain),
+        }
+
+
+class CmcAbcResult(models.Model):
+    _inherit = "cmc.abc.result"
+
+    def action_cmc_bill_of_activities(self):
+        self.ensure_one()
+        self.check_access("read")
+        return {
+            "type": "ir.actions.act_window", "name": self.env._("Bill of Activities"), "res_model": "cmc.abc.bill.line",
+            "view_mode": "list", "domain": [("run_id", "=", self.run_id.id), ("cost_object_id", "=", self.cost_object_id.id)],
+        }
+
+
+class CmcAbcBillLine(models.Model):
+    _name = "cmc.abc.bill.line"
+    _inherit = ["cmc.run.result.mixin"]
+    _description = "ABC Bill of Activities"
+    _order = "cost_object_id, activity_id, cost_element_id, id"
+
+    run_id = fields.Many2one("cmc.abc.run", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="run_id.company_id", store=True)
+    currency_id = fields.Many2one(related="run_id.currency_id")
+    cost_object_id = fields.Many2one("cmc.cost.object", required=True, index=True)
+    activity_id = fields.Many2one("cmc.abc.activity", index=True)
+    cost_element_id = fields.Many2one("cmc.cost.element", help="Direct costs only.")
+    cost_level = fields.Selection(LEVELS)
+    driver_qty = fields.Float(string="Driver Quantity")
+    rate = fields.Float(digits=(16, 6))
+    amount = fields.Monetary()
+
+    def action_cmc_open_pool(self):
+        self.ensure_one()
+        self.check_access("read")
+        pool = self.run_id.activity_cost_ids.filtered(lambda row: row.activity_id == self.activity_id)
+        if not pool:
+            raise UserError(self.env._("A direct cost has no activity pool."))
+        return {"type": "ir.actions.act_window", "res_model": pool._name, "res_id": pool.id, "view_mode": "list,form"}

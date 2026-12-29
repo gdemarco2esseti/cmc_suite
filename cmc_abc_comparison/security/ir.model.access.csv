@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cmc_abc_comparison_direction,cmc.abc.comparison.direction,model_cmc_abc_comparison,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_comparison_user,cmc.abc.comparison.user,model_cmc_abc_comparison,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_abc_comparison_manager,cmc.abc.comparison.manager,model_cmc_abc_comparison,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_comparison_order_direction,cmc.abc.comparison.order.direction,model_cmc_abc_comparison_order,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_comparison_order_user,cmc.abc.comparison.order.user,model_cmc_abc_comparison_order,cmc_base.group_cmc_user,1,1,1,1
+access_cmc_abc_comparison_order_manager,cmc.abc.comparison.order.manager,model_cmc_abc_comparison_order,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_comparison_item_direction,cmc.abc.comparison.item.direction,model_cmc_abc_comparison_item,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_abc_comparison_item_user,cmc.abc.comparison.item.user,model_cmc_abc_comparison_item,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_comparison_item_manager,cmc.abc.comparison.item.manager,model_cmc_abc_comparison_item,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_comparison_line_responsible,cmc.abc.comparison.line.responsible,model_cmc_abc_comparison_line,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_comparison_line_user,cmc.abc.comparison.line.user,model_cmc_abc_comparison_line,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_comparison_line_manager,cmc.abc.comparison.line.manager,model_cmc_abc_comparison_line,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_abc_comparison_detail_responsible,cmc.abc.comparison.detail.responsible,model_cmc_abc_comparison_detail,cmc_base.group_cmc_responsible,1,0,0,0
+access_cmc_abc_comparison_detail_user,cmc.abc.comparison.detail.user,model_cmc_abc_comparison_detail,cmc_base.group_cmc_user,1,0,0,0
+access_cmc_abc_comparison_detail_manager,cmc.abc.comparison.detail.manager,model_cmc_abc_comparison_detail,cmc_base.group_cmc_manager,1,1,1,1

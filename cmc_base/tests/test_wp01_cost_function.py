@@ -84,6 +84,7 @@ class TestCostFunction(TransactionCase):
         cls.AL = cls.env["account.analytic.line"]
         cls.Fn = cls.env["cmc.cost.function"]
         cls.company = cls.env.company
+        cls.company.cmc_cost_function_min_months = 2  # FS-0102 (lotto E3)  # 5 months of history
         cls.plan = cls.env["account.analytic.plan"].search([("parent_id", "=", False)]).filtered(
             lambda p: p._column_name() == "account_id"
         )[:1]
@@ -158,11 +159,14 @@ class TestCostFunction(TransactionCase):
             fn.action_estimate()
 
     def test_estimate_requires_manager(self):
-        # AD-115: cost functions are configuration, a Controlling User only reads them
+        # FS-0102 (lotto E3) §3: the Analyst (Controlling User) estimates; a user outside the CdG groups does not
         fn = self._function(method="high_low")
         self.assertEqual(fn.with_user(self.user).read(["name"])[0]["name"], "Energy maintenance")
+        fn.with_user(self.user).action_estimate()
+        self.assertAlmostEqual(fn.variable_rate, 5.0)
+        outsider = new_test_user(self.env, login="wp01_cf_outsider", groups="base.group_user")
         with self.assertRaises(AccessError):
-            fn.with_user(self.user).action_estimate()
+            fn.with_user(outsider).action_estimate()
 
     def test_evaluate_by_behavior(self):
         # CLS-02: C = K; C = vQ; C = K + vQ

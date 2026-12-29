@@ -1,0 +1,39 @@
+<odoo>
+    <template id="report_costing_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Cost Sheet - <span t-field="o.product_id"/></h3>
+                        <p><span t-field="o.date_from"/> - <span t-field="o.date_to"/> · <t t-out="o.volume_note"/></p>
+                        <p t-if="o.sheet_note" t-out="o.sheet_note"/>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr><th>Item</th><th class="text-end">Base per Unit</th><th class="text-end">Rate</th><th class="text-end">Per Unit</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.sheet_line_ids" t-as="line" t-att-class="'fw-bold' if line.kind == 'level' else ''">
+                                    <td t-out="line.name"/>
+                                    <td class="text-end"><t t-if="line.base_quantity" t-out="line.base_quantity" t-options="{'widget': 'float', 'precision': 4}"/></td>
+                                    <td class="text-end"><t t-if="line.rate" t-out="line.rate" t-options="{'widget': 'float', 'precision': 4}"/></td>
+                                    <td class="text-end"><t t-out="line.unit_amount" t-options="{'widget': 'float', 'precision': 4}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_costing_sheet" model="ir.actions.report">
+        <field name="name">Cost sheet</field>
+        <field name="model">cmc.costing.result</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_full_costing.report_costing_sheet</field>
+        <field name="report_file">cmc_full_costing.report_costing_sheet</field>
+        <field name="print_report_name">'Cost sheet - %s' % object.product_id.display_name</field>
+        <field name="binding_model_id" ref="model_cmc_costing_result"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

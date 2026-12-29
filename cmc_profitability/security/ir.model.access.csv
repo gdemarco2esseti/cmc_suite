@@ -25,3 +25,16 @@ access_cmc_transfer_charge_line_user,cmc.transfer.charge.line.user,model_cmc_tra
 access_cmc_transfer_charge_line_manager,cmc.transfer.charge.line.manager,model_cmc_transfer_charge_line,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_transfer_charge_result_user,cmc.transfer.charge.result.user,model_cmc_transfer_charge_result,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_transfer_charge_result_manager,cmc.transfer.charge.result.manager,model_cmc_transfer_charge_result,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_profit_run_direction,cmc.profit.run.direction,model_cmc_profit_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_price_element_direction,cmc.profit.price.element.direction,model_cmc_profit_price_element,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_sbu_input_direction,cmc.profit.sbu.input.direction,model_cmc_profit_sbu_input,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_fact_direction,cmc.profit.fact.direction,model_cmc_profit_fact,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_product_direction,cmc.profit.product.direction,model_cmc_profit_product,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_customer_direction,cmc.profit.customer.direction,model_cmc_profit_customer,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_channel_direction,cmc.profit.channel.direction,model_cmc_profit_channel,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_waterfall_direction,cmc.profit.waterfall.direction,model_cmc_profit_waterfall,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_supplier_direction,cmc.profit.supplier.direction,model_cmc_profit_supplier,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_profit_sbu_direction,cmc.profit.sbu.direction,model_cmc_profit_sbu,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_transfer_charge_direction,cmc.transfer.charge.direction,model_cmc_transfer_charge,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_transfer_charge_line_direction,cmc.transfer.charge.line.direction,model_cmc_transfer_charge_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_transfer_charge_result_direction,cmc.transfer.charge.result.direction,model_cmc_transfer_charge_result,cmc_base.group_cmc_direction,1,0,0,0

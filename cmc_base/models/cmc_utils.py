@@ -20,7 +20,9 @@ def largest_remainder(total, raw, rounding):
     residual = float_round(total - sum(rounded.values()), precision_rounding=rounding)
     if residual and rounded:
         step = rounding if residual > 0 else -rounding
-        order = sorted(raw, key=lambda k: raw[k] - rounded[k], reverse=residual > 0)
+        # equal remainders (float noise aside) favour the first key: it is the first to gain a step and the last to lose one
+        keys = list(raw) if residual > 0 else list(reversed(raw))
+        order = sorted(keys, key=lambda k: round((rounded[k] - raw[k]) / step, 6))
         max_iter = len(order) * (int(abs(residual) / rounding) + 2) + 1
         i = 0
         while float_round(residual, precision_rounding=rounding) != 0:

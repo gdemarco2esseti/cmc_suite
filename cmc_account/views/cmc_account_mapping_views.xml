@@ -1,0 +1,110 @@
+<odoo>
+    <record id="cmc_account_mapping_view_list" model="ir.ui.view">
+        <field name="name">cmc.account.mapping.view.list</field>
+        <field name="model">cmc.account.mapping</field>
+        <field name="arch" type="xml">
+            <list string="Account Mapping" editable="bottom"
+                  decoration-info="state == 'proposed'"
+                  decoration-warning="outcome == 'excluded' and not approved">
+                <header>
+                    <button name="action_propose" type="object" string="Propose" display="always"
+                            groups="cmc_base.group_cmc_user"/>
+                    <button name="action_confirm" type="object" string="Confirm" groups="cmc_base.group_cmc_user"/>
+                    <button name="action_approve" type="object" string="Approve" groups="cmc_base.group_cmc_manager"/>
+                </header>
+                <field name="account_id" readonly="id"/>
+                <field name="outcome"/>
+                <field name="element_id" invisible="outcome == 'excluded'" required="outcome == 'mapped'"/>
+                <field name="exclusion_reason" invisible="outcome == 'mapped'" required="outcome == 'excluded'"/>
+                <field name="date_from"/>
+                <field name="date_to" optional="show"/>
+                <field name="state"/>
+                <field name="approved" optional="show" invisible="outcome == 'mapped'"/>
+                <field name="approved_by_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_account_mapping_view_form" model="ir.ui.view">
+        <field name="name">cmc.account.mapping.view.form</field>
+        <field name="model">cmc.account.mapping</field>
+        <field name="arch" type="xml">
+            <form string="Account Mapping">
+                <header>
+                    <button name="action_confirm" type="object" class="oe_highlight" string="Confirm"
+                            invisible="state == 'confirmed'" groups="cmc_base.group_cmc_user"/>
+                    <button name="action_approve" type="object" class="oe_highlight" string="Approve"
+                            invisible="outcome == 'mapped' or approved" groups="cmc_base.group_cmc_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="outcome"/>
+                            <field name="element_id" invisible="outcome == 'excluded'" required="outcome == 'mapped'"/>
+                            <field name="exclusion_reason" invisible="outcome == 'mapped'" required="outcome == 'excluded'"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                    </group>
+                    <group name="approval" string="Approval" invisible="outcome == 'mapped' and not approved">
+                        <field name="approved"/>
+                        <field name="approved_by_id" invisible="not approved"/>
+                        <field name="approved_on" invisible="not approved"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_account_mapping_view_search" model="ir.ui.view">
+        <field name="name">cmc.account.mapping.view.search</field>
+        <field name="model">cmc.account.mapping</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="account_id"/>
+                <field name="element_id"/>
+                <filter name="proposals" string="Proposals" domain="[('state', '=', 'proposed')]"/>
+                <filter name="to_approve" string="To Approve"
+                        domain="[('outcome', '=', 'excluded'), ('approved', '=', False)]"/>
+                <filter name="valid_today" string="Valid Today"
+                        domain="[('date_from', '&lt;=', context_today().strftime('%Y-%m-%d')),
+                                 '|', ('date_to', '=', False), ('date_to', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group name="groupby">
+                    <filter name="g_nature" string="Nature" context="{'group_by': 'element_id'}"/>
+                    <filter name="g_outcome" string="Outcome" context="{'group_by': 'outcome'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_account_mapping" model="ir.actions.act_window">
+        <field name="name">Account Mapping</field>
+        <field name="res_model">cmc.account.mapping</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cmc_account_mapping_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Map the profit and loss accounts to the natures</p>
+            <p>Load the starter plan of the natures, then press Propose: one line per account, to confirm.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_account_mapping_new" model="ir.actions.act_window">
+        <field name="name">Account Mapping</field>
+        <field name="res_model">cmc.account.mapping</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <menuitem id="menu_cmc_account_mapping" name="Account Mapping"
+              parent="menu_cmc_cfg_integration"
+              action="action_cmc_account_mapping" sequence="5"/>
+</odoo>

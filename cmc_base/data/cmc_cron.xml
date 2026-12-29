@@ -10,5 +10,29 @@
             <field name="interval_number">1</field>
             <field name="interval_type">days</field>
         </record>
+
+        <record id="ir_cron_cmc_responsibility_current_centers" model="ir.cron">
+            <field name="name">CMC: refresh current cost centers of the responsibility centers</field>
+            <field name="model_id" ref="model_cmc_responsibility_center"/>
+            <field name="state">code</field>
+            <field name="code">model._cmc_refresh_current_centers()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <!-- why (RN-101): the record rules read the current set; it must turn over just after midnight in Italy
+                 (23:05 UTC = 00:05 CET, 01:05 CEST), not at whatever time the module was installed -->
+            <field name="nextcall" eval="DateTime.now().strftime('%Y-%m-%d 23:05:00')"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+
+        <record id="ir_cron_cmc_measure_reminders" model="ir.cron">
+            <field name="name">CMC: carry forward and remind the manual measures</field>
+            <field name="model_id" ref="model_cmc_measure_quantity"/>
+            <field name="state">code</field>
+            <field name="code">model._cmc_cron_measure_reminders()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="nextcall" eval="DateTime.now().strftime('%Y-%m-%d 04:30:00')"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
     </data>
 </odoo>

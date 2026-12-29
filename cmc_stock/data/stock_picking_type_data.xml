@@ -1,0 +1,19 @@
+<odoo noupdate="1">
+    <!-- why the main warehouse only: a warehouse created later gets the type from its own configuration, the sequence
+         and the locations of a type are per warehouse -->
+    <record id="location_center_consumption" model="stock.location">
+        <field name="name">Consumption for Cost Centers</field>
+        <field name="usage">production</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="picking_type_internal_pick_center" model="stock.picking.type">
+        <field name="name">Internal Pick for Center</field>
+        <field name="code">internal</field>
+        <field name="sequence_code">PCK/C</field>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="default_location_src_id" ref="stock.stock_location_stock"/>
+        <field name="default_location_dest_id" ref="location_center_consumption"/>
+        <field name="cmc_center_pick" eval="True"/>
+    </record>
+</odoo>

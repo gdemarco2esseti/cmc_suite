@@ -60,9 +60,10 @@ class TestStepDownOrder(TransactionCase):
                 for center in (self.f1, self.f2)}
 
     def test_auto_order_unchanged(self):
-        # ALC-04: default keeps the current order (A first on the tie)
-        run = self.Run.create({**SPAN, "method": "step_down"})
-        self.assertEqual(run.step_order, "auto")
+        # ALC-04: the order by number of centers served keeps A first on the tie; since FS-0203 (DL-253) a new run
+        # proposes the share of service instead
+        self.assertEqual(self.Run.create({**SPAN, "method": "step_down"}).step_order, "service_share")
+        run = self.Run.create({**SPAN, "method": "step_down", "step_order": "auto"})
         run.action_compute()
         received = self._received(run)
         self.assertAlmostEqual(received[self.f1], 12500.0)

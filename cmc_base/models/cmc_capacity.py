@@ -1,8 +1,14 @@
 from collections import defaultdict
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import api, fields, models
-from odoo.exceptions import UserError
-from odoo.tools import float_round
+from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
+from odoo.tools import float_round, formatLang
+
+from .cmc_quality_check import month_label
+from .cmc_utils import month_start
 
 
 class CmcCapacityAnalysis(models.Model):
@@ -32,10 +38,27 @@ class CmcCapacityAnalysis(models.Model):
 
     # capacity inputs (in driver units, typically hours) — user-entered facts
     capacity_theoretical = fields.Float(digits="Product Unit")
-    capacity_practical = fields.Float(digits="Product Unit")
+    practical_method = fields.Selection(
+        selection=[("percent", "Percent of theoretical"), ("peak", "Peak month"), ("manual", "Manual")], required=True, default="percent",
+        help="How the practical capacity is proposed: a share of the theoretical one, the highest month of the last year, or typed.",
+    )
+    practical_percent = fields.Float(
+        string="Practical %", compute="_compute_practical_percent", store=True, readonly=False,
+        help="100 - downtime when the downtime is set, else the company percentage.",
+    )
+    capacity_practical = fields.Float(digits="Product Unit", compute="_compute_capacity_practical", store=True, readonly=False)
+    practical_peak_month = fields.Date(compute="_compute_capacity_practical", store=True)
+    practical_peak_warning = fields.Char(compute="_compute_practical_peak_warning")
+    reference_level = fields.Selection(
+        selection=[("practical", "Practical"), ("normal", "Normal"), ("budget", "Budget"), ("theoretical", "Theoretical")],
+        required=True, default="practical", help="The capacity the coefficients downstream are divided by.",
+    )
     capacity_actual = fields.Float(digits="Product Unit")
     capacity_normal = fields.Float(digits="Product Unit")
     capacity_budget = fields.Float(digits="Product Unit")
+    is_over_practical = fields.Boolean(compute="_compute_is_over_practical", store=True, help="Actual capacity above the practical one (QC-11).")
+    capacity_unused_practical = fields.Float(compute="_compute_is_over_practical", store=True, digits="Product Unit")
+    capacity_warning = fields.Char(compute="_compute_capacity_warning")
     closing_run_id = fields.Many2one(
         "cmc.closing.run",
         string="Closing Run",
@@ -77,15 +100,9 @@ class CmcCapacityAnalysis(models.Model):
         "UNIQUE(center_id, date_from, date_to, company_id)",
         "One capacity analysis per cost center and period.",
     )
-    _practical_le_theoretical = models.Constraint(
-        "CHECK(capacity_theoretical = 0 OR capacity_practical <= capacity_theoretical)",
-        "Practical capacity cannot exceed theoretical capacity.",
-    )
     _levels_bounded = models.Constraint(
-        "CHECK(capacity_normal >= 0 AND capacity_budget >= 0 AND downtime_rate BETWEEN 0 AND 100 "
-        "AND (capacity_theoretical = 0 OR (capacity_normal <= capacity_theoretical "
-        "AND capacity_budget <= capacity_theoretical)))",
-        "Normal and budget capacity must be between zero and the theoretical capacity; downtime is 0-100%.",
+        "CHECK(capacity_normal >= 0 AND capacity_budget >= 0 AND downtime_rate BETWEEN 0 AND 100)",
+        "Normal and budget capacity cannot be negative; downtime is 0-100%.",
     )
     _dates_ordered = models.Constraint(
         "CHECK(date_from <= date_to)",
@@ -96,6 +113,92 @@ class CmcCapacityAnalysis(models.Model):
         "AND capacity_actual >= 0)",
         "Capacity values cannot be negative.",
     )
+
+    @api.depends("capacity_actual", "capacity_practical")
+    def _compute_is_over_practical(self):
+        for rec in self:
+            rec.is_over_practical = rec.capacity_actual > rec.capacity_practical
+            rec.capacity_unused_practical = max(rec.capacity_practical - rec.capacity_actual, 0.0)
+
+    # why no company_id.* in depends: a Settings change must not rewrite closed analyses nor erase a typed percentage;
+    # the company percentage is read when the analysis is created or its downtime is cleared
+    @api.depends("downtime_rate")
+    def _compute_practical_percent(self):
+        for rec in self:
+            rec.practical_percent = 100.0 - rec.downtime_rate if rec.downtime_rate else rec.company_id.cmc_practical_capacity_percent
+
+    def _cmc_peaks(self):
+        """{record id: (peak month, quantity)}: the highest monthly Actual of the driver in the centre over the months before
+        `date_from`; one read for all the records."""
+        peaks = {}
+        todo = self.filtered(lambda rec: rec.driver_id and rec.center_id and rec.date_from)
+        windows = {rec.id: (month_start(rec.date_from) - relativedelta(months=rec.company_id.cmc_peak_months), month_start(rec.date_from)) for rec in todo}
+        if not windows:
+            return peaks
+        rows = self.env["cmc.measure.quantity"]._read_group(
+            Domain("company_id", "in", todo.company_id.ids) & Domain("version_id", "=", False) & Domain("driver_id", "in", todo.driver_id.ids)
+            & Domain("center_id", "in", todo.center_id.ids)
+            & Domain("date", ">=", min(start for start, _end in windows.values())) & Domain("date", "<", max(end for _start, end in windows.values())),
+            ["company_id", "driver_id", "center_id", "date:month"], ["quantity:sum"],
+        )
+        for rec in todo:
+            start, end = windows[rec.id]
+            months = [
+                (quantity, fields.Date.to_date(month)) for company, driver, center, month, quantity in rows
+                if (company, driver, center) == (rec.company_id, rec.driver_id, rec.center_id) and start <= fields.Date.to_date(month) < end
+            ]
+            if months:
+                quantity, month = max(months)
+                peaks[rec.id] = (month, quantity)
+        return peaks
+
+    @api.depends("practical_method", "practical_percent", "capacity_theoretical", "driver_id", "center_id", "date_from")
+    def _compute_capacity_practical(self):
+        peaks = self.filtered(lambda rec: rec.practical_method == "peak")._cmc_peaks()
+        for rec in self:
+            rec.practical_peak_month = False
+            if rec.practical_method == "percent":
+                rec.capacity_practical = rec.capacity_theoretical * rec.practical_percent / 100.0
+            elif rec.practical_method == "peak":
+                rec.practical_peak_month, rec.capacity_practical = peaks.get(rec.id, (False, 0.0))
+            else:
+                rec.capacity_practical = rec.capacity_practical
+
+    @api.depends("practical_peak_month", "practical_method")
+    def _compute_practical_peak_warning(self):
+        for rec in self:
+            rec.practical_peak_warning = bool(rec.practical_peak_month) and self.env._(
+                "Peak month %(month)s: confirm it had no overtime nor abnormal delays.", month=month_label(self.env, rec.practical_peak_month),
+            )
+
+    @api.depends("is_over_practical", "capacity_actual", "capacity_practical", "center_id.name")
+    def _compute_capacity_warning(self):
+        for rec in self:
+            rec.capacity_warning = rec.is_over_practical and self.env._(
+                "%(center)s: the actual capacity (%(actual)s) exceeds the practical one (%(practical)s): review the practical capacity estimate.",
+                center=rec.center_id.name, actual=formatLang(self.env, rec.capacity_actual, digits=0),
+                practical=formatLang(self.env, rec.capacity_practical, digits=0),
+            )
+
+    @api.constrains("capacity_theoretical", "capacity_practical", "capacity_normal", "capacity_budget")
+    def _check_levels_within_theoretical(self):
+        for rec in self.filtered(lambda rec: rec.capacity_theoretical > 0):
+            theoretical = formatLang(self.env, rec.capacity_theoretical, digits=0)
+            if rec.capacity_practical > rec.capacity_theoretical:
+                raise ValidationError(self.env._(
+                    "The practical capacity (%(value)s) cannot exceed the theoretical one (%(theoretical)s).",
+                    value=formatLang(self.env, rec.capacity_practical, digits=0), theoretical=theoretical,
+                ))
+            if rec.capacity_normal > rec.capacity_theoretical:
+                raise ValidationError(self.env._(
+                    "The normal capacity (%(value)s) cannot exceed the theoretical one (%(theoretical)s).",
+                    value=formatLang(self.env, rec.capacity_normal, digits=0), theoretical=theoretical,
+                ))
+            if rec.capacity_budget > rec.capacity_theoretical:
+                raise ValidationError(self.env._(
+                    "The budget capacity (%(value)s) cannot exceed the theoretical one (%(theoretical)s).",
+                    value=formatLang(self.env, rec.capacity_budget, digits=0), theoretical=theoretical,
+                ))
 
     @api.depends("center_id", "date_from", "date_to")
     def _compute_name(self):
@@ -136,8 +239,25 @@ class CmcCapacityAnalysis(models.Model):
                     )
                 )
 
+    @api.model
+    def _cmc_actual_quantities(self, vals_list):
+        """[actual capacity or None] per vals: the measures of the driver and centre over the span, one read per company and span."""
+        spans = defaultdict(list)
+        for index, vals in enumerate(vals_list):
+            if "capacity_actual" not in vals and vals.get("driver_id") and vals.get("center_id") and vals.get("date_from") and vals.get("date_to"):
+                spans[(vals.get("company_id") or self.env.company.id, fields.Date.to_date(vals["date_from"]), fields.Date.to_date(vals["date_to"]))].append(index)
+        actual = [None] * len(vals_list)
+        for (company, date_from, date_to), indexes in spans.items():
+            drivers = self.env["cmc.cost.driver"].browse(vals_list[index]["driver_id"] for index in indexes)
+            quantities = self.env["cmc.measure.quantity"]._cmc_span_quantities(self.env["res.company"].browse(company), date_from, date_to, drivers)
+            for index in indexes:
+                actual[index] = quantities.get((vals_list[index]["driver_id"], vals_list[index]["center_id"]), 0.0)
+        return actual
+
     @api.model_create_multi
     def create(self, vals_list):
+        actual = self._cmc_actual_quantities(vals_list)
+        vals_list = [{**vals, "capacity_actual": value} if value is not None else vals for vals, value in zip(vals_list, actual)]
         records = super().create(vals_list)
         # propose the closing only when the caller said nothing about it
         proposed = self.browse([rec.id for rec, vals in zip(records, vals_list) if "closing_run_id" not in vals])
@@ -149,7 +269,7 @@ class CmcCapacityAnalysis(models.Model):
         Returns (linked, ambiguous) counts."""
         todo = self.filtered(lambda rec: not rec.closing_run_id)
         closings = self.env["cmc.closing.run"].search(
-            [("state", "=", "done"), ("company_id", "in", todo.company_id.ids)]
+            [("state", "=", "done"), ("version_id", "=", False), ("company_id", "in", todo.company_id.ids)]
         )
         linked = ambiguous = 0
         for rec in todo:
@@ -252,6 +372,27 @@ class CmcCapacityAnalysis(models.Model):
         for rec in self:
             rec.capacity_practical = rec.capacity_theoretical * (1 - rec.downtime_rate / 100)
         return True
+
+    def action_cmc_collect_actual(self):
+        """Read the actual capacity again from the measures of the driver and centre; says which analyses are over their practical one."""
+        spans = defaultdict(lambda: self.browse())
+        for rec in self.filtered("driver_id"):
+            spans[(rec.company_id, rec.date_from, rec.date_to)] |= rec
+        by_quantity = defaultdict(lambda: self.browse())
+        for (company, date_from, date_to), recs in spans.items():
+            quantities = self.env["cmc.measure.quantity"]._cmc_span_quantities(company, date_from, date_to, recs.driver_id)
+            for rec in recs:
+                by_quantity[quantities.get((rec.driver_id.id, rec.center_id.id), 0.0)] |= rec
+        for quantity, recs in by_quantity.items():
+            recs.capacity_actual = quantity
+        warnings = [rec.capacity_warning for rec in self if rec.capacity_warning]
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {
+                "message": "\n".join(warnings) or self.env._("The actual capacity was read from the measures."),
+                "type": "warning" if warnings else "success", "sticky": bool(warnings),
+            },
+        }
 
     @api.onchange("capacity_actual", "capacity_practical")
     def _warn_overcapacity(self):

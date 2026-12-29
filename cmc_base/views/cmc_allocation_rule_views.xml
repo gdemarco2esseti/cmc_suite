@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_localization_rule_list" model="ir.ui.view">
+        <field name="name">cmc.localization.rule.list</field>
+        <field name="model">cmc.localization.rule</field>
+        <field name="arch" type="xml">
+            <list string="Localization Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="element_ids" widget="many2many_tags"/>
+                <field name="source" optional="hide"/>
+                <field name="driver_id"/>
+                <field name="value_source"/>
+                <field name="criterion"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_localization_rule_form" model="ir.ui.view">
+        <field name="name">cmc.localization.rule.form</field>
+        <field name="model">cmc.localization.rule</field>
+        <field name="arch" type="xml">
+            <form string="Localization Rule">
+                <header>
+                    <button name="action_new_validity" type="object" string="New Validity" groups="cmc_base.group_cmc_manager"
+                            confirm="This rule ends with its last confirmed period, or this month, and a copy opens from the next month. Continue?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="element_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="source" widget="radio"/>
+                            <field name="source_center_id" invisible="source != 'collection'" required="source == 'collection'"/>
+                            <field name="driver_id"/>
+                            <field name="value_source" widget="radio"/>
+                        </group>
+                        <group string="Validity" name="validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="confirmed_until" invisible="not confirmed_until"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="criterion" required="1"/>
+                        <field name="rationale" required="1"/>
+                    </group>
+                    <field name="line_ids">
+                        <list string="Receiving Centers" editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="center_id"/>
+                            <field name="value" sum="Total"/>
+                            <field name="share"/>
+                            <field name="value_author_id" optional="hide"/>
+                            <field name="value_date" optional="hide"/>
+                        </list>
+                    </field>
+                    <group string="Applies To" name="versions" col="10">
+                        <field name="use_actual"/>
+                        <field name="use_budget"/>
+                        <field name="use_forecast"/>
+                        <field name="use_standard"/>
+                        <field name="use_simulation"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_localization_rule_search" model="ir.ui.view">
+        <field name="name">cmc.localization.rule.search</field>
+        <field name="model">cmc.localization.rule</field>
+        <field name="arch" type="xml">
+            <search string="Localization Rules">
+                <field name="name"/>
+                <field name="element_ids"/>
+                <field name="line_ids" string="Receiving Center" filter_domain="[('line_ids.center_id', 'ilike', self)]"/>
+                <field name="driver_id"/>
+                <filter name="current" string="Valid Today" domain="[('date_from', '&lt;=', 'today'), '|', ('date_to', '=', False), ('date_to', '&gt;=', 'today')]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_rule_list" model="ir.ui.view">
+        <field name="name">cmc.closing.rule.list</field>
+        <field name="model">cmc.closing.rule</field>
+        <field name="arch" type="xml">
+            <list string="Closing Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_id"/>
+                <field name="structure" optional="hide"/>
+                <field name="driver_id"/>
+                <field name="value_source"/>
+                <field name="criterion"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_rule_form" model="ir.ui.view">
+        <field name="name">cmc.closing.rule.form</field>
+        <field name="model">cmc.closing.rule</field>
+        <field name="arch" type="xml">
+            <form string="Closing Rule">
+                <header>
+                    <button name="action_new_validity" type="object" string="New Validity" groups="cmc_base.group_cmc_manager"
+                            confirm="This rule ends with its last confirmed period, or this month, and a copy opens from the next month. Continue?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="provider_id"/>
+                            <field name="driver_id"/>
+                            <field name="base_type"/>
+                            <field name="non_insulating_confirmed" invisible="base_type != 'results'"/>
+                            <field name="alternative_driver_id" invisible="base_type != 'results'"/>
+                            <field name="value_source" widget="radio"/>
+                            <field name="value_version_id" invisible="value_source != 'planned'" required="value_source == 'planned'"/>
+                            <field name="structure" widget="radio"/>
+                        </group>
+                        <group string="Validity" name="validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="confirmed_until" invisible="not confirmed_until"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="criterion" required="1"/>
+                        <field name="rationale" required="1"/>
+                    </group>
+                    <field name="service_ids" invisible="structure != 'centers'">
+                        <list string="Receivers" editable="bottom">
+                            <field name="receiver_id"/>
+                            <field name="quantity" string="Value" sum="Total" column_invisible="parent.value_source != 'fixed'"/>
+                        </list>
+                    </field>
+                    <field name="product_line_ids" invisible="structure != 'products'">
+                        <list string="Products" editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id"/>
+                            <field name="quantity" sum="Total" column_invisible="parent.value_source != 'fixed'"/>
+                        </list>
+                    </field>
+                    <group string="Applies To" name="versions" col="10">
+                        <field name="use_actual"/>
+                        <field name="use_budget"/>
+                        <field name="use_forecast"/>
+                        <field name="use_standard"/>
+                        <field name="use_simulation"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_closing_rule_search" model="ir.ui.view">
+        <field name="name">cmc.closing.rule.search</field>
+        <field name="model">cmc.closing.rule</field>
+        <field name="arch" type="xml">
+            <search string="Closing Rules">
+                <field name="name"/>
+                <field name="provider_id"/>
+                <field name="service_ids" string="Receiving Center" filter_domain="[('service_ids.receiver_id', 'ilike', self)]"/>
+                <field name="driver_id"/>
+                <filter name="current" string="Valid Today" domain="[('date_from', '&lt;=', 'today'), '|', ('date_to', '=', False), ('date_to', '&gt;=', 'today')]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_localization_rule" model="ir.actions.act_window">
+        <field name="name">Localization Rules</field>
+        <field name="res_model">cmc.localization.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a rule</p>
+            <p>Say how a cost with no center (rent, energy, insurance) is shared among the centers.</p>
+        </field>
+    </record>
+    <menuitem id="menu_cmc_localization_rule" name="Localization Rules" parent="menu_cmc_cfg_master" action="action_cmc_localization_rule" sequence="35"/>
+
+    <record id="action_cmc_closing_rule" model="ir.actions.act_window">
+        <field name="name">Closing Rules</field>
+        <field name="res_model">cmc.closing.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a rule</p>
+            <p>Say on which base an auxiliary or common center is closed on the ones that use it.</p>
+        </field>
+    </record>
+    <menuitem id="menu_cmc_closing_rule" name="Closing Rules" parent="menu_cmc_cfg_master" action="action_cmc_closing_rule" sequence="36"/>
+</odoo>

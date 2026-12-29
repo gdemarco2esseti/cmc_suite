@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cmc_base.CmcQac">
+        <Layout display="display">
+            <div class="cmc_qac p-3">
+                <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+                    <label>Closing
+                        <select class="form-select" name="run" t-on-change="(ev) => this.onChange('runId', ev)">
+                            <option t-foreach="state.runs" t-as="run" t-key="run.id" t-att-value="run.id" t-att-selected="run.id === state.runId" t-esc="run.name"/>
+                        </select>
+                    </label>
+                    <label>Rows
+                        <select class="form-select" name="rows" t-on-change="(ev) => this.onChange('rows', ev)">
+                            <option t-foreach="rowGroups" t-as="group" t-key="group[0]" t-att-value="group[0]" t-att-selected="group[0] === state.rows" t-esc="group[1]"/>
+                        </select>
+                    </label>
+                    <label>Columns
+                        <select class="form-select" name="columns" t-on-change="(ev) => this.onChange('columns', ev)">
+                            <option t-foreach="columnGroups" t-as="group" t-key="group[0]" t-att-value="group[0]" t-att-selected="group[0] === state.columns" t-esc="group[1]"/>
+                        </select>
+                    </label>
+                    <label>Compare With
+                        <select class="form-select" name="compare" t-on-change="(ev) => this.onChange('compareId', ev)">
+                            <option value="">-</option>
+                            <t t-foreach="state.runs" t-as="run" t-key="run.id">
+                                <option t-if="run.id !== state.runId" t-att-value="run.id" t-att-selected="run.id === state.compareId" t-esc="run.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <button class="btn btn-secondary" t-if="state.data" t-on-click="exportSheet">Export</button>
+                </div>
+                <t t-if="state.data and !state.loading">
+                    <h4><t t-esc="state.data.title"/> <small class="text-muted"><t t-esc="state.data.period"/> · <t t-esc="state.data.version"/> · <t t-esc="state.data.state"/></small></h4>
+                    <div class="alert alert-warning" t-if="state.data.warnings.length">
+                        <div t-foreach="state.data.warnings" t-as="warning" t-key="warning_index" t-esc="warning"/>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <t t-foreach="state.data.columns" t-as="column" t-key="column.key">
+                                        <th class="text-end" t-esc="column.label"/>
+                                        <t t-if="state.compareId">
+                                            <th class="text-end text-muted">Compared</th>
+                                            <th class="text-end text-muted">Difference</th>
+                                        </t>
+                                    </t>
+                                    <t t-if="state.data.balance !== null">
+                                        <th class="text-end">Total</th>
+                                        <t t-if="state.compareId">
+                                            <th class="text-end text-muted">Compared</th>
+                                            <th class="text-end text-muted">Difference</th>
+                                        </t>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.rows" t-as="row" t-key="row.key" t-att-class="'cmc_k_' + row.kind">
+                                    <td t-esc="row.label"/>
+                                    <t t-foreach="state.data.columns" t-as="column" t-key="column.key">
+                                        <td class="text-end">
+                                            <button t-if="row.values[column.key]" class="btn btn-link p-0 cmc_qac_cell" t-on-click="() => this.openCell(row, column)" t-esc="money(row.values[column.key])"/>
+                                        </td>
+                                        <t t-if="state.compareId">
+                                            <td class="text-end text-muted" t-esc="money(row.compare[column.key])"/>
+                                            <td class="text-end text-muted" t-esc="money(row.difference[column.key])"/>
+                                        </t>
+                                    </t>
+                                    <t t-if="state.data.balance !== null">
+                                        <td class="text-end" t-esc="money(row.total)"/>
+                                        <t t-if="state.compareId">
+                                            <td class="text-end text-muted" t-esc="money(row.compare_total)"/>
+                                            <td class="text-end text-muted" t-esc="money(row.difference_total)"/>
+                                        </t>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div t-if="state.data.balance !== null" t-att-class="state.data.balance ? 'text-danger' : 'text-success'">
+                        Balance check: <t t-esc="money(state.data.balance)"/>
+                    </div>
+                </t>
+                <div t-if="!state.runs.length" class="o_view_nocontent_help text-muted p-3">No computed closing yet. Compute a closing run to read its cost analysis sheet.</div>
+            </div>
+        </Layout>
+    </t>
+</templates>

@@ -1,0 +1,6 @@
+<odoo>
+    <record id="group_cmc_offer_outcome" model="res.groups">
+        <field name="name">Offer Check: Outcome Only</field>
+        <field name="comment">Checks the cost of the own quotations and sees the outcome and its message, without costs and margins.</field>
+    </record>
+</odoo>

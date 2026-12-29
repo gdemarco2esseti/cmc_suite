@@ -67,12 +67,12 @@
         <field name="arch" type="xml">
             <form string="Activity-Based Budget">
                 <header>
-                    <button name="action_compute" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
                     <button name="action_prefill_bill" string="Prefill Bill from Calibration" type="object"
                             invisible="state == 'done' or not calibration_run_id"
                             confirm="Prefilling replaces the current lines with the quantities read from the data. Continue?"/>
                     <button name="action_open_what_if" string="What-if" type="object" invisible="state != 'done'"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'done'"
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" string="Reset to Draft" type="object" invisible="state != 'done'"
                             confirm="Resetting deletes the results, the budget lines and the prospective rates of this run. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -264,8 +264,8 @@
         <field name="arch" type="xml">
             <form string="What-if Scenario">
                 <header>
-                    <button name="action_compute" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'done'"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" string="Reset to Draft" type="object" invisible="state != 'done'"
                             confirm="Resetting deletes the computed results. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -528,8 +528,8 @@
         <field name="arch" type="xml">
             <form string="ABC Variances">
                 <header>
-                    <button name="action_compute" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'done'"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" string="Reset to Draft" type="object" invisible="state != 'done'"
                             confirm="Resetting deletes the computed results. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_configuration_summary_form" model="ir.ui.view">
+        <field name="name">cmc.configuration.summary.form</field>
+        <field name="model">cmc.configuration.summary</field>
+        <field name="arch" type="xml">
+            <form string="Costs by Cost Configuration" create="0" delete="0">
+                <header>
+                    <!-- on the form, not on the rows: a form button saves the dates first -->
+                    <button name="action_open_full" type="object" string="Full cost lines" icon="fa-search"/>
+                    <button name="action_open_figurative" type="object" string="Figurative cost lines" icon="fa-search"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not note">
+                        <field name="note" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-bf="code == 'economic'">
+                            <field name="code" column_invisible="True"/>
+                            <field name="name" string="Cost Configuration"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- a server action: the record is created at the opening, so the rows are computed and «Open lines» works at once -->
+    <record id="action_cmc_configuration_summary" model="ir.actions.server">
+        <field name="name">Costs by Cost Configuration</field>
+        <field name="model_id" ref="model_cmc_configuration_summary"/>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    "type": "ir.actions.act_window",
+    "res_model": model._name,
+    "res_id": model.create({}).id,
+    "view_mode": "form",
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_configuration_summary"
+              name="Costs by Cost Configuration"
+              parent="cmc_base.menu_cmc_sec_analysis"
+              action="action_cmc_configuration_summary"
+              groups="cmc_base.group_cmc_direction"
+              sequence="25"/>
+</odoo>

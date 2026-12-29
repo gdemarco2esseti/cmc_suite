@@ -1,0 +1,75 @@
+<odoo>
+    <record id="cmc_price_policy_view_list" model="ir.ui.view">
+        <field name="name">cmc.price.policy.view.list</field>
+        <field name="model">cmc.price.policy</field>
+
+        <field name="arch" type="xml">
+            <list string="Cost-plus Policies">
+                <field name="name"/>
+                <field name="level"/>
+                <field name="markup_percent"/>
+                <field name="reference_capacity"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_price_policy_view_form" model="ir.ui.view">
+        <field name="name">cmc.price.policy.view.form</field>
+        <field name="model">cmc.price.policy</field>
+
+        <field name="arch" type="xml">
+            <form string="Cost-plus Policy">
+                <header>
+                    <button name="action_compute_prices" type="object" class="oe_highlight" string="Compute Prices" groups="cmc_base.group_cmc_user"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Standard line"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_ids" widget="many2many_tags"/>
+                            <field name="categ_ids" widget="many2many_tags"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="level"/>
+                            <field name="markup_percent"/>
+                            <field name="reference_capacity"/>
+                            <field name="costing_run_id" placeholder="Last confirmed run" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="product_id"/>
+                            <field name="unit_cost" digits="[16, 4]"/>
+                            <field name="price"/>
+                            <field name="sale_price" digits="[16, 2]"/>
+                            <field name="reference_price" optional="show" invisible="not reference_price"/>
+                            <field name="volume_note"/>
+                            <field name="warning" decoration-warning="True"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_price_policy" model="ir.actions.act_window">
+        <field name="name">Cost-plus Policies</field>
+        <field name="res_model">cmc.price.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a cost level and a mark-up</p>
+            <p>Compute Prices reads the last confirmed cost sheet of each product. The price lists of Odoo are not changed.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_price_policy" name="Cost-plus Policies" parent="menu_cmc_sec_full" action="action_cmc_price_policy" sequence="50"/>
+</odoo>

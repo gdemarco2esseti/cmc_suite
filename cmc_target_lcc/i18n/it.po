@@ -89,6 +89,7 @@ msgid "Active"
 msgstr "Attivo"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year__is_actual
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__is_actual
 msgid "Actual"
@@ -121,6 +122,7 @@ msgid "Allowable cost - assembly cost."
 msgstr "Costo ammissibile - costo di assemblaggio."
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_result__alternative_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__alternative_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_violation__alternative_id
@@ -134,6 +136,7 @@ msgid "Alternatives"
 msgstr "Alternative"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__amount
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__amount
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_phase_result__amount
@@ -217,6 +220,7 @@ msgid "Committed Cost"
 msgstr "Costo impegnato"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_design_guideline__company_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__company_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__company_id
@@ -287,6 +291,7 @@ msgid "Confirmed Zero"
 msgstr "Zero confermato"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__cost
 msgid "Cost"
 msgstr "Costo"
@@ -302,6 +307,7 @@ msgid "Cost Gap"
 msgstr "Scostamento di costo"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cost_object_id
 msgid "Cost Object"
 msgstr "Oggetto di costo"
@@ -335,6 +341,7 @@ msgstr ""
 "Costo del metodo rispetto a quello base (SMT 1,0x, robot 3x, a mano 6x)."
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__costing_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_result__costing_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_variable__costing_id
@@ -442,6 +449,7 @@ msgid "Current Cost"
 msgstr "Costo attuale"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__partner_id
 msgid "Customer"
 msgstr "Cliente"
@@ -528,6 +536,7 @@ msgid "Discount Rate %"
 msgstr "Tasso di attualizzazione %"
 
 #. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_cockpit__display_name
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_design_guideline__display_name
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__display_name
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__display_name
@@ -727,6 +736,7 @@ msgid "Horizon Years"
 msgstr "Anni di orizzonte"
 
 #. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_cockpit__id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_design_guideline__id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_alternative__id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__id
@@ -1146,6 +1156,7 @@ msgid "Probability %"
 msgstr "Probabilità %"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__product_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__product_id
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__product_id
@@ -1290,6 +1301,7 @@ msgid "Results"
 msgstr "Risultati"
 
 #. module: cmc_target_lcc
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__revenue
 msgid "Revenue"
 msgstr "Ricavi"
@@ -1593,6 +1605,7 @@ msgid "What happened, used in an actual year."
 msgstr "Che cosa è accaduto, usato in un anno effettivo."
 
 #. module: cmc_target_lcc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_cost_line__year
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year__year
 #: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_year_result__year
@@ -1618,3 +1631,86 @@ msgid ""
 "Years and costs must fall inside the horizon (0 to %(last)s): %(items)s"
 msgstr ""
 "Anni e costi devono rientrare nell'orizzonte (da 0 a %(last)s): %(items)s"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_feature_costing__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_kaizen_target__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_lcc_model__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_target_cost__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_target_lcc
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_target_lcc
+#: model:ir.model,name:cmc_target_lcc.model_cmc_cockpit
+msgid "Cost Management Cockpit"
+msgstr "Cruscotto controllo di gestione"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_feature_costing__cmc_input_delta
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_kaizen_target__cmc_input_delta
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_lcc_model__cmc_input_delta
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_target_cost__cmc_input_delta
+#: model:ir.model.fields,help:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_target_lcc
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_feature_costing__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_kaizen_target__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_lcc_model__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_target_cost__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_target_lcc.field_cmc_tlc_run_mixin__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

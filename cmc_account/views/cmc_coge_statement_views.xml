@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_coge_statement_form" model="ir.ui.view">
+        <field name="name">cmc.coge.statement.form</field>
+        <field name="model">cmc.coge.statement</field>
+        <field name="arch" type="xml">
+            <form string="General / Analytic Accounting Reconciliation" create="0" delete="0">
+                <header>
+                    <button name="action_compute" groups="cmc_base.group_cmc_direction" type="object" string="Compute" class="oe_highlight"/>
+                    <!-- id: a saved statement whose rows a new period has emptied keeps them; the save computes it again -->
+                    <button name="action_export_xlsx" type="object" string="Export" invisible="not line_ids and not id"/>
+                    <button name="%(action_report_cmc_coge_statement)d" type="action" string="Print" invisible="not line_ids and not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list default_order="section, sequence" decoration-bf="code in ('CTRL', 'K')"
+                              decoration-danger="code == 'CTRL' and amount != 0">
+                            <field name="section" column_invisible="True"/>
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="res_model" column_invisible="True"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="reason"/>
+                            <field name="amount"/>
+                            <button name="action_open_lines" type="object" string="Open lines" icon="fa-search"
+                                    invisible="not res_model"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_coge_statement" model="ir.actions.act_window">
+        <field name="name">General / Analytic Accounting Reconciliation</field>
+        <field name="res_model">cmc.coge.statement</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_cmc_coge_statement"
+              name="General / Analytic Accounting Reconciliation"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_coge_statement"
+              sequence="20"/>
+
+    <!-- Lot F9: the xlsx kept at each close of the period -->
+    <record id="view_cmc_control_period_form" model="ir.ui.view">
+        <field name="name">cmc.control.period.form.statement</field>
+        <field name="model">cmc.control.period</field>
+        <field name="inherit_id" ref="cmc_base.view_cmc_control_period_form"/>
+        <field name="arch" type="xml">
+            <page name="history" position="after">
+                <page name="kept_statements" string="Statements kept at the close" invisible="not cmc_statement_attachment_ids">
+                    <field name="cmc_statement_attachment_ids" readonly="1">
+                        <list create="false" edit="false" delete="false" no_open="true">
+                            <!-- the download link already reads the file name: shown twice, both columns are cut -->
+                            <field name="name" optional="hide"/>
+                            <field name="create_date"/>
+                            <field name="datas" string="Download" widget="binary" filename="name"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

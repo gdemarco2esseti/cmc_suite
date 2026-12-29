@@ -1,0 +1,13 @@
+<odoo>
+    <!-- the base timesheet list: the default list the quality checks open is a primary child of it -->
+    <record id="hr_timesheet_line_tree_cmc_hr_timesheet" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.cmc.hr.timesheet</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="unit_amount" position="after">
+                <field name="cmc_after_close_month" readonly="1" optional="hide" groups="cmc_base.group_cmc_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>

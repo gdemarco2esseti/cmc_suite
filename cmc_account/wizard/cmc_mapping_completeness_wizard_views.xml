@@ -1,0 +1,59 @@
+<odoo>
+    <record id="cmc_mapping_completeness_wizard_view_form" model="ir.ui.view">
+        <field name="name">cmc.mapping.completeness.wizard.view.form</field>
+        <field name="model">cmc.mapping.completeness.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mapping Completeness Check" create="false" edit="false">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="total_unmapped"/>
+                        <field name="currency_id" invisible="True"/>
+                    </group>
+                </group>
+                <div class="alert alert-success" role="alert" invisible="line_ids">
+                    Every cost and revenue account posted in the month is mapped.
+                </div>
+                <field name="line_ids" invisible="not line_ids">
+                    <list string="Accounts to map" create="false" delete="false"
+                          decoration-danger="status == 'unmapped'" decoration-warning="status == 'to_approve'">
+                        <field name="account_id" readonly="True"/>
+                        <field name="amount" readonly="True" sum="Total"/>
+                        <field name="status" readonly="True"/>
+                        <field name="currency_id" column_invisible="True"/>
+                        <button name="action_map" type="object" string="Map" icon="fa-link"/>
+                    </list>
+                </field>
+            </form>
+        </field>
+    </record>
+
+    <!-- why a server action: the lines are computed when the check is created -->
+    <record id="action_cmc_mapping_completeness" model="ir.actions.server">
+        <field name="name">Mapping Completeness Check</field>
+        <field name="path">cmc-mapping-completeness</field>
+        <field name="model_id" ref="model_cmc_mapping_completeness_wizard"/>
+        <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+wizard = env["cmc.mapping.completeness.wizard"].create({})
+action = {
+    "type": "ir.actions.act_window",
+    "name": wizard._description,
+    "res_model": wizard._name,
+    "res_id": wizard.id,
+    "view_mode": "form",
+    "target": "current",
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_mapping_completeness"
+              name="Mapping Completeness Check"
+              parent="cmc_base.menu_cmc_sec_data_quality"
+              action="action_cmc_mapping_completeness"
+              sequence="8"/>
+</odoo>

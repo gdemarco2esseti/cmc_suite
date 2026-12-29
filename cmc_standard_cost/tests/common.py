@@ -192,11 +192,11 @@ class StdCase(TransactionCase):
             lambda p: p._column_name() == "account_id"
         )[:1]
         cls.manager = new_test_user(
-            cls.env, login="std_mgr", groups="base.group_user,cmc_base.group_cmc_manager,mrp.group_mrp_user",
+            cls.env, login="std_mgr", groups="base.group_user,cmc_base.group_cmc_manager",
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
         )
         cls.user = new_test_user(
-            cls.env, login="std_user", groups="base.group_user,cmc_base.group_cmc_user,mrp.group_mrp_user",
+            cls.env, login="std_user", groups="base.group_user,cmc_base.group_cmc_user",
             company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)],
         )
         cls.outsider = new_test_user(cls.env, login="std_outsider", groups="base.group_user")

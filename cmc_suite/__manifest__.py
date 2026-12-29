@@ -12,14 +12,16 @@ Umbrella module: installs the 19 modules of the CMC suite in one step. It adds n
 models of its own.
 
 * ``cmc_kpi_mrp`` is installed automatically (``cmc_kpi`` + ``cmc_mrp``).
+* ``cmc_full_costing_mrp``, ``cmc_full_costing_stock``, ``cmc_full_costing_sale`` and ``cmc_full_costing_decision``
+  are installed automatically with full costing and, in turn, manufacturing, stock valuation, sales and direct costing.
 * ``cmc_timesheet_grid`` is installed automatically only with Odoo Enterprise.
 * Odoo apps pulled in by the bridges: Accounting, Timesheet, Manufacturing, Inventory.
 * The app appears in the main menu as "Controllo di gestione".
 """,
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.3.0",
     "category": "Accounting/Accounting",
     "license": "LGPL-3",
-    "author": "2ST",
+    "author": "Giulia De Marco",
     "depends": [
         "cmc_base",
         "cmc_abc",

@@ -198,7 +198,8 @@ class TestTimesheetMod(TransactionCase):
         self.assertEqual(line.cmc_directness, "indirect")
 
     def test_missing_mod_element_does_not_break_timesheets(self):
-        self.mod.unlink()
+        # why the external ID and not the nature: a nature with lines cannot be deleted, and demo timesheets already use it
+        self.env["ir.model.data"].search([("module", "=", "cmc_base"), ("name", "=", "cmc_element_mod")]).unlink()
         with self.assertLogs("odoo.addons.cmc_account.models.account_analytic_line", level="WARNING"):
             line = self._ts()
         self.assertEqual(line.cmc_behavior, "variable")

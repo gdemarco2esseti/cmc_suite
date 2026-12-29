@@ -1,0 +1,15 @@
+<odoo>
+    <record id="stock_product_category_form_view_inherit_inherit" model="ir.ui.view">
+        <field name="name">stock.product.category.form.view.inherit.inherit.cmc.stock</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="stock.product_category_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <group name="logistics" position="after">
+                <group name="cmc_consumption" string="Cost Management" groups="cmc_base.group_cmc_manager">
+                    <field name="cmc_consumption_element_id"/>
+                    <field name="cmc_consumption_timing"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

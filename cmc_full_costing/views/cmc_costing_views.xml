@@ -20,12 +20,14 @@
         <field name="arch" type="xml">
             <form string="Costing Run">
                 <header>
-                    <button name="action_compute" type="object" string="Compute"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute"
                             class="oe_highlight" invisible="state != 'draft'"/>
                     <button name="action_cmc_prefill_lines" type="object" string="Prefill Lines"
-                            invisible="state != 'draft'"
+                            invisible="state != 'draft' or is_sheet"
                             confirm="Prefilling replaces the current lines with the quantities read from the data. Continue?"/>
-                    <button name="action_reset_to_draft" type="object"
+                    <button name="action_compare_methods" groups="cmc_base.group_cmc_user" type="object" string="Compare Methods"
+                            invisible="base != 'pools' or state != 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object"
                             string="Reset to Draft" invisible="state != 'done'"
                             confirm="Resetting deletes the computed results. Continue?"/>
                     <field name="state" widget="statusbar"/>
@@ -33,6 +35,12 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not fv_split_warning">
                         <field name="fv_split_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not figurative_overlap_warning">
+                        <field name="figurative_overlap_warning" nolabel="1" widget="text"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_text">
+                        <field name="warning_text" nolabel="1"/>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
@@ -45,22 +53,27 @@
                             <field name="single_driver_id" readonly="state != 'draft'"
                                    invisible="base != 'single'"
                                    required="base == 'single'"/>
+                            <field name="value_base" readonly="state != 'draft'" invisible="base != 'single_value'" required="base == 'single_value'"/>
+                            <field name="configuration_id" readonly="state != 'draft'" invisible="not is_sheet" placeholder="Default configuration"/>
+                            <field name="capacity_reference" readonly="state != 'draft'" invisible="base != 'pools'"/>
                             <field name="prime_cost_source" readonly="state != 'draft'"/>
-                            <field name="capacity_basis" readonly="state != 'draft'"/>
-                            <field name="unabsorbed_cost" invisible="capacity_basis != 'practical'"/>
+                            <field name="capacity_basis" readonly="state != 'draft'" invisible="is_sheet"/>
+                            <field name="unabsorbed_cost" invisible="capacity_basis != 'practical' and not unabsorbed_cost"/>
+                            <field name="is_sheet" invisible="1"/>
                         </group>
                         <group>
                             <field name="date_from" readonly="state != 'draft'"/>
                             <field name="date_to" readonly="state != 'draft'"/>
                             <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
-                            <field name="produced_measure_id" readonly="state != 'draft'"/>
+                            <field name="produced_measure_id" readonly="state != 'draft'" required="is_sheet"/>
+                            <field name="sold_measure_id" readonly="state != 'draft'" invisible="not is_sheet"/>
                             <field name="markup_percent" readonly="state != 'draft'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
                     <field name="product_ids" readonly="state != 'draft'" widget="many2many_tags"/>
                     <notebook>
-                        <page string="Driver Consumption" name="lines">
+                        <page string="Driver Consumption" name="lines" invisible="base == 'pools' and not line_ids">
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="center_id"/>
@@ -70,7 +83,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Cost Pools" name="pools" invisible="base == 'single'">
+                        <page string="Cost Pools" name="pools" invisible="base != 'multiple'">
                             <field name="pool_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="center_id"/>
@@ -105,7 +118,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Capacity" name="capacity"
+                        <page string="Rates and Capacity" name="capacity"
                               invisible="capacity_basis != 'practical' and not capacity_ids">
                             <field name="capacity_ids" readonly="1"
                                    context="{'list_view_ref': 'cmc_full_costing.view_cmc_costing_capacity_list'}"/>
@@ -166,8 +179,36 @@
                             <field name="price_cost_plus"/>
                         </group>
                     </group>
+                    <group string="Reference Volume" invisible="not sheet_line_ids">
+                        <field name="volume_note" nolabel="1" colspan="2"/>
+                        <field name="sheet_note" nolabel="1" colspan="2" invisible="not sheet_note"/>
+                    </group>
                     <notebook>
-                        <page string="Levels" name="levels">
+                        <page string="Cost Sheet" name="sheet" invisible="not sheet_line_ids">
+                            <field name="sheet_line_ids">
+                                <list create="false" edit="false" decoration-bf="kind == 'level'">
+                                    <field name="name"/>
+                                    <field name="base_quantity" digits="[16, 4]" invisible="not base_quantity"/>
+                                    <field name="rate" digits="[16, 4]" invisible="not rate"/>
+                                    <field name="unit_amount" digits="[16, 4]"/>
+                                    <field name="amount" digits="[16, 2]"/>
+                                    <field name="kind" column_invisible="1"/>
+                                    <field name="center_id" column_invisible="1"/>
+                                    <button name="action_open_origin" type="object" icon="fa-search" title="Origin of the cost" invisible="not center_id"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="unit_conversion" digits="[16, 4]"/>
+                                    <field name="unit_variable" digits="[16, 4]"/>
+                                </group>
+                                <group>
+                                    <field name="sale_price" digits="[16, 4]"/>
+                                    <field name="revenue"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Levels" name="levels" invisible="not config_ids">
                             <field name="config_ids">
                                 <list create="false" edit="false">
                                     <field name="sequence" widget="handle"/>
@@ -216,6 +257,7 @@
         <field name="name">Costing Runs</field>
         <field name="res_model">cmc.costing.run</field>
         <field name="view_mode">list,form</field>
+        <field name="context">{'default_base': 'pools', 'default_prime_cost_source': 'actual'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a costing run</p>
             <p>Compute the full (absorbed) product cost with a single or multiple

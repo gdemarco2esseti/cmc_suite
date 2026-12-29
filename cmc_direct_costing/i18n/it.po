@@ -93,6 +93,7 @@ msgid "Alternative Unit Variable Cost"
 msgstr "Costo variabile unitario dell'alternativa"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__amount
@@ -285,6 +286,7 @@ msgid "Common fixed costs"
 msgstr "Costi fissi comuni"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__company_id
@@ -311,6 +313,7 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__contribution
 msgid "Contribution"
 msgstr "Contribuzione"
@@ -327,6 +330,7 @@ msgid "Contribution per resource unit"
 msgstr "Contribuzione per unità di risorsa"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__line_type__cost
 msgid "Cost"
 msgstr "Costo"
@@ -337,6 +341,7 @@ msgid "Cost Behavior"
 msgstr "Comportamento del costo"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
@@ -692,6 +697,7 @@ msgid "Fixed Cost (CF)"
 msgstr "Costo fisso (CF)"
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_compensate__fixed_cost
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cvr_analysis__iso_lever__fixed_cost
 msgid "Fixed cost"
@@ -1244,6 +1250,7 @@ msgid "Price and variable cost cannot be negative."
 msgstr "Prezzo e costo variabile non possono essere negativi."
 
 #. module: cmc_direct_costing
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__product_id
 msgid "Product"
@@ -1801,6 +1808,7 @@ msgid "What-if"
 msgstr "What-if"
 
 #. module: cmc_direct_costing
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__year
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__year
 msgid "Year"
@@ -1821,3 +1829,63 @@ msgstr "n.d."
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 msgid "not defined"
 msgstr "non definita"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
+msgid "Assumptions"
+msgstr "Ipotesi"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
+msgid ""
+"Cost functions behind the fixed cost and the months outside their range."
+msgstr ""
+"Funzioni di costo alla base del costo fisso e mesi fuori dal loro "
+"intervallo."

@@ -6,12 +6,17 @@
         <field name="arch" type="xml">
             <list string="Classification Rules">
                 <field name="sequence" widget="handle"/>
+                <field name="code" optional="show"/>
                 <field name="name"/>
-                <field name="general_account_id"/>
-                <field name="account_code_prefix"/>
-                <field name="cmc_behavior"/>
-                <field name="cmc_directness"/>
-                <field name="cmc_cost_element_id"/>
+                <field name="rule_type"/>
+                <field name="general_account_id" optional="show"/>
+                <field name="account_code_prefix" optional="show"/>
+                <field name="destination_id" optional="show"/>
+                <field name="cmc_behavior" optional="hide"/>
+                <field name="cmc_directness" optional="hide"/>
+                <field name="cmc_cost_element_id" optional="hide"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -23,27 +28,61 @@
         <field name="arch" type="xml">
             <form string="Classification Rule">
                 <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <group string="Match (blank = any)">
+                        <group name="type">
+                            <field name="rule_type"/>
+                            <field name="code"/>
                             <field name="sequence"/>
-                            <field name="general_account_id"/>
-                            <field name="account_code_prefix"/>
-                            <field name="product_category_id"/>
-                            <field name="partner_id"/>
-                            <field name="center_id"/>
                         </group>
-                        <group string="Assign (fill-only)">
-                            <field name="cmc_behavior"/>
-                            <field name="cmc_directness"/>
-                            <field name="cmc_cost_element_id"/>
-                            <field name="active"/>
+                        <group name="validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="active" invisible="True"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
+                    <group>
+                        <group string="Match (blank = any)" name="match">
+                            <field name="general_account_id"/>
+                            <field name="account_code_prefix" placeholder="e.g. 60, 61"/>
+                            <field name="product_category_id"/>
+                            <field name="product_id"/>
+                            <field name="partner_id"/>
+                            <field name="journal_id"/>
+                            <field name="label"/>
+                            <field name="center_id"/>
+                        </group>
+                        <group string="Assign (fill-only)" name="assign">
+                            <field name="cmc_behavior"/>
+                            <field name="cmc_directness"/>
+                            <field name="cmc_cost_element_id"/>
+                        </group>
+                    </group>
+                    <group name="destination" string="Destination" invisible="rule_type == 'employee'">
+                        <field name="destination_id" invisible="rule_type != 'account'"/>
+                        <field name="split_line_ids" invisible="rule_type != 'split'" nolabel="1" colspan="2">
+                            <list string="Split" editable="bottom">
+                                <field name="destination_id"/>
+                                <field name="percentage" sum="Total"/>
+                            </list>
+                        </field>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="rule_type != 'employee'">
+                        The cost is split among the centers of the employees, in proportion to their wages.
+                    </div>
+                    <group name="statistics" string="Statistics" invisible="not id">
+                        <field name="classified_count"/>
+                        <field name="classified_amount"/>
+                        <field name="currency_id" invisible="True"/>
+                    </group>
+                    <div class="text-muted">
+                        A rule distributes only the share of a journal item that the analytic distribution models of Odoo have not already distributed.
+                    </div>
                 </sheet>
             </form>
         </field>
@@ -53,6 +92,12 @@
         <field name="name">Classification Rules</field>
         <field name="res_model">cmc.classification.rule</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_cmc_classification_rule_new" model="ir.actions.act_window">
+        <field name="name">Classification Rule</field>
+        <field name="res_model">cmc.classification.rule</field>
+        <field name="view_mode">form</field>
     </record>
 
     <menuitem id="menu_cmc_cfg_integration"

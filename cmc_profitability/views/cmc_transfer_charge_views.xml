@@ -24,8 +24,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_compute" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'done'"
+                    <button name="action_compute" groups="cmc_base.group_cmc_user" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" string="Reset to Draft" type="object" invisible="state != 'done'"
                             confirm="Resetting deletes the posted chargeback lines. Continue?"/>
                     <field name="state" widget="statusbar"/>
                 </header>

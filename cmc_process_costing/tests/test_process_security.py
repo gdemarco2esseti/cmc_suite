@@ -70,7 +70,7 @@ class TestProcessSecurity(ProcessCase):
     def test_company_rules_not_noupdate(self):
         for model in ("cmc.process.run", "cmc.process.run.line"):
             rules = self.env["ir.rule"].search([("model_id.model", "=", model)])
-            rule = rules.filtered(lambda r: r["global"] and "parent_of" in (r.domain_force or ""))
+            rule = rules.filtered(lambda r: r["global"] and "company_ids" in (r.domain_force or ""))
             self.assertTrue(rule, model)
             data = self.env["ir.model.data"].search([("model", "=", "ir.rule"), ("res_id", "in", rule.ids)])
             self.assertTrue(data)

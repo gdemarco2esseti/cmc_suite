@@ -4,11 +4,15 @@ prepare(version) -> inputs keyed ``"<center id>/<element id>/<YYYY-MM>/<kind>"``
 evaluate(values) -> {(center id, element id, month): signed amount} (revenue +, cost -), pure (no DB access).
 """
 
+from odoo.tests.common import tagged
+
 from .common import CmcBudgetCase, d
 
 KEY = "budget_lines"
 
 
+# why post_install: on a database with the whole suite the columns of the modules loaded later are already mandatory
+@tagged("post_install", "-at_install")
 class TestBudgetScenarioEvaluator(CmcBudgetCase):
     @classmethod
     def setUpClass(cls):

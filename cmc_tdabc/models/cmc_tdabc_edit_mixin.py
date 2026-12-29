@@ -5,7 +5,7 @@ class CmcTdabcEditMixin(models.AbstractModel):
     _name = "cmc.tdabc.edit.mixin"
     _description = "TDABC list editing right"
 
-    cmc_tdabc_can_edit = fields.Boolean(compute="_compute_cmc_tdabc_can_edit", groups="cmc_base.group_cmc_user")
+    cmc_tdabc_can_edit = fields.Boolean(compute="_compute_cmc_tdabc_can_edit", groups="cmc_base.group_cmc_direction")
 
     @api.depends_context("uid")
     def _compute_cmc_tdabc_can_edit(self):

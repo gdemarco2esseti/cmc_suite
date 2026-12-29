@@ -24,3 +24,16 @@ access_cmc_fin_ratio_value_user,cmc.fin.ratio.value.user,model_cmc_fin_ratio_val
 access_cmc_fin_ratio_value_manager,cmc.fin.ratio.value.manager,model_cmc_fin_ratio_value,cmc_base.group_cmc_manager,1,0,0,0
 access_cmc_fin_criteria_change_user,cmc.fin.criteria.change.user,model_cmc_fin_criteria_change,cmc_base.group_cmc_user,1,1,1,1
 access_cmc_fin_criteria_change_manager,cmc.fin.criteria.change.manager,model_cmc_fin_criteria_change,cmc_base.group_cmc_manager,1,1,1,1
+access_account_journal_cmc_direction,account.journal.direction,account.model_account_journal,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_scheme_direction,cmc.fin.scheme.direction,model_cmc_fin_scheme,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_scheme_line_direction,cmc.fin.scheme.line.direction,model_cmc_fin_scheme_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_mapping_rule_direction,cmc.fin.mapping.rule.direction,model_cmc_fin_mapping_rule,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_override_direction,cmc.fin.override.direction,model_cmc_fin_override,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_ratio_direction,cmc.fin.ratio.direction,model_cmc_fin_ratio,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_history_direction,cmc.fin.history.direction,model_cmc_fin_history,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_input_direction,cmc.fin.input.direction,model_cmc_fin_input,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_benchmark_direction,cmc.fin.benchmark.direction,model_cmc_fin_benchmark,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_analysis_direction,cmc.fin.analysis.direction,model_cmc_fin_analysis,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_analysis_value_direction,cmc.fin.analysis.value.direction,model_cmc_fin_analysis_value,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_ratio_value_direction,cmc.fin.ratio.value.direction,model_cmc_fin_ratio_value,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_fin_criteria_change_direction,cmc.fin.criteria.change.direction,model_cmc_fin_criteria_change,cmc_base.group_cmc_direction,1,0,0,0

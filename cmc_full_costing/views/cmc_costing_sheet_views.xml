@@ -1,0 +1,297 @@
+<odoo>
+    <record id="cmc_costing_sheet_view_list" model="ir.ui.view">
+        <field name="name">cmc.costing.sheet.view.list</field>
+        <field name="model">cmc.costing.result</field>
+
+        <field name="arch" type="xml">
+            <list string="Product Cost Sheets" create="false" edit="false" delete="false">
+                <field name="date_from"/>
+                <field name="product_id"/>
+                <field name="volume_note"/>
+                <field name="unit_prime" digits="[16, 4]"/>
+                <field name="unit_conversion" digits="[16, 4]" optional="hide"/>
+                <field name="unit_industrial" digits="[16, 4]"/>
+                <field name="unit_commercial" digits="[16, 4]" optional="hide"/>
+                <field name="unit_full" digits="[16, 4]"/>
+                <field name="unit_economic" digits="[16, 4]"/>
+                <field name="unit_variable" digits="[16, 4]" optional="hide"/>
+                <field name="sale_price" digits="[16, 4]"/>
+                <field name="run_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_costing_sheet_view_search" model="ir.ui.view">
+        <field name="name">cmc.costing.sheet.view.search</field>
+        <field name="model">cmc.costing.result</field>
+
+        <field name="arch" type="xml">
+            <search string="Product Cost Sheets">
+                <field name="product_id"/>
+                <field name="run_id"/>
+                <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                <filter name="group_month" string="Period" context="{'group_by': 'date_from:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_costing_sheet" model="ir.actions.act_window">
+        <field name="name">Product Cost Sheets</field>
+        <field name="res_model">cmc.costing.result</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cmc_costing_sheet_view_list"/>
+        <field name="search_view_id" ref="cmc_costing_sheet_view_search"/>
+        <field name="domain">[('sheet_line_ids', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No cost sheet yet</p>
+            <p>Compute a costing run on the cost pools: every product gets its sheet, from the prime to the economic-technical cost.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_costing_sheet" name="Product Cost Sheets" parent="menu_cmc_sec_full" action="action_cmc_costing_sheet" sequence="15"/>
+
+    <record id="cmc_costing_rate_view_list" model="ir.ui.view">
+        <field name="name">cmc.costing.rate.view.list</field>
+        <field name="model">cmc.costing.capacity</field>
+
+        <field name="arch" type="xml">
+            <list string="Center Rates" create="false" edit="false" delete="false">
+                <field name="date_from"/>
+                <field name="center_id"/>
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="reference_level"/>
+                <field name="capacity_used"/>
+                <field name="variable_rate" digits="[16, 4]" optional="show"/>
+                <field name="fixed_rate" digits="[16, 4]" optional="show"/>
+                <field name="coefficient" digits="[16, 4]"/>
+                <field name="previous_coefficient" digits="[16, 4]" optional="hide"/>
+                <field name="coefficient_change"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_costing_rate_view_graph" model="ir.ui.view">
+        <field name="name">cmc.costing.rate.view.graph</field>
+        <field name="model">cmc.costing.capacity</field>
+
+        <field name="arch" type="xml">
+            <graph string="Center Rates" type="line">
+                <field name="date_from" interval="month"/>
+                <field name="name"/>
+                <field name="coefficient" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="cmc_costing_unused_view_list" model="ir.ui.view">
+        <field name="name">cmc.costing.unused.view.list</field>
+        <field name="model">cmc.costing.capacity</field>
+
+        <field name="arch" type="xml">
+            <list string="Unused Capacity" create="false" edit="false" delete="false">
+                <field name="date_from"/>
+                <field name="name"/>
+                <field name="reference_level"/>
+                <field name="capacity_practical"/>
+                <field name="capacity_used"/>
+                <field name="capacity_unused"/>
+                <field name="fixed_cost" sum="Fixed"/>
+                <field name="variable_cost" sum="Variable" optional="hide"/>
+                <field name="absorbed_cost" sum="Absorbed"/>
+                <field name="unabsorbed_cost" string="Unused Capacity Cost" sum="Unused"/>
+                <field name="over_absorbed_cost" sum="Over-absorbed" optional="show"/>
+                <field name="unused_level"/>
+                <field name="unused_categ_id" optional="show"/>
+                <field name="unused_partner_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_curve" type="object" string="Curve" icon="fa-line-chart"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_costing_capacity_view_search" model="ir.ui.view">
+        <field name="name">cmc.costing.capacity.view.search</field>
+        <field name="model">cmc.costing.capacity</field>
+
+        <field name="arch" type="xml">
+            <search string="Rates and Capacity">
+                <field name="center_id"/>
+                <field name="name"/>
+                <filter name="unused" string="With Unused Capacity" domain="[('unabsorbed_cost', '!=', 0)]"/>
+                <filter name="group_center" string="Center" context="{'group_by': 'center_id'}"/>
+                <filter name="group_level" string="Assigned To" context="{'group_by': 'unused_level'}"/>
+                <filter name="group_month" string="Period" context="{'group_by': 'date_from:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_costing_rate" model="ir.actions.act_window">
+        <field name="name">Center Rates</field>
+        <field name="res_model">cmc.costing.capacity</field>
+        <field name="view_mode">list,graph</field>
+        <field name="search_view_id" ref="cmc_costing_capacity_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('cmc_costing_rate_view_list')}), (0, 0, {'view_mode': 'graph', 'view_id': ref('cmc_costing_rate_view_graph')})]"/>
+        <field name="domain">[('pool_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No rate yet</p>
+            <p>The rates come from the costing runs computed on the cost pools: one row per pool and period, with the change from the period before.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_costing_unused" model="ir.actions.act_window">
+        <field name="name">Unused Capacity</field>
+        <field name="res_model">cmc.costing.capacity</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="cmc_costing_capacity_view_search"/>
+        <field name="view_id" ref="cmc_costing_unused_view_list"/>
+        <field name="domain">[('pool_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No capacity computed yet</p>
+            <p>The fixed cost of the capacity nobody used stays out of the products and is shown here, at the level that decides it.</p>
+        </field>
+    </record>
+
+    <record id="cmc_costing_sheet_line_view_list" model="ir.ui.view">
+        <field name="name">cmc.costing.sheet.line.view.list</field>
+        <field name="model">cmc.costing.sheet.line</field>
+
+        <field name="arch" type="xml">
+            <list string="Centers in the Product Cost" create="false" edit="false" delete="false">
+                <field name="date_from"/>
+                <field name="product_id"/>
+                <field name="name"/>
+                <field name="base_quantity" digits="[16, 4]"/>
+                <field name="rate" digits="[16, 4]"/>
+                <field name="unit_amount" digits="[16, 4]"/>
+                <field name="amount" digits="[16, 2]"/>
+                <field name="volume_note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_costing_sheet_line" model="ir.actions.act_window">
+        <field name="name">Centers in the Product Cost</field>
+        <field name="res_model">cmc.costing.sheet.line</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('center_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No product cost yet</p>
+            <p>What each center weighs on a unit of each product.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_costing_rate" name="Center Rates" parent="cmc_base.menu_cmc_sec_responsibility" action="action_cmc_costing_rate" sequence="60"/>
+    <menuitem id="menu_cmc_costing_unused" name="Unused Capacity" parent="cmc_base.menu_cmc_sec_responsibility" action="action_cmc_costing_unused" sequence="62"/>
+    <menuitem id="menu_cmc_costing_sheet_line" name="Centers in the Product Cost" parent="cmc_base.menu_cmc_sec_responsibility" action="action_cmc_costing_sheet_line" sequence="64"/>
+
+    <record id="cmc_costing_curve_view_form" model="ir.ui.view">
+        <field name="name">cmc.costing.curve.view.form</field>
+        <field name="model">cmc.costing.curve</field>
+
+        <field name="arch" type="xml">
+            <form string="Unit Cost Curve">
+                <div class="alert alert-warning" role="alert" invisible="not estimate_warning"><field name="estimate_warning" nolabel="1"/></div>
+                <group>
+                    <group>
+                        <field name="capacity_id" readonly="1"/>
+                        <field name="estimate_volume"/>
+                    </group>
+                    <group>
+                        <field name="volume_from"/>
+                        <field name="volume_to"/>
+                        <field name="step"/>
+                    </group>
+                </group>
+                <button name="action_compute_curve" type="object" class="btn-secondary" string="Compute Curve"/>
+                <field name="line_ids" readonly="1">
+                    <list>
+                        <field name="volume"/>
+                        <field name="unit_cost" digits="[16, 4]"/>
+                    </list>
+                </field>
+                <footer><button string="Close" special="cancel" class="btn-primary"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="cmc_costing_compare_view_form" model="ir.ui.view">
+        <field name="name">cmc.costing.compare.view.form</field>
+        <field name="model">cmc.costing.compare</field>
+
+        <field name="arch" type="xml">
+            <form string="Compare Methods">
+                <p class="text-muted">Indirect cost per unit on the actual volume: only the base changes.</p>
+                <div class="alert alert-warning" role="alert" invisible="not signal_text"><field name="signal_text" nolabel="1"/></div>
+                <group>
+                    <field name="run_id" readonly="1"/>
+                    <field name="driver_id" options="{'no_create': True}"/>
+                </group>
+                <button name="action_compare" type="object" class="btn-secondary" string="Compare"/>
+                <field name="line_ids" readonly="1">
+                    <list decoration-warning="is_signal">
+                        <field name="product_id"/>
+                        <field name="multiple"/>
+                        <field name="single"/>
+                        <field name="change"/>
+                        <field name="single_value"/>
+                        <field name="change_value"/>
+                        <field name="is_signal" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer><button string="Close" special="cancel" class="btn-primary"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_product_normal_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.product.normal.form.view.inherit</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_cmc_cost_sheets" type="object" class="oe_stat_button" icon="fa-calculator" string="Full Cost"
+                        groups="cmc_base.group_cmc_direction"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_template_only_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.product.template.only.form.view.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_cmc_cost_sheets" type="object" class="oe_stat_button" icon="fa-calculator" string="Full Cost"
+                        groups="cmc_base.group_cmc_direction"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cmc_base_res_config_settings_view_form_cmc_inherit" model="ir.ui.view">
+        <field name="name">cmc.base.res.config.settings.view.form.cmc.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='cmc_capacity_setting_container']" position="after">
+                <block title="Full Costing" name="cmc_full_costing_setting_container">
+                    <setting id="cmc_cross_subsidy_threshold_setting" string="Cross-subsidy Signal %" company_dependent="1"
+                             help="Difference of the indirect unit cost between a single and a multiple base that is flagged.">
+                        <field name="cmc_cross_subsidy_threshold"/>
+                    </setting>
+                    <setting id="cmc_valuation_setting" string="Inventories" company_dependent="1" help="Defaults of a new inventory valuation.">
+                        <field name="cmc_valuation_level"/>
+                        <field name="cmc_flow_criterion"/>
+                    </setting>
+                    <setting id="cmc_income_scheme_setting" string="Management Income Statement" company_dependent="1" help="Scheme shown first.">
+                        <field name="cmc_income_scheme"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

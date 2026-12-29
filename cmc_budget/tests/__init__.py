@@ -16,3 +16,7 @@ from . import test_fix_course_c4
 from . import test_run_output_contract
 from . import test_fix_course_c4_m40
 from . import test_acc_fs0204_fv
+from . import test_rn003_multi_center
+from . import test_f2_01l_owner_rules
+from . import test_f4_forecast_assumptions
+from . import test_f2_02b_service_charges

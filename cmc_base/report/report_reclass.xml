@@ -32,11 +32,11 @@
                                     <t t-foreach="d['columns']" t-as="c">
                                         <td class="text-end">
                                             <t t-if="r['values']"
-                                               t-esc="o._reclass_fmt(r['values'].get(c['key']), r['kind'], d['currency'])"/>
+                                               t-esc="o._reclass_fmt(r['values'].get(c['key']), r['kind'], d['currency'], d.get('digits', 0))"/>
                                         </td>
                                     </t>
                                     <td class="text-end"
-                                        t-esc="o._reclass_fmt(r['total'], r['kind'], d['currency'])"/>
+                                        t-esc="o._reclass_fmt(r['total'], r['kind'], d['currency'], d.get('digits', 0))"/>
                                 </tr>
                             </tbody>
                         </table>

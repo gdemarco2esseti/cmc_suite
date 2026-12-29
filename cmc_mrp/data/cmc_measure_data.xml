@@ -18,4 +18,25 @@
         <field name="source">feeder</field>
         <field name="feeder_key">mrp_scrap_qty</field>
     </record>
+    <record id="cmc_measure_machine_hours" model="cmc.cost.driver">
+        <field name="name">Machine hours</field>
+        <field name="code">MRP_MACHINE_HOURS</field>
+        <field name="measure_kind">statistical</field>
+        <field name="measure_type">duration</field>
+        <field name="company_id" eval="False"/>
+        <field name="source">feeder</field>
+        <field name="feeder_key">mrp_machine_hours</field>
+    </record>
+    <record id="cmc_element_internal_processing" model="cmc.cost.element">
+        <field name="name">Lavorazioni interne (ore macchina)</field>
+        <field name="code">LAVINT</field>
+        <field name="sequence">12</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cmc_element_absorbed_processing" model="cmc.cost.element">
+        <field name="name">Lavorazioni assorbite</field>
+        <field name="code">LAVABS</field>
+        <field name="sequence">13</field>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>

@@ -1,0 +1,64 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cmc_sale
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 16:10+0000\n"
+"PO-Revision-Date: 2026-12-28 16:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Language: it_IT\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: cmc_sale
+#: model:ir.model,name:cmc_sale.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Riga analitica"
+
+#. module: cmc_sale
+#: model:ir.model.fields,field_description:cmc_sale.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:cmc_sale.field_account_move__display_name
+#: model:ir.model.fields,field_description:cmc_sale.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:cmc_sale.field_cmc_measure_quantity__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_sale
+#: model:ir.model.fields,field_description:cmc_sale.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:cmc_sale.field_account_move__id
+#: model:ir.model.fields,field_description:cmc_sale.field_account_move_line__id
+#: model:ir.model.fields,field_description:cmc_sale.field_cmc_measure_quantity__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_sale
+#: model:ir.model,name:cmc_sale.model_account_move
+msgid "Journal Entry"
+msgstr "Registrazione contabile"
+
+#. module: cmc_sale
+#: model:ir.model,name:cmc_sale.model_account_move_line
+msgid "Journal Item"
+msgstr "Movimento contabile"
+
+#. module: cmc_sale
+#: model:ir.model.fields,field_description:cmc_sale.field_account_analytic_line__cmc_team_id
+#: model_terms:ir.ui.view,arch_db:cmc_sale.view_cmc_revenue_line_search
+msgid "Sales Channel"
+msgstr "Canale di vendita"
+
+#. module: cmc_sale
+#: model:ir.model,name:cmc_sale.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_sale
+#: model:cmc.cost.driver,name:cmc_sale.cmc_measure_sale_orders
+msgid "Sales orders"
+msgstr "Ordini di vendita"

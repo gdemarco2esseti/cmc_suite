@@ -1,0 +1,8 @@
+<odoo>
+    <record id="cmc_workcenter_rate_company_rule" model="ir.rule">
+        <field name="name">CMC hourly cost proposal: multi-company</field>
+        <field name="model_id" ref="model_cmc_workcenter_rate"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

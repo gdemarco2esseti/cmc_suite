@@ -232,6 +232,7 @@ msgid "Alerts"
 msgstr "Allerte"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_override__amount
 #: model:ir.model.fields.selection,name:cmc_fin_analysis.selection__cmc_fin_ratio__unit__amount
 msgid "Amount"
@@ -409,6 +410,7 @@ msgid "Cmc Behavior"
 msgstr "Comportamento CMC"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__code
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_input__code
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_ratio__code
@@ -442,6 +444,7 @@ msgid "Common Size Pct"
 msgstr "% common size"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__company_id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__company_id
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__company_id
@@ -483,6 +486,7 @@ msgid "Compute Warning"
 msgstr "Avviso di calcolo"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_margin
 msgid "Contribution margin"
 msgstr "Margine di contribuzione"
@@ -867,6 +871,7 @@ msgid "Fixed asset coverage by equity"
 msgstr "Copertura delle immobilizzazioni con il patrimonio netto"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_fixed
 msgid "Fixed costs"
 msgstr "Costi fissi"
@@ -888,6 +893,7 @@ msgid "Full Only"
 msgstr "Solo bilancio ordinario"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_fin_analysis.selection__cmc_fin_analysis_value__source__gl
 msgid "General ledger"
 msgstr "Contabilità generale"
@@ -1317,6 +1323,7 @@ msgid "Operating non-current liabilities"
 msgstr "Passività non correnti operative"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_operating_result
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cs_operating_result
 msgid "Operating result"
@@ -1395,11 +1402,13 @@ msgid "Production value"
 msgstr "Valore della produzione"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_fin_analysis.selection__cmc_fin_ratio__area__profitability
 msgid "Profitability"
 msgstr "Redditività"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_provisions
 msgid "Provisions"
 msgstr "Accantonamenti"
@@ -1571,6 +1580,7 @@ msgid "Results"
 msgstr "Risultati"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_revenue
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cs_revenue
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_revenue
@@ -1784,6 +1794,8 @@ msgid "Threshold Op"
 msgstr "Operatore soglia"
 
 #. module: cmc_fin_analysis
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.view_cmc_fin_history_list
 msgid "Total"
 msgstr "Totale"
@@ -1868,6 +1880,7 @@ msgid "Variable"
 msgstr "Variabile"
 
 #. module: cmc_fin_analysis
+#. odoo-python
 #: model:cmc.fin.scheme.line,name:cmc_fin_analysis.line_cm_variable
 msgid "Variable costs"
 msgstr "Costi variabili"
@@ -1883,6 +1896,7 @@ msgid "Weight of non-current assets"
 msgstr "Incidenza dell'attivo immobilizzato"
 
 #. module: cmc_fin_analysis
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis_value__year
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_benchmark__year
 #: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_criteria_change__year
@@ -1934,3 +1948,49 @@ msgstr "vuoto"
 #: model_terms:ir.ui.view,arch_db:cmc_fin_analysis.report_cmc_fin_analysis_document
 msgid "n.c."
 msgstr "n.c."
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_fin_analysis
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,help:cmc_fin_analysis.field_cmc_fin_analysis__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_fin_analysis
+#: model:ir.model.fields,field_description:cmc_fin_analysis.field_cmc_fin_analysis__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"

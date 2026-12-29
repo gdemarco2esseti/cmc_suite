@@ -19,3 +19,11 @@ access_cmc_std_push_wizard_manager,cmc.std.push.wizard manager,model_cmc_std_pus
 access_cmc_std_push_wizard_line_manager,cmc.std.push.wizard.line manager,model_cmc_std_push_wizard_line,cmc_base.group_cmc_manager,1,1,1,1
 access_cmc_std_push_line_user,cmc.std.push.line user,model_cmc_std_push_line,cmc_base.group_cmc_user,1,0,0,0
 access_cmc_std_push_line_manager,cmc.std.push.line manager,model_cmc_std_push_line,cmc_base.group_cmc_manager,1,0,0,0
+access_cmc_standard_price_direction,cmc.standard.price.direction,model_cmc_standard_price,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_rate_direction,cmc.standard.rate.direction,model_cmc_standard_rate,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_card_direction,cmc.standard.card.direction,model_cmc_standard_card,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_card_line_direction,cmc.standard.card.line.direction,model_cmc_standard_card_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_variance_run_direction,cmc.standard.variance.run.direction,model_cmc_standard_variance_run,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_variance_line_direction,cmc.standard.variance.line.direction,model_cmc_standard_variance_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_standard_absorption_line_direction,cmc.standard.absorption.line.direction,model_cmc_standard_absorption_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_std_push_line_direction,cmc.std.push.line user.direction,model_cmc_std_push_line,cmc_base.group_cmc_direction,1,0,0,0

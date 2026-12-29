@@ -16,13 +16,13 @@ from odoo.addons.cmc_base.migration_utils import reload_menu_translations
 # Expected children of menu_cmc_root, in display order (sequence, id), with their groups.
 TABS = [
     ("cmc_base.menu_cmc_cockpit", 1, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_user"),
-    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_recording", 10, "cmc_base.group_cmc_direction"),
+    ("cmc_base.menu_cmc_operations", 20, "cmc_base.group_cmc_direction"),
     # F15: open to the Responsible (group_cmc_user implies it)
     ("cmc_base.menu_cmc_tab_planning", 30, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_decision", 40, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_responsibility", 50, "cmc_base.group_cmc_responsible"),
-    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_user"),
+    ("cmc_base.menu_cmc_tab_fin", 60, "cmc_base.group_cmc_direction"),
     ("cmc_base.menu_cmc_config", 90, "cmc_base.group_cmc_manager"),
 ]
 
@@ -34,7 +34,7 @@ DIRECT_PARENT = {
     ],
     "cmc_base.menu_cmc_sec_data_quality": [
         "cmc_account.menu_cmc_unclassified",
-        "cmc_account.menu_cmc_coge_reconciliation",
+        "cmc_account.menu_cmc_coge_statement",
         "cmc_base.menu_cmc_data_check",
     ],
     "cmc_base.menu_cmc_operations": [
@@ -61,6 +61,7 @@ DIRECT_PARENT = {
     "cmc_base.menu_cmc_sec_analysis": [
         "cmc_base.menu_cmc_capacity",
         "cmc_base.menu_cmc_cost_analysis",
+        "cmc_base.menu_cmc_group_nature_costs",
         "cmc_base.menu_cmc_rate",
     ],
     # UX-001: Performance tab = Responsibility Accounting + KPI & Scorecard + Dashboards sections
@@ -73,6 +74,7 @@ DIRECT_PARENT = {
         "cmc_base.menu_cmc_responsibility_center",
         "cmc_base.menu_cmc_responsibility_summary",
         "cmc_base.menu_cmc_center_cost_report",
+        "cmc_base.menu_cmc_measure_quantity_responsible",
         "cmc_kpi.menu_cmc_kpi_own",
     ],
     "cmc_base.menu_cmc_sec_dashboards": [
@@ -82,6 +84,7 @@ DIRECT_PARENT = {
     # UX-002 / AD-006: the old step guide moved out of the Cockpit into Configuration
     "cmc_base.menu_cmc_config": [
         "cmc_base.menu_cmc_setup_guide",
+        "cmc_account.menu_cmc_figurative_setting",
     ],
 }
 
@@ -102,6 +105,7 @@ ANCESTOR = {
     "cmc_base.menu_cmc_config": [
         "cmc_base.menu_cmc_cost_driver",
         "cmc_base.menu_cmc_cost_function",
+        "cmc_base.menu_cmc_cost_behavior",  # FS-0102 (lotto E3)
         "cmc_base.menu_cmc_cost_element",
         "cmc_base.menu_cmc_cost_object",
         "cmc_base.menu_cmc_attribute",
@@ -126,14 +130,40 @@ ANCESTOR = {
 # Activity Benchmark, hidden from the Responsible by its section); the unclassified-lines menu now opens the server
 # action ``action_cmc_unclassified_queue`` (F04, group_cmc_user) instead of the window action.
 ACTIONS_RESPONSIBLE = {
+    # spec 02 (lot G3): the rates, the unused capacity and the weight of the own centers on the products
+    "cmc_full_costing.action_cmc_costing_rate",
+    "cmc_full_costing.action_cmc_costing_unused",
+    "cmc_full_costing.action_cmc_costing_sheet_line",
+    # spec 02 (lots G1, G2): the cost analysis sheet and the charges inside the perimeter, the internal services
+    "cmc_base.action_cmc_qac",
+    "cmc_base.action_cmc_closing_quota",
+    "cmc_budget.action_cmc_capacity_booking",
+    "cmc_budget.action_cmc_internal_price",
+    "cmc_budget.action_cmc_closing_tariff",
     "cmc_budget.action_cmc_budget_bva",
     "cmc_budget.action_cmc_budget_line",
     "cmc_base.action_cmc_center_cost_report",
     "cmc_base.action_cmc_responsibility_center",
     "cmc_base.action_cmc_responsibility_summary",
     "cmc_kpi.action_cmc_kpi_value",
+    # RN-135 (DL-225): the manager of a center types its manual measures
+    "cmc_base.action_cmc_measure_quantity",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 02 (lot G4)
+    "cmc_full_costing.action_cmc_inventory_valuation",
+    "cmc_full_costing.action_cmc_income_statement",
+    "cmc_full_costing.action_cmc_price_policy",
+    "cmc_full_costing.action_cmc_offer_check",
+    "cmc_full_costing_stock.action_cmc_inventory_comparison",
+    "cmc_full_costing_stock.action_cmc_standard_cost_proposal",
+    # spec 02 (lot G3)
+    "cmc_full_costing.action_cmc_costing_sheet",
+    "cmc_full_costing_mrp.action_cmc_workcenter_rate",
+    "cmc_base.action_cmc_group_nature_costs",  # FS-0111 AC-11, DL-225
+    "cmc_base.action_cmc_run_register",
+    # DL-025: the analyst reads the control periods (read-only), next to the register
+    "cmc_base.action_cmc_control_period",
     "cmc_abb.action_cmc_abb_bottleneck",
     "cmc_abb.action_cmc_abb_capacity_state",
     "cmc_abb.action_cmc_abb_run",
@@ -157,8 +187,17 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abm_quadrant",
     "cmc_abc.action_cmc_abm_value_added",
     "cmc_abc.action_cmc_abm_waste",
-    "cmc_account.action_cmc_coge_reconciliation",
+    "cmc_account.action_cmc_coge_statement",  # FS-0110 DL-106: the statement replaces the old reconciliation menu
     "cmc_account.action_cmc_unclassified_queue",
+    # DL-0xx (lotto B1): queue of the unclassified journal items, completeness check, period reclassification
+    "cmc_account.action_cmc_unclassified_item",
+    "cmc_account.action_cmc_mapping_completeness",
+    "cmc_account.action_cmc_reclassify",
+    "cmc_account.action_cmc_operational_anomaly",  # FS-0108 (lotto E4)
+    "cmc_account.action_cmc_revenue_lines",  # FS-0108 (lotto E7)
+    "cmc_stock.action_cmc_stock_consumption",  # FS-0108 (lotto E4)
+    "cmc_stock.action_cmc_stock_consumption_job",  # FS-0108 §6 (lot F)
+    "cmc_account.action_cmc_configuration_summary",  # FS-0109 AC-07 (lot F)
     "cmc_base.action_cmc_allocation",
     "cmc_base.action_cmc_analytic_lines",
     "cmc_base.action_cmc_capacity",
@@ -228,19 +267,36 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # changed on purpose: AD-134 (lot L3) adds the labour rate and labour transfer runs for CMC users
     "cmc_hr_timesheet.action_cmc_labour_rate",
     "cmc_hr_timesheet.action_cmc_labour_transfer",
+    # FS-0104 (lotto E2, DL-207): measure import wizard and missing-measures list under Cost Base
+    "cmc_base.action_cmc_measure_import",
+    "cmc_base.action_cmc_measure_missing",
 }
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    "cmc_full_costing.action_cmc_cost_pool",
+    "cmc_full_costing.action_cmc_cost_configuration",
+    # spec 02 (lot G1): the rules sit under Configuration
+    "cmc_base.action_cmc_localization_rule",
+    "cmc_base.action_cmc_closing_rule",
     "cmc_base.action_cmc_setup_guide",
+    "cmc_base.action_cmc_quality_check",  # FS-0110 DL-103: the check catalog sits under Configuration
+    # FS-0103 (lotto E1, DL-202): dated centre assignments and cost object types, manager-only configuration
+    "cmc_base.action_cmc_responsibility_assignment",
+    "cmc_base.action_cmc_cost_object_type",
+    "cmc_base.action_cmc_group_nature",  # FS-0111 DL-124: the group nature catalog sits under Configuration
     "cmc_abc.action_cmc_abc_activity",
     "cmc_abc.action_cmc_abc_resource",
     "cmc_abc.action_cmc_abm_measure",
     "cmc_account.action_cmc_classification_rule",
+    # DL-0xx (lotto B1): account mapping under Configuration
+    "cmc_account.action_cmc_account_mapping",
+    "cmc_account.action_cmc_figurative_setting",  # FS-0109 (lot E8): manager-only configuration
     "cmc_base.action_cmc_attribute",
     "cmc_base.action_cmc_cost_driver",
     "cmc_base.action_cmc_cost_element",
     "cmc_base.action_cmc_cost_function",
+    "cmc_base.action_cmc_cost_behavior",  # FS-0102 (lotto E3)
     "cmc_base.action_cmc_cost_object",
     "cmc_budget.action_cmc_budget_seasonality",
     "cmc_fin_analysis.action_cmc_fin_mapping_rule",

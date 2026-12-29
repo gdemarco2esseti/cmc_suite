@@ -48,6 +48,9 @@ msgstr "Lead time di consegna (giorni)"
 
 #. module: cmc_kpi_mrp
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_kpi__display_name
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_measure_quantity__display_name
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
@@ -66,6 +69,9 @@ msgstr "Resa al primo passaggio (%)"
 
 #. module: cmc_kpi_mrp
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_kpi__id
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_cmc_measure_quantity__id
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_production__id
+#: model:ir.model.fields,field_description:cmc_kpi_mrp.field_mrp_workorder__id
 #: model:ir.model.fields,field_description:cmc_kpi_mrp.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
@@ -247,3 +253,18 @@ msgstr "Minuti a valore aggiunto"
 #: model:cmc.cost.driver,name:cmc_kpi_mrp.cmc_measure_wo_minutes
 msgid "Work order minutes"
 msgstr "Minuti ordini di lavoro"
+
+#. module: cmc_kpi_mrp
+#: model:ir.model,name:cmc_kpi_mrp.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Ordine di produzione"
+
+#. module: cmc_kpi_mrp
+#: model:ir.model,name:cmc_kpi_mrp.model_cmc_measure_quantity
+msgid "Measure Quantity"
+msgstr "Quantità della misura"
+
+#. module: cmc_kpi_mrp
+#: model:ir.model,name:cmc_kpi_mrp.model_mrp_workorder
+msgid "Work Order"
+msgstr "Ordine di lavoro"

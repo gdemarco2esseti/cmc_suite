@@ -165,7 +165,7 @@ class CmcEvmRun(models.Model):
         currency = self.company_id.currency_id
         status_month = cmc_utils.month_start(self.status_date)
         # earlier computed reports of the same baseline: the latest of each month is its closing figure
-        lineage = self.baseline_id._cmc_lineage().ids
+        lineage = self.baseline_id._cmc_revisions().ids
         history = {
             cmc_utils.month_start(past.status_date): (past.ev, past.ac)
             for past in engine.search_fetch([

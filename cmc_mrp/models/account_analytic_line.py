@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
 
@@ -17,6 +18,32 @@ class AccountAnalyticLine(models.Model):
         help="Manufacturing consumption move this management-control material "
         "cost line was posted from (or adopted for); the link is what prevents "
         "double imputation.",
+    )
+
+    cmc_workorder_id = fields.Many2one(
+        "mrp.workorder", string="CMC Work Order", index="btree_not_null", ondelete="restrict", readonly=True, copy=False,
+        help="Work order whose processing this system leg transfers (FS-0108).",
+    )
+    # why the inverse of the core relation: the core work-centre lines are told apart by it, in a domain
+    cmc_wc_workorder_ids = fields.Many2many(
+        "mrp.workorder", "mrp_workorder_wc_analytic_rel", "account_analytic_line_id", "mrp_workorder_id",
+        string="Core Work Orders", copy=False, readonly=True,
+        # why: the cost base is read by users with no right on work orders (cockpit, reports); the domain on it is a plain "any"
+        bypass_search_access=True,
+    )
+    # why the inverses of the core relations: the project lines of an order, and what a correction of a line core booked
+    cmc_mo_workorder_ids = fields.Many2many(
+        "mrp.workorder", "mrp_workorder_mo_analytic_rel", "account_analytic_line_id", "mrp_workorder_id",
+        string="Core Work Orders (Project)", copy=False, readonly=True, bypass_search_access=True,
+    )
+    cmc_core_move_ids = fields.Many2many(
+        "stock.move", "account_analytic_line_stock_move_rel", "account_analytic_line_id", "stock_move_id",
+        string="Core Stock Moves", copy=False, readonly=True, bypass_search_access=True,
+    )
+    cmc_kept_workorder_ids = fields.Many2many(
+        "mrp.workorder", "mrp_workorder_cmc_kept_analytic_rel", "account_analytic_line_id", "mrp_workorder_id",
+        string="Kept in Cost Base", copy=False, readonly=True, bypass_search_access=True,
+        help="Project lines that were in the cost base before version 19.0.1.8.0 although their work order has a pair.",
     )
 
     @api.model_create_multi
@@ -98,3 +125,40 @@ class AccountAnalyticLine(models.Model):
             {"key": "mrp_labour", "match": "_cmc_is_mrp_direct_labour", "element": MOD_XMLID, "behavior": "variable", "directness": "direct"},
             {"key": "mrp_labour_indirect", "match": "_cmc_is_mrp_labour", "element": MOD_XMLID, "behavior": "variable", "directness": "indirect"},
         ]
+
+    @api.model
+    def _cmc_relocation_link_fields(self):
+        return (*super()._cmc_relocation_link_fields(), "cmc_workorder_id")
+
+    @api.model
+    def _cmc_operational_link_fields(self):
+        return (
+            *super()._cmc_operational_link_fields(),
+            "cmc_workorder_id", "cmc_wc_workorder_ids", "cmc_mo_workorder_ids", "cmc_core_move_ids", "cmc_kept_workorder_ids",
+            "cmc_mrp_move_id",
+        )
+
+    @api.model
+    def _cmc_mrp_consumption_source(self):
+        return Domain("cmc_mrp_move_id", "!=", False)
+
+    @api.model
+    def _cmc_consumption_source_domain(self):
+        return super()._cmc_consumption_source_domain() | self._cmc_mrp_consumption_source()
+
+    @api.model
+    def _cmc_transfer_leg_domain(self):
+        return Domain(super()._cmc_transfer_leg_domain()) | Domain("cmc_workorder_id", "!=", False)
+
+    @api.model
+    def _cmc_replaced_by_pair_domain(self):
+        # why: AD-204 / DL-213, the lines core books for a work order (work centre and project) are replaced by its pair only
+        # when the pair exists (stored flag of the order); otherwise they stay in the base. NOT EXISTS, whatever the lines
+        paired = [("cmc_has_pair", "=", True)]
+        return Domain("cmc_wc_workorder_ids", "any", paired) | (
+            Domain("cmc_mo_workorder_ids", "any", paired) & Domain("cmc_kept_workorder_ids", "=", False)
+        )
+
+    @api.model
+    def _cmc_cost_base_domain(self):
+        return super()._cmc_cost_base_domain() + list(~Domain(self._cmc_replaced_by_pair_domain()))

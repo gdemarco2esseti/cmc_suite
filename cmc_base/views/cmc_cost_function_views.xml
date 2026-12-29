@@ -4,7 +4,8 @@
         <field name="name">cmc.cost.function.list</field>
         <field name="model">cmc.cost.function</field>
         <field name="arch" type="xml">
-            <list string="Cost Functions">
+            <list string="Cost Functions" decoration-muted="state == 'superseded'">
+                <field name="number"/>
                 <field name="name"/>
                 <field name="center_id"/>
                 <field name="element_id" optional="show"/>
@@ -12,8 +13,11 @@
                 <field name="behavior"/>
                 <field name="fixed_amount" optional="show"/>
                 <field name="variable_rate" optional="show"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'draft'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-                <field name="currency_id" column_invisible="1"/>
+                <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -24,50 +28,93 @@
         <field name="arch" type="xml">
             <form string="Cost Function">
                 <header>
-                    <button name="action_estimate" type="object" string="Estimate from History"
-                            class="oe_highlight" invisible="method == 'manual'"
+                    <button name="action_load_observations" type="object" string="Load Observations"
+                            invisible="method == 'manual' or state != 'draft'"
+                            groups="cmc_base.group_cmc_user"/>
+                    <button name="action_estimate" type="object" class="oe_highlight" string="Estimate from History"
+                            invisible="method == 'manual' or state != 'draft'"
+                            groups="cmc_base.group_cmc_user"/>
+                    <button name="action_approve" type="object" class="oe_highlight" string="Approve"
+                            invisible="state != 'draft'"
                             groups="cmc_base.group_cmc_manager"/>
-                    <button name="action_cmc_evaluate_quantity" type="object" string="Evaluate Quantity"/>
+                    <button name="action_cmc_evaluate_quantity" type="object" string="Evaluate Quantity" groups="cmc_base.group_cmc_user"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not r2_warning">
+                        <field name="r2_warning"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="e.g. Energy - Press Shop"/></h1>
+                        <h1><field name="name" placeholder="e.g. Energy - Press Shop" readonly="state != 'draft'"/></h1>
+                        <h3 invisible="not number"><field name="number"/></h3>
                     </div>
                     <group>
                         <group>
-                            <field name="center_id"/>
-                            <field name="element_id"/>
-                            <field name="driver_id"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="currency_id" invisible="1"/>
+                            <field name="center_id" readonly="state != 'draft'"/>
+                            <field name="element_id" readonly="state != 'draft'"/>
+                            <field name="driver_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="True"/>
                         </group>
                         <group>
-                            <field name="behavior"/>
-                            <field name="fixed_amount" invisible="behavior in ('variable', 'step')"/>
-                            <field name="variable_rate" invisible="behavior in ('fixed', 'step')"/>
-                            <field name="range_min"/>
-                            <field name="range_max"/>
+                            <field name="behavior" readonly="state != 'draft'"/>
+                            <field name="fixed_amount" invisible="behavior in ('variable', 'step')" readonly="state != 'draft'"/>
+                            <field name="variable_rate" invisible="behavior in ('fixed', 'step')" readonly="state != 'draft'"/>
+                            <field name="range_min" readonly="state != 'draft'"/>
+                            <field name="range_max" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Validity">
+                        <group>
+                            <field name="valid_from" readonly="state != 'draft'"/>
+                            <field name="valid_to"/>
+                            <field name="origin"/>
+                        </group>
+                        <group invisible="state == 'draft'">
+                            <field name="approved_by_id"/>
+                            <field name="approved_on"/>
                         </group>
                     </group>
                     <group string="Estimation">
                         <group>
-                            <field name="method"/>
+                            <field name="method" readonly="state != 'draft'"/>
                             <field name="r2" invisible="method != 'ols'"/>
+                            <field name="point_count" invisible="method == 'manual'"/>
+                            <field name="data_range_min" invisible="method == 'manual'"/>
+                            <field name="data_range_max" invisible="method == 'manual'"/>
                         </group>
                         <group invisible="method == 'manual'">
-                            <field name="date_from"/>
-                            <field name="date_to"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="alt_fixed_amount" invisible="not point_count"/>
+                            <field name="alt_variable_rate" invisible="not point_count"/>
                         </group>
                     </group>
-                    <field name="step_ids" invisible="behavior != 'step'">
-                        <list string="Steps" editable="bottom">
-                            <field name="qty_from"/>
-                            <field name="qty_to"/>
-                            <field name="amount"/>
-                            <field name="currency_id" column_invisible="1"/>
-                        </list>
-                    </field>
+                    <notebook>
+                        <page string="Observation Months" name="observations" invisible="method == 'manual'">
+                            <field name="observation_ids" readonly="state != 'draft'">
+                                <list string="Observation Months" editable="bottom">
+                                    <field name="month"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                    <field name="included"/>
+                                    <field name="note"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Steps" name="steps" invisible="behavior != 'step'">
+                            <field name="step_ids" readonly="state != 'draft'">
+                                <list string="Steps" editable="bottom">
+                                    <field name="qty_from"/>
+                                    <field name="qty_to"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -99,10 +146,15 @@
         <field name="model">cmc.cost.function</field>
         <field name="arch" type="xml">
             <search>
+                <field name="number"/>
                 <field name="name"/>
                 <field name="center_id"/>
                 <field name="driver_id"/>
+                <filter name="f_draft" string="Proposed" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="f_superseded" string="Superseded" domain="[('state', '=', 'superseded')]"/>
                 <group name="groupby">
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_center" string="Center" context="{'group_by': 'center_id'}"/>
                     <filter name="g_behavior" string="Behavior" context="{'group_by': 'behavior'}"/>
                 </group>
@@ -114,6 +166,7 @@
         <field name="name">Cost Functions</field>
         <field name="res_model">cmc.cost.function</field>
         <field name="view_mode">list,form</field>
+        <field name="context">{'default_method': 'ols'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a cost function</p>
             <p>Describe how the cost of a center reacts to its driver: fixed, variable, semi-variable or stepped.</p>

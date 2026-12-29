@@ -1,0 +1,26 @@
+<odoo>
+    <record id="cmc_account_cmc_operational_anomaly_view_list_inherit" model="ir.ui.view">
+        <field name="name">cmc.account.cmc.operational.anomaly.view.list.inherit.cmc.stock</field>
+        <field name="model">cmc.operational.anomaly</field>
+        <field name="inherit_id" ref="cmc_account.cmc_operational_anomaly_view_list"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="before">
+                <field name="stock_move_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cmc_account_cmc_operational_anomaly_view_form_inherit" model="ir.ui.view">
+        <field name="name">cmc.account.cmc.operational.anomaly.view.form.inherit.cmc.stock</field>
+        <field name="model">cmc.operational.anomaly</field>
+        <field name="inherit_id" ref="cmc_account.cmc_operational_anomaly_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_open_source" position="after">
+                <button name="action_book_again" type="object" string="Book Again" class="btn-primary"
+                        groups="cmc_base.group_cmc_user" invisible="not stock_move_id or not active or kind == 'zero_cost'"/>
+                <field name="stock_move_id" invisible="True"/>
+                <field name="kind" invisible="True"/>
+            </button>
+        </field>
+    </record>
+</odoo>

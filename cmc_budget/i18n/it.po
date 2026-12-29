@@ -126,6 +126,8 @@ msgstr "Quantità a consuntivo"
 
 #. module: cmc_budget
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_run__allocation_basis__actual
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_rule__charge_method__actual
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_tariff__charge_method__actual
 msgid "Actual cost"
 msgstr "Costo a consuntivo"
 
@@ -184,6 +186,7 @@ msgid "Allowed Quantities"
 msgstr "Quantità ammesse"
 
 #. module: cmc_budget
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__amount
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__amount
 msgid "Amount"
@@ -209,6 +212,7 @@ msgid "Area"
 msgstr "Area"
 
 #. module: cmc_budget
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__behavior
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__behavior
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__behavior
@@ -394,6 +398,7 @@ msgid "Cash forecast"
 msgstr "Previsione di cassa"
 
 #. module: cmc_budget
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__center_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__center_id
 msgid "Center"
@@ -412,6 +417,7 @@ msgid "Center Budget: %s"
 msgstr "Budget del centro: %s"
 
 #. module: cmc_budget
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_line__company_id
@@ -422,6 +428,9 @@ msgstr "Budget del centro: %s"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__company_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__company_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__company_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__company_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__company_id
 msgid "Company"
 msgstr "Società"
 
@@ -443,6 +452,7 @@ msgid "Compute"
 msgstr "Calcola"
 
 #. module: cmc_budget
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_annual_wizard__kind__cost
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_bva__kind__cost
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_line__kind__cost
@@ -450,6 +460,7 @@ msgid "Cost"
 msgstr "Costo"
 
 #. module: cmc_budget
+#. odoo-python
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_annual_wizard__center_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__center_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__center_id
@@ -518,6 +529,11 @@ msgstr "Crea un'elaborazione degli scostamenti"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__create_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__create_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__create_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -532,6 +548,11 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__create_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__create_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__create_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -548,6 +569,10 @@ msgstr "Cumulato"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__currency_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__currency_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__currency_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__currency_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__currency_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__currency_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -574,6 +599,7 @@ msgstr "Data"
 
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__date_from
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__date_from
 msgid "Date From"
 msgstr "Data da"
 
@@ -613,6 +639,14 @@ msgstr "Termini predefiniti delle righe di ricavo."
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_ir_rule__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_quota__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__display_name
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -719,6 +753,14 @@ msgstr "Budget flessibile"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_cost_element__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__id
+#: model:ir.model.fields,field_description:cmc_budget.field_ir_rule__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_quota__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -752,6 +794,11 @@ msgstr "Natura"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__write_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__write_uid
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__write_uid
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -766,6 +813,11 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__write_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__write_date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__write_date
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -779,10 +831,12 @@ msgstr "Ultima versione approvata"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__line_ids
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_seasonality__line_ids
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__line_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__line_ids
 msgid "Line"
 msgstr "Riga"
 
 #. module: cmc_budget
+#. odoo-javascript
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_bva__date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_line__date
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_seasonality_line__month
@@ -972,6 +1026,7 @@ msgid "Results"
 msgstr "Risultati"
 
 #. module: cmc_budget
+#. odoo-python
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_annual_wizard__kind__revenue
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_bva__kind__revenue
 #: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_budget_line__kind__revenue
@@ -997,6 +1052,7 @@ msgstr "Forecast rolling"
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_line__run_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_input__run_id
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_line__run_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__run_id
 msgid "Run"
 msgstr "Elaborazione"
 
@@ -1059,6 +1115,7 @@ msgstr ""
 #. module: cmc_budget
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__state
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__state
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__state
 msgid "State"
 msgstr "Stato"
 
@@ -1154,8 +1211,13 @@ msgstr ""
 "inseriscono come valori positivi."
 
 #. module: cmc_budget
+#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_list
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_plan_version_form_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_list
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_closing_tariff_list
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_compare_form
 msgid "Total"
 msgstr "Totale"
 
@@ -1213,6 +1275,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_budget.field_cmc_rolling_forecast_wizard__version_id
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_bva_search
 #: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_budget_line_search
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__version_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__version_id
 msgid "Version"
 msgstr "Versione"
 
@@ -1258,3 +1322,1003 @@ msgstr "es. Picco estivo"
 #: code:addons/cmc_budget/models/cmc_cockpit.py:0
 msgid "through %s"
 msgstr "fino a %s"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_budget_cash_run__cmc_measures_changed
+#: model:ir.model.fields,help:cmc_budget.field_cmc_budget_variance_run__cmc_measures_changed
+msgid ""
+"A measure of the span changed, was added or was deleted since the run was "
+"computed."
+msgstr ""
+"Una misura dell'intervallo è cambiata, è stata aggiunta o eliminata dopo il "
+"calcolo dell'elaborazione."
+
+#. module: cmc_budget
+#. odoo-python
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_confirmed
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_confirmed
+msgid "Confirmed"
+msgstr "Confermata"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_confirmed_by_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_confirmed_by_id
+msgid "Confirmed by"
+msgstr "Confermata da"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_confirmed_on
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_confirmed_on
+msgid "Confirmed on"
+msgstr "Confermata il"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_budget_cash_run__cmc_input_delta
+#: model:ir.model.fields,help:cmc_budget.field_cmc_budget_variance_run__cmc_input_delta
+msgid "Cost the run would read now minus the cost it read when computed."
+msgstr ""
+"Costo che l'elaborazione leggerebbe oggi meno il costo letto al calcolo."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_input_delta
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_input_delta
+msgid "Input Change"
+msgstr "Input cambiati"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_measures_changed
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_measures_changed
+msgid "Measures Changed"
+msgstr "Misure cambiate"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_cash_run__cmc_upstream_changed
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_budget_variance_run__cmc_upstream_changed
+msgid "Origins Changed"
+msgstr "A monte con input cambiati"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_ir_rule
+msgid "Record Rule"
+msgstr "Regola sui record"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "%(user)s already has a booking on %(provider)s in these months."
+msgstr "%(user)s ha già una prenotazione su %(provider)s in questi mesi."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"A booking covers whole months: from the first day of a month to the last day"
+" of a month."
+msgstr ""
+"Una prenotazione copre mesi interi: dal primo giorno di un mese all'ultimo "
+"giorno di un mese."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "A booking starts as a proposal: approve it with the button."
+msgstr "Una prenotazione nasce come proposta: approvala con il pulsante."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "A center does not book its own capacity."
+msgstr "Un centro non prenota la propria capacità."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "A set price charges the centers: use the three stages."
+msgstr "Un prezzo fissato addebita i centri: usa i tre stadi."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__quantity
+msgid "Actual Use"
+msgstr "Uso effettivo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_tariff__spent_fixed
+msgid "Actual fixed cost, what the other centers charge included."
+msgstr "Costo fisso effettivo, compreso quanto addebitano gli altri centri."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Actual use of %s"
+msgstr "Uso effettivo di %s"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__negotiated_agreement
+msgid "Agreement"
+msgstr "Accordo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_res_company__cmc_internal_price_threshold
+#: model:ir.model.fields,help:cmc_budget.field_res_config_settings__cmc_internal_price_threshold
+msgid ""
+"An internal price that exceeds the external one by more than this share is "
+"flagged."
+msgstr ""
+"Un prezzo interno che supera quello esterno di più di questa quota viene "
+"segnalato."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__price
+msgid "Applied Price"
+msgstr "Prezzo applicato"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Approve Negotiated Price"
+msgstr "Approva il prezzo negoziato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__authorized_variable
+msgid "Authorized Variable"
+msgstr "Variabile autorizzato"
+
+#. module: cmc_budget
+#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_capacity_booking
+msgid "Book the capacity of an internal service"
+msgstr "Prenota la capacità di un servizio interno"
+
+#. module: cmc_budget
+#: model:ir.actions.act_window,name:cmc_budget.action_cmc_capacity_booking
+#: model:ir.ui.menu,name:cmc_budget.menu_cmc_capacity_booking
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_list
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_search
+msgid "Capacity Bookings"
+msgstr "Prenotazioni di capacità"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__charge_method
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__charge_method
+msgid "Charge Method"
+msgstr "Metodo di addebito"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_closing_quota
+msgid "Closing Charge"
+msgstr "Addebito di chiusura"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_closing_tariff
+msgid "Closing: Center at a Set Price"
+msgstr "Chiusura: centro a prezzo fissato"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_compare_form
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Compare Criteria"
+msgstr "Confronta i criteri"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_internal_price_compare
+msgid "Compare Price Criteria"
+msgstr "Confronta i criteri di prezzo"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_internal_price_compare_line
+msgid "Compare Price Criteria: User Center"
+msgstr "Confronto dei criteri di prezzo: centro utente"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Compute Price"
+msgstr "Calcola il prezzo"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Compute the internal price of %s first."
+msgstr "Calcola prima il prezzo interno di %s."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__version_id
+msgid "Computed From"
+msgstr "Calcolato da"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__cost_plus
+msgid "Cost Plus"
+msgstr "Costo più ricarico"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__price_note
+msgid "Cost Read"
+msgstr "Costo letto"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__unbooked_amount
+msgid "Cost of Unbooked Capacity"
+msgstr "Costo della capacità non prenotata"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__difference_total
+msgid "Difference on the Volume"
+msgstr "Differenza sul volume"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_rule__charge_method__dual_rate
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_tariff__charge_method__dual_rate
+msgid "Dual rate"
+msgstr "Doppia tariffa"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "External Price"
+msgstr "Prezzo esterno"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_quota__amount_fixed
+msgid "Fixed Share"
+msgstr "Quota fissa"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__variance_fixed
+msgid "Fixed Spending Variance"
+msgstr "Scostamento di spesa fissa"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.res_config_settings_view_form_cmc_budget
+msgid ""
+"Flags an internal price that exceeds the external one by more than this "
+"percentage."
+msgstr ""
+"Segnala un prezzo interno che supera quello esterno di più di questa "
+"percentuale."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "For the market criterion indicate the market price and its source."
+msgstr ""
+"Per il criterio di mercato indica il prezzo di mercato e la sua fonte."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__full_price
+msgid "Full Price"
+msgstr "Prezzo pieno"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__full_practical
+msgid "Full cost on practical capacity"
+msgstr "Costo pieno sulla capacità pratica"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__cost_plus
+msgid "Full cost plus mark-up"
+msgstr "Costo pieno più ricarico"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_account_analytic_account__cmc_monthly_practical_capacity
+msgid ""
+"In the unit of the service of the center. Used in the months without a "
+"capacity analysis."
+msgstr ""
+"Nell'unità del servizio del centro. Si usa nei mesi senza un'analisi della "
+"capacità."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__include_received
+msgid "Include Charges Received"
+msgstr "Includi gli addebiti ricevuti"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Indicate a mark-up greater than or equal to zero."
+msgstr "Indica un ricarico maggiore o uguale a zero."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Indicate the negotiated price."
+msgstr "Indica il prezzo negoziato."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Indicate the practical capacity of %s."
+msgstr "Indica la capacità pratica di %s."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__difference
+msgid "Internal - External"
+msgstr "Interno - esterno"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.res_config_settings_view_form_cmc_budget
+msgid "Internal Price Warning"
+msgstr "Avviso sul prezzo interno"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_res_company__cmc_internal_price_threshold
+#: model:ir.model.fields,field_description:cmc_budget.field_res_config_settings__cmc_internal_price_threshold
+msgid "Internal Price Warning %"
+msgstr "Avviso sul prezzo interno %"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_internal_price
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Internal Service Price"
+msgstr "Prezzo di un servizio interno"
+
+#. module: cmc_budget
+#: model:ir.actions.act_window,name:cmc_budget.action_cmc_internal_price
+#: model:ir.ui.menu,name:cmc_budget.menu_cmc_internal_price
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_list
+msgid "Internal Service Prices"
+msgstr "Prezzi dei servizi interni"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__market
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__market
+msgid "Market"
+msgstr "Mercato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__market_date
+msgid "Market Date"
+msgstr "Data del prezzo di mercato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__market_source
+msgid "Market Source"
+msgstr "Fonte del prezzo di mercato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_account_analytic_account__cmc_monthly_practical_capacity
+msgid "Monthly Practical Capacity"
+msgstr "Capacità pratica mensile"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__negotiated
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__negotiated
+msgid "Negotiated"
+msgstr "Negoziato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_rule__budget_fixed
+msgid "Of the months of the validity inside the version."
+msgstr "Dei mesi di validità dentro la versione."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__full_practical
+msgid "On Practical Capacity"
+msgstr "Sulla capacità pratica"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Only the Controller approves a negotiated price."
+msgstr "Solo il Controller approva un prezzo negoziato."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Only the Controller approves or reopens a booking."
+msgstr "Solo il Controller approva o riapre una prenotazione."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Own costs and charges received, from the closings of the version"
+msgstr "Costi propri e addebiti ricevuti, dalle chiusure della versione"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Own costs of the center"
+msgstr "Costi propri del centro"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_quota__planned_value
+msgid "Planned Use"
+msgstr "Uso pianificato"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_capacity_booking
+msgid "Planned Use / Capacity Booking"
+msgstr "Uso pianificato / Prenotazione di capacità"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__volume
+msgid "Planned Volume"
+msgstr "Volume pianificato"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "Planned use of %s"
+msgstr "Uso pianificato di %s"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_tariff__variance_fixed
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_tariff__variance_variable
+msgid "Positive = unfavourable."
+msgstr "Positivo = sfavorevole."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__criterion
+msgid "Price Criterion"
+msgstr "Criterio di prezzo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__price_list_id
+msgid "Price List"
+msgstr "Listino"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_rule__charge_method__price_list
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_tariff__charge_method__price_list
+msgid "Price list"
+msgstr "Listino"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_quota__unit_price
+msgid "Price list price, or variable rate of the dual rate."
+msgstr "Prezzo del listino, o tariffa variabile della doppia tariffa."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__practical_price
+msgid "Price on Practical Capacity"
+msgstr "Prezzo sulla capacità pratica"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__quantity
+msgid "Quantity per Month"
+msgstr "Quantità al mese"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__charge_version_id
+msgid "Rates From"
+msgstr "Tariffe da"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_rule__charge_method__reserved
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_closing_tariff__charge_method__reserved
+msgid "Reserved capacity"
+msgstr "Capacità prenotata"
+
+#. module: cmc_budget
+#: model:ir.actions.act_window,name:cmc_budget.action_cmc_closing_tariff
+#: model:ir.ui.menu,name:cmc_budget.menu_cmc_closing_tariff
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_closing_tariff_list
+msgid "Results of the Service Centers"
+msgstr "Risultati dei centri di servizio"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__retained
+msgid "Retained"
+msgstr "Trattenuto"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__provider_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__provider_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__provider_id
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_search
+msgid "Service Center"
+msgstr "Centro di servizio"
+
+#. module: cmc_budget
+#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_internal_price
+msgid "Set the price of an internal service"
+msgstr "Fissa il prezzo di un servizio interno"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_run__tariff_ids
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_closing_run_form_gpk
+msgid "Set-price Centers"
+msgstr "Centri a prezzo fissato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_tariff__retained
+msgid ""
+"Spent - charged: positive = not absorbed, negative = over-absorbed. It stays"
+" on the center."
+msgstr ""
+"Speso - addebitato: positivo = non assorbito, negativo = sovrassorbito. "
+"Resta sul centro."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__spent_fixed
+msgid "Spent Fixed"
+msgstr "Fisso speso"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__spent_variable
+msgid "Spent Variable"
+msgstr "Variabile speso"
+
+#. module: cmc_budget
+#: model:ir.model.constraint,message:cmc_budget.constraint_cmc_capacity_booking_quantity_positive
+msgid "The booked quantity must be positive."
+msgstr "La quantità prenotata deve essere positiva."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"The booking is approved for a period already started: ask the Controller for"
+" a revision."
+msgstr ""
+"La prenotazione è approvata per un periodo già iniziato: chiedi una "
+"revisione al Controller."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The booking is approved: ask the Controller to reopen it."
+msgstr "La prenotazione è approvata: chiedi al Controller di riaprirla."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_closing_run.py:0
+msgid ""
+"The bookings (%(booked)g %(unit)s) exceed the practical capacity of "
+"%(center)s (%(capacity)g %(unit)s)."
+msgstr ""
+"Le prenotazioni (%(booked)g %(unit)s) superano la capacità pratica di "
+"%(center)s (%(capacity)g %(unit)s)."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"The bookings (%(booked)g) exceed the practical capacity of %(center)s "
+"(%(capacity)g) in the month of %(month)s."
+msgstr ""
+"Le prenotazioni (%(booked)g) superano la capacità pratica di %(center)s "
+"(%(capacity)g) nel mese di %(month)s."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_closing_run.py:0
+msgid ""
+"The center %(user)s has %(quantity)g %(driver)s of %(center)s but no planned"
+" use: it receives the variable share only."
+msgstr ""
+"Il centro %(user)s ha %(quantity)g %(driver)s di %(center)s ma nessun uso "
+"pianificato: riceve solo la quota variabile."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The center %s already has a price for this service in the period."
+msgstr "Il centro %s ha già un prezzo per questo servizio nel periodo."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The center %s has no internal price for the whole period of the run."
+msgstr ""
+"Il centro %s non ha un prezzo interno per tutto il periodo "
+"dell'elaborazione."
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__include_received
+msgid ""
+"The full cost holds what the other centers charge, when a closing of the "
+"version is computed for every month of the validity."
+msgstr ""
+"Il costo pieno contiene gli addebiti degli altri centri, quando una chiusura"
+" della versione è calcolata per ogni mese della validità."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"The internal price of %(center)s exceeds the external price by "
+"%(percent).2f%%."
+msgstr ""
+"Il prezzo interno di %(center)s supera il prezzo esterno del "
+"%(percent).2f%%."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"The manager of a center proposes the negotiated price and the external one; "
+"the rest belongs to the Controller."
+msgstr ""
+"Il responsabile di un centro propone il prezzo negoziato e quello esterno; "
+"il resto spetta al Controller."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"The negotiated price of %(center)s (%(price)s per %(unit)s) is not approved "
+"by the Controller."
+msgstr ""
+"Il prezzo negoziato di %(center)s (%(price)s per %(unit)s) non è approvato "
+"dal Controller."
+
+#. module: cmc_budget
+#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_capacity_booking
+msgid ""
+"The planned use of each center splits the fixed budget of the service "
+"center."
+msgstr ""
+"L'uso pianificato di ogni centro divide il budget fisso del centro di "
+"servizio."
+
+#. module: cmc_budget
+#: model_terms:ir.actions.act_window,help:cmc_budget.action_cmc_internal_price
+msgid ""
+"The users pay price x quantity; what the center spends more, or less, stays "
+"on it."
+msgstr ""
+"Gli utenti pagano prezzo x quantità; quello che il centro spende in più, o "
+"in meno, resta sul centro."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_closing_run.py:0
+msgid ""
+"The version %(version)s has no approved planned use of %(center)s in "
+"%(period)s: its fixed costs cannot be charged."
+msgstr ""
+"La versione %(version)s non ha un uso pianificato approvato di %(center)s in"
+" %(period)s: i suoi costi fissi non possono essere addebitati."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The version %(version)s has no planned use of %(center)s."
+msgstr "La versione %(version)s non ha un uso pianificato di %(center)s."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The version %s does not cover the validity of the price."
+msgstr "La versione %s non copre la validità del prezzo."
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"This way of charging needs a Budget or Standard version with the costs of %s"
+" split into fixed and variable."
+msgstr ""
+"Questo modo di addebitare richiede una versione Budget o Standard con i "
+"costi di %s divisi tra fissi e variabili."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__unbooked_quantity
+msgid "Unbooked Capacity"
+msgstr "Capacità non prenotata"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__driver_id
+msgid "Unit of Service"
+msgstr "Unità di servizio"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__user_id
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__center_id
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_search
+msgid "User Center"
+msgstr "Centro utente"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__variable_rate
+msgid "Variable Price"
+msgstr "Prezzo variabile"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__variance_variable
+msgid "Variable Spending Variance"
+msgstr "Scostamento di spesa variabile"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_tariff__authorized_variable
+msgid "Variable rate x actual use."
+msgstr "Tariffa variabile x uso effettivo."
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_closing_rule__charge_version_id
+msgid "Version the fixed budget and the variable rate are read from."
+msgstr "Versione da cui si leggono il budget fisso e la tariffa variabile."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_needaction
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_needaction
+msgid "Action Needed"
+msgstr "Azione richiesta"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_list
+msgid "Approve"
+msgstr "Approva"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_capacity_booking__state__approved
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_search
+msgid "Approved"
+msgstr "Approvata"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__negotiated_approved_by_id
+msgid "Approved By"
+msgstr "Approvata da"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_attachment_count
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_attachment_count
+msgid "Attachment Count"
+msgstr "Numero allegati"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__driver_id
+msgid "Base"
+msgstr "Base"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__charged
+msgid "Charged"
+msgstr "Addebitato"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_compare_form
+msgid "Close"
+msgstr "Chiudi"
+
+#. module: cmc_budget
+#: model:ir.model,name:cmc_budget.model_cmc_closing_rule
+msgid "Closing Rule"
+msgstr "Regola di chiusura"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__computed_on
+msgid "Computed On"
+msgstr "Calcolata il"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__difference_percent
+msgid "Difference %"
+msgstr "Differenza %"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__budget_fixed
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__budget_fixed
+msgid "Fixed Budget"
+msgstr "Budget fisso"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_follower_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_follower_ids
+msgid "Followers"
+msgstr "Follower"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_partner_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Follower (partner)"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__date_from
+msgid "From"
+msgstr "Dal"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__full
+msgid "Full Cost"
+msgstr "Costo pieno"
+
+#. module: cmc_budget
+#. odoo-python
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__full
+msgid "Full cost"
+msgstr "Costo complessivo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__has_message
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__has_message
+msgid "Has Message"
+msgstr "Ha messaggi"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__message_needaction
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Se selezionato, nuovi messaggi richiedono attenzione."
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__message_has_error
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__message_has_sms_error
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__message_has_error
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Se selezionato, alcuni messaggi hanno un errore di consegna."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_is_follower
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_is_follower
+msgid "Is Follower"
+msgstr "È follower"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__markup_percent
+msgid "Mark-up %"
+msgstr "Ricarico %"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__market_price
+msgid "Market Price"
+msgstr "Prezzo di mercato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_has_error
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_has_error
+msgid "Message Delivery error"
+msgstr "Errore di consegna messaggio"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_ids
+msgid "Messages"
+msgstr "Messaggi"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__negotiated_price
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Negotiated Price"
+msgstr "Prezzo negoziato"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_needaction_counter
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Numero di azioni"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_has_error_counter
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_has_error_counter
+msgid "Number of errors"
+msgstr "Numero di errori"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__message_needaction_counter
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Numero di messaggi che richiedono un'azione"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__message_has_error_counter
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Numero di messaggi con errore di consegna"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__price
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__price_id
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Price"
+msgstr "Prezzo"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__price_warning
+msgid "Price Warning"
+msgstr "Avviso sul prezzo"
+
+#. module: cmc_budget
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_capacity_booking__state__proposed
+msgid "Proposed"
+msgstr "Proposta"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__quantity
+msgid "Quantity"
+msgstr "Quantità"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__rating_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__rating_ids
+msgid "Ratings"
+msgstr "Valutazioni"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_list
+msgid "Reopen"
+msgstr "Riapri"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__message_has_sms_error
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Errore di consegna SMS"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_internal_price_form
+msgid "Service"
+msgstr "Servizio"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare__source
+msgid "Source"
+msgstr "Sorgente"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid "The end of the validity cannot precede its start."
+msgstr "La fine della validità non può precederne l'inizio."
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__date_to
+msgid "To"
+msgstr "Al"
+
+#. module: cmc_budget
+#: model_terms:ir.ui.view,arch_db:cmc_budget.view_cmc_capacity_booking_search
+msgid "To Approve"
+msgstr "Da approvare"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_quota__unit_price
+msgid "Unit Price"
+msgstr "Prezzo unitario"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__date_from
+msgid "Valid From"
+msgstr "Valido dal"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__date_to
+msgid "Valid To"
+msgstr "Valido al"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__variable
+msgid "Variable Cost"
+msgstr "Costo variabile"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_rule__budget_variable_rate
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_closing_tariff__variable_rate
+msgid "Variable Rate"
+msgstr "Tariffa variabile"
+
+#. module: cmc_budget
+#. odoo-python
+#: model:ir.model.fields.selection,name:cmc_budget.selection__cmc_internal_price__criterion__variable
+msgid "Variable cost"
+msgstr "Costo variabile"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_capacity_booking__website_message_ids
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price__website_message_ids
+msgid "Website Messages"
+msgstr "Messaggi del sito web"
+
+#. module: cmc_budget
+#: model:ir.model.fields,help:cmc_budget.field_cmc_capacity_booking__website_message_ids
+#: model:ir.model.fields,help:cmc_budget.field_cmc_internal_price__website_message_ids
+msgid "Website communication history"
+msgstr "Cronologia comunicazioni del sito web"
+
+#. module: cmc_budget
+#: model:ir.model.fields,field_description:cmc_budget.field_cmc_internal_price_compare_line__wizard_id
+msgid "Wizard"
+msgstr "Procedura guidata"
+
+#. module: cmc_budget
+#. odoo-python
+#: code:addons/cmc_budget/models/cmc_internal_price.py:0
+msgid ""
+"With the market criterion the external price is the applied one: only the "
+"Controller changes it."
+msgstr ""
+"Con il criterio di mercato il prezzo esterno è quello applicato: lo cambia "
+"solo il Controller."

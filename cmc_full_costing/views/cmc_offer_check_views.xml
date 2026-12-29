@@ -1,0 +1,82 @@
+<odoo>
+    <record id="cmc_offer_check_view_list" model="ir.ui.view">
+        <field name="name">cmc.offer.check.view.list</field>
+        <field name="model">cmc.offer.check</field>
+
+        <field name="arch" type="xml">
+            <list string="Offer Checks">
+                <field name="create_date"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="price" digits="[16, 2]"/>
+                <field name="contribution"/>
+                <field name="outcome" widget="badge" decoration-success="outcome == 'green'" decoration-warning="outcome == 'yellow'" decoration-danger="outcome == 'red'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_offer_check_view_form" model="ir.ui.view">
+        <field name="name">cmc.offer.check.view.form</field>
+        <field name="model">cmc.offer.check</field>
+
+        <field name="arch" type="xml">
+            <form string="Offer Check">
+                <header>
+                    <button name="action_check" type="object" class="oe_highlight" string="Check" groups="cmc_base.group_cmc_user"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-success" role="alert" invisible="outcome != 'green'"><field name="message" nolabel="1" readonly="1"/></div>
+                    <div class="alert alert-warning" role="alert" invisible="outcome != 'yellow'"><field name="message" nolabel="1" readonly="1"/></div>
+                    <div class="alert alert-danger" role="alert" invisible="outcome != 'red'"><field name="message" nolabel="1" readonly="1"/></div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="price" digits="[16, 2]"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group invisible="not outcome">
+                            <field name="outcome" widget="badge" decoration-success="outcome == 'green'" decoration-warning="outcome == 'yellow'" decoration-danger="outcome == 'red'"/>
+                            <field name="contribution"/>
+                            <field name="result_id"/>
+                            <field name="volume_note"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="level_ids" invisible="not outcome">
+                        <list>
+                            <field name="level"/>
+                            <field name="unit_cost" digits="[16, 4]"/>
+                            <field name="difference" digits="[16, 4]" decoration-danger="difference &lt; 0"/>
+                            <field name="total" decoration-danger="total &lt; 0"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <field name="capacity_ids" invisible="not capacity_ids">
+                        <list>
+                            <field name="name" string="Center"/>
+                            <field name="driver_id"/>
+                            <field name="required"/>
+                            <field name="free"/>
+                            <field name="missing" decoration-danger="missing &gt; 0"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_offer_check" model="ir.actions.act_window">
+        <field name="name">Offer Check</field>
+        <field name="res_model">cmc.offer.check</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Compare the price of an offer with the cost levels of the product</p>
+            <p>Green covers the full cost, yellow the variable cost only, red not even that.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_offer_check" name="Offer Check" parent="menu_cmc_sec_full" action="action_cmc_offer_check" sequence="45"/>
+</odoo>

@@ -21,8 +21,8 @@ export class CmcReclassTable extends Component {
             return value.toFixed(1).replace(".", ",") + "%";
         }
         const s = Math.abs(value).toLocaleString("it-IT", {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
+            minimumFractionDigits: this.data.digits || 0,
+            maximumFractionDigits: this.data.digits || 0,
         });
         const sign = value < 0 ? "–" : "";
         return this.ccy ? `${sign}${this.ccy} ${s}` : `${sign}${s}`;

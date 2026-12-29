@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="cmc_base.CmcReclassTable">
-        <div class="cmc_reclass" t-if="data and table.columns and table.columns.length">
+        <div class="cmc_reclass" t-if="hasTable">
             <div class="cmc_reclass_title" t-esc="data.title"/>
             <div class="cmc_reclass_sub text-muted" t-esc="data.subtitle"/>
             <div t-if="data.views" class="btn-group mb-2" role="group">
@@ -10,32 +10,65 @@
                         t-att-data-view="view.key" t-on-click="() => this.state.view = view_index" t-esc="view.label"/>
             </div>
             <div class="table-responsive">
-                <table class="table table-sm cmc_reclass_tbl">
+                <table class="table table-sm cmc_reclass_tbl" t-att-class="{ cmc_sticky: data.sticky }">
                     <thead>
                         <tr>
                             <th>Item</th>
-                            <th class="text-end" t-foreach="table.columns" t-as="c"
-                                t-key="c.key" t-esc="c.label"/>
-                            <th class="text-end">Total</th>
+                            <th class="text-end" t-foreach="columns" t-as="c"
+                                t-key="c.key" t-att-class="{ cmc_group: c.group }" t-esc="c.label"/>
+                            <th class="text-end cmc_group">Total</th>
+                            <th class="text-end" t-foreach="totalColumns" t-as="c" t-key="c.key" t-esc="c.label"/>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr t-foreach="table.rows" t-as="r" t-key="r_index"
-                            t-att-class="'cmc_k_' + r.kind">
+                        <tr t-foreach="rows" t-as="r" t-key="r_index"
+                            t-att-class="'cmc_k_' + r.kind" t-att-data-row="r.key">
                             <td t-esc="r.label"/>
-                            <t t-foreach="table.columns" t-as="c" t-key="c.key">
-                                <td class="text-end"
-                                    t-esc="r.values ? fmt(r.values[c.key], r.kind) : ''"/>
+                            <t t-foreach="columns" t-as="c" t-key="c.key">
+                                <td class="text-end" t-att-class="{ cmc_group: c.group }" t-att-data-column="c.key">
+                                    <t t-call="cmc_base.CmcReclassCell">
+                                        <t t-set="value" t-value="r.values ? r.values[c.key] : undefined"/>
+                                        <t t-set="columnKey" t-value="c.key"/>
+                                        <t t-set="column" t-value="c"/>
+                                    </t>
+                                </td>
                             </t>
-                            <td class="text-end cmc_reclass_tot"
-                                t-esc="fmt(r.total, r.kind)"/>
+                            <td class="text-end cmc_reclass_tot cmc_group" data-column="total">
+                                <t t-call="cmc_base.CmcReclassCell">
+                                    <t t-set="value" t-value="r.total"/>
+                                    <t t-set="columnKey" t-value="'total'"/>
+                                    <t t-set="column" t-value="{}"/>
+                                </t>
+                            </td>
+                            <t t-foreach="totalColumns" t-as="c" t-key="c.key">
+                                <td class="text-end" t-att-class="{ cmc_group: c.group }" t-att-data-column="c.key">
+                                    <t t-call="cmc_base.CmcReclassCell">
+                                        <t t-set="value" t-value="r.values ? r.values[c.key] : undefined"/>
+                                        <t t-set="columnKey" t-value="c.key"/>
+                                        <t t-set="column" t-value="c"/>
+                                    </t>
+                                </td>
+                            </t>
                         </tr>
                     </tbody>
                 </table>
             </div>
+            <div class="cmc_reclass_note text-muted small" t-if="data.note" t-esc="data.note"/>
         </div>
         <div t-else="" class="text-muted p-3">
             Run the computation to see the reclassified view.
         </div>
+    </t>
+
+    <t t-name="cmc_base.CmcReclassCell">
+        <t t-set="trend" t-value="trend(r, column)"/>
+        <i t-if="trend === 'favourable'" class="fa fa-arrow-up text-success me-1" role="img"
+            title="Favourable" aria-label="Favourable"/>
+        <i t-elif="trend === 'unfavourable'" class="fa fa-arrow-down text-danger me-1" role="img"
+            title="Unfavourable" aria-label="Unfavourable"/>
+        <button t-if="canDrill(r, column, value)" type="button" class="btn btn-link cmc_drill"
+            title="Open the source lines" t-on-click="() => this.drill(r, columnKey)"
+            t-esc="fmt(value, r.kind, r.format)"/>
+        <t t-else="" t-esc="fmt(value, r.kind, r.format)"/>
     </t>
 </templates>

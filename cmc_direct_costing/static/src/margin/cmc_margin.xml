@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cmc_direct_costing.CmcMarginRanking">
+        <table class="table table-sm cmc_margin_ranking" t-if="data and data.rows.length">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Object</th>
+                    <th class="text-end">Volume</th>
+                    <th class="text-end">1st contribution margin</th>
+                    <th class="text-end">1st margin %</th>
+                    <th class="text-end">1st margin per unit</th>
+                    <th class="text-end">Share of the 1st margin %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="data.rows" t-as="row" t-key="row.id">
+                    <td t-esc="row_index + 1"/>
+                    <td t-esc="row.name"/>
+                    <td class="text-end" t-esc="volume(row.quantity)"/>
+                    <td class="text-end" t-esc="money(row.cm1)"/>
+                    <td class="text-end" t-esc="percent(row.cm1_pct)"/>
+                    <td class="text-end" t-esc="money(row.cm1_unit)"/>
+                    <td class="text-end" t-esc="percent(row.cm1_share)"/>
+                </tr>
+            </tbody>
+        </table>
+        <div t-else="" class="text-muted p-3">No object of this dimension in the run.</div>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcMarginMatrix">
+        <t t-if="data and data.rows.length">
+            <div class="mb-2">
+                <span>Thresholds used:</span>
+                <span class="ms-2">Volume</span> <strong class="cmc_volume_used" t-esc="volume(data.volume_threshold)"/>
+                <span class="ms-2">Margin %</span> <strong class="cmc_margin_used" t-esc="percent(data.margin_threshold)"/>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 g-2 cmc_margin_matrix">
+                <div class="col" t-foreach="quadrants" t-as="quadrant" t-key="quadrant.key">
+                    <div class="border rounded p-3 h-100" t-att-data-quadrant="quadrant.key">
+                        <div class="fw-bold" t-esc="quadrant.label"/>
+                        <div class="text-muted small mb-2" t-esc="quadrant.hint"/>
+                        <div class="d-flex justify-content-between gap-3" t-foreach="quadrant.rows" t-as="row" t-key="row.id">
+                            <span t-esc="row.name"/>
+                            <span class="text-nowrap text-muted">
+                                <t t-esc="volume(row.quantity)"/> · <t t-esc="percent(row.cm1_pct)"/>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+        <div t-else="" class="text-muted p-3">No object sold in the period.</div>
+    </t>
+</templates>

@@ -12,11 +12,18 @@
         "data/cmc_margin_data.xml",
         "views/cmc_cvr_views.xml",
         "views/cmc_direct_costing_views.xml",
+        "views/cmc_margin_views.xml",
+        "views/cmc_margin_config_views.xml",
         "views/cmc_decision_views.xml",
         "report/report_actions.xml",
         "report/cmc_decision_report.xml",
     ],
     "post_init_hook": "post_init_hook",
+    "assets": {
+        "web.assets_backend": [
+            "cmc_direct_costing/static/src/margin/**/*",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,

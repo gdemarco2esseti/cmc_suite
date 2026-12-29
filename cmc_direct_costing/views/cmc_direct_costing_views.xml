@@ -69,13 +69,13 @@
     </record>
 
     <record id="action_cmc_direct_costing" model="ir.actions.act_window">
-        <field name="name">Direct Costing</field>
+        <field name="name">Manual Direct Costing</field>
         <field name="res_model">cmc.direct.costing</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_cmc_direct_costing"
-              name="Direct Costing (MC)"
+              name="Manual Direct Costing"
               parent="menu_cmc_sec_direct"
               action="action_cmc_direct_costing"
               sequence="10"/>

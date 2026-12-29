@@ -70,6 +70,10 @@ msgstr "Utile dopo le imposte"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__verdict__alternative
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_activity__side__alternative
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__alternative_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__alternative_id
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Alternative"
 msgstr "Alternativa"
 
@@ -100,6 +104,11 @@ msgstr "Costo variabile unitario dell'alternativa"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__amount
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__amount
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__amount
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__amount
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__amount
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__amount
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Amount"
 msgstr "Importo"
 
@@ -117,11 +126,15 @@ msgstr "Importo corrente"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__analysis_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__analysis_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing_line__analysis_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__run_ref
 msgid "Analysis"
 msgstr "Analisi"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__avoidable
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__avoidable_amount
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__avoidable
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Avoidable"
 msgstr "Evitabile"
 
@@ -173,6 +186,7 @@ msgstr "Ricavo di pareggio"
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_unit_cost__side__buy
 msgid "Buy"
 msgstr "Acquista"
 
@@ -296,6 +310,21 @@ msgstr "Costi fissi comuni"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__company_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_input_mixin__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__company_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__company_id
 msgid "Company"
 msgstr "Società"
 
@@ -312,6 +341,7 @@ msgstr "Calcola"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__contribution
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Contribution"
 msgstr "Contribuzione"
 
@@ -328,22 +358,28 @@ msgstr "Contribuzione per unità di risorsa"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__line_type__cost
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__entry_type__cost
 msgid "Cost"
 msgstr "Costo"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__cost_behavior
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__cost_behavior
 msgid "Cost Behavior"
 msgstr "Comportamento del costo"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__center_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__center_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__center_id
 msgid "Cost Center"
 msgstr "Centro di costo"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__element_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__element_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__element_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__element_id
 msgid "Cost Element"
 msgstr "Elemento di costo"
 
@@ -381,6 +417,21 @@ msgstr "Costo-volume-profitto (CVP)"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__create_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__create_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__create_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__create_uid
 msgid "Created by"
 msgstr "Creato da"
 
@@ -401,6 +452,21 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__create_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__create_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__create_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__create_date
 msgid "Created on"
 msgstr "Creato il"
 
@@ -430,6 +496,16 @@ msgstr "Valore attuale cumulato"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__currency_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__currency_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_input_mixin__currency_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__currency_id
 msgid "Currency"
 msgstr "Valuta"
 
@@ -453,6 +529,7 @@ msgstr "Curva"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__date
 msgid "Date"
 msgstr "Data"
 
@@ -461,6 +538,7 @@ msgstr "Data"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__date_from
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__date_from
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__date_from
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__date_from
 msgid "Date From"
 msgstr "Data inizio"
 
@@ -469,6 +547,7 @@ msgstr "Data inizio"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_direct_costing__date_to
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__date_to
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__date_to
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__date_to
 msgid "Date To"
 msgstr "Data fine"
 
@@ -482,6 +561,22 @@ msgstr "Data fine"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_result__decision_id
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_input_mixin__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__decision_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__decision_id
 msgid "Decision"
 msgstr "Decisione"
 
@@ -532,6 +627,7 @@ msgstr "Risultato del mix decisionale"
 #: model:ir.ui.menu,name:cmc_direct_costing.menu_cmc_decision
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_product_product_form_cmc_decision
 msgid "Decisions"
 msgstr "Decisioni"
 
@@ -549,6 +645,7 @@ msgstr "Ammortamento"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__differential
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__differential
 msgid "Differential"
 msgstr "Differenziale"
 
@@ -633,6 +730,25 @@ msgstr "Quantità spiazzata"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__display_name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_guard_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_input_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_row_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__display_name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_report_cmc_direct_costing_report_cmc_decision__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -698,6 +814,7 @@ msgstr "Evoluto (2 margini)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__cost_behavior__fixed
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_unit_cost__cost_behavior__fixed
 msgid "Fixed"
 msgstr "Fisso"
 
@@ -731,6 +848,7 @@ msgstr "Base dei flussi"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__generic
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
 msgid "Generic Alternatives"
 msgstr "Alternative generiche"
 
@@ -810,6 +928,25 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_plan_version__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_company__id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_res_config_settings__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_guard_mixin__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_input_mixin__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_row_mixin__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_report_cmc_direct_costing_report_cmc_decision__id
 msgid "ID"
 msgstr "ID"
 
@@ -851,6 +988,7 @@ msgstr "Quantità di indifferenza"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_cvr.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Indifference quantity"
 msgstr "Quantità di indifferenza"
 
@@ -874,6 +1012,7 @@ msgstr "Investi"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__investment
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_flow__kind__investment
 msgid "Investment"
 msgstr "Investimento"
 
@@ -931,6 +1070,21 @@ msgstr "Mantieni il macchinario"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__write_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__write_uid
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__write_uid
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__write_uid
 msgid "Last Updated by"
 msgstr "Ultimo aggiornamento di"
 
@@ -951,6 +1105,21 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__write_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__write_date
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_approval__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_effect__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry_amount__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource_result__write_date
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__write_date
 msgid "Last Updated on"
 msgstr "Ultimo aggiornamento il"
 
@@ -1003,6 +1172,7 @@ msgstr "Rapporto MC"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_unit_cost__side__make
 msgid "Make"
 msgstr "Produci"
 
@@ -1011,6 +1181,7 @@ msgstr "Produci"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__decision_type__make_or_buy
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
 #: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_product_product_form_cmc_decision
 msgid "Make or Buy"
 msgstr "Make or buy"
 
@@ -1118,6 +1289,13 @@ msgstr "TIR multiplo: i flussi cambiano segno più di una volta, non è indicato
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_run__name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_scheme__name
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_link__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_resource__name
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__name
 msgid "Name"
 msgstr "Nome"
 
@@ -1176,6 +1354,9 @@ msgstr "VAN"
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_direct_costing_line__line_kind__object
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__object_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_object__res_id
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Object"
 msgstr "Oggetto"
 
@@ -1277,6 +1458,9 @@ msgstr "Prezzo e costo variabile non possono essere negativi."
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__product_id
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__product_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__product_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__mix_line_id
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Product"
 msgstr "Prodotto"
 
@@ -1320,6 +1504,7 @@ msgstr "Quantità"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__quantity
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__quantity
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_consumption__quantity
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -1399,6 +1584,7 @@ msgstr "Rifiuta ordine"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__relevant
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__relevant
 msgid "Relevant"
 msgstr "Rilevante"
 
@@ -1449,6 +1635,8 @@ msgstr "Risorsa utilizzata"
 #: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Result"
 msgstr "Risultato"
 
@@ -1467,6 +1655,8 @@ msgstr "Risultati"
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__line_type__revenue
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_margin_fact__bucket__revenue
 #: code:addons/cmc_direct_costing/static/src/cvr/cmc_cvr.xml:0
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__entry_type__revenue
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_flow__kind__revenue
 msgid "Revenue"
 msgstr "Ricavo"
 
@@ -1544,11 +1734,14 @@ msgstr "Sensitività HTML"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__sequence
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_mix_line__sequence
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__sequence
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_entry__sequence
 msgid "Sequence"
 msgstr "Sequenza"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_activity__side
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__side
 msgid "Side"
 msgstr "Lato"
 
@@ -1603,6 +1796,10 @@ msgstr "Struttura HTML"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_line__sunk
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__chosen_classification__sunk
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__classification__sunk
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__engine_classification__sunk
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_entry__proposed_classification__sunk
 msgid "Sunk"
 msgstr "Sommerso"
 
@@ -1691,6 +1888,7 @@ msgstr "Throughput per unità di risorsa (TOC)"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_curve__total_cost
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_alternative__total_cost
 msgid "Total Cost"
 msgstr "Costo totale"
 
@@ -1718,6 +1916,7 @@ msgstr "Costo totalmente variabile (materiali) nella visione del throughput acco
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Type"
 msgstr "Tipo"
 
@@ -1766,6 +1965,7 @@ msgstr "Deselezionare capex, capitale circolante e valore residuo al valore cont
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_line__cost_behavior__variable
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_unit_cost__cost_behavior__variable
 msgid "Variable"
 msgstr "Variabile"
 
@@ -1791,6 +1991,7 @@ msgstr "Costo variabile"
 #: code:addons/cmc_direct_costing/models/cmc_cockpit.py:0
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__verdict
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_list
 msgid "Verdict"
 msgstr "Esito"
 
@@ -1820,6 +2021,8 @@ msgstr "Volume (Q)"
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow__year
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_cash_flow_result__year
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_flow__year
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Year"
 msgstr "Anno"
 
@@ -1893,6 +2096,8 @@ msgstr "A monte con input cambiati"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_cvr_analysis__assumptions
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_cvr_form
 #: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__assumptions
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision
 msgid "Assumptions"
 msgstr "Ipotesi"
 
@@ -1947,6 +2152,7 @@ msgstr "0 = il volume mediano degli oggetti venduti."
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: code:addons/cmc_direct_costing/static/src/margin/cmc_margin.xml:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "1st contribution margin"
 msgstr "1° MC"
 
@@ -2026,6 +2232,7 @@ msgstr "Attivo"
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_form
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_list
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_expost__actual
 msgid "Actual"
 msgstr "Consuntivo"
 
@@ -2053,6 +2260,8 @@ msgstr "Conti analitici e attributi delle righe, per le altre dimensioni."
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_scheme_view_form
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision__document_state__archived
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_search
 msgid "Archived"
 msgstr "Archiviata"
 
@@ -2090,6 +2299,7 @@ msgstr "Variabili commerciali"
 #. module: cmc_direct_costing
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__account_analytic_line__cmc_specificity__common
 #: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_cost_element__cmc_specificity__common
+#: model:ir.model.fields.selection,name:cmc_direct_costing.selection__cmc_decision_drop_cost__kind__common
 msgid "Common"
 msgstr "Comune"
 
@@ -2150,6 +2360,7 @@ msgstr "Crea un'elaborazione direct costing"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_fact__partner_id
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__partner_id
 msgid "Customer"
 msgstr "Cliente"
 
@@ -2164,6 +2375,7 @@ msgstr "Differenza accettata tra il totale classificato e il totale in ingresso 
 #. odoo-python
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_margin_statement__dimension
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__drop_dimension
 msgid "Dimension"
 msgstr "Dimensione"
 
@@ -2184,6 +2396,7 @@ msgstr "Elaborazione direct costing"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_run_view_form
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__margin_run_id
 msgid "Direct Costing Run"
 msgstr "Elaborazione direct costing"
 
@@ -2248,6 +2461,7 @@ msgstr "Specificità del costo fisso"
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: code:addons/cmc_direct_costing/models/cmc_cvr_results.py:0
 #: code:addons/cmc_direct_costing/models/cmc_decision_drop.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
 msgid "Fixed costs"
 msgstr "Costi fissi"
 
@@ -2829,6 +3043,7 @@ msgstr "MC%"
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_margin_statement.py:0
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_margin_statement
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Total"
 msgstr "Totale"
 
@@ -2871,6 +3086,7 @@ msgstr "Voce"
 
 #. module: cmc_direct_costing
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.cmc_margin_statement_view_form
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Print"
 msgstr "Stampa"
 
@@ -3655,8 +3871,8 @@ msgstr "Un importo non può essere negativo: il segno lo dà la classificazione.
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_entry.py:0
-msgid "An irrelevant cost is the same in every alternative: check the classification."
-msgstr "Un costo irrilevante è uguale in tutte le alternative: controlla la classificazione."
+msgid "An irrelevant cost is the same in every alternative: check the classification, and enter 0 where the cost ends."
+msgstr "Un costo irrilevante è uguale in tutte le alternative: controlla la classificazione, e scrivi 0 dove il costo cessa."
 
 #. module: cmc_direct_costing
 #: model:ir.model,name:cmc_direct_costing.model_cmc_decision_link
@@ -4671,6 +4887,7 @@ msgstr "Proponi voci"
 #. module: cmc_direct_costing
 #. odoo-python
 #: code:addons/cmc_direct_costing/models/cmc_decision_display.py:0
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Proposed"
 msgstr "Proposta"
 
@@ -4747,6 +4964,7 @@ msgstr "Tasso %s%% (predefinito aziendale)"
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_decide__reason
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__avoidable_reason
 #: model_terms:ir.ui.view,arch_db:cmc_direct_costing.report_cmc_decision_h6
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
 msgid "Reason"
 msgstr "Motivazione"
 
@@ -4913,6 +5131,7 @@ msgstr "Fotografia"
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_drop_cost__source_key
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__source_key
 msgid "Source Key"
 msgstr "Chiave di origine"
 
@@ -6416,6 +6635,7 @@ msgstr "Chi ha modificato i dati o le righe della decisione: nessuno di loro la 
 
 #. module: cmc_direct_costing
 #: model:ir.model.fields,field_description:cmc_direct_costing.field_ir_attachment__cmc_decision_export
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_product_document__cmc_decision_export
 msgid "Decision Export"
 msgstr "Esportazione della decisione"
 
@@ -6497,3 +6717,77 @@ msgid ""
 "This decision needs %(required)s approvals and %(available)s user(s) can "
 "give them: ask the administrator to give the right «Approve decisions»."
 msgstr "Questa decisione richiede %(required)s approvazioni e possono darle %(available)s utente/i: chiedi all'amministratore di assegnare il diritto «Approva decisioni»."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_make_buy.py:0
+msgid "%(row)s: %(typed)s typed, %(sheet)s on the current cost sheet"
+msgstr "%(row)s: %(typed)s digitato, %(sheet)s sulla scheda di costo attuale"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cleared_can_confirm
+msgid "Cleared Can Confirm"
+msgstr "Zeri confermabili"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cleared_note
+msgid "Cleared Note"
+msgstr "Dati azzerati"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__cleared_unit
+msgid "Cleared Unit"
+msgstr "Capacità per unità azzerata"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Confirm 1 per unit"
+msgstr "Conferma 1 per unità"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid "Confirm the zero values"
+msgstr "Conferma i valori a zero"
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid ""
+"Enter %s, or confirm the zero values: the previous figures belonged to "
+"another product or source."
+msgstr "Inserisci %s, oppure conferma i valori a zero: i dati precedenti erano di un altro prodotto o di un'altra fonte."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_proposal.py:0
+msgid ""
+"Figures of the previous product or source, cleared: %s. Enter them again "
+"before computing."
+msgstr "Dati del prodotto o della fonte precedente, azzerati: %s. Inseriscili di nuovo prima di calcolare."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,help:cmc_direct_costing.field_cmc_decision__volume
+msgid "Make or buy: the quantity of the whole horizon."
+msgstr "Make or buy: la quantità dell'intero orizzonte."
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision_unit_cost__proposed_unit_cost
+msgid "Proposed Unit Cost"
+msgstr "Costo unitario proposto"
+
+#. module: cmc_direct_costing
+#: model:ir.model.fields,field_description:cmc_direct_costing.field_cmc_decision__unit_cost_warning
+msgid "Unit Cost Warning"
+msgstr "Avviso sui costi interni"
+
+#. module: cmc_direct_costing
+#: model_terms:ir.ui.view,arch_db:cmc_direct_costing.view_cmc_decision_form
+msgid ""
+"Save the decision first: the amounts are typed for the saved alternatives."
+msgstr "Salva prima la decisione: gli importi si inseriscono sulle alternative salvate."
+
+#. module: cmc_direct_costing
+#. odoo-python
+#: code:addons/cmc_direct_costing/models/cmc_decision_report.py:0
+msgid "Compute the decision before printing or exporting it: its inputs may have changed."
+msgstr "Calcola la decisione prima di stamparla o esportarla: i suoi dati possono essere cambiati."

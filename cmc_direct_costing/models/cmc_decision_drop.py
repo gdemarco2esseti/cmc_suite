@@ -187,12 +187,13 @@ class CmcDecision(models.Model):
             rows = decision._cmc_with_without()
             decision.cmc_with_without_json = [{**row, "label": labels[row["key"]]} for row in rows] or False
 
-    def _cmc_check_complete(self):
-        super()._cmc_check_complete()
+    def _cmc_missing(self):
+        sentences = super()._cmc_missing()
         # asked again here: a reset clears the warning, not the reason to give
         if (self.decision_type == "drop_line" and self.drop_object_ids and not (self.caution_reason or "").strip()
                 and self._cmc_drop_cautions()):
-            raise UserError(self.env._("Enter the reason for dropping an object marked with a caution."))
+            sentences.append(self.env._("Enter the reason for dropping an object marked with a caution."))
+        return sentences
 
     def _cmc_has_object(self):
         return super()._cmc_has_object() or bool(self.drop_object_ids)

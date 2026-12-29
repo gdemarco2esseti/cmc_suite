@@ -17,6 +17,12 @@ FIGURE_SOURCES = {
     "variable_unit": "margin_run_id", "displaced_mc_unit": "margin_run_id", "capacity_qty": "capacity_analysis_id",
     "committed_qty": "capacity_analysis_id", "markup_pct": "product_id", "full_cost_unit": "product_id", "reference_qty": "product_id",
 }
+# every figure that belongs to the product: the capacity used by one unit too, that no source proposes
+FIGURES = (*FIGURE_SOURCES, "capacity_per_unit")
+# 0 = «not available» for the source that proposes them: it answers for them, nothing to ask
+OPTIONAL_FIGURES = ("full_cost_unit", "markup_pct")
+# a 0 a person may confirm as it stands; the others must be typed
+ZERO_FIGURES = ("variable_unit", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct")
 # input -> source it changes
 SOURCE_FIELDS = {
     "product_id": "product_id", "margin_run_id": "margin_run_id", "capacity_analysis_id": "capacity_analysis_id",
@@ -46,6 +52,74 @@ class CmcDecision(models.Model):
     figure_origins = fields.Json(readonly=True, copy=False)
     source_months = fields.Integer(string="Months of the Source", readonly=True, copy=False)
     period_warning = fields.Char(readonly=True, copy=False)
+    cleared_note = fields.Char(compute="_compute_cleared")
+    cleared_can_confirm = fields.Boolean(compute="_compute_cleared")
+    cleared_unit = fields.Boolean(compute="_compute_cleared")
+
+    @api.depends("figure_origins", "decision_type", "capacity_analysis_id", *FIGURES, "volume", "unit_cost_ids.cost_behavior")
+    @api.depends_context("lang", "uid")
+    def _compute_cleared(self):
+        for decision in self:
+            figures = []
+            if (decision.state == "draft" and decision.document_state == "draft"
+                    and CLEARED in (decision.figure_origins or {}).values() and decision.has_access("write")):
+                # what the next Compute reads again from a current source is not asked
+                figures = decision._cmc_cleared_figures(decision._cmc_refill_vals())
+            decision.cleared_note = self.env._(
+                "Figures of the previous product or source, cleared: %s. Enter them again before computing.",
+                decision._cmc_figure_names(figures),
+            ) if figures else False
+            decision.cleared_can_confirm = bool(set(figures) & set(ZERO_FIGURES))
+            decision.cleared_unit = "capacity_per_unit" in figures
+
+    def _cmc_refill_vals(self):
+        """Figures (and origins) the current sources give, for the types that read them."""
+        return {}
+
+    def _cmc_result_figures(self, values):
+        """Figures that enter the result of this decision; `values` = those the next Compute reads."""
+        return ()
+
+    def _cmc_cleared_figures(self, values=None):
+        self.ensure_one()
+        values = values or {}
+        origins = values.get("figure_origins", self.figure_origins) or {}
+        # why the second test: a figure written by the engine or by another module after being cleared is a figure
+        return [
+            fname for fname in self._cmc_result_figures(values)
+            if origins.get(fname) == CLEARED and (fname == "capacity_per_unit" or not values.get(fname, self[fname]))
+        ]
+
+    def _cmc_figure_names(self, figures):
+        return ", ".join(self._fields[fname]._description_string(self.env) for fname in figures)
+
+    def _cmc_check_cleared(self):
+        """A figure whose source went away is asked again: 0 (or 1) would read as a figure."""
+        if figures := self._cmc_cleared_figures():
+            raise UserError(self.env._(
+                "Enter %s, or confirm the zero values: the previous figures belonged to another product or source.",
+                self._cmc_figure_names(figures),
+            ))
+
+    def _cmc_confirm(self, figures):
+        self.ensure_one()
+        self.check_access("write")
+        self._cmc_check_editable()
+        origins = {**(self.figure_origins or {}), **dict.fromkeys(figures, TYPED)}
+        self.with_context(cmc_run_state=CMC_RUN_STATE).figure_origins = origins
+        self._cmc_add_preparer()
+
+    def action_confirm_zeros(self):
+        """A real zero: the web client never sends an unchanged 0, the button says it is the figure."""
+        for decision in self:
+            figures = decision._cmc_cleared_figures(decision._cmc_refill_vals())
+            decision._cmc_confirm([fname for fname in figures if fname in ZERO_FIGURES])
+        return True
+
+    def action_confirm_unit_capacity(self):
+        for decision in self:
+            decision._cmc_confirm(["capacity_per_unit"])
+        return True
 
     @api.constrains("capacity_per_unit")
     def _check_capacity_per_unit(self):
@@ -75,9 +149,14 @@ class CmcDecision(models.Model):
         watched = [fname for fname in SOURCE_FIELDS if fname in vals]
         before = {decision.id: ({fname: decision[fname] for fname in watched}, decision.unit_cost_ids) for decision in self}
         res = super().write(vals)
-        if watched or FIGURE_SOURCES.keys() & vals.keys():
+        if watched or set(FIGURES) & vals.keys():
             for decision in self:
                 decision._cmc_track_figures(vals, *before[decision.id])
+        if "horizon_periods" in vals:
+            # a computed draft takes another horizon without a new Compute: its warning follows
+            for decision in self.filtered(lambda d: d.state == "done" and d.decision_type == "drop_line"):
+                if run := decision._cmc_source_run():
+                    decision.with_context(cmc_run_state=CMC_RUN_STATE)._cmc_check_period(run)
         return res
 
     def copy(self, default=None):
@@ -97,19 +176,24 @@ class CmcDecision(models.Model):
     def _cmc_track_figures(self, vals, before, unit_costs):
         """After a user write: what was written is typed, what was read from a source that changed is cleared."""
         self.ensure_one()
-        origins = {**(self.figure_origins or {}), **dict.fromkeys(FIGURE_SOURCES.keys() & vals.keys(), TYPED)}
-        changed = {fname for fname, old in before.items() if self[fname] != old}
+        old = self.figure_origins or {}
+        origins = {**old, **dict.fromkeys(set(FIGURES) & vals.keys(), TYPED)}
+        changed = {fname for fname, value in before.items() if self[fname] != value}
         # the figures of another product are wrong even when typed
         other_product = "product_id" in changed and bool(before["product_id"])
         if other_product:
-            stale = {fname for fname in FIGURE_SOURCES if self[fname] or fname in origins}
+            stale = {fname for fname in FIGURES if fname not in OPTIONAL_FIGURES or self[fname] or fname in origins}
         else:
             sources = {SOURCE_FIELDS[fname] for fname in changed}
             stale = {fname for fname, origin in origins.items() if origin in sources}
         stale -= vals.keys()
         figures = dict.fromkeys(stale, 0.0)
-        origins.update(dict.fromkeys(stale, CLEARED))
-        if other_product and "capacity_per_unit" not in vals:
+        # an optional figure read from its source is just read again: none there means «not available»
+        reread = {fname for fname in stale & set(OPTIONAL_FIGURES) if old.get(fname) == FIGURE_SOURCES[fname]}
+        for fname in reread:
+            del origins[fname]
+        origins.update(dict.fromkeys(stale - reread, CLEARED))
+        if "capacity_per_unit" in figures:
             figures["capacity_per_unit"] = 1.0
         if origins != (self.figure_origins or {}):
             figures["figure_origins"] = origins
@@ -145,6 +229,11 @@ class CmcDecision(models.Model):
     def _cmc_is_proposed(self):
         self.ensure_one()
         return any(self.entry_ids.mapped("is_proposed"))
+
+    def _cmc_awaits_compute(self):
+        """Proposed entries follow the inputs at Compute only: before it they may tell the inputs of a moment ago."""
+        self.ensure_one()
+        return self.decision_type in PROPOSED_TYPES and self.state != "done" and self._cmc_is_proposed()
 
     def _cmc_from_entries(self):
         # typed entries of these types keep the engine of the header and of the lines

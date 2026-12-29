@@ -3,7 +3,7 @@
 from odoo import api, fields, models
 from odoo.tools import formatLang
 
-from .cmc_decision_entry import EXCLUDED
+from .cmc_decision_entry import EXCLUDED, alternative_key
 from .cmc_decision_replacement import INFLOWS
 
 CHART_WIDTH, CHART_HEIGHT, CHART_LEFT, CHART_BOTTOM = 640, 260, 90, 30
@@ -46,6 +46,8 @@ class CmcDecision(models.Model):
 
     def _cmc_comparison_blocks(self):
         self.ensure_one()
+        if self._cmc_awaits_compute():
+            return []
         alternatives = self.alternative_ids
         head = [self.env._("Item"), *alternatives.mapped("name")]
         rows = []
@@ -206,12 +208,12 @@ class CmcDecision(models.Model):
 class CmcDecisionEntry(models.Model):
     _inherit = "cmc.decision.entry"
 
-    amounts_label = fields.Char(string="Amounts per Alternative", compute="_compute_amounts_label")
+    amounts_label = fields.Text(string="Amounts per Alternative", compute="_compute_amounts_label")
 
     @api.depends("amount_ids.amount", "amount_ids.alternative_id.name", "decision_id.alternative_ids")
     def _compute_amounts_label(self):
         for entry in self:
-            amounts = {cell.alternative_id: cell.amount for cell in entry.amount_ids}
-            entry.amounts_label = " · ".join(
-                "%s: %s" % (alt.name, entry.decision_id._cmc_money(amounts.get(alt, 0.0))) for alt in entry.decision_id.alternative_ids
+            amounts = {alternative_key(cell.alternative_id): cell.amount for cell in entry.amount_ids}
+            entry.amounts_label = "\n".join(
+                "%s: %s" % (alt.name, entry.decision_id._cmc_money(amounts.get(alternative_key(alt), 0.0))) for alt in entry.decision_id.alternative_ids
             )

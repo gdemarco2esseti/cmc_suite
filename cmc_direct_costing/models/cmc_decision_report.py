@@ -6,6 +6,7 @@ import io
 import xlsxwriter
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 
@@ -16,6 +17,8 @@ class CmcDecision(models.Model):
         """What is printed: the frozen figures once submitted, the current ones for a draft."""
         self.ensure_one()
         self.check_access("read")
+        if self._cmc_awaits_compute():
+            raise UserError(self.env._("Compute the decision before printing or exporting it: its inputs may have changed."))
         # why sudo: the frozen document is of the Direction, the figures of the company are left out below for the others
         document = self.sudo().snapshot or self._cmc_document_vals()
         if self._has_field_access(self._fields["snapshot"], "read"):

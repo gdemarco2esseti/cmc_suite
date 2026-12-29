@@ -53,15 +53,18 @@ class TestSourceOfTheFigures(SourceCase):
         decision.action_reset_to_draft()
         decision.product_id = self.products["X"]
         self.assertFalse(decision.variable_unit)
+        decision.action_confirm_unit_capacity()
         self._verdict(decision, 30.0, -1000.0, "reject")
         decision.action_reset_to_draft()
         decision.product_id = self.products["P1"]
+        decision.action_confirm_unit_capacity()
         self._verdict(decision, 28.0, 1000.0, "accept")
 
     def test_switch_in_the_form(self):
         decision = self._proposed()
         with Form(self._as(self.analyst, decision)) as form:
             form.product_id = self.products["X"]
+        decision.action_confirm_unit_capacity()
         self._verdict(decision, 30.0, -1000.0, "reject")
 
     def test_new_decision_in_the_form(self):
@@ -78,16 +81,21 @@ class TestSourceOfTheFigures(SourceCase):
         self._verdict(decision, 28.0, 1000.0, "accept")
         decision.action_reset_to_draft()
         decision.product_id = self.products["X"]
+        decision.action_confirm_unit_capacity()
         self._verdict(decision, 30.0, -1000.0, "reject")
 
     def test_typed_figures_belong_to_their_product(self):
         decision = self._proposed(variable_unit=25, committed_qty=9000, capacity_per_unit=0.5)
         decision.product_id = self.products["X"]
-        self.assertEqual((decision.variable_unit, decision.capacity_per_unit), (0.0, 1.0))
+        self.assertEqual(decision.variable_unit, 0.0)
+        with self.assertRaisesRegex(UserError, "Capacity per Unit"):
+            decision.action_compute()
+        decision.action_confirm_unit_capacity()
         self._verdict(decision, 30.0, -1000.0, "reject")
         self.assertEqual(decision.committed_qty, 10000.0)
         decision.action_reset_to_draft()
-        decision.write({"product_id": self.products["P1"].id, "variable_unit": 27, "committed_qty": 8000})
+        decision.write({"product_id": self.products["P1"].id, "variable_unit": 27, "committed_qty": 8000,
+                        "capacity_per_unit": 1})
         self._verdict(decision, 27.0, 2000.0, "accept")
         self.assertEqual(decision.committed_qty, 8000.0)
 
@@ -133,6 +141,7 @@ class TestSourceOfTheFigures(SourceCase):
         decision = self._proposed()
         self.assertRecordValues(decision, [{"full_cost_unit": 42.0, "markup_pct": 15.0}])
         decision.product_id = self.products["X"]
+        decision.action_confirm_unit_capacity()
         self._computed(decision)
         self.assertRecordValues(decision, [{"full_cost_unit": 0.0, "markup_pct": 0.0, "has_target_price": False}])
         levels = {level["key"]: level for level in self._levels(decision)}
@@ -154,6 +163,7 @@ class TestSourceOfTheFigures(SourceCase):
     def test_copy_on_another_product(self):
         decision = self._proposed(variable_unit=25)
         copy = self._as(self.analyst, decision).copy({"product_id": self.products["X"].id})
+        copy.action_confirm_unit_capacity()
         copy.action_propose_entries()
         self.assertEqual(copy.variable_unit, 30.0)
 
@@ -246,6 +256,14 @@ class TestPeriodOfTheSource(SourceCase):
         decision = self._submitted(self._computed(self._proposed(horizon_periods=12)))
         self.assertFalse(decision.period_warning)
         self.assertEqual(decision.approval_required, 1)
+
+    def test_the_warning_follows_a_horizon_changed_on_a_computed_draft(self):
+        decision = self._drop(self._cinquini(), [self.products["B"]], horizon_periods=1)
+        self._computed(decision)
+        lost = decision.lost_margin
+        self._as(self.analyst, decision).horizon_periods = 12
+        self.assertIn(self.WARNING, decision.period_warning or "")
+        self.assertEqual((decision.state, decision.lost_margin), ("done", lost))
 
     def test_second_approval_on_the_amount_of_the_horizon(self):
         decision = self._drop(self._cinquini(), [self.products["B"]], horizon_periods=12)

@@ -1,0 +1,208 @@
+"""RN-159 / RN-160 / RN-161: every figure of a decision is typed, read from the current source or cleared; a cleared one never
+enters a result. Order of the cases: offer 35, variable 30, quantity 1,000, displaced margin 20."""
+
+from datetime import date
+
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
+
+from .h6_common import H6Case
+from .test_f5_decision_review import SourceCase
+
+
+@tagged("post_install", "-at_install")
+class TestClearedFigures(SourceCase):
+    def _typed(self, **vals):
+        """P1, every figure typed, no run and no capacity analysis."""
+        return self._order(**{
+            "volume": 1000, "quote_price": 35, "variable_unit": 30, "incremental_cost": 0, "capacity_qty": 12000, "committed_qty": 11500,
+            "displaced_mc_unit": 20, "full_cost_unit": 0, "markup_pct": 0, "product_id": self.products["P1"].id, **vals,
+        })
+
+    def _switch(self, decision, **vals):
+        if decision.state == "done":
+            decision.action_reset_to_draft()
+        decision.write({"product_id": self.products["X"].id, **vals})
+        return decision
+
+    def _stops(self, decision, *named, silent=()):
+        with self.assertRaises(UserError) as caught:
+            decision.action_compute()
+        for label in named:
+            self.assertIn(label, str(caught.exception))
+        for label in silent:
+            self.assertNotIn(label, str(caught.exception))
+
+    def _gives(self, decision, differential, advice):
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": differential, "price_advice": advice}])
+
+    def test_committed_left_after_the_switch(self):
+        for typed, differential, advice in ((11500, -5000.0, "reprice"), (None, 5000.0, "accept")):
+            with self.subTest(typed=typed):
+                decision = self._switch(self._typed(), variable_unit=30, capacity_qty=12000, displaced_mc_unit=20)
+                self.assertIn("Committed Volume", decision.cleared_note)
+                self.assertNotIn("Unit Variable Cost", decision.cleared_note)
+                self._stops(decision, "Committed Volume", silent=("Unit Variable Cost", "Practical Capacity"))
+                if typed:
+                    decision.committed_qty = typed
+                else:
+                    self.assertTrue(decision.cleared_can_confirm)
+                    self._as(self.analyst, decision).action_confirm_zeros()
+                self.assertFalse(decision.cleared_note)
+                self._gives(decision, differential, advice)
+
+    def test_no_comparison_nor_print_of_the_old_product(self):
+        decision = self._computed(self._typed())
+        self.assertTrue(decision.comparison_html and decision._cmc_document())
+        decision.action_reset_to_draft()
+        self._switch(decision)
+        self.assertFalse(decision.comparison_html)
+        with self.assertRaisesRegex(UserError, "Compute the decision before printing"):
+            decision._cmc_document()
+
+    def test_one_message_names_them_all(self):
+        decision = self._switch(self._typed())
+        self._stops(decision, "Unit Variable Cost", "Practical Capacity", "Committed Volume", "Unit MC of Displaced Sales")
+
+    def test_capacity_per_unit_of_the_new_product(self):
+        analysis = self._capacity(6000, 5500, center=self._center("Assembly"))
+        decision = self._typed(capacity_analysis_id=analysis.id, capacity_qty=0, committed_qty=0)
+        self._computed(decision)
+        self._switch(decision, variable_unit=30, displaced_mc_unit=20)
+        self.assertTrue(decision.cleared_unit)
+        self._stops(decision, "Capacity per Unit", silent=("Committed Volume",))
+        # the zeros button does not take the unit for granted
+        self.assertFalse(decision.cleared_can_confirm)
+        decision.capacity_per_unit = 2
+        self._gives(decision, -10000.0, "reprice")
+        self.assertRecordValues(decision, [{"capacity_qty": 3000.0, "committed_qty": 2750.0, "displaced_qty": 750.0, "displaced_cost": 15000.0}])
+
+    def test_capacity_per_unit_one_is_confirmed(self):
+        decision = self._typed(capacity_analysis_id=self._capacity(6000, 5500, center=self._center("Pack")).id, capacity_qty=0, committed_qty=0)
+        self._switch(decision, variable_unit=30, displaced_mc_unit=20)
+        self._as(self.analyst, decision).action_confirm_unit_capacity()
+        self._gives(decision, -5000.0, "reprice")
+        self.assertRecordValues(decision, [{"capacity_qty": 6000.0, "committed_qty": 5500.0}])
+
+    def test_figures_of_the_offer_check(self):
+        decision = self._typed()
+        figures = ("variable_unit", "capacity_qty", "committed_qty")
+        decision.with_context(cmc_run_state=CMC_RUN_STATE).figure_origins = dict.fromkeys(figures, "offer_check")
+        self._switch(decision)
+        self._stops(decision, "Unit Variable Cost", "Practical Capacity", "Committed Volume", "Unit MC of Displaced Sales")
+
+    def test_back_to_the_first_product(self):
+        decision = self._switch(self._typed())
+        decision.product_id = self.products["P1"]
+        self._stops(decision, "Unit Variable Cost", "Practical Capacity", "Committed Volume", "Unit MC of Displaced Sales")
+
+    def test_copy_revision_reset_and_recompute(self):
+        decision = self._switch(self._typed(), variable_unit=30, capacity_qty=12000, displaced_mc_unit=20)
+        same = self._as(self.analyst, decision).copy()
+        self._stops(same, "Committed Volume")
+        other = self._as(self.analyst, self._typed()).copy({"product_id": self.products["X"].id})
+        self._stops(other, "Unit Variable Cost", "Committed Volume")
+        decision.committed_qty = 11500
+        approved = self._approved(self._computed(decision), self._other(decision))
+        revision = self.env["cmc.decision"].browse(self._as(self.analyst, approved).action_create_revision()["res_id"])
+        self._gives(revision, -5000.0, "reprice")
+        self._switch(revision, variable_unit=30)
+        revision.product_id = self.products["P1"]
+        self._stops(revision, "Unit Variable Cost", "Practical Capacity", "Committed Volume")
+
+    def test_change_of_run_and_of_capacity_analysis(self):
+        decision = self._proposed(quote_price=35)
+        self._computed(decision)
+        decision.action_reset_to_draft()
+        decision.margin_run_id = False
+        self._stops(decision, "Unit Variable Cost", silent=("Committed Volume",))
+        decision.margin_run_id = self._two_products_run(month=10)
+        self._computed(decision)
+        decision.action_reset_to_draft()
+        decision.capacity_analysis_id = False
+        self._stops(decision, "Practical Capacity", "Committed Volume")
+
+    def test_make_or_buy(self):
+        self.patch(self.registry["cmc.decision"], "_cmc_component_costs", lambda d: [])
+        analysis = self._capacity(6000, 5500, center=self._center("Machining"))
+        decision = self._decision(
+            "make_or_buy", alternatives=(), product_id=self.products["P1"].id, volume=1000, buy_price_unit=10,
+            capacity_analysis_id=analysis.id, reference_qty=4000,
+            unit_cost_ids=[(0, 0, {"name": "Variable", "unit_cost": 8})],
+        )
+        self._computed(decision)
+        self._switch(decision, unit_cost_ids=[(0, 0, {"name": "Variable", "unit_cost": 8}), (0, 0, {
+            "name": "Engineer", "unit_cost": 2, "cost_behavior": "fixed", "avoidable": True})])
+        self._stops(decision, "Volume of the Unit Costs", "Capacity per Unit")
+        decision.write({"reference_qty": 4000, "capacity_per_unit": 1})
+        self._computed(decision)
+        self.assertEqual(decision.differential, 6000.0)
+
+
+@tagged("post_install", "-at_install")
+class TestCostSheetReadAgain(SourceCase):
+    def setUp(self):
+        super().setUp()
+        self.sheet = {"variable": 8}
+        self.patch(self.registry["cmc.decision"], "_cmc_component_costs", lambda d: [
+            {"name": "Variable cost", "unit_cost": self.sheet["variable"], "cost_behavior": "variable"},
+        ])
+
+    def _make_or_buy(self):
+        decision = self._decision("make_or_buy", alternatives=(), product_id=self.products["P1"].id, volume=1000, buy_price_unit=10)
+        decision.action_propose_entries()
+        return self._computed(decision)
+
+    def test_the_new_sheet_is_read(self):
+        decision = self._make_or_buy()
+        self.assertRecordValues(decision, [{"differential": -2000.0, "verdict": "current"}])
+        approved_source = self._as(self.analyst, decision).copy()
+        self.sheet["variable"] = 11
+        for record in (decision, approved_source):
+            self._computed(record)
+            self.assertRecordValues(record, [{"differential": 1000.0, "verdict": "alternative", "unit_cost_warning": False}])
+
+    def test_a_changed_row_stays_and_is_told(self):
+        decision = self._make_or_buy()
+        decision.action_reset_to_draft()
+        decision.unit_cost_ids.unit_cost = 9
+        self.sheet["variable"] = 11
+        self._computed(decision)
+        self.assertRecordValues(decision, [{"differential": -1000.0}])
+        self.assertIn("11", decision.unit_cost_warning)
+
+    def test_the_mark_is_the_engines(self):
+        decision = self._make_or_buy()
+        decision.action_reset_to_draft()
+        with self.assertRaises(UserError):
+            self._as(self.analyst, decision.unit_cost_ids).write({"proposed_unit_cost": 1})
+
+
+@tagged("post_install", "-at_install")
+class TestExpectedOfTheCheck(H6Case):
+    def _expected(self, decision, months=12):
+        self._approved(decision, self._other(decision))
+        return self._as(self.controller, self.env["cmc.decision.expost"]).create({
+            "decision_id": decision.id, "date_from": date(2027, 1, 1), "date_to": date(2027, months, 28), "actual": 0,
+            "comment": "x",
+        }).expected
+
+    def test_drop_of_a_month_over_a_year(self):
+        self.company.cmc_decision_approval_threshold = 10**9
+        decision = self._computed(self._drop(self._cinquini(), [self.products["B"]], horizon_periods=12))
+        monthly = decision.differential
+        self.assertAlmostEqual(self._expected(decision), monthly * 12)
+
+
+@tagged("post_install", "-at_install")
+class TestExpectedOfAnOrder(SourceCase):
+    def test_an_order_is_expected_whole(self):
+        decision = self._computed(self._proposed(horizon_periods=12))
+        self._approved(decision, self._other(decision))
+        check = self._as(self.controller, self.env["cmc.decision.expost"]).create({
+            "decision_id": decision.id, "date_from": date(2027, 1, 1), "date_to": date(2027, 1, 31), "actual": 0, "comment": "x",
+        })
+        self.assertEqual(check.expected, decision.differential)

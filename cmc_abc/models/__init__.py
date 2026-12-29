@@ -1,5 +1,6 @@
 from . import account_analytic_line
 from . import cmc_abc_extend
+from . import cmc_abc_loop
 from . import cmc_abc
 from . import cmc_abc_model
 from . import cmc_abc_macro
@@ -12,6 +13,8 @@ from . import cmc_abc_resource
 from . import cmc_abc_survey
 from . import cmc_abc_document
 from . import cmc_abc_count
+from . import cmc_abc_capacity
+from . import cmc_abc_charge
 from . import cmc_abm
 from . import cmc_cockpit
 from . import cmc_rate_holder

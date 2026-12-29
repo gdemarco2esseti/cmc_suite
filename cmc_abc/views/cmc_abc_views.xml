@@ -578,6 +578,7 @@
                 <field name="costing_flag" widget="badge"/>
                 <field name="unit_cost" optional="hide"/>
                 <field name="full_cost" optional="hide"/>
+                <field name="rate_note" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -612,6 +613,7 @@
                 <field name="rate"/>
                 <field name="charged_cost" sum="Total"/>
                 <field name="unused_cost" sum="Total"/>
+                <field name="rate_note" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>

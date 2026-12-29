@@ -68,9 +68,10 @@ class TestA1Model(AbcModelCase):
 
     def test_run_checks_conservation(self):
         run = self._a_run()
-        self.assertRecordValues(run.check_ids, [{"code": code, "status": "ok", "difference": 0.0} for code in ("conservation", "resources")])
-        for check in run.check_ids:
-            self.assertAlmostEqual(check.expected, 70000.0, places=2)
+        check = run.check_ids.filtered(lambda c: c.code == "conservation")
+        self.assertRecordValues(check, [{"code": "conservation", "status": "ok", "difference": 0.0}])
+        self.assertAlmostEqual(check.expected, 70000.0, places=2)
+        self.assertEqual(set(run.check_ids.mapped("status")), {"ok"})
         run.action_reset_to_draft()
         self.assertFalse(run.check_ids)
 

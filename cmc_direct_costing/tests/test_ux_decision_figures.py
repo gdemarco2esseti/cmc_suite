@@ -315,3 +315,9 @@ class TestMixAndQuoteOnTheForm(SourceCase):
             "verdict": "current", "verdict_label": "Below the target margin: 6.7% against 15.0%", "verdict_amount": 5000.0}])
         cells = [row["cells"][1] for row in decision._cmc_comparison_blocks()[0]["rows"]]
         self.assertEqual(cells, [decision._cmc_money(amount) for amount in (75000, 40000, 30000, 70000, 5000)])
+        # what the approver signs carries the price and the costs too
+        self.assertEqual([row[1] for row in decision._cmc_document()["quote"]], [75000.0, 40000.0, 30000.0, 70000.0, 5000.0])
+        html = self.env["ir.actions.report"]._render_qweb_html("cmc_direct_costing.report_cmc_decision", decision.ids)[0].decode()
+        self.assertIn("Materials", html)
+        self.assertIn("75,000.00", html)
+        self.assertNotIn("Benefits", html)

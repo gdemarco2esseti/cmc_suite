@@ -58,6 +58,7 @@ class CmcDecision(models.Model):
         document = self._cmc_document()
         labels = self._cmc_classification_labels()
         names = [alternative["name"] for alternative in document["alternatives"]]
+        figures = any(alternative["benefits"] or alternative["costs"] or alternative["excluded_total"] for alternative in document["alternatives"])
         rows = [
             [self.env._("Decision"), document["number"], document["title"]],
             [self.env._("Type"), document["type"]],
@@ -66,13 +67,14 @@ class CmcDecision(models.Model):
             [self.env._("Horizon"), document["horizon"]],
             [self.env._("Assumptions"), document["assumptions"]],
             [],
-            [self.env._("Entry"), *names, self.env._("Classification"), self.env._("Reason")],
+            *([[self.env._("Entry"), *names, self.env._("Classification"), self.env._("Reason")]] if document["entries"] else []),
+            *([label, amount] for label, amount, _kind in document.get("quote", [])),
             *(
                 [entry["name"], *entry["amounts"], labels[entry["classification"]], entry["classification_reason"]]
                 for entry in document["entries"]
             ),
             [],
-            [self.env._("Result"), *names],
+            *([[self.env._("Result"), *names]] if figures else []),
             *(
                 [label, *(alternative[key] for alternative in document["alternatives"])]
                 for label, key in (
@@ -80,7 +82,7 @@ class CmcDecision(models.Model):
                     (self.env._("Differential result"), "differential"), (self.env._("Excluded items"), "excluded_total"),
                 )
                 # a type that computes from its own rows has nothing here: a row of zeros would read as a result
-                if any(alternative[key] for alternative in document["alternatives"])
+                if figures and any(alternative[key] for alternative in document["alternatives"])
             ),
             *self._cmc_xlsx_type_rows(),
             [],

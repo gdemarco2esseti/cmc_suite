@@ -59,8 +59,9 @@ class CmcDecision(models.Model):
         alternatives = self.alternative_ids
         head = [self.env._("Item"), *alternatives.mapped("name")]
         rows = []
-        if self.decision_type == "quote" and self.state == "done":
-            return [self._cmc_quote_block()]
+        if quote := self._cmc_quote_rows():
+            return [{"title": False, "head": [self.env._("Item"), self.env._("Amount")], "nums": 1, "rows": [
+                self._cmc_total_row(label, [amount], kind) for label, amount, kind in quote]}]
         if self._cmc_from_flows():
             labels = dict(self.env["cmc.decision.flow"]._fields["kind"]._description_selection(self.env))
             flows = self.flow_ids.filtered("relevant")
@@ -96,17 +97,19 @@ class CmcDecision(models.Model):
             ))
         return [{"title": False, "head": head, "nums": len(head) - 1, "rows": rows}]
 
-    def _cmc_quote_block(self):
-        """From the price to the margin: the costs alone would not add up to the result."""
+    def _cmc_quote_rows(self):
+        """[[label, amount, kind]] from the price to the margin, for the screen, the PDF and the Excel file: the costs alone would not add up."""
+        if self.decision_type != "quote" or self.state != "done":
+            return []
         costs = [(line.name, line.amount_alternative) for line in self.line_ids if line.line_type == "cost" and not line.sunk]
         costs += [(self._fields[name]._description_string(self.env), self[name]) for name in (
             "activity_cost", "idle_burden", "sustaining_burden", "capital_charge") if not self.currency_id.is_zero(self[name])]
-        return {"title": False, "head": [self.env._("Item"), self.env._("Amount")], "nums": 1, "rows": [
-            self._cmc_total_row(self.env._("Price of the quote"), [self.quote_price], ""),
-            *(self._cmc_total_row(name, [amount], "") for name, amount in costs),
-            self._cmc_total_row(self.env._("Full cost"), [self.quote_cost]),
-            self._cmc_total_row(self.env._("Margin of the quote"), [self.quote_margin], "result"),
-        ]}
+        return [
+            [self.env._("Price of the quote"), self.quote_price, ""],
+            *([name, amount, ""] for name, amount in costs),
+            [self.env._("Full cost"), self.quote_cost, "total"],
+            [self.env._("Margin of the quote"), self.quote_margin, "result"],
+        ]
 
     # ---- items: relevant and excluded ---------------------------------------
 

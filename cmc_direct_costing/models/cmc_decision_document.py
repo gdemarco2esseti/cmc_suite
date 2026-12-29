@@ -299,7 +299,7 @@ class CmcDecision(models.Model):
                 "name": a.name, "is_current": a.is_current, "benefits": a.benefits, "costs": a.costs, "differential": a.differential,
                 "total_cost": a.total_cost, "excluded_total": a.excluded_total,
             } for a in alternatives],
-            "entries": entries,
+            "entries": entries, "quote": self._cmc_quote_rows(),
             "excluded": self._cmc_excluded_items(),
             "links": [{"name": link.name, "res_model": link.res_model, "res_id": link.res_id} for link in self.link_ids],
         }

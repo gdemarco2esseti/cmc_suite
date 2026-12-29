@@ -20,10 +20,12 @@
                             <strong>Verdict:</strong> <span t-field="o.verdict_label"/> -
                             <strong><t t-out="o._cmc_verdict_amount_label()"/>:</strong> <span t-field="o.verdict_amount"/>
                         </p>
-                        <p t-if="o.state == 'done' and o.quote_cost">
-                            <strong>Quote cost:</strong> <span t-field="o.quote_cost"/> -
-                            <strong>Margin:</strong> <span t-field="o.quote_margin"/>
-                        </p>
+                        <table class="table table-sm" t-if="doc.get('quote')">
+                            <tr t-foreach="doc['quote']" t-as="line" t-attf-class="{{ 'fw-bold' if line[2] else '' }}">
+                                <td t-out="line[0]"/>
+                                <td class="text-end"><span t-out="line[1]" t-options="money"/></td>
+                            </tr>
+                        </table>
                         <t t-if="o.mix_result_ids">
                             <table class="table table-sm">
                                 <thead>
@@ -84,7 +86,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-sm" t-if="any(a['benefits'] or a['costs'] or a['differential'] for a in doc['alternatives'])">
+                        <table class="table table-sm" t-if="any(a['benefits'] or a['costs'] for a in doc['alternatives'])">
                             <thead>
                                 <tr>
                                     <th>Alternative</th>

@@ -152,6 +152,8 @@ ACTIONS_RESPONSIBLE = {
     "cmc_profitability.action_cmc_profit_customer",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 03 (FS-0302)
+    "cmc_full_costing_margin.action_cmc_costing_reconciliation",
     # spec 02 (lot G4)
     "cmc_full_costing.action_cmc_inventory_valuation",
     "cmc_full_costing.action_cmc_income_statement",

@@ -10,6 +10,7 @@ class CmcAbcActivityCost(models.Model):
     _inherit = ["cmc.run.result.mixin"]
     _description = "ABC Activity Cost (stage results)"
     _order = "process_id, activity_id"
+    _rec_name = "activity_id"
     _check_company_auto = True
 
     run_id = fields.Many2one("cmc.abc.run", required=True, ondelete="cascade", index=True)
@@ -127,7 +128,9 @@ class CmcAbcFlow(models.Model):
             domain &= Domain("date", "<=", fields.Date.to_string(run.date_to))
         return {
             "type": "ir.actions.act_window", "name": self.env._("Analytic Entries"), "res_model": "account.analytic.line",
-            "view_mode": "list", "domain": list(domain),
+            "view_mode": "list", "domain": list(domain), "context": {"create": False, "edit": False},
+            # the default list of the analytic lines is the timesheet one: no amount there
+            "views": [(self.env.ref("cmc_base.view_cmc_cost_entry_list").id, "list")],
         }
 
 
@@ -139,7 +142,8 @@ class CmcAbcResult(models.Model):
         self.check_access("read")
         return {
             "type": "ir.actions.act_window", "name": self.env._("Bill of Activities"), "res_model": "cmc.abc.bill.line",
-            "view_mode": "list", "domain": [("run_id", "=", self.run_id.id), ("cost_object_id", "=", self.cost_object_id.id)],
+            "view_mode": "list,pivot,form",
+            "domain": [("run_id", "=", self.run_id.id), ("cost_object_id", "=", self.cost_object_id.id)],
         }
 
 
@@ -166,4 +170,5 @@ class CmcAbcBillLine(models.Model):
         pool = self.run_id.activity_cost_ids.filtered(lambda row: row.activity_id == self.activity_id)
         if not pool:
             raise UserError(self.env._("A direct cost has no activity pool."))
-        return {"type": "ir.actions.act_window", "res_model": pool._name, "res_id": pool.id, "view_mode": "list,form"}
+        # form first: the web client opens the first view of the list, whatever res_id says
+        return {"type": "ir.actions.act_window", "res_model": pool._name, "res_id": pool.id, "view_mode": "form"}

@@ -5,7 +5,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare, float_round, formatLang
+from odoo.tools import float_compare, float_round, format_date, formatLang
 
 from odoo.addons.cmc_base.models.cmc_quality_check import month_label
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, qty_rounding, spread
@@ -368,7 +368,8 @@ class CmcAbcCamReport(models.Model):
     @api.depends("resource_id", "date_from", "date_to")
     def _compute_display_name(self):
         for report in self:
-            report.display_name = "%s (%s - %s)" % (report.resource_id.name, report.date_from, report.date_to)
+            report.display_name = "%s (%s - %s)" % (
+                report.resource_id.name, format_date(self.env, report.date_from), format_date(self.env, report.date_to))
 
     @api.depends("resource_id", "date_from", "date_to")
     def _compute_total_cost(self):

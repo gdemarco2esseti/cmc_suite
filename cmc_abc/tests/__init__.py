@@ -33,6 +33,7 @@ from . import test_a_fs0412_model
 from . import test_a_fs0402
 from . import test_a_fs0403
 from . import test_a_views_a3
+from . import test_a_views_a4
 from . import test_a_a1_model
 from . import test_a_views_a1
 from . import test_a_oracles

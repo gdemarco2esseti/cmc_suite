@@ -1,0 +1,549 @@
+<odoo>
+    <!-- ===== Capacity sheets (FS-0405) ===== -->
+    <record id="view_cmc_abc_capacity_sheet_list" model="ir.ui.view">
+        <field name="name">cmc.abc.capacity.sheet.list</field>
+        <field name="model">cmc.abc.capacity.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Capacity Sheets">
+                <field name="model_id"/>
+                <field name="activity_id"/>
+                <field name="resource_id"/>
+                <field name="period_months" optional="hide"/>
+                <field name="capacity_theoretical" optional="show"/>
+                <field name="practical_method"/>
+                <field name="capacity_practical"/>
+                <field name="capacity_budget" optional="show"/>
+                <field name="rate_historical" optional="show"/>
+                <field name="rate_budget" optional="show"/>
+                <field name="rate_practical" optional="show"/>
+                <field name="responsibility_id" optional="show"/>
+                <field name="extra_reason" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_capacity_sheet_search" model="ir.ui.view">
+        <field name="name">cmc.abc.capacity.sheet.search</field>
+        <field name="model">cmc.abc.capacity.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="activity_id"/>
+                <field name="resource_id"/>
+                <field name="model_id"/>
+                <field name="responsibility_id"/>
+                <filter name="activities" string="Activities" domain="[('activity_id', '!=', False)]"/>
+                <filter name="resources" string="Resources" domain="[('resource_id', '!=', False)]"/>
+                <group>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
+                    <filter name="group_responsibility" string="Owner of the Unused Capacity" context="{'group_by': 'responsibility_id'}"/>
+                    <filter name="group_method" string="Practical Capacity Method" context="{'group_by': 'practical_method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_capacity_sheet_form" model="ir.ui.view">
+        <field name="name">cmc.abc.capacity.sheet.form</field>
+        <field name="model">cmc.abc.capacity.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Capacity Sheet">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not practical_peak_warning">
+                        <field name="practical_peak_warning" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="activity_id" domain="[('model_id', '=', model_id), ('node_type', '=', 'activity')]"
+                                   options="{'no_create': True}" invisible="resource_id" required="not resource_id"/>
+                            <field name="resource_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}"
+                                   invisible="activity_id"/>
+                            <field name="period_months"/>
+                        </group>
+                        <group>
+                            <field name="responsibility_id"/>
+                            <field name="unused_assignment"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Practical Capacity">
+                            <field name="capacity_theoretical"/>
+                            <field name="practical_method"/>
+                            <field name="practical_percent" invisible="practical_method != 'percent'"/>
+                            <field name="capacity_practical" readonly="practical_method != 'manual'"/>
+                            <field name="manual_reason" invisible="practical_method != 'manual'" required="practical_method == 'manual'"/>
+                            <field name="practical_peak_month" invisible="practical_method != 'peak'"/>
+                            <field name="capacity_normal"/>
+                        </group>
+                        <group string="Budget and History">
+                            <field name="budget_version_id" options="{'no_create': True}"/>
+                            <field name="capacity_budget"/>
+                            <field name="budget_cost"/>
+                            <field name="historical_qty"/>
+                            <field name="historical_cost"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Rates">
+                            <field name="rate_historical"/>
+                            <field name="rate_budget"/>
+                            <field name="rate_practical"/>
+                        </group>
+                        <group string="Extra Capacity">
+                            <field name="extra_reason"/>
+                            <field name="peak_qty" invisible="extra_reason not in ('peak', 'seasonality')" required="extra_reason == 'peak'"/>
+                            <!-- the Responsible reads no cost object -->
+                            <field name="peak_object_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   groups="cmc_base.group_cmc_user,cmc_base.group_cmc_direction"
+                                   invisible="extra_reason not in ('peak', 'seasonality')" required="extra_reason == 'peak'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_capacity_sheet" model="ir.actions.act_window">
+        <field name="name">Capacity Sheets</field>
+        <field name="res_model">cmc.abc.capacity.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No capacity sheet yet</p>
+            <p>A sheet gives the practical capacity of an activity or a resource: the rate divides the cost by it and the unused part gets an owner.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_model_capacity_sheets" model="ir.actions.act_window">
+        <field name="name">Capacity Sheets</field>
+        <field name="res_model">cmc.abc.capacity.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id', '=', active_id)]</field>
+        <field name="context">{'default_model_id': active_id}</field>
+    </record>
+
+    <record id="view_cmc_abc_model_form_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.model.form.capacity</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="inherit_id" ref="view_cmc_abc_model_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="%(action_cmc_abc_model_capacity_sheets)d" type="action" class="oe_stat_button" icon="fa-tachometer"
+                        string="Capacity" context="{'default_model_id': id}" invisible="not id"/>
+            </div>
+        </field>
+    </record>
+
+    <!-- ===== CAM-I capacity report ===== -->
+    <record id="view_cmc_abc_cam_report_list" model="ir.ui.view">
+        <field name="name">cmc.abc.cam.report.list</field>
+        <field name="model">cmc.abc.cam.report</field>
+        <field name="arch" type="xml">
+            <list string="CAM-I Capacity">
+                <field name="resource_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="capacity_theoretical"/>
+                <field name="total_cost"/>
+                <field name="productive_amount"/>
+                <field name="non_productive_amount"/>
+                <field name="idle_amount"/>
+                <field name="unclassified_amount" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_cam_report_search" model="ir.ui.view">
+        <field name="name">cmc.abc.cam.report.search</field>
+        <field name="model">cmc.abc.cam.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="resource_id"/>
+                <group>
+                    <filter name="group_resource" string="Resource" context="{'group_by': 'resource_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_from:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_cam_report_form" model="ir.ui.view">
+        <field name="name">cmc.abc.cam.report.form</field>
+        <field name="model">cmc.abc.cam.report</field>
+        <field name="arch" type="xml">
+            <form string="CAM-I Capacity">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not unclassified_label">
+                        <field name="unclassified_label" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="resource_id" options="{'no_create': True}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="capacity_theoretical"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="total_cost"/>
+                            <field name="productive_amount"/>
+                            <field name="non_productive_amount"/>
+                            <field name="idle_amount"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="state"/>
+                            <field name="reason" readonly="state == 'productive'" required="state != 'productive'"/>
+                            <field name="hours" sum="Total"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="assignment"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_cam_report" model="ir.actions.act_window">
+        <field name="name">CAM-I Capacity</field>
+        <field name="res_model">cmc.abc.cam.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No CAM-I report yet</p>
+            <p>Split the theoretical hours of a resource into productive, non-productive and idle time. It does not change the ABC rate.</p>
+        </field>
+    </record>
+
+    <!-- ===== Activity costs (pool): form, unused capacity, new columns ===== -->
+    <record id="view_cmc_abc_activity_cost_form" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.form</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="arch" type="xml">
+            <form string="Activity Pool" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_cmc_bill_of_costs" type="object" string="Bill of Costs" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not rate_note">
+                        <field name="rate_note" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="activity_id" options="{'no_open': True}"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id" options="{'no_open': True}"/>
+                            <field name="process_id" options="{'no_open': True}"/>
+                            <field name="center_id" options="{'no_open': True}"/>
+                            <field name="cost_level"/>
+                            <field name="driver_id" options="{'no_open': True}"/>
+                            <field name="used_qty"/>
+                            <field name="practical_capacity"/>
+                            <field name="utilization_rate"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="resource_cost"/>
+                            <field name="received_cost"/>
+                            <field name="total_cost"/>
+                            <field name="fixed_cost"/>
+                            <field name="variable_cost"/>
+                            <field name="rate"/>
+                            <field name="charged_cost"/>
+                        </group>
+                    </group>
+                    <group string="Capacity">
+                        <group>
+                            <field name="supplied_cost"/>
+                            <field name="unused_cost"/>
+                            <field name="unused_planned_cost"/>
+                            <field name="unused_unplanned_cost"/>
+                        </group>
+                        <group>
+                            <field name="responsibility_id" options="{'no_open': True}"/>
+                            <field name="spending_variance"/>
+                            <field name="volume_variance"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_cost_list_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.list.capacity</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_cost_list"/>
+        <field name="arch" type="xml">
+            <field name="unused_cost" position="after">
+                <field name="unused_planned_cost" optional="hide" sum="Total"/>
+                <field name="unused_unplanned_cost" optional="hide" sum="Total"/>
+                <field name="responsibility_id" optional="hide"/>
+                <field name="supplied_cost" optional="hide" sum="Total"/>
+                <field name="spending_variance" optional="hide" sum="Total"/>
+                <field name="volume_variance" optional="hide" sum="Total"/>
+                <field name="utilization_rate" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_cost_search_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.search.capacity</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_cost_search"/>
+        <field name="arch" type="xml">
+            <filter name="group_run" position="after">
+                <filter name="group_responsibility" string="Owner of the Unused Capacity" context="{'group_by': 'responsibility_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_unused_capacity_list" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.unused.list</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Unused Capacity" create="false" edit="false" delete="false">
+                <field name="run_id"/>
+                <field name="responsibility_id"/>
+                <field name="activity_id"/>
+                <field name="unused_planned_cost" sum="Total"/>
+                <field name="unused_unplanned_cost" sum="Total"/>
+                <field name="unused_cost" sum="Total"/>
+                <field name="utilization_rate"/>
+                <field name="practical_capacity" optional="show"/>
+                <field name="used_qty" optional="show"/>
+                <field name="rate" optional="hide"/>
+                <field name="supplied_cost" optional="hide" sum="Total"/>
+                <field name="spending_variance" optional="hide" sum="Total"/>
+                <field name="rate_note" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_unused_capacity" model="ir.actions.act_window">
+        <field name="name">Unused Capacity</field>
+        <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_cmc_abc_unused_capacity_list"/>
+        <field name="domain">[('unused_cost', '!=', 0)]</field>
+        <field name="context">{'group_by': ['run_id', 'responsibility_id']}</field>
+    </record>
+
+    <!-- ===== Bill of activities (FS-0404) ===== -->
+    <record id="view_cmc_abc_bill_line_list" model="ir.ui.view">
+        <field name="name">cmc.abc.bill.line.list</field>
+        <field name="model">cmc.abc.bill.line</field>
+        <field name="arch" type="xml">
+            <list string="Bill of Activities" create="false" edit="false" delete="false">
+                <field name="run_id" optional="hide"/>
+                <field name="cost_object_id"/>
+                <field name="activity_id"/>
+                <field name="cost_element_id"/>
+                <field name="cost_level"/>
+                <field name="driver_qty"/>
+                <field name="rate"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_cmc_open_pool" type="object" string="Pool" icon="fa-folder-open-o" invisible="not activity_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_bill_line_form" model="ir.ui.view">
+        <field name="name">cmc.abc.bill.line.form</field>
+        <field name="model">cmc.abc.bill.line</field>
+        <field name="arch" type="xml">
+            <form string="Bill of Activities" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_cmc_open_pool" type="object" string="Activity Pool" invisible="not activity_id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="run_id"/>
+                            <field name="cost_object_id"/>
+                            <field name="activity_id" invisible="not activity_id"/>
+                            <field name="cost_element_id" invisible="not cost_element_id"/>
+                            <field name="cost_level" invisible="not cost_level"/>
+                        </group>
+                        <group>
+                            <field name="driver_qty"/>
+                            <field name="rate"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_bill_line_search" model="ir.ui.view">
+        <field name="name">cmc.abc.bill.line.search</field>
+        <field name="model">cmc.abc.bill.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="cost_object_id"/>
+                <field name="activity_id"/>
+                <field name="run_id"/>
+                <group>
+                    <filter name="group_object" string="Cost Object" context="{'group_by': 'cost_object_id'}"/>
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'activity_id'}"/>
+                    <filter name="group_level" string="Cost level" context="{'group_by': 'cost_level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_bill_line_pivot" model="ir.ui.view">
+        <field name="name">cmc.abc.bill.line.pivot</field>
+        <field name="model">cmc.abc.bill.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Bill of Activities">
+                <field name="activity_id" type="row"/>
+                <field name="cost_object_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ===== Cost flows and results ===== -->
+    <record id="view_cmc_abc_flow_list_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.flow.list.capacity</field>
+        <field name="model">cmc.abc.flow</field>
+        <field name="inherit_id" ref="view_cmc_abc_flow_list"/>
+        <field name="arch" type="xml">
+            <field name="source_resource_id" position="before">
+                <field name="center_id" optional="hide"/>
+            </field>
+            <list position="inside">
+                <button name="action_cmc_open_entries" type="object" string="Entries" icon="fa-list-ul"
+                        invisible="stage not in ('resource', 'tag') or not center_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_flow_search_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.flow.search.capacity</field>
+        <field name="model">cmc.abc.flow</field>
+        <field name="inherit_id" ref="view_cmc_abc_flow_search"/>
+        <field name="arch" type="xml">
+            <field name="source_activity_id" position="after">
+                <filter name="peak" string="Peak capacity held" domain="[('stage', '=', 'peak')]"/>
+                <filter name="variances" string="Variances" domain="[('stage', 'in', ('spending_variance', 'volume_variance'))]"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_result_list_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.result.list.capacity</field>
+        <field name="model">cmc.abc.result</field>
+        <field name="inherit_id" ref="view_cmc_abc_result_list"/>
+        <field name="arch" type="xml">
+            <field name="full_cost" position="after">
+                <field name="capacity_cost" optional="hide" sum="Total"/>
+                <button name="action_cmc_bill_of_activities" type="object" string="Bill of Activities" icon="fa-list-alt"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ===== Run: rate options, checks, capacity figures ===== -->
+    <record id="view_cmc_abc_run_form_capacity" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.capacity</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <!-- a refused run stays in draft: its checks are all that the compute left -->
+                <div class="alert alert-danger" role="alert" name="refused_run" invisible="state != 'draft' or not check_ids">
+                    <strong>The last compute was refused by a red check: no figure was saved.</strong>
+                    Read the Checks tab below, correct the inputs and compute again.
+                </div>
+                <div class="alert alert-info" role="status" name="rate_note" invisible="not rate_note">
+                    <field name="rate_note" nolabel="1"/>
+                </div>
+                <div class="alert alert-info" role="status" name="recompute_summary" invisible="not recompute_summary">
+                    <strong>Changes since the Previous Compute</strong>
+                    <field name="recompute_summary" nolabel="1" class="d-block"/>
+                </div>
+            </xpath>
+            <field name="model_id" position="after">
+                <field name="rate_type" readonly="state == 'done'" invisible="not model_id"/>
+                <field name="upper_levels" readonly="state == 'done'" invisible="not model_id"/>
+            </field>
+            <field name="unused_capacity_cost" position="after">
+                <field name="segment_capacity_cost" invisible="not segment_capacity_cost"/>
+                <field name="spending_variance" invisible="not model_id"/>
+                <field name="volume_variance" invisible="not model_id or not volume_variance"/>
+            </field>
+
+            <page name="checks" position="attributes">
+                <attribute name="invisible">not check_ids</attribute>
+            </page>
+            <xpath expr="//page[@name='checks']//field[@name='label']" position="after">
+                <field name="message"/>
+            </xpath>
+            <page name="resource_lines" position="before">
+                <xpath expr="//page[@name='checks']" position="move"/>
+            </page>
+
+            <xpath expr="//field[@name='activity_cost_ids']/list/field[@name='unused_cost']" position="after">
+                <field name="unused_planned_cost" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
+                <field name="unused_unplanned_cost" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
+                <field name="responsibility_id" optional="hide" column_invisible="not parent.model_id"/>
+                <field name="supplied_cost" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
+                <field name="spending_variance" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
+                <field name="volume_variance" optional="hide" sum="Total" column_invisible="not parent.model_id"/>
+                <field name="utilization_rate" optional="show" column_invisible="not parent.model_id"/>
+                <button name="action_cmc_bill_of_costs" type="object" string="Bill of Costs" icon="fa-sitemap"
+                        column_invisible="not parent.model_id"/>
+            </xpath>
+            <xpath expr="//field[@name='result_ids']/list/field[@name='object_cost']" position="after">
+                <field name="capacity_cost" optional="show" sum="Total" column_invisible="not parent.segment_capacity_cost"/>
+            </xpath>
+            <xpath expr="//field[@name='result_ids']/list" position="inside">
+                <button name="action_cmc_bill_of_activities" type="object" string="Bill of Activities" icon="fa-list-alt"
+                        column_invisible="not parent.model_id"/>
+            </xpath>
+            <xpath expr="//field[@name='flow_ids']/list" position="inside">
+                <button name="action_cmc_open_entries" type="object" string="Entries" icon="fa-list-ul"
+                        invisible="stage not in ('resource', 'tag') or not center_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===== Settings ===== -->
+    <record id="res_config_settings_view_form_cmc_abc" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cmc.abc</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <block name="cmc_capacity_setting_container" position="after">
+                <block title="Activity-Based Costing" name="cmc_abc_setting_container">
+                    <setting id="cmc_abc_tolerance_setting" string="ABC Conservation Tolerance" company_dependent="1"
+                             help="Difference a run of a model version may carry and still be computed.">
+                        <field name="cmc_abc_tolerance"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+
+    <!-- ===== Menus ===== -->
+    <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity" parent="menu_cmc_sec_abc"
+              action="action_cmc_abc_unused_capacity" sequence="60"/>
+    <menuitem id="menu_cmc_abc_capacity_sheet" name="Capacity Sheets" parent="menu_cmc_sec_abc"
+              action="action_cmc_abc_capacity_sheet" sequence="62"/>
+    <menuitem id="menu_cmc_abc_cam_report" name="CAM-I Capacity" parent="menu_cmc_sec_abc" action="action_cmc_abc_cam_report" sequence="64"/>
+    <menuitem id="menu_cmc_cfg_abc_capacity_sheet" name="Capacity Sheets" parent="menu_cmc_cfg_abc"
+              action="action_cmc_abc_capacity_sheet" sequence="35"/>
+</odoo>

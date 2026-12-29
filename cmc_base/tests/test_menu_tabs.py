@@ -157,8 +157,16 @@ ACTIONS_RESPONSIBLE = {
     "cmc_direct_costing.action_cmc_cvr_analysis",
     # FS-0307 §9: the Responsible reads the decisions of the centers of his perimeter
     "cmc_direct_costing.action_cmc_decision",
+    "cmc_abc.action_cmc_abc_campaign_line_open",  # FS-0401
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    # spec 04: model versions, attribute campaigns, counts, capacity
+    "cmc_abc.action_cmc_abc_model",
+    "cmc_abc.action_cmc_abc_version_compare",
+    "cmc_abc.action_cmc_abc_campaign",
+    "cmc_abc.action_cmc_abc_count",
+    "cmc_abc.action_cmc_abc_capacity_sheet",
+    "cmc_abc.action_cmc_abc_cam_report",
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
     "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411
@@ -287,6 +295,11 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    # spec 04: definitions under Configuration > ABC & ABM
+    "cmc_abc.action_cmc_abc_process",
+    "cmc_abc.action_cmc_abc_attribute",
+    "cmc_abc.action_cmc_abc_driver",
+    "cmc_abc.action_cmc_abc_intermediate",
     "cmc_direct_costing.action_cmc_margin_scheme",  # FS-0301: schemes under Configuration
     "cmc_full_costing.action_cmc_cost_pool",
     "cmc_full_costing.action_cmc_cost_configuration",

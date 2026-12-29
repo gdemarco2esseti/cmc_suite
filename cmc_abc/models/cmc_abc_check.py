@@ -14,6 +14,12 @@ class ResCompany(models.Model):
     )
 
 
+class ResConfigSettings(models.TransientModel):
+    _inherit = "res.config.settings"
+
+    cmc_abc_tolerance = fields.Float(related="company_id.cmc_abc_tolerance", readonly=False)
+
+
 class CmcAbcCheck(models.Model):
     _name = "cmc.abc.check"
     _inherit = ["cmc.run.result.mixin"]

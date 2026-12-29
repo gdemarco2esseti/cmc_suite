@@ -144,5 +144,5 @@ if env["cmc.abc.campaign.line"].search_count([("campaign_id.state", "=", "open")
     <menuitem id="menu_cmc_abc_campaign" name="Attribute Campaigns" parent="menu_cmc_sec_abc" action="action_cmc_abc_campaign" sequence="70"/>
     <!-- not under the ABC section: that tab is closed to the Responsible -->
     <menuitem id="menu_cmc_abc_campaign_line" name="Attributes to Assign" parent="cmc_base.menu_cmc_sec_responsibility"
-              action="action_cmc_abc_campaign_line_open" groups="cmc_base.group_cmc_responsible" sequence="95"/>
+              action="action_cmc_abc_campaign_line_open" groups="cmc_base.group_cmc_responsible" sequence="96"/>
 </odoo>

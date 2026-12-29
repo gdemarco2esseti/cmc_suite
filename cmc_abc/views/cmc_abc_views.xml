@@ -553,7 +553,7 @@
         <field name="name">Bill of Activities</field>
         <field name="res_model">cmc.abc.flow</field>
         <field name="view_mode">list</field>
-        <field name="domain">[('stage', 'in', ('trace', 'object'))]</field>
+        <field name="domain">[('stage', 'in', ('trace', 'object', 'peak'))]</field>
         <field name="context">{'group_by': ['run_id', 'target_object_id']}</field>
     </record>
 
@@ -617,14 +617,6 @@
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
-    </record>
-
-    <record id="action_cmc_abc_unused_capacity" model="ir.actions.act_window">
-        <field name="name">Unused Capacity</field>
-        <field name="res_model">cmc.abc.activity.cost</field>
-        <field name="view_mode">list</field>
-        <field name="domain">[('unused_cost', '!=', 0)]</field>
-        <field name="context">{'group_by': ['run_id']}</field>
     </record>
 
     <record id="action_cmc_abc_process_costs" model="ir.actions.act_window">
@@ -1171,9 +1163,6 @@
     <menuitem id="menu_cmc_abc_traditional" name="ABC vs Traditional"
               parent="menu_cmc_sec_abc"
               action="action_cmc_abc_traditional" sequence="50"/>
-    <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity"
-              parent="menu_cmc_sec_abc"
-              action="action_cmc_abc_unused_capacity" sequence="60"/>
     <menuitem id="menu_cmc_cfg_abc"
               name="ABC &amp; ABM"
               parent="cmc_base.menu_cmc_config"

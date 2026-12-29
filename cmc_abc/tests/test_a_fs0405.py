@@ -195,14 +195,15 @@ class TestFs0405Sheet(CapacityCase):
 
     def test_new_version_copies_the_sheets(self):
         # FS-0412 AC-05: the copy of the model has its own sheets, on its own activities
-        desk = self._k1(extra_reason="peak", peak_qty=100, peak_object_ids=[Command.set(self.obj_p1.ids)])
+        segment = self._e_channels("Seasonal customers")
+        desk = self._k1(extra_reason="peak", peak_qty=100, peak_object_ids=[Command.set(segment.ids)])
         self._e_approve(self.model)
         new = self._a_new_version(self.model)
         copy = self.env[SHEET].search([("model_id", "=", new.id)])
         self.assertEqual(copy.activity_id.origin_id, desk.activity)
         self.assertRecordValues(copy, [{
             "capacity_practical": 5000.0, "capacity_budget": 4000.0, "budget_cost": 280000.0, "practical_method": "manual",
-            "manual_reason": "Ten people, 500 orders each", "responsibility_id": self.sales_direction.id, "peak_object_ids": self.obj_p1.ids,
+            "manual_reason": "Ten people, 500 orders each", "responsibility_id": self.sales_direction.id, "peak_object_ids": segment.ids,
         }])
 
     def test_sheet_behind_a_confirmed_run_is_locked(self):
@@ -467,6 +468,7 @@ class TestFs0405Run(CapacityCase):
         seasonal, _export, regular = self._segments()
         for reason in ("peak", "seasonality"):
             with self.subTest(reason=reason):
+                self.model.resource_ids.active = False  # each case has its own people
                 desk = self._e_desk(code="E%s" % reason[:2].upper(), cost=280000, model=self.model)
                 self._sheet(
                     desk.activity, practical_method="manual", manual_reason="Ten people", capacity_practical=5000, capacity_budget=4000, budget_cost=280000,

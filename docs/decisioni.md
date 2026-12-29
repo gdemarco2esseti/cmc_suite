@@ -2485,3 +2485,145 @@ l'attività di origine. · Scartata: rimarcare le righe a ogni versione.
 
 **DL-377 — Solo il Controller approva, archivia e copia una versione; l'Analista modifica solo le bozze.** Un modello approvato e non ancora usato da elaborazioni confermate
 resta modificabile, come dice la specifica.
+
+**DL-400 — Le attività di un'altra versione non entrano in un'elaborazione:** il costo marcato su di loro resta «non assegnato», mai perso. · Scartata: ignorarlo, che rompe
+la conservazione.
+
+**DL-401 — Una copia di versione porta con sé ipotesi e storia dei giudizi, con autore e data;** cancellando una bozza la catena delle origini si ricuce.
+
+**DL-402 — Un solo modello approvato per periodo e azienda, di qualunque tipo.**
+
+**DL-403 — I giudizi di una campagna li scrive il Responsabile del centro o il Controller;** Direzione e Analista leggono.
+
+**DL-411 — «Attributi da assegnare» sta sotto Performance → Contabilità per responsabilità,** dove il Responsabile di centro arriva; la sezione ABC per quel ruolo è chiusa.
+Mostra solo le campagne aperte; il costo compare solo se la campagna non è alla cieca.
+
+### Lotto A2 — risorse e questionari dei tempi
+
+**DL-378 — L'attività di una riga di ore resta un campo solo.** Un piano analitico «Attività», se il Controller lo crea, compila quel campo; un'attività scritta a mano vince. ·
+Scartata: il motore che legge anche la colonna del piano (due fonti, conto doppio) e il piano precaricato, che aggiunge una colonna a tutti.
+
+**DL-379 — Dentro una versione le righe di ore non portano costo:** il personale è già sul centro. · Scartata: sommare il valore del timesheet, cioè contarlo due volte.
+
+**DL-380 — Copertura dei timesheet.** Sopra la soglia (90%) le ore registrate prendono tutto il costo; sotto, il costo si divide per le ore pagate e il resto è «non assegnato».
+Le ore pagate sono una misura del centro; se mancano non si giudica la copertura.
+
+**DL-381 — Questionario dei tempi:** l'80% esatto è rifiutato, come dice il messaggio della specifica; un questionario compilato si riapre per cambiarlo; le quote scritte a mano
+sull'elaborazione lo sostituiscono. Centro senza responsabile: il questionario va al Controller che apre la campagna.
+
+**DL-382 — Il superfringe va a tutti i gruppi di personale in base agli addetti.** · Scartata: scegliere i gruppi uno per uno.
+
+**DL-383 — Il gruppo di chi registra ore su un progetto è il centro del dipendente,** letto con un punto di estensione in `cmc_base` che `cmc_hr_timesheet` compila. · Scartata:
+un controllo «il campo esiste» dentro `cmc_abc`.
+
+**DL-433 — È «riga di ore» solo una riga in unità di tempo che non viene da un documento contabile.** Una fattura di consulenza a ore resta un costo. · Scartata: ogni riga in ore.
+
+**DL-434 — Un questionario vale solo se copre tutto il periodo dell'elaborazione;** a parità vince l'inizio più recente.
+
+**DL-435 — La campagna dei questionari crea un'attività in agenda, senza e-mail** per ogni gruppo.
+
+**DL-436 — L'Analista prepara le versioni in bozza** (ipotesi, risorse, attività); approvazione, copia e archiviazione restano al Controller. Completa la DL-377.
+
+### Lotto A3 — driver e conteggi dai documenti
+
+**DL-384 — Le regole di conteggio sono schede del driver e si sommano** (fatture più note di credito). Ogni regola ha una sola destinazione: un ordine va ai prodotti o al
+cliente, mai a entrambi. · Scartata: campi sul driver.
+
+**DL-385 — L'indice di complessità riusa i componenti pesati già presenti.** · Scartata: un secondo elenco valore/peso.
+
+**DL-386 — Livello del driver diverso da quello dell'attività:** dentro una versione si può confermare; fuori resta rifiutato come oggi. Anche il blocco per quantità zero
+vale solo dentro una versione.
+
+**DL-387 — Le quantità lette da un'elaborazione confermata non si cambiano, non si cancellano e non si ricontano,** né dall'Analista né dal Controller; il conteggio notturno
+salta quei mesi.
+
+**DL-388 — I documenti di origine si riaprono dalla regola, al momento.** Se un documento è annullato dopo la conferma l'elenco può differire dalla quantità, che resta quella
+confermata. · Scartata: salvare l'elenco dei documenti di ogni quantità, per il volume.
+
+**DL-389 — I documenti senza oggetto di costo non si contano, e la finestra dice quanti sono.** · Scartata: saltarli in silenzio.
+
+**DL-390 — Un oggetto di costo intermedio è una scheda sua** (nome, driver di ribaltamento), agganciata al registro degli oggetti.
+
+**DL-412 — L'oggetto di costo può avere un oggetto padre, solo per raggruppare;** nessun motore lo legge, quindi un'elaborazione calcolata non cambia se la gerarchia cambia.
+Modifica la regola della Fase 1 (AD-106: «nessuna gerarchia sull'oggetto»). · Scartata: gerarchie solo come attributi, che la specifica §5.3 non accetta.
+
+**DL-413 — Il blocco delle quantità vale per mese, azienda e driver, anche per righe nuove:** aggiungere una riga cambia la quantità quanto modificarla.
+
+**DL-414 — Una quantità scritta a mano o importata non è mai sostituita dal conteggio.**
+
+**DL-415 — La nota di miglioramento sui driver di durata è un consiglio, non un obbligo.** La specifica la dà obbligatoria, ma bloccherebbe i driver già in uso.
+
+**DL-443 — Le quote dei documenti condivisi si arrotondano sul totale di driver e mese,** non documento per documento. · Scartata: documento per documento, che dà sempre il centesimo allo stesso oggetto (100 volte 5 minuti farebbero 8,00 ore invece di 8,33).
+
+**DL-444 — «Conta dal gestionale» si apre sul mese corrente;** da un'elaborazione prende il suo periodo. I driver precaricati restano archiviati e si trovano con il filtro «In archivio».
+
+### Lotto A4 — elaborazione multistadio e capacità
+
+**DL-391 — Un controllo di conservazione rosso non solleva un errore: l'elaborazione resta in bozza, senza cifre, con il controllo rosso in vista.** · Scartata: fermarsi con
+un errore, che annullerebbe anche la riga del controllo.
+
+**DL-392 — Senza scheda di capacità la tariffa usa la quantità effettiva;** si ferma solo una scheda con capacità pratica zero. · Scartata: capacità obbligatoria ovunque.
+
+**DL-393 — Varianze con segno, positivo = favorevole.** Entrano nel controllo: risorse = oggetti + struttura + inutilizzata + non assegnato − varianze di spesa e di volume.
+
+**DL-394 — Oltre il 100% di utilizzo tutto il costo fornito va agli oggetti, con un avviso.** Fuori da una versione resta l'errore di oggi. · Scartata: volume × tariffa, che
+creerebbe costo mai speso.
+
+**DL-395 — Volume sopra il budget ma dentro la capacità:** la capacità inutilizzata è tutta prevista, mai un'imprevista negativa.
+
+**DL-396 — La capacità di picco non usata va ai beneficiari in parti uguali, il resto al titolare.** La capacità di picco la imposta il Controller.
+
+**DL-397 — Un'attività secondaria che nessuno usa resta a livello struttura.**
+
+**DL-398 — Per periodo chiuso ed elaborazione già usata restano i messaggi comuni della suite,** più precisi di quelli della specifica (nominano mese ed elaborazione).
+
+**DL-399 — Il mese di picco è proposto con un avviso sugli straordinari:** nei dati non c'è un segno che li distingua.
+
+**DL-437 — L'elaborazione usa le schede di capacità delle attività;** quelle delle risorse si calcolano e si mostrano, e le legge il Time-Driven ABC. La riga scritta a mano
+sull'elaborazione prevale sulla scheda.
+
+**DL-438 — Con una spesa di budget la tariffa è budget ÷ capacità; senza, il costo fisso va a capacità pratica e il variabile segue il volume.** Con tariffa di budget o storica
+tutta la differenza è varianza di volume, come chiede FS-0405 AC-09.
+
+**DL-439 — Prodotti e ordini non possono essere beneficiari della capacità di picco:** la capacità non usata non arriva mai a un prodotto.
+
+**DL-440 — La distinta delle attività si salva al calcolo.** Le elaborazioni calcolate prima dell'aggiornamento non l'hanno: vanno ricalcolate per vederla. · Scartata:
+ricostruirla all'apertura, che per un'elaborazione confermata darebbe cifre di oggi.
+
+**DL-441 — Il Responsabile di centro vede le elaborazioni con versione, limitate ai suoi centri,** tranne durante una campagna alla cieca aperta.
+
+**DL-442 — Il metodo reciproco è sempre attivo fra attività che si servono a vicenda.** Prima il calcolo si fermava con un errore. · Scartata: un'opzione da accendere.
+
+**DL-459 — Il Responsabile legge i costi delle attività dei suoi centri, ma non quelli delle risorse né i risultati.** FS-0402 (il questionario non mostra importi) e FS-0404 (il Responsabile apre i suoi pool) si toccano: il questionario resta senza importi, i pool del suo centro si aprono, e durante una campagna alla cieca si chiudono.
+
+**DL-460 — Una riga della matrice sotto il 100% conta come completa se lo scarto vale meno della tolleranza dell'azienda (1,00).** Sopra, l'elaborazione resta in bozza con il controllo rosso.
+
+### Lotto A6 — confronto tradizionale / ABC
+
+**DL-404 — Il confronto rapido già presente nell'elaborazione ABC resta com'è;** il modulo nuovo confronta due elaborazioni confermate e non lo legge né lo scrive.
+
+**DL-405 — Ricavi e prezzi vengono dall'elaborazione di full costing, congelati.** · Scartata: rileggere le fatture, che muoverebbe un confronto confermato.
+
+**DL-406 — Il costo tradizionale è il costo complessivo;** il costo di periodo che non arriva a un prodotto è una riga della riconciliazione.
+
+**DL-407 — Causa della differenza:** la quota tradizionale si abbina all'attività con lo stesso driver, le altre attività valgono zero dal lato tradizionale. · Scartata:
+spalmare il costo tradizionale su tutte le attività.
+
+**DL-408 — Matrice volume/complessità:** la complessità è il costo per unità di lotto e di prodotto; a parità di soglia il volume è basso e la complessità alta. La soglia
+di evidenza riusa quella già presente (10%).
+
+**DL-409 — «Differenza zero» si controlla sui totali delle due elaborazioni,** non sulla somma dei prodotti; un prodotto presente in un solo metodo è dichiarato e non evidenziato.
+
+**DL-410 — Esempio Trimake:** la specifica non stampa la ripartizione per prodotto dei driver. I test usano una ripartizione che riproduce tutti i totali della specifica, e un
+secondo caso con quella del libro. Da confermare con chi ha scritto la specifica.
+
+**DL-416 — Nel confronto ogni totale nasce dalla sua elaborazione;** niente cifre a quadratura, che nasconderebbero uno scarto fra i due metodi. Il costo che un prodotto passa a
+un altro si toglie dal primo; un ordine su un prodotto assente da una delle due elaborazioni è rifiutato.
+
+**DL-445 — Le ore dei fogli ore trasferite alle commesse sono una riga a sé nella riconciliazione.** Senza schede di costo il full costing legge i centri dopo il trasferimento, l'ABC no: senza la riga la differenza sembrerebbe inspiegata.
+
+**DL-446 — La matrice dei quadranti è un kanban a quattro colonne.** · Scartata: una tabella 2×2 su misura, codice in più per la stessa lettura.
+
+**DL-447 — Le soglie dei quadranti stanno nelle Impostazioni e su ogni confronto, senza una voce di menu propria.** Diverso dalla specifica (§6): salvare le Impostazioni richiede un amministratore, quindi la voce non servirebbe al Controller, che cambia le soglie sul confronto.
+
+**DL-448 — Il Responsabile vede i prodotti dei confronti in «Prodotti: tradizionale e ABC»,** senza i pulsanti verso le due elaborazioni, a cui non ha accesso.

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Attribute campaigns (FS-0401 US-04) ===== -->
+    <record id="view_cmc_abc_campaign_list" model="ir.ui.view">
+        <field name="name">cmc.abc.campaign.list</field>
+        <field name="model">cmc.abc.campaign</field>
+        <field name="arch" type="xml">
+            <list string="Attribute Campaigns">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="blind"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_campaign_form" model="ir.ui.view">
+        <field name="name">cmc.abc.campaign.form</field>
+        <field name="model">cmc.abc.campaign</field>
+        <field name="arch" type="xml">
+            <form string="Attribute Campaign">
+                <header>
+                    <button name="action_cmc_open" type="object" string="Open Campaign" class="oe_highlight"
+                            groups="cmc_base.group_cmc_manager" invisible="state != 'draft'"/>
+                    <button name="action_cmc_close" type="object" string="Close Campaign" class="oe_highlight"
+                            groups="cmc_base.group_cmc_manager" invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'closed' or not missing_activity_ids">
+                        Some activities are still without one of the four judgements: they are listed below.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state == 'closed'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" domain="[('state', '=', 'draft')]" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="blind" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Judgements" name="lines" invisible="state == 'draft'">
+                            <field name="line_ids" readonly="state != 'open'">
+                                <list editable="bottom" create="false" delete="false">
+                                    <field name="center_id"/>
+                                    <field name="activity_id"/>
+                                    <field name="value_added_id" options="{'no_create': True}"/>
+                                    <field name="importance_id" options="{'no_create': True}"/>
+                                    <field name="performance_id" options="{'no_create': True}"/>
+                                    <field name="efficiency_id" options="{'no_create': True}"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="last_cost" groups="cmc_base.group_cmc_direction" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Activities to Judge" name="missing" invisible="state == 'draft' or not missing_activity_ids">
+                            <field name="missing_activity_ids">
+                                <list create="false" delete="false">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="center_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_campaign" model="ir.actions.act_window">
+        <field name="name">Attribute Campaigns</field>
+        <field name="res_model">cmc.abc.campaign</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ask the center responsibles to judge their activities</p>
+            <p>Choose a draft model version and open the campaign: each responsible finds the activities of his centers.</p>
+        </field>
+    </record>
+
+    <!-- ===== Attributes to assign (Responsible) ===== -->
+    <record id="view_cmc_abc_campaign_line_list" model="ir.ui.view">
+        <field name="name">cmc.abc.campaign.line.list</field>
+        <field name="model">cmc.abc.campaign.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false">
+                <field name="campaign_id"/>
+                <field name="center_id"/>
+                <field name="activity_id"/>
+                <field name="value_added_id" options="{'no_create': True}"/>
+                <field name="importance_id" options="{'no_create': True}"/>
+                <field name="performance_id" options="{'no_create': True}"/>
+                <field name="efficiency_id" options="{'no_create': True}"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="last_cost" groups="cmc_base.group_cmc_direction"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- served instead of the list above while a campaign is not blind: the Responsible reads the cost too -->
+    <record id="view_cmc_abc_campaign_line_list_cost" model="ir.ui.view">
+        <field name="name">cmc.abc.campaign.line.list.cost</field>
+        <field name="model">cmc.abc.campaign.line</field>
+        <field name="inherit_id" ref="view_cmc_abc_campaign_line_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="last_cost" position="replace">
+                <field name="blind" column_invisible="1"/>
+                <field name="last_cost" invisible="blind"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_campaign_line" model="ir.actions.act_window">
+        <field name="name">Attributes to Assign</field>
+        <field name="res_model">cmc.abc.campaign.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cmc_abc_campaign_line_list"/>
+        <field name="domain">[('campaign_id.state', '=', 'open')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to judge</p>
+            <p>The activities of your centers appear here while an attribute campaign is open.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_campaign_line_open" model="ir.actions.server">
+        <field name="name">Attributes to Assign</field>
+        <field name="model_id" ref="model_cmc_abc_campaign_line"/>
+        <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env["ir.actions.act_window"]._for_xml_id("cmc_abc.action_cmc_abc_campaign_line")
+if env["cmc.abc.campaign.line"].search_count([("campaign_id.state", "=", "open"), ("campaign_id.blind", "=", False)], limit=1):
+    view_id = env.ref("cmc_abc.view_cmc_abc_campaign_line_list_cost").id
+    action.update(view_id=view_id, views=[(view_id, "list")])
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_campaign" name="Attribute Campaigns" parent="menu_cmc_sec_abc" action="action_cmc_abc_campaign" sequence="70"/>
+    <!-- not under the ABC section: that tab is closed to the Responsible -->
+    <menuitem id="menu_cmc_abc_campaign_line" name="Attributes to Assign" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_campaign_line_open" groups="cmc_base.group_cmc_responsible" sequence="95"/>
+</odoo>

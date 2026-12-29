@@ -182,10 +182,12 @@ class CmcRunMixin(models.AbstractModel):
                 # why sudo: rows left on a draft run by a pre-AD-001 reset
                 # (nothing else can write them now) must not be certified
                 engine.sudo()[fname].unlink()
-            engine._cmc_compute()
-            run._cmc_set_state("done")
-        self._cmc_register_sync(computed=True)
-        self._cmc_take_snapshot()
+            # why is False: an engine that refuses its own figures leaves the run in draft with what says why, without raising
+            if engine._cmc_compute() is not False:
+                run._cmc_set_state("done")
+        done = self.filtered(lambda run: run.state == "done")
+        done._cmc_register_sync(computed=True)
+        done._cmc_take_snapshot()
         return True
 
     def action_reset_to_draft(self):
@@ -251,7 +253,7 @@ class CmcRunMixin(models.AbstractModel):
 
     def _cmc_compute(self):
         """Build the results of one run. Called by action_compute, which then
-        marks the run computed."""
+        marks the run computed, unless it returns False."""
         raise NotImplementedError
 
     def _cmc_reset_values(self):

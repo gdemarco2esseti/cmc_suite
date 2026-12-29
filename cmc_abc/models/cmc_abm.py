@@ -46,6 +46,21 @@ class CmcAbcActivityMeasure(models.Model):
     )
     target = fields.Float(help="Target of the measure per period.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if not lines.activity_id._cmc_copying():
+            lines.activity_id.model_id._cmc_check_editable()
+        return lines
+
+    def write(self, vals):
+        self.activity_id.model_id._cmc_check_editable()
+        return super().write(vals)
+
+    def unlink(self):
+        self.activity_id.model_id._cmc_check_editable()
+        return super().unlink()
+
     @api.constrains("activity_id", "measure_id", "role")
     def _check_measure(self):
         for line in self:
@@ -153,8 +168,10 @@ class CmcAbcRun(models.Model):
                 pareto_rank=rank, cost_share=share, cumulative_share=cumulated,
                 pareto_class="A" if cumulated <= PARETO_A + PERCENT_TOLERANCE else "B" if cumulated <= PARETO_B + PERCENT_TOLERANCE else "C",
             )
-        nva = self.env.ref("cmc_base.cmc_attribute_value_nva", raise_if_not_found=False)
-        nva_activities = {row["activity_id"] for row in rows if nva and row["va_class_value_id"] == nva.id}
+        # VA3 and VA4 are not required work; NVA is its class of the old three-value scale
+        refs = [self.env.ref("cmc_base.cmc_attribute_value_%s" % code, raise_if_not_found=False) for code in ("va3", "va4", "nva")]
+        waste_ids = {ref.id for ref in refs if ref}
+        nva_activities = {row["activity_id"] for row in rows if row["va_class_value_id"] in waste_ids}
         waste = defaultdict(float)
         for flow in flows:
             if flow["stage"] in ("object", "sustaining") and flow.get("source_activity_id") in nva_activities:

@@ -599,8 +599,8 @@ class TestFs0402Survey(AbcResourceCase):
         for name in ("cmc.abc.survey", "cmc.abc.survey.line"):
             self.assertFalse([field.name for field in self.env[name]._fields.values() if field.type == "monetary"], name)
         self.assertEqual(survey.group_name, "Inspection people")
-        for records, field in ((self.people, "period_cost"), (run.flow_ids, "amount"), (run.activity_cost_ids, "total_cost"),
-                               (run, "total_resource_cost"), (run.resource_line_ids, "percent")):
+        # the pools of his own centre are open to him by FS-0404 par. 3 (DL-441, DL-459); the groups and their shares are not
+        for records, field in ((self.people, "period_cost"), (run.resource_line_ids, "percent"), (run.result_ids, "amount")):
             with self.subTest(model=records._name), self.assertRaises(AccessError):
                 records.with_user(self.quality).check_access("read")
                 records.with_user(self.quality).read([field])

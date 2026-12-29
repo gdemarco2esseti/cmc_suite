@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- definitions: Configuration / ABC -->
+    <menuitem id="menu_cmc_cfg_abc_time_group" name="Time Groups" parent="cmc_abc.menu_cmc_cfg_abc"
+              action="action_cmc_abc_time_group" sequence="42"/>
+    <menuitem id="menu_cmc_cfg_abc_time_equation" name="Time Equations" parent="cmc_abc.menu_cmc_cfg_abc"
+              action="action_cmc_abc_time_equation" sequence="44"/>
+    <menuitem id="menu_cmc_cfg_abc_time_measure" name="Time Measures" parent="cmc_abc.menu_cmc_cfg_abc"
+              action="action_cmc_abc_time_measure" sequence="46"/>
+    <menuitem id="menu_cmc_tdabc_carry" name="Carry into a Model Version" parent="menu_cmc_cfg_tdabc"
+              action="action_cmc_tdabc_carry" groups="cmc_base.group_cmc_manager" sequence="50"/>
+
+    <!-- reports: ABC section -->
+    <menuitem id="menu_cmc_time_cost" name="Costs per Document" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_time_cost" sequence="82"/>
+    <menuitem id="menu_cmc_time_capacity" name="Capacity Usage" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_time_capacity" sequence="84"/>
+    <menuitem id="menu_cmc_time_detection" name="Time Detections" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_abc_time_detection"
+              groups="cmc_base.group_cmc_user" sequence="86"/>
+    <menuitem id="menu_cmc_time_observation" name="Time Observations" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_abc_time_observation"
+              groups="cmc_base.group_cmc_user" sequence="87"/>
+    <menuitem id="menu_cmc_time_proposal" name="Time Update Proposals" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_abc_time_proposal"
+              groups="cmc_base.group_cmc_user" sequence="88"/>
+    <menuitem id="menu_cmc_lead_time" name="Lead Times" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_lead_time" sequence="90"/>
+    <menuitem id="menu_cmc_process_path" name="Process Variants" parent="cmc_abc.menu_cmc_sec_abc" action="action_cmc_process_path" sequence="92"/>
+
+    <!-- not under the ABC section: that tab is closed to the Responsible -->
+    <menuitem id="menu_cmc_time_validate_responsibility" name="Times to Validate" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_time_equation_validate" groups="cmc_base.group_cmc_responsible" sequence="97"/>
+    <menuitem id="menu_cmc_time_detection_responsibility" name="Time Detections" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_time_detection" groups="cmc_base.group_cmc_responsible" sequence="98"/>
+    <menuitem id="menu_cmc_time_proposal_responsibility" name="Time Update Proposals" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_time_proposal" groups="cmc_base.group_cmc_responsible" sequence="99"/>
+</odoo>

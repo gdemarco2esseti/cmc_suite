@@ -277,7 +277,7 @@ class CmcAbcTimeCost(models.Model):
     @api.depends("terms")
     def _compute_terms_text(self):
         for row in self:
-            row.terms_text = " · ".join("%s %g" % (term["name"], term["minutes"]) for term in row.terms or [])
+            row.terms_text = " · ".join("%s %s" % (term["name"], formatLang(self.env, term["minutes"], digits=2)) for term in row.terms or [])
 
     def action_cmc_open_document(self):
         self.ensure_one()

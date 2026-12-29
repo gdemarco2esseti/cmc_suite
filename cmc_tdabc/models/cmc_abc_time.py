@@ -7,6 +7,7 @@ from pytz import timezone
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
+from odoo.tools import formatLang
 
 from odoo.addons.cmc_abc.models.cmc_abc_document import OBJECT_MODELS
 from odoo.addons.cmc_abc.models.cmc_abc_extend import ABC_COPY
@@ -172,6 +173,7 @@ class CmcAbcTimeEquation(models.Model):
     model_id = fields.Many2one(related="activity_id.model_id", store=True, precompute=True, index=True)
     company_id = fields.Many2one(related="activity_id.company_id", store=True, precompute=True, index=True)
     group_id = fields.Many2one("cmc.abc.time.group", string="Resource Group", index=True, check_company=True, ondelete="restrict")
+    group_rate = fields.Float(string="Cost per Minute of the Group", related="group_id.rate", digits=(16, 6))
     document_model = fields.Selection(required=True)
     object_path = fields.Char(string="Path to the Cost Object", required=True, help="E.g. partner_id or order_line.product_id.")
     base_minutes = fields.Float(string="Base Time (min)")
@@ -202,7 +204,9 @@ class CmcAbcTimeEquation(models.Model):
             equation.try_result = False
             if document and document._name == equation.document_model and document.has_access("read"):
                 result = equation._cmc_try(document)
-                equation.try_result = self.env._("%(minutes)s min · %(cost)s", minutes="%g" % result["minutes"], cost="%.2f" % result["cost"])
+                equation.try_result = self.env._(
+                    "%(minutes)s min · %(cost)s", minutes="%g" % result["minutes"],
+                    cost=formatLang(self.env, result["cost"], currency_obj=equation.company_id.currency_id))
 
     @api.constrains("base_minutes", "term_ids", "active")
     def _check_time(self):
@@ -263,6 +267,10 @@ class CmcAbcTimeEquation(models.Model):
         return equations
 
     def write(self, vals):
+        # the "Try on a document" box only reads: saving the form with it must neither write nor hit the lock
+        vals = {fname: value for fname, value in vals.items() if fname != "try_document"}
+        if not vals:
+            return True
         if self.env.context.get("cmc_time_validating") is VALIDATING:
             return super().write(vals)
         if {"validated_on", "validated_by_id"} & vals.keys():
@@ -338,6 +346,8 @@ class CmcAbcTimeTerm(models.Model):
     equation_id = fields.Many2one("cmc.abc.time.equation", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="equation_id.company_id", store=True, index=True)
     name = fields.Char(string="Description", required=True)
+    # for the field and domain pickers of the term form
+    document_model = fields.Selection(related="equation_id.document_model", string="Document Type")
     kind = fields.Selection(
         [("quantity", "Minutes per unit"), ("condition", "Minutes if a condition holds"), ("characteristic", "Characteristic of the object")],
         required=True, default="quantity",

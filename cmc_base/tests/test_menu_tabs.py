@@ -163,6 +163,10 @@ ACTIONS_RESPONSIBLE = {
     # FS-0404, FS-0405: the pools and the capacity of his centers
     "cmc_abc.action_cmc_abc_my_pools",
     "cmc_abc.action_cmc_abc_capacity_sheet",
+    # FS-0406, FS-0407: the times of his centres to validate, the detections and proposals he reads and comments
+    "cmc_tdabc.action_cmc_abc_time_equation_validate",
+    "cmc_tdabc.action_cmc_abc_time_detection",
+    "cmc_tdabc.action_cmc_abc_time_proposal",
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     # spec 04 (FS-0403, FS-0412)
@@ -171,6 +175,12 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_abc.action_cmc_abc_model",
     "cmc_abc.action_cmc_abc_version_compare",
     "cmc_abc.action_cmc_abc_cam_report",  # FS-0405
+    # spec 04 (FS-0406, FS-0407): the reports of the time equations and of the measured times
+    "cmc_tdabc.action_cmc_time_cost",
+    "cmc_tdabc.action_cmc_time_capacity",
+    "cmc_tdabc.action_cmc_abc_time_observation",
+    "cmc_tdabc.action_cmc_lead_time",
+    "cmc_tdabc.action_cmc_process_path",
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
     "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411
@@ -336,6 +346,10 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_profitability.action_cmc_profit_price_element",
     "cmc_standard_cost.action_cmc_standard_reconciliation",
     "cmc_target_lcc.action_cmc_design_guideline",
+    "cmc_tdabc.action_cmc_abc_time_group",
+    "cmc_tdabc.action_cmc_abc_time_equation",
+    "cmc_tdabc.action_cmc_abc_time_measure",
+    "cmc_tdabc.action_cmc_tdabc_carry",
     "cmc_tdabc.action_cmc_tdabc_activity",
     "cmc_tdabc.action_cmc_tdabc_char_value",
     "cmc_tdabc.action_cmc_tdabc_characteristic",

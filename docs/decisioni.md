@@ -2713,3 +2713,42 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-480 — Un gruppo di tempo senza risorse blocca l'approvazione della versione.**
 
 **DL-481 — `cmc_tdabc` ora dipende da `cmc_abc`, `mail` e `resource`.** L'aggiornamento le installa da solo e i dati del vecchio Time-Driven ABC non cambiano: si riportano con una procedura guidata.
+
+
+### Lotto A8 — Report ABM, simulazione, prototipo e aggiornamento
+
+**DL-449 — Costo ABC nella varianza = costo unitario dell'elaborazione di riferimento × volume effettivo.** Senza riferimento la varianza è la sola capacità inutilizzata. La soglia (15%) è in valore assoluto e scatta solo sopra.
+
+**DL-450 — Le azioni strategiche le approva la Direzione o il Controller, quelle operative solo il Controller.** L'Analista non approva mai.
+
+**DL-451 — Alla scadenza il questionario si chiude con le quote precedenti,** comprese le risposte lasciate a metà. Il giorno della scadenza vale ancora. · Scartata: lasciarlo aperto, e l'elaborazione non lo troverebbe.
+
+**DL-452 — Il prototipo calcola i costi da addetti × retribuzione annua, in proporzione al periodo.** Scrivere il risultato nella versione è un pulsante a parte, del Controller.
+
+**DL-453 — Il ricavo perso per un'eliminazione si scrive a mano:** `cmc_abc` non conosce i ricavi.
+
+**DL-454 — Responsabile, evidenza e conferma dell'eliminazione sono obbligatori solo se l'elaborazione di partenza ha una versione.** Le iniziative esistenti non hanno un responsabile e non si bloccano.
+
+**DL-455 — I costi delle filiali sono un'estrapolazione fuori dal controllo di conservazione.** · Scartata: ripartire sulle filiali il costo dell'elaborazione, che cambierebbe i totali.
+
+**DL-456 — L'invecchiamento del modello ha una riga per centro.** Un centro mai studiato conta come vecchio; la varianza guarda gli ultimi 6 mesi.
+
+**DL-457 — Le soglie dell'aggiornamento stanno sulla versione del modello, quella della varianza sull'azienda.** Una versione nuova eredita quelle di partenza.
+
+**DL-458 — Il tempo reale di attraversamento arriva dal Time-Driven ABC con un punto di estensione;** senza quel modulo la colonna resta vuota. Lo stesso vale per l'organico, senza dipendere da `hr`.
+
+**DL-482 — Nessuno script di migrazione per i report ABM:** le iniziative esistenti nascono «Proposta»; le elaborazioni già calcolate non hanno righe di processo e filiale finché non si ricalcolano. · Scartata: ricostruirle, che toccherebbe elaborazioni confermate.
+
+**DL-483 — Una simulazione impedisce di riportare in bozza la sua elaborazione, un report di varianza no:** la prima documenta una decisione, il secondo si ricalcola.
+
+**DL-484 — In una simulazione non possono stare insieme un'attività e un oggetto che la usa:** il risparmio verrebbe contato due volte.
+
+**DL-485 — La sensibilità propaga la variazione lungo i flussi già calcolati;** l'elaborazione non si ricalcola e non si tocca.
+
+**DL-486 — Alla scadenza, un questionario senza quote precedenti valide resta aperto con quello che è stato scritto.** Precisa la DL-451. · Scartata: azzerarlo e chiuderlo, che cancellerebbe il lavoro fatto.
+
+**DL-487 — I fatti delle misure di prestazione si sommano lungo la catena delle versioni,** come le etichette analitiche (DL-376).
+
+**DL-488 — Sensibilità e invecchiamento sono calcoli al volo, riservati ad Analista e Controller.** Dodici mesi esatti non sono ancora «vecchio».
+
+**DL-489 — Una campagna di attributi aperta non blocca l'approvazione della versione.** Le risposte si scrivono finché un'elaborazione confermata non blocca la versione. · Scartata: il blocco, che lascerebbe l'approvazione in mano a chi non ha ancora risposto.

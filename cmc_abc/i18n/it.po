@@ -544,6 +544,7 @@ msgstr "ABC (riclassificato)"
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_activity
 #: model:ir.actions.act_window,name:cmc_abc.action_cmc_abc_model_activities
 #: model:ir.ui.menu,name:cmc_abc.menu_cmc_abc_activity
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__cmc_abc_activity_ids
 msgid "ABC Activities"
 msgstr "Attività ABC"
 
@@ -999,7 +1000,6 @@ msgstr "Codici prodotto attivi"
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_list
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_activity_search
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_model_form
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_cost_driver__cmc_abc_activity_ids
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_survey__activity_ids
 #: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_capacity_sheet_search
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_group__line_ids

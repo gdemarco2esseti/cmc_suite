@@ -79,7 +79,7 @@ class CmcCostDriver(models.Model):
     # ---- FS-0403: source documents, choice rules, wish list
     source = fields.Selection(selection_add=[("documents", "Odoo documents")], ondelete={"documents": "set default"})
     count_rule_ids = fields.One2many("cmc.abc.count.rule", "driver_id", string="Counting Rules", copy=True)
-    cmc_abc_activity_ids = fields.One2many("cmc.abc.activity", "driver_id", string="Activities")
+    cmc_abc_activity_ids = fields.One2many("cmc.abc.activity", "driver_id", string="ABC Activities")
     is_shared = fields.Boolean(string="Shared by Activities", help="The same event triggers several activities.")
     improvement_note = fields.Text(string="Encourages Improvement", help="Which behaviour the driver rewards.")
     in_wish_list = fields.Boolean(string="In the Wish List", help="A measure that does not exist yet: the driver stays inactive.")

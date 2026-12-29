@@ -15,6 +15,10 @@ class CmcAbcVersionCompare(models.TransientModel):
     new_total = fields.Monetary(readonly=True)
     log_ids = fields.Many2many("cmc.abc.model.log", compute="_compute_log_ids", string="Changes of the New Version")
 
+    def _compute_display_name(self):
+        for compare in self:
+            compare.display_name = self.env._("Version Comparison")
+
     @api.depends("new_run_id")
     def _compute_log_ids(self):
         for compare in self:

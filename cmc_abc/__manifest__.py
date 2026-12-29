@@ -12,6 +12,7 @@
         "data/cmc_abc_data.xml",
         "views/cmc_abc_views.xml",
         "views/cmc_abc_campaign_views.xml",
+        "views/cmc_abc_model_views.xml",
         "report/report_actions.xml",
     ],
     "installable": True,

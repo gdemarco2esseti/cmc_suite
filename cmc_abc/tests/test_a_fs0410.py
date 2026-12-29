@@ -539,7 +539,10 @@ class TestFs0410Variance(A8Case):
             works = [self._department("%s%s" % (tag, index), {"People": (100, 120)})[1] for index in range(count)]
             return self._variance(works)
 
-        small, big = report(2, "S"), report(30, "V")
+        small = report(2, "S")
+        # every resource of a version takes part in its runs (lot A4): the first set leaves before the second is computed
+        self.model.resource_ids.active = False
+        big = report(30, "V")
         few, many = self._count_queries(small.action_compute), self._count_queries(big.action_compute)
         self.assertEqual(len(big.center_line_ids), 30)
         self.assertLessEqual(many, few + 8)

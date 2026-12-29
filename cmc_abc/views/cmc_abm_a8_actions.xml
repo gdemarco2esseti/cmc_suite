@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_cmc_abm_simulation" model="ir.actions.act_window">
+        <field name="name">Simulations</field>
+        <field name="res_model">cmc.abm.simulation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cmc_abm_variance" model="ir.actions.act_window">
+        <field name="name">ABM Variance</field>
+        <field name="res_model">cmc.abm.variance</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cmc_abm_process_cost" model="ir.actions.act_window">
+        <field name="name">Cost of the Processes</field>
+        <field name="res_model">cmc.abc.process.cost</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+    <record id="action_cmc_abm_plan_summary" model="ir.actions.act_window">
+        <field name="name">Action Plan Summary</field>
+        <field name="res_model">cmc.abm.plan.summary</field>
+        <field name="view_mode">form</field>
+    </record>
+    <record id="action_cmc_abc_prototype" model="ir.actions.act_window">
+        <field name="name">Rapid Prototype</field>
+        <field name="res_model">cmc.abc.prototype</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cmc_abc_sensitivity" model="ir.actions.act_window">
+        <field name="name">Sensitivity</field>
+        <field name="res_model">cmc.abc.sensitivity</field>
+        <field name="view_mode">form</field>
+    </record>
+    <record id="action_cmc_abc_branch" model="ir.actions.act_window">
+        <field name="name">Branch Types</field>
+        <field name="res_model">cmc.abc.branch.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cmc_abc_refresh" model="ir.actions.act_window">
+        <field name="name">Model Refresh</field>
+        <field name="res_model">cmc.abc.refresh</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_cmc_abc_aging" model="ir.actions.act_window">
+        <field name="name">ABC Aging</field>
+        <field name="res_model">cmc.abc.aging</field>
+        <field name="view_mode">form</field>
+    </record>
+</odoo>

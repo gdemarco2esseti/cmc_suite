@@ -42,3 +42,4 @@ from . import test_a_fs0410
 from . import test_a_fs0412_prototype
 from . import test_a_fs0412_refresh
 from . import test_a_a4_red_check
+from . import test_a_a8_measures

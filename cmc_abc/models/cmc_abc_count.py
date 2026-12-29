@@ -435,6 +435,7 @@ class CmcAbcRun(models.Model):
         old = self.line_ids.filtered(lambda ln: ln.source_object_id.cost_role == "intermediate")
         seen = self.env["cmc.cost.object"]
         pending = self.line_ids.filtered("activity_id").cost_object_id.filtered(lambda o: o.cost_role == "intermediate")
+        families = self._cmc_intermediate_members()
         lines = []
         while pending:
             seen |= pending
@@ -442,7 +443,8 @@ class CmcAbcRun(models.Model):
             edges = [
                 {"source_object_id": source.id, "cost_object_id": target, "driver_id": driver.id, "driver_qty": qty}
                 for source in pending for driver in source.cost_object_driver_id._cmc_effective_driver()
-                for target, qty in quantities.get(source.cost_object_driver_id.id, {}).items() if target != source.id
+                for target, qty in quantities.get(source.cost_object_driver_id.id, {}).items()
+                if target != source.id and (source.id not in families or target in families[source.id])
             ]
             lines += edges
             targets = self.env["cmc.cost.object"].browse([edge["cost_object_id"] for edge in edges])
@@ -450,6 +452,10 @@ class CmcAbcRun(models.Model):
         if lines or old:
             self.line_ids = [Command.delete(ln.id) for ln in old] + [Command.create(vals) for vals in lines]
         return res
+
+    def _cmc_intermediate_members(self):
+        """{intermediate cost object id: ids it may pass cost to}; an object that is not listed feeds any."""
+        return {}
 
     def _cmc_compute(self):
         done = super()._cmc_compute()

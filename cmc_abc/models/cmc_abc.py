@@ -103,16 +103,22 @@ class CmcAbcActivity(models.Model):
         # why: only Italian lets the infinitive be told from the ending; elsewhere two words are enough
         return words[0].endswith(("are", "ere", "ire", "rre", "arsi", "ersi", "irsi")) if (lang or "").startswith("it") else True
 
+    @api.model
+    def _cmc_prototype_advice(self, name):
+        name = (name or "").lower()
+        if name.startswith("supervis") or "meeting" in name or "riunion" in name:
+            return self.env._(
+                "In the prototype describe the work that serves an object: meetings and supervision belong to the activities they serve.")
+        return False
+
     @api.depends("name", "model_id.kind", "node_type")
     @api.depends_context("lang")
     def _compute_dictionary_warning(self):
         for activity in self:
             advice = []
             if activity.model_id and activity.node_type == "activity":
-                name = (activity.name or "").lower()
-                if activity.model_id.kind == "prototype" and (name.startswith("supervis") or "meeting" in name or "riunion" in name):
-                    advice.append(self.env._(
-                        "In the prototype describe the work that serves an object: meetings and supervision belong to the activities they serve."))
+                if activity.model_id.kind == "prototype" and self._cmc_prototype_advice(activity.name):
+                    advice.append(self._cmc_prototype_advice(activity.name))
                 if not self._cmc_name_is_verb_object(activity.name, self.env.lang):
                     advice.append(self.env._('Use the form verb + object (e.g. "Set up the machine").'))
             activity.dictionary_warning = "\n".join(advice) or False
@@ -240,7 +246,7 @@ class CmcAbcActivity(models.Model):
         if self._cmc_copying():
             return super().write(vals)
         # archiving stays possible on a version in use
-        if vals.keys() != {"active"} or vals["active"]:
+        if vals.keys() != {"last_study_date"} and (vals.keys() != {"active"} or vals["active"]):
             self.model_id._cmc_check_editable()
         if "model_id" in vals:
             self._cmc_check_model_change(vals["model_id"])
@@ -421,7 +427,9 @@ class CmcAbcRun(models.Model):
         "output_measure_id", "defect_measure_id", "traditional_basis", "traditional_driver_id", "traditional_version_id", "compute_burdens",
         "rate_type", "upper_levels",
     )
-    _cmc_result_fields = ("result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids", "check_ids", "bill_line_ids")
+    _cmc_result_fields = (
+        "result_ids", "activity_result_ids", "activity_cost_ids", "flow_ids", "performance_ids", "check_ids", "bill_line_ids", "process_cost_ids",
+        "branch_cost_ids")
     _cmc_output_fields = (
         "total_resource_cost", "total_activity_cost", "total_traced_cost", "total_object_cost", "unused_capacity_cost", "sustaining_cost",
         "copq_total", "in_scope_cost", "unassigned_cost", "idle_burden_rate", "sustaining_burden_rate", "sustaining_object_id", "compute_warning",

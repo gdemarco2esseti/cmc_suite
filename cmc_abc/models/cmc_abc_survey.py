@@ -158,10 +158,7 @@ class CmcAbcSurvey(models.Model):
         ]).grouped(lambda a: (a.model_id.id, a.center_id.id))
         chains = {}  # model id -> the version and those it descends from
         for model in models_:
-            chain = model
-            while chain[-1].origin_id:
-                chain |= chain[-1].origin_id
-            chains[model.id] = set(chain.ids)
+            chains[model.id] = set(model._cmc_version_chain().ids)
         previous = self.search([
             ("resource_id.code", "in", [resource.code for _vals, resource in pending]),
             ("model_id", "in", list(set().union(*chains.values()))), ("state", "in", ("filled", "approved")),

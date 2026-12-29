@@ -400,7 +400,11 @@ class TestFs0412Branches(A8Case):
 
     def test_ac17_query_count(self):
         # access cost: a large network: 300 branches are written together, as 3
-        small, big = self._network(1, 1, 1)[1], self._network(100, 100, 100)[1]
-        few, many = self._count_queries(small.action_compute), self._count_queries(big.action_compute)
+        small = self._network(1, 1, 1)[1]
+        few = self._count_queries(small.action_compute)
+        # every resource of a version takes part in its runs (lot A4): the first network leaves before the second is computed
+        self.model.resource_ids.active = False
+        big = self._network(100, 100, 100)[1]
+        many = self._count_queries(big.action_compute)
         self.assertEqual(big.branch_count, 300)
         self.assertLessEqual(many, few + 5)

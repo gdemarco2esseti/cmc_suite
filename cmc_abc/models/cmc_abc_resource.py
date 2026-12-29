@@ -137,7 +137,9 @@ class CmcAbcResource(models.Model):
         return resources
 
     def write(self, vals):
-        self.model_id._cmc_check_editable()
+        # a study date enters no figure
+        if vals.keys() != {"last_study_date"}:
+            self.model_id._cmc_check_editable()
         if "model_id" in vals and self.filtered(lambda r: r.model_id.id != vals["model_id"]) and self.env[
             "cmc.abc.resource.line"
         ].sudo().search_count([("resource_id", "in", self.ids)], limit=1):

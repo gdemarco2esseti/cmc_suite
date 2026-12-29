@@ -26,7 +26,7 @@ from datetime import date, timedelta
 from freezegun import freeze_time
 
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 
 from .a_abm_common import FEB, JAN, A8Case
@@ -249,6 +249,16 @@ class TestFs0412Refresh(A8Case):
         label = dict(group._fields["survey_status"]._description_selection(self.env))["default"]
         self.assertEqual(label, "Default not confirmed")
 
+    def test_ac14_without_complete_previous_shares_the_survey_stays_open(self):
+        # DL-451: the default puts the previous shares back; where there are none, nothing typed is lost and nothing is called default
+        refresh = self._launch(Sales=56)
+        group = self._group(refresh, "Sales")
+        group.survey_id.line_ids.sudo().previous_percent = 0.0
+        self._answer(group.survey_id.with_user(self.responsible), (10, 30, 20), fill=False)
+        self._cron(refresh.deadline + timedelta(days=1))
+        self.assertEqual((group.survey_status, group.survey_id.state), ("waiting", "to_fill"))
+        self.assertEqual(self._shares(group.survey_id), [10.0, 30.0, 20.0])
+
     def test_ac14_answer_in_time_is_kept(self):
         # FS-0412 AC-14: a survey filled in before the deadline is not touched
         refresh = self._launch(Sales=56)
@@ -289,6 +299,19 @@ class TestFs0412Refresh(A8Case):
         with self.assertRaises(AccessError):
             refresh.with_user(self.responsible).read(["name"])
         self.assertEqual(self._shares(refresh.group_ids.survey_id.with_user(self.responsible)), [50.0, 30.0, 20.0])
+
+    def test_role_only_the_headcount_is_typed(self):
+        # server side: what the system computes is not written by hand, and a launched refresh does not change
+        refresh = self._refresh()
+        group = self._group(refresh, "Sales").with_user(self.analyst)
+        for record, vals in ((group, {"spending": 1.0}), (group, {"previous_headcount": 1.0}),
+                             (refresh.with_user(self.analyst), {"test_headcount": True})):
+            with self.assertRaises(UserError):
+                record.write(vals)
+        group.headcount = 56
+        launched = self._launch(Sales=56)
+        with self.assertRaises(UserError):
+            launched.with_user(self.analyst).write({"date_to": FEB[0]})
 
     def test_other_company_sees_no_refresh(self):
         refresh = self._refresh()

@@ -3212,7 +3212,7 @@ msgstr "non (%s)"
 #. module: cmc_tdabc
 #: model:ir.model,name:cmc_tdabc.model_cmc_abc_activity_cost
 msgid "ABC Activity Cost (stage results)"
-msgstr "Costo attività ABC (risultati per stadio)"
+msgstr "Costo delle attività ABC (risultati di fase)"
 
 #. module: cmc_tdabc
 #: model:ir.model.fields,field_description:cmc_tdabc.field_cmc_tdabc_run__cmc_is_manager

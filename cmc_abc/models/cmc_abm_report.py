@@ -2,10 +2,14 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.tools import formatLang
 
 VALUE_ADDED_CODES = ("VA1", "VA2", "VA3", "VA4", "VA", "BVA", "NVA")
 # not required work: classes 3 and 4, or the NVA of the older three-value scale
 ELIMINABLE_CODES = ("VA3", "VA4", "NVA")
+COQ_SIDES = {
+    "prevention": "conformance", "appraisal": "conformance", "internal_failure": "nonconformance", "external_failure": "nonconformance",
+}
 QUADRANTS = [
     ("resize", "Downsize"), ("leverage", "Leverage"), ("outsource", "Outsource"), ("improve", "Improve now"),
 ]
@@ -38,6 +42,28 @@ class CmcAbcActivityCost(models.Model):
     quadrant = fields.Selection(QUADRANTS, string="Importance and Performance")
     potential_min = fields.Monetary(string="Potential from")
     potential_max = fields.Monetary(string="Potential to")
+    coq_side = fields.Selection(
+        [("conformance", "Conformance"), ("nonconformance", "Non-conformance")], string="Conformance", compute="_compute_coq_side", store=True)
+    center_split = fields.Char(string="By Center", compute="_compute_center_split", groups="cmc_base.group_cmc_direction")
+
+    @api.depends("coq_value_id.code")
+    def _compute_coq_side(self):
+        for row in self:
+            row.coq_side = COQ_SIDES.get(row.coq_value_id.code, False)
+
+    @api.depends("run_id", "activity_id")
+    def _compute_center_split(self):
+        """"Sales office: 50,000.00 € · Shipping: ...", largest first: where the inefficiency sits."""
+        self.center_split = False
+        centers = self.env["account.analytic.account"]
+        for run, rows in self.grouped("run_id").items():
+            split = defaultdict(list)
+            for (activity_id, center_id), amount in run._cmc_activity_center_matrix().items():
+                split[activity_id].append((amount, centers.browse(center_id)))
+            for row in rows:
+                row.center_split = " · ".join(
+                    "%s: %s" % (center.display_name or self.env._("No center"), formatLang(self.env, amount, currency_obj=run.currency_id))
+                    for amount, center in sorted(split[row.activity_id.id], key=lambda pair: -pair[0]))
 
 
 class CmcAbcProcessCost(models.Model):
@@ -68,6 +94,11 @@ class CmcAbcRun(models.Model):
     _inherit = "cmc.abc.run"
 
     process_cost_ids = fields.One2many("cmc.abc.process.cost", "run_id", string="Cost of the Processes")
+    coq_total = fields.Monetary(string="Quality Cost", compute="_compute_coq", groups="cmc_base.group_cmc_direction")
+    coq_conformance = fields.Monetary(string="Conformance Cost", compute="_compute_coq", groups="cmc_base.group_cmc_direction")
+    coq_nonconformance = fields.Monetary(string="Non-conformance Cost", compute="_compute_coq", groups="cmc_base.group_cmc_direction")
+    coq_conformance_percent = fields.Float(string="Conformance (%)", compute="_compute_coq", groups="cmc_base.group_cmc_direction")
+    coq_nonconformance_percent = fields.Float(string="Non-conformance (%)", compute="_compute_coq", groups="cmc_base.group_cmc_direction")
 
     def _cmc_abm_snapshot(self, rows, flows, results):
         super()._cmc_abm_snapshot(rows, flows, results)
@@ -100,6 +131,14 @@ class CmcAbcRun(models.Model):
     def _cmc_process_elapsed(self):
         """{process id: median working hours end to end}. Extension point: the time measures live in another module."""
         return {}
+
+    @api.depends("activity_cost_ids.resource_cost", "activity_cost_ids.coq_value_id")
+    def _compute_coq(self):
+        splits = self._cmc_coq_splits()
+        for run in self:
+            split = splits.get(run.id, {})
+            for name in ("coq_total", "coq_conformance", "coq_nonconformance", "coq_conformance_percent", "coq_nonconformance_percent"):
+                run[name] = split.get(name if name == "coq_total" else name.removeprefix("coq_"), 0.0)
 
     def _cmc_value_added_split(self):
         """{value-added class: stage-1 cost}, with "unclassified", "eliminable" and "total"."""

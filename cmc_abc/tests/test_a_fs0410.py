@@ -86,12 +86,18 @@ class TestFs0410Reports(A8Case):
 
     def test_ac01_cost_of_quality(self):
         # FS-0410 AC-01: Direction reads 90,000 of quality cost: conformance 50,000 (55.6 %), non-conformance 40,000 (44.4 %)
-        split = self._quality_run().with_user(self.direction)._cmc_coq_split()
+        run = self._quality_run().with_user(self.direction)
+        split = run._cmc_coq_split()
         self._money(split, {
             "prevention": 10000, "appraisal": 40000, "internal_failure": 25000, "external_failure": 15000,
             "conformance": 50000, "nonconformance": 40000, "coq_total": 90000,
         })
         self.assertAlmostEqual(split["conformance_percent"], 55.6, places=1)
+        seen = self.env["cmc.abc.activity.cost"].with_user(self.direction)._read_group(
+            [("run_id", "=", run.id), ("coq_side", "!=", False)], ["coq_side"], ["resource_cost:sum"])
+        self.assertEqual({side: round(cost, 2) for side, cost in seen}, {"conformance": 50000.0, "nonconformance": 40000.0})
+        self.assertRecordValues(run, [{"coq_total": 90000.0, "coq_conformance": 50000.0, "coq_nonconformance": 40000.0}])
+        self.assertAlmostEqual(run.coq_conformance_percent, 55.6, places=1)
         self.assertAlmostEqual(split["nonconformance_percent"], 44.4, places=1)
 
     def test_ac01_no_quality_activity(self):
@@ -154,7 +160,12 @@ class TestFs0410Reports(A8Case):
         self.assertEqual([row["activity"] for row in case], [answer[0]])
         self._money(case[0], {"cost": 117000, "potential_min": 17550, "potential_max": 29250})
         self.assertEqual(case[0]["centers"], {service.id: 38000.0, sales.id: 50000.0, shipping.id: 29000.0})
-        self.assertAlmostEqual(self._e_row(run, answer[0]).potential_max, 29250.0, places=2)
+        row = self._e_row(run, answer[0])
+        self.assertAlmostEqual(row.potential_max, 29250.0, places=2)
+        # the split is on the screen of the business case, largest first
+        names = row.center_split.split(" · ")
+        self.assertEqual([name.split(":")[0] for name in names], ["Sales office", "Customer service", "Shipping"])
+        self.assertIn("38", names[1])
 
     def test_ac04_bands_are_parameters(self):
         # FS-0410 par. 6: the limits of the classes are configuration

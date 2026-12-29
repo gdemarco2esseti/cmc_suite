@@ -84,6 +84,7 @@
                 <field name="resource_cost" sum="Total"/>
                 <field name="potential_min" sum="Total"/>
                 <field name="potential_max" sum="Total"/>
+                <field name="center_split"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -150,6 +151,23 @@
         <field name="inherit_id" ref="view_cmc_abc_run_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
+                <page string="Cost of Quality" name="coq" invisible="not coq_total" groups="cmc_base.group_cmc_direction">
+                    <group>
+                        <group>
+                            <field name="coq_total"/>
+                        </group>
+                        <group>
+                            <label for="coq_conformance"/>
+                            <div class="o_row">
+                                <field name="coq_conformance" class="oe_inline"/> (<field name="coq_conformance_percent" class="oe_inline" digits="[16, 1]" nolabel="1"/>%)
+                            </div>
+                            <label for="coq_nonconformance"/>
+                            <div class="o_row">
+                                <field name="coq_nonconformance" class="oe_inline"/> (<field name="coq_nonconformance_percent" class="oe_inline" digits="[16, 1]" nolabel="1"/>%)
+                            </div>
+                        </group>
+                    </group>
+                </page>
                 <page string="Processes" name="processes" invisible="not process_cost_ids" groups="cmc_base.group_cmc_direction">
                     <field name="process_cost_ids" readonly="1">
                         <list create="false" edit="false" delete="false">

@@ -55,5 +55,5 @@
     </record>
 
     <menuitem id="menu_cmc_abc_sensitivity" name="Sensitivity" parent="menu_cmc_sec_abc" action="action_cmc_abc_sensitivity"
-              groups="cmc_base.group_cmc_user" sequence="86"/>
+              groups="cmc_base.group_cmc_user" sequence="98"/>
 </odoo>

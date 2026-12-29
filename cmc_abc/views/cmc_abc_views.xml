@@ -1083,6 +1083,7 @@
         <field name="model">cmc.abc.activity.cost</field>
         <field name="arch" type="xml">
             <pivot string="Cost of Quality">
+                <field name="coq_side" type="row"/>
                 <field name="coq_value_id" type="row"/>
                 <field name="period" interval="month" type="col"/>
                 <field name="resource_cost" type="measure"/>

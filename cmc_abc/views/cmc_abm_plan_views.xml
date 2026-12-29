@@ -181,5 +181,5 @@
               action="action_cmc_abm_plan_summary" sequence="95"/>
     <!-- not under the ABM section: that tab is closed to the Responsible -->
     <menuitem id="menu_cmc_abm_my_initiative" name="My Actions" parent="cmc_base.menu_cmc_sec_responsibility"
-              action="action_cmc_abm_my_initiative" groups="cmc_base.group_cmc_responsible" sequence="97"/>
+              action="action_cmc_abm_my_initiative" groups="cmc_base.group_cmc_responsible" sequence="91"/>
 </odoo>

@@ -8670,3 +8670,50 @@ msgid ""
 msgstr ""
 "Il gruppo di lavoro %s punta a record che non sono del modello del suo "
 "prototipo."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__center_split
+msgid "By Center"
+msgstr "Per centro"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__coq_side
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__coq_side__conformance
+msgid "Conformance"
+msgstr "Conformità"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_conformance_percent
+msgid "Conformance (%)"
+msgstr "Conformità (%)"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_conformance
+msgid "Conformance Cost"
+msgstr "Costo della conformità"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abm_report.py:0
+msgid "No center"
+msgstr "Senza centro"
+
+#. module: cmc_abc
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__coq_side__nonconformance
+msgid "Non-conformance"
+msgstr "Non conformità"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_nonconformance_percent
+msgid "Non-conformance (%)"
+msgstr "Non conformità (%)"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_nonconformance
+msgid "Non-conformance Cost"
+msgstr "Costo della non conformità"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_run__coq_total
+msgid "Quality Cost"
+msgstr "Costo della qualità"

@@ -173,7 +173,7 @@
     </record>
 
     <menuitem id="menu_cmc_abc_refresh" name="Model Refresh" parent="menu_cmc_sec_abc" action="action_cmc_abc_refresh"
-              groups="cmc_base.group_cmc_user" sequence="82"/>
+              groups="cmc_base.group_cmc_user" sequence="94"/>
     <menuitem id="menu_cmc_abc_aging" name="ABC Aging" parent="menu_cmc_sec_abc" action="action_cmc_abc_aging"
-              groups="cmc_base.group_cmc_user" sequence="84"/>
+              groups="cmc_base.group_cmc_user" sequence="96"/>
 </odoo>

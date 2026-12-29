@@ -2776,3 +2776,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-500 — Un tempo non si lega mai a una persona:** misure, varianti ed equazioni rifiutano percorsi e filtri che passano da utenti o dipendenti. Precisa DL-428 e DL-476. I conteggi di quantità tengono i loro filtri. · Scartata: avvisare soltanto.
 
 **DL-501 — Sotto 3 osservazioni valide una rilevazione non mostra media né mediana:** con una sola osservazione la media è l'osservazione stessa. L'Analista legge comunque le osservazioni.
+
+**DL-502 — Il piano d'azione resta sul menu «Iniziative di miglioramento»,** che gli utenti conoscono già; il Responsabile trova «Le mie azioni» sotto Performance, senza elaborazioni né costi.
+
+**DL-503 — Prototipo, aggiornamento, invecchiamento e sensibilità sono menu di Analista e Controller.** La Direzione legge versioni e confronto, come dice la specifica.
+
+**DL-504 — Il prototipo lo apre il Controller e lo compila l'Analista.** I gruppi di clienti profilati li scrive solo «Genera»: cancellarne uno sposterebbe il costo su altri clienti.
+
+**DL-505 — Il costo della qualità mostra conformità e non conformità, con le percentuali nella scheda dell'elaborazione;** il potenziale di miglioramento mostra accanto la ripartizione per centro.

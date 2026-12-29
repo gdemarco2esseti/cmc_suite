@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.cmc.abc.comparison</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='cmc_capacity_setting_container']" position="after">
+                <block title="ABC Quadrants" name="cmc_abc_quadrant_setting_container">
+                    <setting id="cmc_quadrant_volume_setting" string="Volume Threshold" company_dependent="1"
+                             help="Above it a product has a high volume in the traditional and ABC comparison. 0 = median of the products.">
+                        <field name="cmc_quadrant_volume"/>
+                    </setting>
+                    <setting id="cmc_quadrant_complexity_setting" string="Complexity Threshold" company_dependent="1"
+                             help="Batch and product level cost per unit from which a product is complex. 0 = median of the products.">
+                        <field name="cmc_quadrant_complexity"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

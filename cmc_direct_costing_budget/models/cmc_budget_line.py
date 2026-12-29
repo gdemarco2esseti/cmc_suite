@@ -1,0 +1,14 @@
+from odoo import fields, models
+
+from odoo.addons.cmc_direct_costing.models.cmc_cost_element import SPECIFICITY
+
+
+class CmcBudgetLine(models.Model):
+    _inherit = "cmc.budget.line"
+
+    product_id = fields.Many2one("product.product", check_company=True, index="btree_not_null")
+    quantity = fields.Float(digits="Product Unit")
+    cmc_specificity = fields.Selection(SPECIFICITY, string="Fixed Cost Specificity", help="Prevails on the one of the nature.")
+    cmc_categ_id = fields.Many2one(
+        "product.category", string="Cost Product Family", help="Family of a cost that names no product; it prevails on the category of the product.",
+    )

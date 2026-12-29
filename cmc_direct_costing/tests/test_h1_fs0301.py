@@ -380,6 +380,42 @@ class TestFs0301Rules(AlfaCase):
                 for key, value in zip(("quantity", "revenue", "variable", "specific", "cm1", "cm2"), values, strict=True):
                     with self.subTest(dimension=dimension, record=record_id, key=key):
                         self.assertAlmostEqual(figures[record_id][key], value, places=2)
+        family = run._cmc_object_figures("product_family", [self.families["F1"].id])[self.families["F1"].id]
+        self._assert_values(family, specific=100000, cm2=196000, specific_2=50000, specific_3=0, cm3=146000)
+
+    def _assert_values(self, values, **expected):
+        for key, figure in expected.items():
+            self.assertAlmostEqual(values[key], figure, places=2, msg=key)
+
+    def test_family_cost_needs_no_product(self):
+        # FS-0301 §5.2: a cost of a family names the family on its line; it prevails on the category of a product
+        self._alfa_cost("fairs", 5000, "fixed", center="F1", cmc_categ_id=self.families["F1"].id)
+        self._alfa_cost("fairs", 1000, "fixed", product="P1", center="F1", cmc_categ_id=self.families["F2"].id)
+        run = self._alfa_run()
+        self._assert_totals(run, specific_total=256000, unclassified_total=0, result=70000)
+        rows = self._alfa_rows(self._alfa_statement(run, "product_family"))
+        self._assert_row(rows, "specific_2", {"F1": 55000, "F2": 31000}, 86000)
+
+    def test_supplier_of_a_vendor_bill_is_no_customer(self):
+        # AD: the partner of a cost from a vendor document is a supplier, unless the cost object is a customer
+        if "vendor_bill" not in dict(self.env["account.analytic.line"]._fields["category"]._description_selection(self.env)):
+            self.skipTest("Vendor documents need the accounting module.")
+        supplier = self.env["res.partner"].create({"name": "H1 Supplier"})
+        keys = {"product": "P1", "center": "F1", "partner_id": supplier.id, "category": "vendor_bill"}
+        self._alfa_cost("materials", 700, "variable", **keys)
+        obj = self.env["cmc.cost.object"]._cmc_ensure_objects(self.customer, self.alfa, "customer")
+        self._alfa_cost("materials", 300, "variable", cmc_cost_object_id=obj.id, **keys)
+        rows = self._alfa_rows(self._alfa_statement(self._alfa_run(), "customer"))
+        self.assertNotIn("customer-%s" % supplier.id, rows["variable"]["values"])
+        self.assertAlmostEqual(rows["variable"]["values"]["customer-0"], 354000 + 700, places=2)
+        self.assertAlmostEqual(rows["variable"]["values"]["customer-%s" % self.customer.id], 420000 + 300, places=2)
+
+    def test_responsible_drill_down_has_no_common_cost(self):
+        # FS-0301 AC-12: the drill-down gives the Responsible the lines of the figure he reads, the rent of his center is not one
+        statement = self._alfa_statement(self._alfa_run("simple"), user="responsible")
+        action = statement.action_drill_down("fixed", "total")
+        self.assertEqual(action["domain"], [("id", "in", [])])
+        self._assert_refused(AccessError, lambda: statement.action_drill_down("result", "total"), "perimeter")
 
     def test_dimensions_offered(self):
         # Plan of spec 03: the dimensions configured for the company, and no other

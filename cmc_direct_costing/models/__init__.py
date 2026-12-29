@@ -3,3 +3,16 @@ from . import cmc_direct_costing
 from . import cmc_decision
 from . import cmc_scenario_evaluator
 from . import cmc_cockpit
+from . import cmc_cost_element
+from . import account_analytic_line
+from . import res_company
+from . import cmc_margin_scheme
+from . import cmc_margin_run
+from . import cmc_margin_statement
+from . import cmc_mix_solver
+from . import cmc_decision_row
+from . import cmc_decision_mix
+from . import cmc_decision_replacement
+from . import cmc_decision_entry
+from . import cmc_decision_document
+from . import cmc_decision_report

@@ -36,7 +36,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-warning" role="alert" invisible="state != 'done' or abc_coverage_pct &gt;= 100">
+                    <div class="alert alert-warning" role="alert" invisible="state != 'done' or not abc_run_id or abc_coverage_pct &gt;= 100">
                         ABC covers only <field name="abc_coverage_pct" class="oe_inline"/>% of the period.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not compute_warning">

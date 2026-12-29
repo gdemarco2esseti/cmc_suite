@@ -117,7 +117,8 @@ class CmcProfitCustomer(models.Model):
     # why kept: the runs computed before the layered statement spread the channel cost on their customers
     channel_cost = fields.Monetary()
     customer_profit = fields.Monetary(string="M4 Customer Profit")
-    customer_margin_pct = fields.Float(string="Customer Margin %", digits=(16, 2), aggregator="avg")
+    # why no aggregator: the mean of percentages is not the percentage of the group
+    customer_margin_pct = fields.Float(string="Customer Margin %", digits=(16, 2), aggregator=False)
     country_id = fields.Many2one("res.country", index=True)
     country_state_id = fields.Many2one("res.country.state", string="State", index=True)
     salesperson_ids = fields.Many2many(
@@ -139,8 +140,8 @@ class CmcProfitCustomer(models.Model):
     # why groups: one divided by the other is the operating profit of the company, which the Responsible does not see
     cumulative_profit = fields.Monetary(aggregator="max", groups="cmc_base.group_cmc_direction")
     cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max", groups="cmc_base.group_cmc_direction")
-    net_margin_pct = fields.Float(digits=(16, 2), aggregator="avg")
-    cost_to_serve_pct = fields.Float(digits=(16, 2), aggregator="avg")
+    net_margin_pct = fields.Float(digits=(16, 2), aggregator=False)
+    cost_to_serve_pct = fields.Float(digits=(16, 2), aggregator=False)
     quadrant = fields.Selection([
         ("passive", "Passive (high margin, low cost-to-serve)"),
         ("carriage", "Savvy (high margin, high cost-to-serve)"),

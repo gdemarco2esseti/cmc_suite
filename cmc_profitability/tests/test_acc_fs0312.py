@@ -80,3 +80,11 @@ class TestAccFs0312RevenueAdjustments(ProfitCase):
         run = self._run()
         dc = run.with_user(self.cmc_user).action_cmc_generate_direct_costing(dimension="product")
         self.assertAlmostEqual(dc.operating_result, -5.0)
+
+    def test_no_group_shows_the_mean_of_percentages(self):
+        # the mean of 32.5%, 21.7%, -25%... reads as the margin of the group and is not
+        run = self._run()
+        groups = self.env["cmc.profit.customer"].formatted_read_group([("run_id", "=", run.id)], ["run_id"], ["revenue:sum"])
+        self.assertAlmostEqual(groups[0]["revenue:sum"], run.revenue_total)
+        fields = self.env["cmc.profit.customer"].fields_get(["customer_margin_pct", "net_margin_pct", "cost_to_serve_pct"], ["aggregator"])
+        self.assertFalse(any(field.get("aggregator") for field in fields.values()))

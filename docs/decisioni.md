@@ -2752,3 +2752,11 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-488 — Sensibilità e invecchiamento sono calcoli al volo, riservati ad Analista e Controller.** Dodici mesi esatti non sono ancora «vecchio».
 
 **DL-489 — Una campagna di attributi aperta non blocca l'approvazione della versione.** Le risposte si scrivono finché un'elaborazione confermata non blocca la versione. · Scartata: il blocco, che lascerebbe l'approvazione in mano a chi non ha ancora risposto.
+
+**DL-490 — Il campo «Conto economico» compare solo se c'è un'elaborazione ABC collegata,** e lo stesso vale per le soglie dei quadranti: le elaborazioni a strati restano come prima.
+
+**DL-491 — La curva della balena dei clienti si legge in «% dell'utile dei clienti»,** la base della DL-418. · Scartata: «% del risultato operativo».
+
+**DL-492 — Una riga di simulazione di prezzo propone solo attività dell'elaborazione collegata:** le omonime di un'altra versione darebbero tariffa zero.
+
+**DL-493 — Accanto al costo di un processo si legge la mediana del suo tempo di attraversamento nel periodo dell'elaborazione.** Con più misure sullo stesso processo vale la più lunga, cioè il passaggio più ampio. · Scartata: sommarle o mescolarle, perché i passaggi possono sovrapporsi.

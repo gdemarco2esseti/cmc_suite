@@ -741,6 +741,21 @@ class TestFs0407Process(Fs0407Case):
         shown = Detection.get_views([view for view in action["views"] if view[1] != "search"])["models"][DETECTION]["fields"]
         self.assertFalse([name for name, field in shown.items() if field["type"] == "monetary"])
 
+    def test_lead_time_beside_the_cost_of_its_process(self):
+        # FS-0407 par. 7.3, FS-0410 AC-05: the run reads the median of its own period; of two measures the widest step
+        calendar = self._calendar()
+        self._quotations((6, 30, 12, 50, 18), calendar)
+        run = self.env["cmc.abc.run"].create({
+            "name": "January", "company_id": self.company_a.id, "model_id": self.model.id, "date_from": JAN_FROM, "date_to": JAN_TO})
+        self.assertEqual(run._cmc_process_elapsed(), {})
+        self._detect(self._lead(calendar))
+        self._detect(self._lead(calendar, name="Draft", start_value="sale", end_value="sent"))
+        elapsed = run.with_user(self.direction)._cmc_process_elapsed()
+        self.assertEqual(list(elapsed), [self.process.id])
+        self.assertAlmostEqual(elapsed[self.process.id], 18.0, places=1)
+        later = run.copy({"date_from": date(2027, 2, 1), "date_to": date(2027, 2, 28)})
+        self.assertEqual(later._cmc_process_elapsed(), {})
+
     def test_ac12_only_the_lead_times(self):
         # FS-0407 AC-12: the working times are not on that screen
         self._detect(self._timed([40] * 5))

@@ -1,0 +1,87 @@
+# Close-out — Specifica 04, ABC, ABM e Time-Driven ABC — 30/12/2026
+
+Ramo `feat/specs-2026-12-fase2-04`, da `4cd03dd` (specifica 03). Commit locali, nessun push. Piano: `docs/plans/2026-12-29-fase2-04-abc.md`.
+
+## Cosa c'è
+Le 12 schede della specifica sono sviluppate. Ognuno dei 169 criteri di accettazione ha almeno un test che lo richiama.
+
+| Scheda | Cosa fa | Criteri |
+|---|---|---|
+| FS-0401 Dizionario | Processi e attività, livelli, classi di valore, responsabili, questionari | 14 |
+| FS-0402 Risorse | Risorse, driver e distinta dei costi di ogni attività | 15 |
+| FS-0403 Driver | Quantità lette dai documenti Odoo, oggetti di costo, «Dalle quantità» | 14 |
+| FS-0404 Elaborazione | Più stadi, attività secondarie anche reciproche, distinta delle attività | 15 |
+| FS-0405 Capacità | Capacità pratica, tariffe, capacità inutilizzata con un titolare | 15 |
+| FS-0406 Time-Driven ABC | Costo al minuto ed equazioni di tempo sui documenti | 14 |
+| FS-0407 Tempi misurati | Fogli ore, intervalli di lavoro, passaggi dei documenti | 15 |
+| FS-0408 Costo per oggetto | Conto economico a strati per prodotto, cliente, canale e ordine | 14 |
+| FS-0409 Curva e quadranti | Curva della balena, quadranti, azioni proposte | 10 |
+| FS-0410 ABM | Iniziative, simulazioni, prezzi, varianze, piano d'azione | 15 |
+| FS-0411 Confronto | Tradizionale contro ABC sullo stesso periodo, con le cause | 10 |
+| FS-0412 Modello versionato | Versioni, prototipo, aggiornamento periodico | 18 |
+
+**Diverso dalla specifica, per scelta** (le altre scelte: DL-366…544):
+- la nota di miglioramento sui driver di durata è un consiglio, non un obbligo (DL-415);
+- i centesimi si distribuiscono sui documenti, non vanno tutti sul più grande (DL-424);
+- soglie dei quadranti e assegnazioni delle risorse non hanno una voce di menu propria (DL-447, DL-464);
+- nelle osservazioni di tempo il nome del documento è nascosto (DL-496).
+
+Versioni: cmc_abc 19.0.4.0.0, cmc_tdabc 19.0.2.0.0, cmc_profitability 19.0.1.3.0, cmc_base 19.0.1.24.4, cmc_abb 19.0.1.0.8, cmc_hr_timesheet 1.12.1,
+cmc_suite 1.4.0. Modulo nuovo: `cmc_abc_comparison` 19.0.1.0.0.
+
+## Rilascio
+`-u cmc_base -i cmc_abc_comparison --i18n-overwrite`, prima su una copia. Il modulo nuovo si installa da solo solo in un'installazione da zero: su un database già
+in uso va nominato con `-i` (provato). Senza `--i18n-overwrite` 11 etichette italiane restano quelle vecchie; con l'opzione si riscrivono anche
+quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/doc/guida-installazione.pdf`.
+
+**Subito dopo l'aggiornamento**
+1. Riclassificare le attività nelle quattro classi di valore: le tre vecchie non si convertono da sole.
+2. Ricalcolare le elaborazioni a tempo da confrontare: quelle di prima mostrano ancora tariffe al minuto.
+3. Tenere spenti i tempi letti dai documenti finché il consulente del lavoro non risponde.
+
+## Cosa cambia per chi lavora (regola 22)
+- **Controller e Analista:** l'elaborazione ABC può usare una versione approvata del modello. «Calcola» riempie da solo le attività senza archi e tiene quelli
+  scritti a mano. Le elaborazioni di redditività chiedono un'ABC confermata. Prototipo, aggiornamento e sensibilità sono menu loro.
+- **Tutti:** i rapporti ABC e di redditività si aprono sull'ultimo calcolo di ogni azienda attiva. Per vedere gli altri si toglie il filtro.
+- **Direzione:** legge versioni e confronto, e approva le azioni strategiche.
+- **Responsabile:** vede i costi delle sue attività e convalida i tempi del suo reparto, senza i costi degli altri.
+- **Sconti e maggiorazioni:** un cliente che paga più del listino ora risulta con una maggiorazione.
+- **Elaborazioni già calcolate:** le cifre salvate non cambiano.
+
+## Verifiche
+| Riga | Esito | Evidenza |
+|---|---|---|
+| a. Test e lint | OK | Suite completa su `1bcbfc7`: **6.316 test, 0 rossi**. Ruff pulito. |
+| b. Traduzioni | OK | Nessuna etichetta mancante; restano fuori solo sigle e un nome tecnico. |
+| c. Uso a schermo | {{UX}} | Due prove da utente per area, con profili non amministratori. |
+| d. Ronin | {{RONIN}} | |
+| e. Popolazione | INCERTO | Provato fino a 9.000 documenti, non su volumi veri. |
+| f. Fedeltà | OK | Esempi numerici della specifica nei test. Copia con dati vecchi: 13 elaborazioni ricalcolate, cifre uguali al codice di prima. |
+| g. Rilascio | OK | Aggiornamento della copia con dati su `1bcbfc7`: 13 secondi, 0 errori, cifre identiche, modulo nuovo installato. La copia non ha gruppi di tempo. |
+| h. Primo avvio | OK | Installazione da zero di tutta la suite nel database di regressione. |
+| i. Modello dati | OK | Nessuna cifra salvata riscritta dall'aggiornamento. |
+| j. Sicurezza | OK | Revisione dedicata, più i menu dei rapporti provati per quattro profili. |
+
+**Un test più vecchio** (`cmc_mrp`, ordine chiuso a cavallo del mese) diventa rosso solo se gira fra mezzanotte e l'una: è un difetto vero, precedente, nelle
+domande aperte.
+
+## Dove provarlo
+{{DOVE}}
+
+## Video (regola 28)
+{{VIDEO}}
+
+## Limiti noti
+- **Prestazioni** oltre 9.000 documenti e **uso contemporaneo** di più utenti: non misurati.
+- **Driver che conta righe** su un'attività a tempo: nessuna tariffa per riga, con un avviso. I minuti e il costo restano giusti.
+- **Driver senza regole né quantità:** un'unità vale un documento per ipotesi. Lo si legge a schermo, e non si confronta con altre elaborazioni.
+- **Confronto tradizionale/ABC:** nessuna stampa propria, solo l'esportazione degli elenchi.
+- **Menu lunghi** e alcune **intestazioni di colonna tagliate** sugli schermi piccoli.
+- **Due elaborazioni** su 13 della copia non si ricalcolano: era così anche con il codice di prima.
+
+Domande aperte: `DOMANDE-APERTE_area04.md`.
+
+## Chi deve agire dopo
+1. **Giulia:** OK al push, poi unione della specifica 03 (PR 12, da cui questo ramo parte).
+2. **Chi rilascia:** il comando qui sopra sull'istanza dove il cliente lavora, verificata prima, e i tre passi.
+3. **Controller del cliente:** titolari della capacità, classi di valore, soglie. **Consulente del lavoro:** tempi letti dai documenti.

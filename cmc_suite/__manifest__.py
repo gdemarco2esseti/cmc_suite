@@ -16,7 +16,8 @@ models of its own.
   are installed automatically with full costing and, in turn, manufacturing, stock valuation, sales and direct costing.
 * ``cmc_full_costing_margin`` (full + direct costing) and ``cmc_direct_costing_budget`` (direct costing + budget) are
   installed automatically too.
-* ``cmc_abc_comparison`` (ABC + full costing: traditional against ABC cost per product) is installed automatically.
+* ``cmc_abc_comparison`` (ABC + full costing: traditional against ABC cost per product) is installed automatically
+  on a new database; on an existing one install it by name.
 * ``cmc_timesheet_grid`` is installed automatically only with Odoo Enterprise.
 * Odoo apps pulled in by the bridges: Accounting, Timesheet, Manufacturing, Inventory.
 * The app appears in the main menu as "Controllo di gestione".

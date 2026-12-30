@@ -22,6 +22,7 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
     finiscono nel mese precedente (`cmc_mrp/models/mrp_production.py:150`, `mrp_workorder.py:111`). **Raccomandata: correggerlo a parte** (da fare).
 13. **Difetto più vecchio, in quattro maschere** (prenotazioni di capacità, obiettivi KPI, eccezioni di controllabilità, assegnazioni dei centri): un record
     nuovo cerca le voci senza azienda, quindi alcuni elenchi risultano vuoti. Letto nel codice, non visto a schermo. **Raccomandata: correggerlo a parte** (da fare).
+14. **Stampa del confronto tradizionale/ABC:** oggi si esportano solo gli elenchi. **Raccomandata: aggiungerla se il cliente la chiede** (da fare).
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

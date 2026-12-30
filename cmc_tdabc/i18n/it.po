@@ -3254,3 +3254,21 @@ msgstr ""
 "Per queste attività i minuti non si possono esprimere nell'unità del driver:"
 " la loro tariffa non viene pubblicata. Usare un driver che conta i documenti"
 " dell'equazione di tempo o un driver di durata in ore: %s"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_run.py:0
+msgid "%(activity)s (%(driver)s %(counted)g, documents %(documents)s)"
+msgstr "%(activity)s (%(driver)s %(counted)g, documenti %(documents)s)"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
+msgid ""
+"%s: its resources, time equations or activities at percent belong to another"
+" model version, also the archived ones. Remove them before changing the "
+"version."
+msgstr ""
+"%s: risorse, equazioni di tempo o attività a percentuale, anche archiviate, "
+"sono di un'altra versione del modello. Vanno tolte prima di cambiare "
+"versione."

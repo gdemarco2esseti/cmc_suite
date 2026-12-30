@@ -128,16 +128,23 @@ class CmcAbcRun(models.Model):
             return {"driver_unit_qty": hours}
         if driver and driver.measure_type != "transaction":
             return {"driver_unit_qty": 0.0}
-        documents = {(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]}
-        counted = driver.count_rule_ids.filtered(lambda rule: rule.count_kind == "documents").mapped("document_model")
-        if not driver or driver.count_rule_ids:
-            # a driver that counts something else (the lines of the order, an amount) is not the number of the timed documents
-            same = not driver or {model for model, _id in documents} <= set(counted)
-            return {"driver_unit_qty": len(documents) if same else 0.0}
-        # quantities typed by hand say whether the driver counts the documents; without them it is only assumed
-        typed = sum(self._cmc_edge_quantities(driver)[driver.id].values())
-        same = not typed or not float_compare(typed, len(documents), precision_digits=2)
-        return {"driver_unit_qty": len(documents) if same else 0.0, "driver_unit_assumed": not typed}
+        documents, counted = self._cmc_documents_and_driver(plan, row["activity_id"], driver)
+        if counted:
+            return {"driver_unit_qty": documents if not float_compare(counted, documents, precision_digits=2) else 0.0}
+        rules = driver.count_rule_ids
+        models = {cost["document_model"] for cost in plan.costs if cost["activity_id"] == row["activity_id"]}
+        if rules and not models <= set(rules.filtered(lambda rule: rule.count_kind == "documents").mapped("document_model")):
+            return {"driver_unit_qty": 0.0}
+        return {"driver_unit_qty": documents, "driver_unit_assumed": bool(driver)}
+
+    def _cmc_documents_and_driver(self, plan, activity_id, driver):
+        """(timed documents of the activity, quantity of its driver in the period). A unit of the driver is a document only when the two
+        are the same number: not the same model, a driver may count only some of the documents, or their lines (DL-535)."""
+        costs = [cost for cost in plan.costs if cost["activity_id"] == activity_id]
+        counted = sum(self._cmc_edge_quantities(driver)[driver.id].values()) if driver else 0.0
+        if counted:  # the quantities of a driver leave out the documents without a cost object
+            costs = [cost for cost in costs if cost["cost_object_id"]]
+        return len({(cost["document_model"], cost["document_id"]) for cost in costs}), counted
 
     def _cmc_warnings(self):
         warnings = super()._cmc_warnings()
@@ -146,9 +153,15 @@ class CmcAbcRun(models.Model):
             return warnings
         mute = self.activity_cost_ids.filtered(lambda r: r.in_minutes and r.driver_id and r.used_qty and not r.driver_unit_qty).activity_id
         if mute:
+            names = []
+            for activity in mute:
+                documents, counted = self._cmc_documents_and_driver(plan, activity.id, activity.driver_id)
+                names.append(self.env._("%(activity)s (%(driver)s %(counted)g, documents %(documents)s)", activity=activity.name,
+                                        driver=activity.driver_id.name, counted=counted, documents=documents)
+                             if counted and activity.driver_id.measure_type == "transaction" else activity.name)
             warnings.append(self.env._(
                 "Minutes cannot be told in the unit of the driver of these activities: no rate is published for them. "
-                "Use a driver that counts the documents of the time equation, or a duration driver in hours: %s", ", ".join(mute.mapped("name"))))
+                "Use a driver that counts the documents of the time equation, or a duration driver in hours: %s", ", ".join(names)))
         return warnings + plan.warnings
 
     def _cmc_executions_qty(self, row, executions):

@@ -219,6 +219,49 @@ class TestUnitOfTheUsedQuantity(UxCase):
         self.assertFalse(self._published(driver))
         self.assertIn("Pick", run.compute_warning)
 
+    def test_driver_that_counts_some_of_the_documents(self):
+        # RN-186: same model, not the same documents: neither a subset counted nor a subset timed is a unit of the driver
+        def driver(code, domain):
+            found = self._a_driver(code, code, "transaction")
+            found.write({"source": "documents", "count_rule_ids": [Command.create({
+                "document_model": "account.analytic.line", "document_domain": domain, "date_field": "date", "count_kind": "documents",
+                "object_path": "partner_id"})]})
+            return found
+        everything, urgent = "[('name', 'like', 'UXJ')]", "[('name', '=', 'UXJ urgent')]"
+        self._t_jobs("UXJ normal", count=8)
+        self._t_jobs("UXJ urgent", count=2)
+        for counted, timed, expected in ((everything, everything, 10.0), (urgent, everything, 0.0), (everything, urgent, 0.0)):
+            with self.subTest(counted=counted, timed=timed), self.cr.savepoint() as savepoint:
+                self.pick.driver_id = driver("UXSUB", counted)
+                self._timed(document_domain=timed)
+                self.env["cmc.measure.quantity"]._cmc_refresh_feeders(JAN_FROM, JAN_FROM, company=self.company_a)
+                run = self._t_run()
+                row = self._row(run)
+                self.assertEqual((row.driver_unit_qty, row.driver_unit_assumed), (expected, False))
+                self.assertEqual(bool(self._published(self.pick.driver_id)), bool(expected))
+                self.assertEqual("Pick (UXSUB" in (run.compute_warning or ""), not expected)
+                savepoint.rollback()
+                self.env.invalidate_all()
+
+    def test_document_without_object_is_not_in_the_driver(self):
+        driver = self.pick.driver_id = self._a_driver("Orders", "UXORD", "transaction")
+        self._timed()
+        self._t_jobs("Pick", count=2)
+        self._t_jobs("Pick", partner=self.env["res.partner"])
+        self.env["cmc.measure.quantity"].create({
+            "driver_id": driver.id, "cost_object_id": self.obj_a.id, "quantity": 2, "date": JAN_FROM, "company_id": self.company_a.id, "note": "UX"})
+        self.assertEqual(self._row(self._t_run()).driver_unit_qty, 2.0)
+
+    def test_version_of_a_group_with_shares_or_archived_resources(self):
+        other = self._a_model("Another version")
+        self.people.active = False
+        with self.assertRaisesRegex(ValidationError, "another model version"), self.cr.savepoint():
+            self.group.model_id = other
+        self.group.with_context(active_test=False).resource_ids.time_group_id = False
+        self.env["cmc.abc.time.share"].create({"group_id": self.group.id, "activity_id": self.pick.id, "percent": 30})
+        with self.assertRaisesRegex(ValidationError, "another model version"), self.cr.savepoint():
+            self.group.model_id = other
+
     def test_version_of_a_group_with_resources(self):
         # RN-182: what the web client sends: the values of onchange, then web_save
         group = self.group.with_user(self.controller)

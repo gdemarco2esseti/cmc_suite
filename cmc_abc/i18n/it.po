@@ -9149,3 +9149,12 @@ msgid ""
 msgstr ""
 "Il driver non ha né regole di conteggio né quantità: si assume che un'unità "
 "sia un documento, e non la si confronta con quantità inserite altrove."
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__driver_unit_assumed
+msgid ""
+"The driver has no quantities in the period: one unit is assumed to be one "
+"document, and is not compared with quantities typed elsewhere."
+msgstr ""
+"Il driver non ha quantità nel periodo: si assume che un'unità sia un "
+"documento, e non la si confronta con quantità inserite altrove."

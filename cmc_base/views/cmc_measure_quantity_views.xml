@@ -9,7 +9,7 @@
                 <field name="driver_id"/>
                 <field name="version_id"/>
                 <field name="center_id"/>
-                <field name="cost_object_id"/>
+                <field name="cost_object_id" options="{'no_create': True}"/>
                 <field name="quantity"/>
                 <field name="origin" decoration-warning="origin == 'carried_forward'" readonly="origin != 'automatic'"/>
                 <field name="note" required="origin == 'manual' and not version_id" optional="show"/>
@@ -36,7 +36,7 @@
                             <field name="date"/>
                             <field name="version_id"/>
                             <field name="center_id"/>
-                            <field name="cost_object_id"/>
+                            <field name="cost_object_id" options="{'no_create': True}"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>

@@ -17,7 +17,7 @@
                 <field name="variable_cost" sum="Variable cost"/>
                 <field name="contribution_margin" sum="Contribution"/>
                 <field name="product_sustaining_cost" sum="Product-sustaining" optional="show"/>
-                <field name="discount_amount" sum="Discount" optional="hide"/>
+                <field name="discount_amount" string="Difference from List (negative: discount)" sum="Difference from list" optional="hide"/>
                 <field name="floor_status" widget="badge" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="can_open" column_invisible="1"/>
@@ -228,7 +228,7 @@
                 <field name="run_id" optional="hide"/>
                 <field name="partner_id"/>
                 <field name="list_amount" sum="List"/>
-                <field name="discount_amount" string="Discount (positive: surcharge)" sum="On-invoice discount"/>
+                <field name="discount_amount" string="Difference from List (negative: discount)" sum="Difference from list"/>
                 <field name="revenue" sum="Invoice price"/>
                 <field name="off_invoice_amount" sum="Off-invoice"/>
                 <field name="pocket_amount" sum="Pocket price"/>

@@ -3272,3 +3272,15 @@ msgstr ""
 "%s: risorse, equazioni di tempo o attività a percentuale, anche archiviate, "
 "sono di un'altra versione del modello. Vanno tolte prima di cambiare "
 "versione."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
+msgid ""
+"%(group)s: these resources and activities of the group belong to another "
+"model version, also the archived ones. Remove them before changing the "
+"version: %(names)s"
+msgstr ""
+"%(group)s: queste risorse e attività del gruppo sono di un'altra versione "
+"del modello, comprese quelle archiviate. Vanno tolte prima di cambiare "
+"versione: %(names)s"

@@ -362,7 +362,7 @@
                                     <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="source_object_id"/>
                                     <field name="target_activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
-                                    <field name="cost_object_id"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="product_id" optional="hide"/>
                                     <field name="driver_id"/>
                                     <field name="output_units" optional="hide"/>
@@ -411,7 +411,7 @@
                         <page string="Results" name="results" invisible="state != 'done'">
                             <field name="result_ids" readonly="1">
                                 <list create="false" edit="false">
-                                    <field name="cost_object_id"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="traced_cost" sum="Total"/>
                                     <field name="activity_cost" sum="Total"/>
                                     <field name="object_cost" sum="Total"/>
@@ -471,7 +471,7 @@
                             <field name="activity_result_ids" readonly="1">
                                 <list create="false" edit="false">
                                     <field name="activity_id"/>
-                                    <field name="cost_object_id"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="driver_qty"/>
                                     <field name="pool_amount"/>
                                     <field name="amount" sum="Total"/>

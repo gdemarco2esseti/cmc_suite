@@ -428,17 +428,17 @@ msgstr "Oggetto di costo"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_to_serve
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_layer_row__cost_to_serve
 msgid "Cost To Serve"
-msgstr "Costo di servizio al cliente"
+msgstr "Costo per servire il cliente"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cost_to_serve_pct
 msgid "Cost to Serve %"
-msgstr "Costo di servizio al cliente %"
+msgstr "Costo per servire il cliente %"
 
 #. module: cmc_profitability
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cost_to_serve_total
 msgid "Cost To Serve Total"
-msgstr "Costo di servizio al cliente totale"
+msgstr "Costo per servire il cliente totale"
 
 #. module: cmc_profitability
 #: model:ir.model.fields.selection,name:cmc_profitability.selection__cmc_transfer_charge__criterion__cost_plus
@@ -3658,3 +3658,15 @@ msgid ""
 msgstr ""
 "L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
 "nessuna è confermata; quelle senza cifre non contano."
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_waterfall_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
+msgid "Difference from List (negative: discount)"
+msgstr "Differenza dal listino (negativa: sconto)"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_waterfall_list
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_list
+msgid "Difference from list"
+msgstr "Differenza dal listino"

@@ -525,6 +525,15 @@ class TestFs0403Drivers(Fs0403Case):
         run.action_compute()
         self._assert_costs(run, {c1: 6000.0, c2: 5000.0})
 
+    def test_cost_object_is_found_by_name(self):
+        # the list of "To object" showed every object whatever the user typed
+        (_p1, one), (_p2, two) = self._a_customer("Quercia Uno"), self._a_customer("Betulla Due")
+        Objects = self.env(user=self.analyst)["cmc.cost.object"]
+        self.assertEqual([key for key, _name in Objects.name_search("quercia")], one.ids)
+        self.assertIn(two, Objects.search([("display_name", "not ilike", "quercia")]))
+        self.assertNotIn(one, Objects.search([("display_name", "not ilike", "quercia")]))
+        self.assertLessEqual(one | two, Objects.search([("display_name", "ilike", "")]))
+
     def test_computed_again_refreshes_the_intermediate_objects(self):
         model, urgent, (c08, c09, _c10) = self._urgencies()
         run = self._pool_run(model)

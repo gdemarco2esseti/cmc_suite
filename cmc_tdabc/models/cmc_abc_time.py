@@ -103,10 +103,11 @@ class CmcAbcTimeGroup(models.Model):
     @api.constrains("model_id")
     def _check_version_of_the_resources(self):
         for group in self.with_context(active_test=False):  # an archived resource comes back with its old version
-            if (group.resource_ids.model_id | group.equation_ids.activity_id.model_id | group.share_ids.activity_id.model_id) - group.model_id:
+            others = [record.name for record in (*group.resource_ids, *(group.equation_ids.activity_id | group.share_ids.activity_id)) if record.model_id != group.model_id]
+            if others:
                 raise ValidationError(self.env._(
-                    "%s: its resources, time equations or activities at percent belong to another model version, also the archived ones. "
-                    "Remove them before changing the version.", group.name))
+                    "%(group)s: these resources and activities of the group belong to another model version, also the archived ones. "
+                    "Remove them before changing the version: %(names)s", group=group.name, names=", ".join(others)))
 
     @api.constrains("practical_percent", "unit_count", "theoretical_minutes", "standard_cost")
     def _check_capacity(self):

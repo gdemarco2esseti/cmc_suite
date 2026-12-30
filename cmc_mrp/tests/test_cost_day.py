@@ -72,20 +72,24 @@ class TestCostDay(Fs0112MrpCommon):
         self.assertRecordValues(mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids, [{"date": date(2026, 12, 30), "amount": -500.0}])
         self.assertFalse(backorder.sudo().move_raw_ids.cmc_mrp_analytic_line_ids)
 
+    def _add_component(self, mo):
+        move = self.env["stock.move"].sudo().create({
+            "product_id": self.material.id, "product_uom_qty": 2.0, "quantity": 2.0, "picked": True, "state": "done",
+            "raw_material_production_id": mo.id, "company_id": self.company.id,
+            "location_id": mo.location_src_id.id, "location_dest_id": mo.production_location_id.id,
+        })
+        self.env.flush_all()
+        return move
+
     def test_component_added_after_the_closing(self):
         """A component added to a done order belongs to the day the order was closed, not to the day it is added."""
         mo = self._finished_at(datetime(2026, 11, 20, 10), self._material_mo())
         with freeze_time(datetime(2026, 12, 2, 10)):
-            move = self.env["stock.move"].sudo().create({
-                "product_id": self.material.id, "product_uom_qty": 2.0, "quantity": 2.0, "picked": True, "state": "done",
-                "raw_material_production_id": mo.id, "company_id": self.company.id,
-                "location_id": mo.location_src_id.id, "location_dest_id": mo.production_location_id.id,
-            })
-            self.env.flush_all()
+            move = self._add_component(mo)
         self.assertRecordValues(move.cmc_mrp_analytic_line_ids, [{"date": date(2026, 11, 20), "amount": -40.0}])
 
     def test_work_orders_ended_before_the_closing(self):
-        """DL-551 does not touch the orders with work orders: their costs stay on the day the last one ended."""
+        """The costs of an order with work orders are of the day the last one ended, not of the closing (DL-551, DL-552)."""
         self.comp.sudo().with_company(self.company).standard_price = 20.0
         mo = self._mo([(self.wc_line, 60.0)])
         with freeze_time(datetime(2026, 11, 30, 10)):
@@ -99,6 +103,71 @@ class TestCostDay(Fs0112MrpCommon):
         materials = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
         self.assertTrue(materials, "precondition: the component costs")
         self.assertEqual(set((materials | self._legs(mo.workorder_ids)).mapped("date")), {date(2026, 11, 30)})
+
+    def _closed_after(self, steps, count=1, planned=datetime(2026, 11, 20, 8), plan=False):
+        """An order of `count` work orders closed on 30 December after `steps`: (moment, position, "end", "cancel" or "move")."""
+        self.comp.sudo().with_company(self.company).standard_price = 20.0
+        with freeze_time(datetime(2026, 11, 10, 8)):
+            mo = self._mo([(self.wc_line, 60.0)] * count)
+            mo.sudo().date_start = planned
+            if plan:
+                mo.sudo().button_plan()
+            self.env.flush_all()
+        workorders = mo.workorder_ids.sorted("id")
+        for moment, position, step in steps:
+            with freeze_time(moment):
+                workorder = workorders[position].with_user(self.production_user)
+                if step == "cancel":
+                    workorder.sudo().action_cancel()
+                elif step == "move":
+                    workorder.write({"date_start": datetime(2027, 2, 10, 8), "date_finished": datetime(2027, 2, 10, 9)})
+                else:
+                    workorder.duration = 60.0
+                    workorder.button_finish()
+                self.env.flush_all()
+        with freeze_time(datetime(2026, 12, 30, 10)):
+            self._consume(mo)
+            self._finish(mo)
+        return mo
+
+    def _cost_days(self, mo):
+        materials = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
+        self.assertTrue(materials, "precondition: the component costs")
+        return set((materials | self._legs(mo.workorder_ids)).mapped("date"))
+
+    def test_only_work_order_cancelled(self):
+        """DL-552: no work order was done, so the costs are of the closing, whatever the plan said."""
+        cancelled = [(datetime(2026, 11, 12, 10), 0, "cancel")]
+        for planned, plan in ((datetime(2026, 11, 20, 8), False), (datetime(2027, 2, 10, 8), True)):
+            with self.subTest(planned=planned, plan=plan):
+                self.assertEqual(self._cost_days(self._closed_after(cancelled, planned=planned, plan=plan)), {date(2026, 12, 30)})
+
+    def test_last_work_order_cancelled(self):
+        """DL-552: the costs are of the day the work ended, also when the last work order of the list was cancelled."""
+        ended, cancelled = (datetime(2026, 12, 28, 10), 0, "end"), (datetime(2026, 12, 29, 10), 1, "cancel")
+        for steps in ([ended, cancelled], [(datetime(2026, 12, 27, 10), 1, "cancel"), ended]):
+            for planned, plan in ((datetime(2026, 11, 20, 8), False), (datetime(2027, 2, 10, 8), True)):
+                with self.subTest(first=steps[0][2], plan=plan):
+                    self.assertEqual(self._cost_days(self._closed_after(steps, count=2, planned=planned, plan=plan)), {date(2026, 12, 28)})
+
+    def test_work_orders_ended_out_of_sequence(self):
+        """DL-552: the last end counts, not the end of the last one of the list."""
+        steps = [(datetime(2026, 11, 25, 10), 1, "end"), (datetime(2026, 12, 29, 10), 0, "end")]
+        self.assertEqual(self._cost_days(self._closed_after(steps, count=2)), {date(2026, 12, 29)})
+
+    def test_work_order_done_then_moved_in_the_calendar(self):
+        """DL-552: the end of a work order done can still be moved to the future, the costs never go past the closing."""
+        for position in (0, 1):
+            with self.subTest(position=position):
+                steps = [(datetime(2026, 11, 29, 10), 0, "end"), (datetime(2026, 11, 30, 10), 1, "end"), (datetime(2026, 12, 1, 10), position, "move")]
+                self.assertEqual(self._cost_days(self._closed_after(steps, count=2)), {date(2026, 12, 30)})
+
+    def test_component_added_after_the_closing_with_work_orders(self):
+        """DL-552: a component added later joins the other materials of its order."""
+        mo = self._closed_after([(datetime(2026, 11, 30, 10), 0, "end")])
+        with freeze_time(datetime(2027, 1, 5, 10)):
+            self._add_component(mo)
+        self.assertEqual(self._cost_days(mo), {date(2026, 11, 30)})
 
     def test_order_planned_on_its_work_centers(self):
         """DL-551: a planned order keeps its slot in the calendar; the costs follow the closing all the same."""

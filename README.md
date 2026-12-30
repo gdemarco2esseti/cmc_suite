@@ -55,10 +55,7 @@ Try it on a copy of the database first.
 
 Closed months, confirmed runs, posted cost lines and the data of the previous Time-Driven ABC are not rewritten.
 
-**Manufacturing orders without work orders** (`cmc_mrp` 19.0.1.9.3): the materials cost on the day the order is closed, no longer
-on its planned end. Close the orders within the month. Lines already booked keep their date: after the update,
-`psql -d <database> -f scripts/count_mrp_cost_days.sql` counts them (read-only). It also
-lists the orders whose last work order ended before the closing: those lines are correct, do not move them.
-
-Known limit, not new: when the last work order is cancelled, or the work orders end out of sequence, the costs may still take
-the planned end or the end of the wrong work order.
+**Day of the production costs** (`cmc_mrp` 19.0.1.9.4): materials and transfers of a manufacturing order are of the day its last
+work order was done, never past the closing; without any work order done, of the day the order is closed, no longer of its planned
+end. Close the orders within the month. Lines already booked keep their date: after the update,
+`psql -d <database> -f scripts/count_mrp_cost_days.sql` counts the ones on another day (read-only).

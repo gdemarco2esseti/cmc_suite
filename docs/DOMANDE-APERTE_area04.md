@@ -25,6 +25,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 14. **Stampa del confronto tradizionale/ABC:** oggi si esportano solo gli elenchi. **Raccomandata: aggiungerla se il cliente la chiede** (da fare).
 15. **«Numero ordini» nella scheda del cliente** (redditività) conta le fatture registrate, non gli ordini. Era così già prima. **Raccomandata: chiamarlo
     «Numero fatture»** (da fare).
+16. **Difetto più vecchio:** il Responsabile che filtra la distinta delle attività per oggetto di costo riceve un errore di accesso. **Raccomandata: togliere
+    quel filtro dalla sua ricerca** (da fare).
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

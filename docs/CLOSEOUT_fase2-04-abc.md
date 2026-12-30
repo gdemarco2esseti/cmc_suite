@@ -50,10 +50,10 @@ quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/
 ## Verifiche
 | Riga | Esito | Evidenza |
 |---|---|---|
-| a. Test e lint | OK | Suite completa su `92ed7c5` (dopo, solo documenti): **6.320 test, 0 rossi**. Ruff pulito. |
+| a. Test e lint | OK | Suite completa su `f981291` (dopo, solo documenti): **6.321 test, 0 rossi**. Ruff pulito. |
 | b. Traduzioni | OK | Nessuna etichetta mancante; restano fuori solo sigle e un nome tecnico. |
-| c. Uso a schermo | {{UX}} | Due prove da utente per area, con profili non amministratori. |
-| d. Ronin | OK | Otto giri. Ultimo verdetto, sull'intera consegna (`e461f4c`): «nessuna obiezione bloccante». Dopo, solo testi, traduzioni, guida e l'installazione del modulo nuovo. Le obiezioni bloccanti sono tutte corrette, con un test. |
+| c. Uso a schermo | OK, con limiti | Due prove da utente per area, più una sulle ultime correzioni: Controller, Analista, Direzione e Responsabile, non amministratori. Nell'ultima solo Controller e Responsabile. Le etichette e la ricerca corrette dopo sono coperte dai test. |
+| d. Ronin | OK | Nove giri, l'ultimo su `f981291`: «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte corrette, con un test. |
 | e. Popolazione | INCERTO | Provato fino a 9.000 documenti, non su volumi veri. |
 | f. Fedeltà | OK | Esempi numerici della specifica nei test. Copia con dati vecchi: 13 elaborazioni ricalcolate, cifre uguali al codice di prima. |
 | g. Rilascio | OK | Aggiornamento della copia con dati su `c3bffa0`: 13 secondi, 0 errori, cifre identiche, modulo nuovo installato. La copia non ha gruppi di tempo. |

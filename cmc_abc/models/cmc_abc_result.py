@@ -40,7 +40,8 @@ class CmcAbcActivityCost(models.Model):
         string="Used Quantity in Driver Units", aggregator=None,
         help="For an activity in minutes only: the same quantity in units of its driver. Empty when minutes cannot be told in that unit.")
     driver_unit_assumed = fields.Boolean(
-        help="The driver has no quantities in the period: one unit is assumed to be one document, and is not compared with quantities typed elsewhere.")
+        help="One unit is one document, not one unit of the driver: the driver has no quantities in the period, or some documents have no cost "
+             "object. Not compared with other runs.")
     practical_capacity = fields.Float(aggregator=None)
     rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     fixed_rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)

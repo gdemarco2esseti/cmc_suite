@@ -253,7 +253,29 @@ class TestUnitOfTheUsedQuantity(UxCase):
         self._t_jobs("Pick", partner=self.env["res.partner"])
         self.env["cmc.measure.quantity"].create({
             "driver_id": driver.id, "cost_object_id": self.obj_a.id, "quantity": 2, "date": JAN_FROM, "company_id": self.company_a.id, "note": "UX"})
-        self.assertEqual(self._row(self._t_run()).driver_unit_qty, 2.0)
+        # RN-187: the cost is of the 3 documents, so is the rate; 3 is not a quantity of the driver, and is not compared
+        run = self._t_run()
+        row = self._row(run)
+        self.assertEqual((row.driver_unit_qty, row.driver_unit_assumed, row.shown_unit), (3.0, True, "documents"))
+        self.assertAlmostEqual(row.shown_rate, row.total_cost / 3, places=4)
+        self.assertAlmostEqual(self._published(driver).value, row.shown_rate, places=4)
+
+    def test_quantities_loaded_before_the_last_documents(self):
+        # RN-188: the nightly load is older than Compute; an index of drivers without quantities is not a document either
+        driver = self.pick.driver_id = self._a_driver("Counted", "UXCNT", "transaction")
+        driver.write({"source": "documents", "count_rule_ids": [Command.create({
+            "document_model": "account.analytic.line", "document_domain": "[('name', '=', 'Pick')]", "date_field": "date",
+            "count_kind": "documents", "object_path": "partner_id"})]})
+        self._timed()
+        self._t_jobs("Pick", count=2)
+        self.env["cmc.measure.quantity"]._cmc_refresh_feeders(JAN_FROM, JAN_FROM, company=self.company_a)
+        self._t_jobs("Pick", count=3)
+        row = self._row(self._t_run())
+        self.assertEqual((row.driver_unit_qty, row.driver_unit_assumed), (5.0, False))
+        index = self._a_driver("Index", "UXIDX", "transaction")
+        index.cmc_component_ids = [Command.create({"component_driver_id": self._a_driver("Part", "UXPRT", "transaction").id, "weight": 2.0})]
+        self.pick.driver_id = index
+        self.assertFalse(self._row(self._t_run()).driver_unit_qty)
 
     def test_version_of_a_group_with_shares_or_archived_resources(self):
         other = self._a_model("Another version")

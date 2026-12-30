@@ -9158,3 +9158,14 @@ msgid ""
 msgstr ""
 "Il driver non ha quantità nel periodo: si assume che un'unità sia un "
 "documento, e non la si confronta con quantità inserite altrove."
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__driver_unit_assumed
+msgid ""
+"One unit is one document, not one unit of the driver: the driver has no "
+"quantities in the period, or some documents have no cost object. Not "
+"compared with other runs."
+msgstr ""
+"Un'unità è un documento, non un'unità del driver: il driver non ha quantità "
+"nel periodo, oppure alcuni documenti non hanno un oggetto di costo. Non si "
+"confronta con altre elaborazioni."

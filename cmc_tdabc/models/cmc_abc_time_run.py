@@ -44,6 +44,9 @@ class CmcAbcRun(models.Model):
             raise UserError(self.env._(
                 "These resources supply a time group, remove their resource drivers: %s", ", ".join(grouped.mapped("name"))))
         plan = TimePlan(groups)
+        # the quantities of the drivers up to now, for every month of the run: they say whether a document is a unit of the driver.
+        # why sudo: engine, as the prefill of the edges
+        self.env["cmc.measure.quantity"].sudo()._cmc_refresh_feeders(self.date_from, self.date_to, company=self.company_id)
         res = super(CmcAbcRun, self.with_context(cmc_time_plan=plan))._cmc_build_results()
         self.env["cmc.abc.time.cost"].create(plan.costs)
         self.env["cmc.abc.time.capacity"].create(plan.capacity)
@@ -128,26 +131,29 @@ class CmcAbcRun(models.Model):
             return {"driver_unit_qty": hours}
         if driver and driver.measure_type != "transaction":
             return {"driver_unit_qty": 0.0}
-        documents, counted = self._cmc_documents_and_driver(plan, row["activity_id"], driver)
-        if counted is None:
-            return {"driver_unit_qty": documents, "driver_unit_assumed": bool(driver)}
-        return {"driver_unit_qty": documents if not float_compare(counted, documents, precision_digits=2) else 0.0}
+        documents, objects, counted = self._cmc_documents_and_driver(plan, row["activity_id"], driver)
+        if counted is not None and float_compare(counted, objects, precision_digits=2):
+            return {"driver_unit_qty": 0.0}
+        # cost and minutes include the documents without a cost object, the driver does not: the rate is of a document, not of its unit
+        return {"driver_unit_qty": documents, "driver_unit_assumed": bool(driver) and (counted is None or documents != objects)}
 
     def _cmc_documents_and_driver(self, plan, activity_id, driver):
-        """(timed documents of the activity, quantity of its driver in the period, None when nobody knows it). A unit of the driver is a
-        document only when the two are the same number: a driver may count only some of the documents, or their lines (DL-545)."""
+        """(timed documents of the activity, those with a cost object, quantity of the driver in the period or None when nobody knows it).
+        A unit of the driver is a document only when the last two are the same number: a driver may count only some of the documents, or
+        their lines, and it leaves out those without a cost object (DL-545)."""
         costs = [cost for cost in plan.costs if cost["activity_id"] == activity_id]
+        documents, objects = (
+            len({(cost["document_model"], cost["document_id"]) for cost in rows}) for rows in (costs, [c for c in costs if c["cost_object_id"]]))
         counted = sum(self._cmc_edge_quantities(driver)[driver.id].values()) if driver else None
         if driver and not counted:
             source = driver._cmc_effective_driver()
-            counted = None
             if source.source == "documents" and source.count_rule_ids:
-                # quantities not loaded yet: what the rules of the driver count now. why sudo: engine, as the feeders
+                # months where the quantities are not written, closed ones: what the rules count now. why sudo: engine, as the feeders
                 totals, _lost = source.sudo().count_rule_ids._cmc_count(self.company_id, month_range(self.date_from, self.date_to))
                 counted = sum(totals.values())
-        if counted is not None:  # the quantities of a driver leave out the documents without a cost object
-            costs = [cost for cost in costs if cost["cost_object_id"]]
-        return len({(cost["document_model"], cost["document_id"]) for cost in costs}), counted
+            elif not source.cmc_component_ids:  # a weighted index is never a number of documents by itself
+                counted = None
+        return documents, objects, counted
 
     def _cmc_warnings(self):
         warnings = super()._cmc_warnings()
@@ -158,9 +164,9 @@ class CmcAbcRun(models.Model):
         if mute:
             names = []
             for activity in mute:
-                documents, counted = self._cmc_documents_and_driver(plan, activity.id, activity.driver_id)
+                _documents, objects, counted = self._cmc_documents_and_driver(plan, activity.id, activity.driver_id)
                 names.append(self.env._("%(activity)s (%(driver)s %(counted)g, documents %(documents)s)", activity=activity.name,
-                                        driver=activity.driver_id.name, counted=counted, documents=documents)
+                                        driver=activity.driver_id.name, counted=counted, documents=objects)
                              if counted is not None and activity.driver_id.measure_type == "transaction" else activity.name)
             warnings.append(self.env._(
                 "Minutes cannot be told in the unit of the driver of these activities: no rate is published for them. "

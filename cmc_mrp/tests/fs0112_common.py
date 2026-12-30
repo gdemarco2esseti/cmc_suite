@@ -1,8 +1,10 @@
 """Shared fixture of the FS-0112 tests of cmc_mrp: materials at 20.00, work centers at 100.00 per hour, a project of the MO."""
 
-from datetime import date, datetime
+from contextlib import nullcontext
+from datetime import date, datetime, time
 
 from dateutil.relativedelta import relativedelta
+from freezegun import freeze_time
 
 from odoo import Command
 from odoo.fields import Domain
@@ -43,22 +45,18 @@ class Fs0112MrpCommon(E5Common):
     def _close_month(self, month):
         return self._close(month, threshold=NO_LIMIT)
 
-    def _material_mo(self, finished_on=None):
+    def _material_mo(self, qty=1.0):
         """A confirmed MO for MON that consumes 25 pieces at 20.00: 500.00 of materials."""
         bom = self.env["mrp.bom"].sudo().create({
             "product_tmpl_id": self.p1.product_tmpl_id.id, "product_qty": 1.0, "company_id": self.company.id,
             "bom_line_ids": [Command.create({"product_id": self.material.id, "product_qty": 25.0})],
         })
         mo = self.env["mrp.production"].with_user(self.production_user).create(
-            {"product_id": self.p1.id, "product_qty": 1.0, "bom_id": bom.id, "company_id": self.company.id}
+            {"product_id": self.p1.id, "product_qty": qty, "bom_id": bom.id, "company_id": self.company.id}
         )
         # why sudo: the center of the MO is CdG configuration
         mo.sudo().cmc_center_id = self.mon
         mo.action_confirm()
-        if finished_on:
-            # why noon: near midnight the UTC date and the date of the user differ; why date_start: date_finished follows it
-            noon = datetime.combine(finished_on, datetime.min.time()).replace(hour=12)
-            mo.sudo().write({"date_start": noon, "date_finished": noon})
         return mo
 
     def _consume(self, mo):
@@ -68,8 +66,11 @@ class Fs0112MrpCommon(E5Common):
             move.quantity = move.product_uom_qty
             move.picked = True
 
-    def _finish(self, mo):
-        mo.with_user(self.production_user).with_context(skip_consumption=True).button_mark_done()
+    def _finish(self, mo, day=None):
+        """The operator closes the order, now or at noon of `day`: the costs are of the day of the closing (DL-551)."""
+        # why noon: near midnight the UTC date and the date of the user differ
+        with freeze_time(datetime.combine(day, time(12))) if day else nullcontext():
+            mo.with_user(self.production_user).with_context(skip_consumption=True).button_mark_done()
         self.env.flush_all()
         mo.invalidate_recordset()
         self.assertEqual(mo.state, "done", "precondition: the MO is done")

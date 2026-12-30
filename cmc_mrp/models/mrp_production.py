@@ -65,8 +65,13 @@ class MrpProduction(models.Model):
                 ))
 
     def _post_inventory(self, cancel_backorder=False):
+        # why only without work orders: with them core has already dated the order at the end of the last one, and the cost
+        # stays on that day, beside the line core books for the work center (DL-551)
+        closing = self.filtered(lambda mo: mo.state != "done" and not mo.workorder_ids)
         res = super()._post_inventory(cancel_backorder=cancel_backorder)
         done = self.filtered(lambda mo: mo.state == "done")
+        # why: core writes the closing only after the inventory; until then `date_finished` is the planned end
+        (closing & done).write({"date_finished": fields.Datetime.now()})
         done._cmc_create_material_lines()
         done.workorder_ids._cmc_sync_processing_pair(at_done=True)
         return res
@@ -147,7 +152,7 @@ class MrpProduction(models.Model):
                 (line.id, {**self._cmc_adopt_vals(line, move, mp), "cmc_cost_object_id": object_ids[production.id]})
                 for line in core_lines - lines if line.id in open_ids
             ]
-            # core books the cost at the source document's date; today would push an order closed late into the wrong month
+            # why not today: a correction made later belongs to the day the order was closed
             day = company_day(production.company_id, move.date if unbuilt else production.date_finished)
             quantity = move._get_valued_qty()
             # the natural SVL sign: a return credits the material cost

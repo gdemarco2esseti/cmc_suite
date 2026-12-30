@@ -1,7 +1,8 @@
 -- Read-only, to run after the update (it needs cmc_workorder_id). Production cost lines whose day is not the one the order was
 -- closed (or taken apart) on, in the timezone of the company (DL-546). Usage: psql -d <database> -f scripts/count_mrp_cost_days.sql
--- cause: "after midnight" = the UTC day was booked; "other date" = any other day, mostly the planned end of an order without
--- work orders. A work order counts two lines (its pair), so its cost is counted twice in the amount.
+-- cause: "after midnight" = the UTC day was booked; "other date" = any other day, either the planned end of an order without
+-- work orders, booked before cmc_mrp 19.0.1.9.3 (DL-551), or the end of the last work order of an order closed later, which is
+-- the rule and not an error. A work order counts two lines (its pair), so its cost is counted twice in the amount.
 -- Read the first table first: where the timezone is UTC or wrong the other two prove nothing, a zero included.
 -- The third table counts the lines core books for a work center without a pair: their right day is the one they were
 -- recorded on. The lines of core on a project or, in Enterprise, on an employee are not counted.

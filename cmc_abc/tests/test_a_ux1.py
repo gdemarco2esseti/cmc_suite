@@ -66,7 +66,8 @@ class TestUx1Screens(A8Case):
     def test_every_profile_opens_the_reports_on_the_same_run(self):
         # DL-538: the Responsible reads no cost of a run, yet the reports open for him too
         run = self._confirmed(self._run_vals([self._work("Handle the order", [(self.press, 1000)])]))
-        actions = self.env["ir.actions.act_window"].search([("context", "ilike", "search_default_reference_run")])
+        actions = self.env["ir.actions.act_window"].search([
+            ("context", "ilike", "search_default_reference_run"), ("res_model", "=like", "cmc.abc.%")])
         self.assertGreater(len(actions), 10)
         for user in (self.responsible, self.analyst, self.controller):
             for action in actions:

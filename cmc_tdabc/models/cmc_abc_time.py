@@ -55,6 +55,11 @@ class CmcAbcTimeGroup(models.Model):
         for group in self:
             group.company_id = group.model_id.company_id or self.env.company
 
+    @api.onchange("model_id")
+    def _onchange_model_id(self):
+        # the resources of another version would only be refused on save
+        self.resource_ids = self.resource_ids.filtered(lambda resource: resource.model_id == self.model_id)
+
     @api.depends("resource_ids.headcount")
     def _compute_unit_count(self):
         for group in self:

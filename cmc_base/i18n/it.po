@@ -9239,6 +9239,35 @@ msgstr ""
 "Questo calcolo è confermato: riportandolo in bozza si cancellano i risultati"
 " confermati. Continuare?"
 
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_row_mixin__cmc_in_reference_run
+msgid "In the Last Run"
+msgstr "Nell'ultimo calcolo"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_run_mixin__cmc_is_reference
+msgid "Last Run"
+msgstr "Ultimo calcolo"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_reference_run_mixin
+msgid "Reference Run of the Reports"
+msgstr "Elaborazione di riferimento dei report"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_reference_row_mixin
+msgid "Row of the Reference Run"
+msgstr "Riga dell'elaborazione di riferimento"
+
+#. module: cmc_base
+#: model:ir.model.fields,help:cmc_base.field_cmc_reference_run_mixin__cmc_is_reference
+msgid ""
+"The last confirmed run of the company, the last computed one while none is "
+"confirmed; runs without figures do not count."
+msgstr ""
+"L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
+"nessuna è confermata; quelle senza cifre non contano."
+
 #~ msgid "%s (copy)"
 #~ msgstr "%s (copia)"
 

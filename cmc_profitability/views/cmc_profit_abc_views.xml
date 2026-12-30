@@ -43,11 +43,26 @@
         </field>
     </record>
 
+    <record id="view_cmc_profit_segment_search" model="ir.ui.view">
+        <field name="name">cmc.profit.segment.search</field>
+        <field name="model">cmc.profit.segment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="segment_value_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_profit_segment" model="ir.actions.act_window">
         <field name="name">Segment Profitability</field>
         <field name="res_model">cmc.profit.segment</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No segment results yet</p>
             <p>Compute a profitability run with the ABC statement: the costs held for a segment of customers appear here.</p>
@@ -83,6 +98,7 @@
                 <field name="cost_object_id"/>
                 <field name="partner_id"/>
                 <field name="run_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
                 <filter name="loss" string="Loss-making" domain="[('order_profit', '&lt;', 0)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
@@ -96,7 +112,7 @@
         <field name="name">Order Profitability</field>
         <field name="res_model">cmc.profit.order</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No order results yet</p>
             <p>Compute a profitability run with the ABC statement on an ABC run that counts activities on the sales orders.</p>
@@ -269,8 +285,8 @@
                 <field name="process_id" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='activity_line_ids']/list/field[@name='amount']" position="after">
-                <field name="process_unit_cost" optional="show" column_invisible="not parent.has_process_cost"/>
-                <field name="process_unit_cost_company" optional="show" column_invisible="not parent.has_process_cost"/>
+                <field name="process_unit_cost" optional="show" column_invisible="not parent.has_process_cost" invisible="not process_unit_cost"/>
+                <field name="process_unit_cost_company" optional="show" invisible="not process_unit_cost_company" column_invisible="not parent.has_process_cost"/>
             </xpath>
         </field>
     </record>

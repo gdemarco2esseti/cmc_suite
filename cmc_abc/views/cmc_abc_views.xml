@@ -642,9 +642,10 @@
                 <field name="received_cost" optional="hide" sum="Total"/>
                 <field name="total_cost" sum="Total"/>
                 <field name="practical_capacity" optional="hide"/>
-                <field name="driver_id" optional="show"/>
-                <field name="used_qty"/>
-                <field name="rate" options="{'digits': [16, 4]}"/>
+                <field name="driver_id" optional="hide"/>
+                <field name="shown_qty"/>
+                <field name="shown_unit"/>
+                <field name="shown_rate"/>
                 <field name="charged_cost" sum="Total"/>
                 <field name="unused_cost" sum="Total"/>
                 <field name="rate_note" optional="hide"/>

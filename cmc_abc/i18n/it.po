@@ -9109,3 +9109,29 @@ msgstr ""
 "Il costo di queste attività non segue il volume: solo una delle due "
 "elaborazioni le misura in minuti, e i minuti non si possono esprimere "
 "nell'unità del loro driver: %s"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__cmc_is_reference
+msgid ""
+"The last confirmed run of the company, the last computed one while none is "
+"confirmed; runs without figures do not count."
+msgstr ""
+"L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
+"nessuna è confermata; quelle senza cifre non contano."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__shown_rate
+msgid "Unit Rate"
+msgstr "Tariffa per unità"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_result.py:0
+msgid "documents"
+msgstr "documenti"
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_result.py:0
+msgid "min"
+msgstr "min"

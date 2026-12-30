@@ -54,6 +54,10 @@ class CmcAbcActivityCost(models.Model):
     volume_variance = fields.Monetary(help="Charged minus reference spending, rate not at practical capacity: positive is favourable.")
     utilization_rate = fields.Float(string="Usage (%)", digits=(16, 4), aggregator=None)
     rate_note = fields.Char(related="run_id.rate_note")
+    # the figures of the reports: units of the driver, minutes only when they have none
+    shown_qty = fields.Float(string="Quantity", compute="_compute_shown", aggregator=None)
+    shown_rate = fields.Float(string="Unit Rate", compute="_compute_shown", digits=(16, 4), aggregator=None)
+    shown_unit = fields.Char(string="Unit", compute="_compute_shown")
     # snapshots of the activity attributes, frozen at compute (AD-106 inv.3)
     va_class_value_id = fields.Many2one("cmc.attribute.value", string="Value-Added Class", index=True)
     coq_value_id = fields.Many2one("cmc.attribute.value", string="Cost of Quality", index=True)
@@ -62,6 +66,15 @@ class CmcAbcActivityCost(models.Model):
     cost_share = fields.Float(digits=(16, 4), help="% of the total activity cost.", aggregator=None)
     cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.", aggregator=None)
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
+
+    @api.depends("in_minutes", "driver_unit_qty", "used_qty", "rate", "driver_id")
+    @api.depends_context("lang")
+    def _compute_shown(self):
+        for row in self:
+            driver, minutes = row.driver_id, row.in_minutes and not row.driver_unit_qty
+            row.shown_qty = row._cmc_driver_qty() or row.used_qty
+            row.shown_rate = row._cmc_unit_cost()
+            row.shown_unit = self.env._("min") if minutes else driver.uom_id.name or driver.name or (self.env._("documents") if row.in_minutes else False)
 
     def _cmc_driver_qty(self):
         """The used quantity in units of the activity driver; 0 for minutes that have no driver unit."""
@@ -149,34 +162,12 @@ class CmcAbcFlow(models.Model):
 
 
 class CmcAbcRun(models.Model):
-    _inherit = "cmc.abc.run"
-
-    cmc_is_reference = fields.Boolean(
-        string="Last Run", compute="_compute_cmc_is_reference", search="_search_cmc_is_reference",
-        help="The last confirmed run of the company, the last computed one while none is confirmed; runs without costs do not count.",
-    )
+    _name = "cmc.abc.run"
+    _inherit = ["cmc.abc.run", "cmc.reference.run.mixin"]
 
     @api.model
-    def _cmc_reference_run(self):
-        # a run without costs would open every report empty
-        company = [("company_id", "=", self.env.company.id), "|", ("total_resource_cost", "!=", 0), ("total_traced_cost", "!=", 0)]
-        order = "date_to desc nulls last, id desc"
-        # why sudo: the same run for every profile, and the Responsible has no access to the costs of a run; rows and fields stay under his rules
-        runs = self.sudo()
-        reference = (runs.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
-                     or runs.search(company + [("state", "=", "done")], order=order, limit=1))
-        return reference.with_env(self.env)
-
-    @api.depends_context("uid", "company")
-    def _compute_cmc_is_reference(self):
-        reference = self._cmc_reference_run()
-        for run in self:
-            run.cmc_is_reference = run == reference
-
-    def _search_cmc_is_reference(self, operator, value):
-        if operator != "in":
-            return NotImplemented
-        return [("id", "in", self._cmc_reference_run().ids)]
+    def _cmc_reference_domain(self):
+        return ["|", ("total_resource_cost", "!=", 0), ("total_traced_cost", "!=", 0)]
 
 
 class CmcAbcResult(models.Model):

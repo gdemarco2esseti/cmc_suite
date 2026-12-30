@@ -148,6 +148,17 @@ class CmcAbcRun(models.Model):
         documents = len({(r.document_model, r.document_id) for r in rows})
         return executions * row.used_qty / documents if documents else super()._cmc_executions_qty(row, executions)
 
+    def _cmc_object_executions(self):
+        # a driver of time keeps its hours: only what is counted in documents has executions
+        counted = self.activity_cost_ids.filtered(lambda r: r.in_minutes and r.driver_id.measure_type in (False, "transaction")).activity_id
+        groups = self.env["cmc.abc.time.cost"]._read_group(
+            [("run_id", "=", self.id), ("activity_id", "in", counted.ids), ("cost_object_id", "!=", False)],
+            ["activity_id", "cost_object_id", "document_model"], ["document_id:count_distinct"])
+        documents = defaultdict(float)
+        for activity, obj, _model, count in groups:
+            documents[activity.id, obj.id] += count
+        return {**super()._cmc_object_executions(), **documents}
+
     def _cmc_resources_outside_activities(self):
         return super()._cmc_resources_outside_activities() + sum(r.actual_cost - r.used_cost for r in self.time_capacity_ids)
 

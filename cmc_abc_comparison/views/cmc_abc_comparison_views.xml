@@ -23,9 +23,9 @@
                     <group>
                         <group>
                             <field name="volume" invisible="only_method and not volume"/>
-                            <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
+                            <field name="traditional_unit_cost" invisible="only_method == 'abc' or not traditional_unit_cost"/>
                             <field name="traditional_cost" invisible="only_method == 'abc'"/>
-                            <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                            <field name="abc_unit_cost" invisible="only_method == 'traditional' or not abc_unit_cost"/>
                             <field name="abc_cost" invisible="only_method == 'traditional'"/>
                             <field name="difference_amount" invisible="only_method"/>
                             <field name="difference_percent" invisible="only_method"/>
@@ -74,8 +74,8 @@
                 <field name="date_to" optional="show"/>
                 <field name="product_id"/>
                 <field name="volume" invisible="only_method and not volume"/>
-                <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
-                <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                <field name="traditional_unit_cost" invisible="only_method == 'abc' or not traditional_unit_cost"/>
+                <field name="abc_unit_cost" invisible="only_method == 'traditional' or not abc_unit_cost"/>
                 <field name="difference_percent" invisible="only_method"/>
                 <field name="difference_amount" sum="Total" invisible="only_method"/>
                 <field name="main_activity_id" optional="show"/>
@@ -267,8 +267,8 @@
                                 <list decoration-warning="is_highlighted" create="false" edit="false" delete="false">
                                     <field name="product_id"/>
                                     <field name="volume" invisible="only_method and not volume"/>
-                                    <field name="traditional_unit_cost" invisible="only_method == 'abc'"/>
-                                    <field name="abc_unit_cost" invisible="only_method == 'traditional'"/>
+                                    <field name="traditional_unit_cost" invisible="only_method == 'abc' or not traditional_unit_cost"/>
+                                    <field name="abc_unit_cost" invisible="only_method == 'traditional' or not abc_unit_cost"/>
                                     <field name="difference_percent" invisible="only_method"/>
                                     <field name="difference_amount" sum="Total" invisible="only_method"/>
                                     <field name="main_activity_id"/>

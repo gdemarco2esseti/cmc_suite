@@ -67,28 +67,29 @@
                             <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
                                    invisible="source == 'estimate' or not document_model" required="source != 'estimate' and active"/>
                             <field name="minutes_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
-                                   invisible="source != 'interval' or not document_model"/>
+                                   invisible="source != 'interval' or not document_model" required="source == 'interval' and active"/>
                             <field name="date_field_label" groups="!cmc_base.group_cmc_user" invisible="source == 'estimate'"/>
                             <field name="minutes_field_label" groups="!cmc_base.group_cmc_user" invisible="source != 'interval'"/>
                         </group>
                     </group>
                     <group name="steps" invisible="source != 'event_log'">
                         <group string="Start Step">
-                            <field name="start_event"/>
+                            <field name="start_event" required="source == 'event_log' and active"/>
                             <field name="start_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
-                                   invisible="start_event not in ('enter', 'leave') or not document_model"/>
+                                   invisible="start_event not in ('enter', 'leave') or not document_model"
+                                   required="source == 'event_log' and active and start_event in ('enter', 'leave')"/>
                             <field name="start_value" invisible="start_event not in ('enter', 'leave')" placeholder="e.g. assigned"
-                                   groups="cmc_base.group_cmc_user"/>
+                                   groups="cmc_base.group_cmc_user" required="source == 'event_log' and active and start_event in ('enter', 'leave')"/>
                             <field name="start_field_label" groups="!cmc_base.group_cmc_user" invisible="start_event not in ('enter', 'leave')"/>
-                            <field name="start_value_label" groups="!cmc_base.group_cmc_user" invisible="start_event not in ('enter', 'leave')"/>
+                            <field name="start_value_label" invisible="start_event not in ('enter', 'leave') or not start_value_label"/>
                         </group>
                         <group string="End Step">
-                            <field name="end_event"/>
+                            <field name="end_event" required="source == 'event_log' and active"/>
                             <field name="end_field" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"
-                                   groups="cmc_base.group_cmc_user"/>
-                            <field name="end_value" placeholder="e.g. posted" groups="cmc_base.group_cmc_user"/>
+                                   required="source == 'event_log' and active" groups="cmc_base.group_cmc_user"/>
+                            <field name="end_value" placeholder="e.g. posted" required="source == 'event_log' and active" groups="cmc_base.group_cmc_user"/>
                             <field name="end_field_label" groups="!cmc_base.group_cmc_user"/>
-                            <field name="end_value_label" groups="!cmc_base.group_cmc_user"/>
+                            <field name="end_value_label" invisible="not end_value_label"/>
                         </group>
                     </group>
                     <group invisible="source == 'estimate' or not document_model" groups="!cmc_base.group_cmc_user">
@@ -187,7 +188,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="measure_id" options="{'no_create': True}" readonly="outcome or event_count"/>
+                            <field name="measure_id" context="{'cmc_show_version': True}" options="{'no_create': True}" readonly="outcome or event_count"/>
                             <field name="date_from" readonly="outcome or event_count"/>
                             <field name="date_to" readonly="outcome or event_count"/>
                             <field name="result_type" invisible="1"/>

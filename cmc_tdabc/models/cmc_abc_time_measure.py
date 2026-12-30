@@ -94,6 +94,22 @@ class CmcAbcTimeMeasure(models.Model):
             measure.end_value_label = measure._cmc_state_label(model, measure.end_field, measure.end_value)
             measure.condition_label = measure._cmc_condition_label(model, measure.document_domain)
 
+    @api.depends("name", "model_id.name")
+    @api.depends_context("cmc_show_version")
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if self.env.context.get("cmc_show_version"):
+            for measure in self.filtered("model_id"):
+                measure.display_name = "%s [%s]" % (measure.name, measure.model_id.name)
+
+    @api.onchange("equation_id")
+    def _onchange_equation_id(self):
+        # proposals for a new measure: the documents of the equation are the usual place to read its times from
+        equation = self.equation_id
+        self.activity_id = equation.activity_id or self.activity_id
+        if equation and not self.document_model:
+            self.document_model, self.date_field = equation.document_model, equation.date_field
+
     @api.constrains("document_model", "document_domain", "date_field", "source")
     def _check_reader(self):
         super(CmcAbcTimeMeasure, self.filtered(lambda m: m.source != "estimate"))._check_reader()
@@ -361,7 +377,8 @@ class CmcAbcTimeDetection(models.Model):
             if not detection.measure_id:
                 detection.display_name = self.env._("New")
                 continue
-            detection.display_name = "%s (%s)" % (detection.measure_id.name, format_date(self.env, detection.date_from) if detection.date_from else "")
+            name = detection.measure_id.name
+            detection.display_name = "%s (%s)" % (name, format_date(self.env, detection.date_from)) if detection.date_from else name
 
     @api.constrains("date_from", "date_to")
     def _check_dates(self):

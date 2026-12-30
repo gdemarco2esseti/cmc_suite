@@ -227,17 +227,7 @@ class CmcProfitRun(models.Model):
              ("target_object_id.object_type", "in", self._cmc_served_object_types())],
             ["source_activity_id", "target_object_id"], ["amount:sum", "driver_qty:sum", "rate:max"],
         )
-        totals = defaultdict(lambda: [0.0, 0.0, 0.0])  # (partner, activity) -> [amount, quantity, rate]
-        for activity, obj, amount, quantity, rate in groups:
-            partner, kept = abc["partner_of"].get(obj.id), abc["kept"].get(obj.id, 1.0)
-            if partner and kept:
-                total = totals[partner, activity]
-                total[0] += amount * kept
-                total[1] += quantity * kept
-                total[2] = rate
-        customer_row = {row.partner_id.id: row.id for row in self.customer_ids.filtered("partner_id")}
-        source = self.abc_run_id
-        costs = {row.activity_id: row for row in source.activity_cost_ids}
+        costs = {row.activity_id: row for row in self.abc_run_id.activity_cost_ids}
         # DL-535: a process adds up quantities of one driver, in the units of that driver
         mute = {activity.process_id.id for activity, row in costs.items() if row.used_qty and not row._cmc_driver_qty()}
 
@@ -245,15 +235,26 @@ class CmcProfitRun(models.Model):
             row = costs.get(activity)
             return quantity * row._cmc_driver_qty() / row.used_qty if row and row.in_minutes and row.used_qty else quantity
 
+        executions = self.abc_run_id._cmc_object_executions()
+        totals = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])  # (partner, activity) -> [amount, quantity, rate, quantity in driver units]
+        for activity, obj, amount, quantity, rate in groups:
+            partner, kept = abc["partner_of"].get(obj.id), abc["kept"].get(obj.id, 1.0)
+            if partner and kept:
+                total = totals[partner, activity]
+                total[0] += amount * kept
+                total[1] += quantity * kept
+                total[2] = rate
+                total[3] += executions.get((activity.id, obj.id), driver_units(activity, quantity)) * kept
+        customer_row = {row.partner_id.id: row.id for row in self.customer_ids.filtered("partner_id")}
         # [amount, quantity] of each process, for one customer and for all of them
         own, company = defaultdict(lambda: [0.0, 0.0]), defaultdict(lambda: [0.0, 0.0])
         drivers = defaultdict(set)
-        for (partner, activity), (amount, quantity, _rate) in totals.items():
+        for (partner, activity), (amount, _quantity, _rate, units) in totals.items():
             process = activity.process_id.id
             drivers[process].add(activity.driver_id.id or -activity.id)
             for total in (own[partner, process], company[process]):
                 total[0] += amount
-                total[1] += driver_units(activity, quantity)
+                total[1] += units
 
         def unit_cost(total, process):
             # why: quantities of different drivers do not add up
@@ -268,7 +269,7 @@ class CmcProfitRun(models.Model):
                 "process_unit_cost": unit_cost(own[partner, activity.process_id.id], activity.process_id.id),
                 "process_unit_cost_company": unit_cost(company[activity.process_id.id], activity.process_id.id),
             }
-            for (partner, activity), (amount, quantity, rate) in totals.items() if partner in customer_row
+            for (partner, activity), (amount, quantity, rate, _units) in totals.items() if partner in customer_row
         ]
 
     def _cmc_order_rows(self, abc):

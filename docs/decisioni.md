@@ -2836,7 +2836,8 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-530 — Un confronto fra elaborazioni legge unità del driver quando una sola delle due misura l'attività in minuti;** se sono tutte e due in minuti resta in minuti.
 Vale per iniziative, scostamenti ABM, confronto fra unità e calibrazione del budget. · Scartata: minuti contro documenti, che davano risparmi e scostamenti falsi.
 
-**DL-531 — La tariffa pubblicata è sempre per una unità del driver.** Vale anche per il costo unitario di processo. Prezzi e servizio completo contano invece un documento medio.
+**DL-531 — La tariffa pubblicata è sempre per una unità del driver.** Vale anche per il costo unitario di processo, che conta i documenti veri del cliente: con la quantità media
+ogni cliente avrebbe avuto il costo medio dell'azienda. Prezzi e servizio completo contano invece un documento medio.
 
 **DL-532 — Nel cruscotto la capacità inutilizzata viene dall'elaborazione ABC del periodo se contiene tempi;** il vecchio TDABC autonomo resta per chi non usa il modello ibrido.
 
@@ -2877,3 +2878,10 @@ Scartata: un avviso sopra ogni report.
 **DL-539 — Le quantità dei driver non hanno più il totale in elenco,** e la schermata ha lo stesso nome del menu. · Scartata: tenere un totale che somma unità diverse.
 
 **DL-540 — Registrare il beneficio di un'iniziativa mette la data di oggi se manca.** · Scartata: renderla obbligatoria, che blocca il salvataggio per un dato quasi sempre uguale a oggi.
+
+**DL-541 — Anche i report di redditività si aprono sull'ultimo calcolo** (stessa regola della DL-538, un solo punto di codice in `cmc_base`). · Scartata: togliere i totali, che servono.
+
+**DL-542 — «Costo per processo» mostra le quantità nell'unità del driver, con l'unità scritta accanto;** i minuti solo quando il driver non ha un'unità di tempo.
+· Scartata: minuti ovunque, che accanto al nome del driver si leggevano come documenti.
+
+**DL-543 — Sconto e maggiorazione: importo fatturato meno listino.** Positivo = maggiorazione, negativo = sconto. Corregge la DL-533, che aveva le etichette al contrario. I valori salvati non cambiano.

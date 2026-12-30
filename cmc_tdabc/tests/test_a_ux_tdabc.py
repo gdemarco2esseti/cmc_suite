@@ -79,6 +79,15 @@ class TestUxNames(UxCase):
         self.assertNotIn('name="object_path"', arch)
 
 
+    def test_new_measure_takes_the_documents_of_its_equation(self):
+        self._timed()
+        equation = self.env[EQUATION].search([("activity_id", "=", self.pick.id)])
+        measure = self.env(user=self.controller)[MEASURE].new({"model_id": self.model.id, "equation_id": equation.id})
+        measure._onchange_equation_id()
+        self.assertEqual(
+            (measure.document_model, measure.date_field, measure.activity_id.name), ("account.analytic.line", "date", "Pick"))
+
+
 @tagged("post_install", "-at_install")
 class TestUxPrefill(UxCase):
     def test_prefill_leaves_the_timed_activities_out(self):
@@ -190,6 +199,17 @@ class TestUnitOfTheUsedQuantity(UxCase):
         self.assertEqual([(e["activity_id"], e["cost_object_id"], round(e["driver_qty"], 6)) for e in edges], [(self.pick.id, self.obj_a.id, 2.0)])
         self.assertFalse(mute)
 
+    def test_reports_show_documents_and_their_executions(self):
+        run, row, _driver = self._timed_run("transaction")
+        self.assertEqual((row.shown_qty, row.shown_unit), (2.0, "Work"))
+        self.assertAlmostEqual(row.shown_rate * row.shown_qty, row.used_qty * row.rate, places=4)
+        self.assertEqual(run._cmc_object_executions(), {(self.pick.id, self.obj_a.id): 2})
+
+    def test_reports_show_minutes_without_a_driver_unit(self):
+        run, row, _driver = self._timed_run("duration")
+        self.assertEqual((row.shown_qty, row.shown_unit), (6.0, "min"))
+        self.assertEqual(run._cmc_object_executions(), {})
+
     def test_duration_driver_in_hours(self):
         _run, row, driver = self._timed_run("duration", self.env.ref("uom.product_uom_hour"))
         self.assertAlmostEqual(row.driver_unit_qty, 0.1)
@@ -219,7 +239,8 @@ class TestUnitOfTheUsedQuantity(UxCase):
         self._t_jobs("Pick", count=2, quantity=3)
         after = self._t_run()
         initiative = self.env["cmc.abm.initiative"].create({
-            "name": "Faster picking", "company_id": self.company_a.id, "owner_id": self.controller.id, "activity_id": self.pick.id, "baseline_run_id": before.id, "review_run_id": after.id})
+            "name": "Faster picking", "company_id": self.company_a.id, "owner_id": self.controller.id,
+            "activity_id": self.pick.id, "baseline_run_id": before.id, "review_run_id": after.id})
         self.assertTrue(initiative.freed_capacity_unknown)
         self.assertEqual((initiative.freed_capacity_qty, initiative.freed_capacity_cost), (0.0, 0.0))
         report = self.env["cmc.abm.variance"].create({

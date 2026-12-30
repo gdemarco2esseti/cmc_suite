@@ -166,10 +166,8 @@
                                 <field name="name"/>
                                 <field name="kind"/>
                                 <field name="minutes"/>
-                                <field name="quantity_path" optional="show" groups="cmc_base.group_cmc_user"/>
-                                <field name="condition_domain" optional="show" groups="cmc_base.group_cmc_user"/>
-                                <field name="quantity_label" optional="show" groups="!cmc_base.group_cmc_user"/>
-                                <field name="condition_label" optional="show" groups="!cmc_base.group_cmc_user"/>
+                                <field name="quantity_label" optional="show"/>
+                                <field name="condition_label" optional="show"/>
                                 <field name="characteristic_id" optional="hide"/>
                                 <field name="source" optional="show"/>
                                 <field name="source_date" optional="hide"/>

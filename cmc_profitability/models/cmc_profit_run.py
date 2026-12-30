@@ -26,7 +26,7 @@ SERVICE_SOURCES = [("abc", "ABC run"), ("drivers", "Simplified drivers"), ("none
 
 class CmcProfitRun(models.Model):
     _name = "cmc.profit.run"
-    _inherit = ["cmc.run.mixin"]
+    _inherit = ["cmc.run.mixin", "cmc.reference.run.mixin"]
     _description = "Profitability Run"
     _order = "date_to desc, id desc"
     _check_company_auto = True
@@ -161,6 +161,10 @@ class CmcProfitRun(models.Model):
         "fact_ids", "product_ids", "customer_ids", "channel_ids", "area_ids", "agent_ids", "waterfall_ids", "supplier_ids", "sbu_ids",
         "activity_line_ids", "segment_ids", "order_ids", "full_service_ids", "check_ids",
     )
+
+    @api.model
+    def _cmc_reference_domain(self):
+        return [("revenue_total", "!=", 0)]
 
     @api.depends("abc_run_id")
     def _compute_statement_method(self):

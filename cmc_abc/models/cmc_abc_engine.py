@@ -296,6 +296,10 @@ class CmcAbcRun(models.Model):
         """Quantity of the activity row for a number of executions: the same number, unless it is measured in time. Extension point."""
         return executions
 
+    def _cmc_object_executions(self):
+        """{(activity id, cost object id): documents} where the documents are known one by one. Extension point."""
+        return {}
+
     def _cmc_consumption(self):
         """([{activity_id, cost_object_id, driver_qty}] in driver units, activities whose minutes have no driver unit)."""
         self.ensure_one()

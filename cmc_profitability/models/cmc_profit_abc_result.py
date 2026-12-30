@@ -69,9 +69,12 @@ class CmcProfitActivity(models.Model):
             model, ids = "sale.order", row._cmc_order_documents()
             if not ids:
                 model, ids = row._cmc_rule_documents()
+        behind = bool(ids)
         if ids and self.env[model].has_access("read"):  # without the right the button is hidden
             # why: an empty list would show the sample rows of Odoo; only what the user reads is listed
             ids = self.env[model].with_context(active_test=False).search([("id", "in", ids)]).ids
+        if not ids and behind:
+            raise UserError(self.env._("The documents behind this activity are not among those you can read."))
         if not ids:
             raise UserError(self.env._("No document behind this activity: its quantity was not counted from the documents."))
         return {
@@ -129,7 +132,7 @@ class CmcProfitActivity(models.Model):
 
 class CmcProfitSegment(models.Model):
     _name = "cmc.profit.segment"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Segment Profitability"
     _order = "id"
     _rec_name = "segment_value_id"
@@ -148,7 +151,7 @@ class CmcProfitSegment(models.Model):
 
 class CmcProfitOrder(models.Model):
     _name = "cmc.profit.order"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Order Profitability"
     _order = "order_profit, id"
     _rec_name = "cost_object_id"

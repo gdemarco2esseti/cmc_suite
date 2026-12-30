@@ -71,3 +71,25 @@ class TestUxProfitability(A5Case):
         with self._refused(ValidationError, "cannot be negative"):
             self.env(user=self.analyst)["cmc.profit.pricing"].create({
                 "name": "UX", "company_id": self.company.id, "profit_run_id": run.id, "order_amount": -1.0})
+
+    def test_price_above_the_list_is_a_surcharge(self):
+        self.product.list_price = 60.0
+        row = self._run().customer_ids.filtered(lambda r: r.partner_id == self.buyer)
+        self.assertRecordValues(row, [{"list_amount": 9000.0, "revenue": 15000.0, "discount_amount": 6000.0, "surcharge_over_list": 6000.0}])
+        self.product.list_price = 120.0
+        row = self._run().customer_ids.filtered(lambda r: r.partner_id == self.buyer)
+        self.assertRecordValues(row, [{"discount_amount": -3000.0, "surcharge_over_list": 0.0}])
+
+    def test_reports_open_on_one_run(self):
+        self._run()
+        last = self._run()
+        actions = self.env["ir.actions.act_window"].search([("res_model", "=like", "cmc.profit.%"), ("context", "ilike", "'group_by': ['run_id'")])
+        self.assertGreater(len(actions), 8)
+        for action in actions:
+            self.assertIn("search_default_reference_run", action.context, action.name)
+            search = self.env[action.res_model].get_view(view_type="search")["arch"]
+            self.assertIn('name="reference_run"', search, action.name)
+        for user in (self.responsible, self.analyst, self.direction):
+            rows = self.env(user=user)["cmc.profit.customer"].search([("cmc_in_reference_run", "=", True)])
+            self.assertLessEqual(rows.sudo().run_id, last, user.login)
+        self.assertEqual(self.env(user=self.analyst)["cmc.profit.run"]._cmc_reference_run(), last)

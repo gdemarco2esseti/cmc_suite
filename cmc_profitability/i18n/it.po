@@ -3608,3 +3608,49 @@ msgstr "Nome del canale"
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__sbu_label
 msgid "SBU Name"
 msgstr "Nome della SBU"
+
+#. module: cmc_profitability
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_waterfall_list
+msgid "Discount (positive: surcharge)"
+msgstr "Sconto (positivo: maggiorazione)"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_channel__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_customer__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_fact__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_order__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_product__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_sbu__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_segment__cmc_in_reference_run
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__cmc_in_reference_run
+msgid "In the Last Run"
+msgstr "Nell'ultimo calcolo"
+
+#. module: cmc_profitability
+#: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_run__cmc_is_reference
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_supplier_search
+msgid "Last Run"
+msgstr "Ultimo calcolo"
+
+#. module: cmc_profitability
+#. odoo-python
+#: code:addons/cmc_profitability/models/cmc_profit_abc_result.py:0
+msgid "The documents behind this activity are not among those you can read."
+msgstr ""
+"I documenti dietro questa attività non sono fra quelli che puoi leggere."
+
+#. module: cmc_profitability
+#: model:ir.model.fields,help:cmc_profitability.field_cmc_profit_run__cmc_is_reference
+msgid ""
+"The last confirmed run of the company, the last computed one while none is "
+"confirmed; runs without figures do not count."
+msgstr ""
+"L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
+"nessuna è confermata; quelle senza cifre non contano."

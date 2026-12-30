@@ -36,7 +36,7 @@ class CmcProfitResult(models.AbstractModel):
 
 class CmcProfitFact(models.Model):
     _name = "cmc.profit.fact"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Profit Fact (product x customer x salesperson x month)"
     _order = "date, id"
 
@@ -93,7 +93,7 @@ class CmcProfitFact(models.Model):
 
 class CmcProfitProduct(models.Model):
     _name = "cmc.profit.product"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Product Profitability"
     _order = "rank, id"
     _rec_name = "product_id"
@@ -127,7 +127,7 @@ class CmcProfitProduct(models.Model):
 
 class CmcProfitCustomer(models.Model):
     _name = "cmc.profit.customer"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Customer Profitability"
     _order = "rank, id"
     _rec_name = "partner_id"
@@ -200,9 +200,9 @@ class CmcProfitCustomer(models.Model):
 
     @api.depends("discount_amount")
     def _compute_surcharge_over_list(self):
-        # a price above the list is a negative discount: said as what it is
+        # discount = invoice - list: positive when the price is above the list, which is a surcharge
         for row in self:
-            row.surcharge_over_list = max(-row.discount_amount, 0.0)
+            row.surcharge_over_list = max(row.discount_amount, 0.0)
 
     @api.depends("quadrant")
     @api.depends_context("lang")
@@ -236,7 +236,7 @@ class CmcProfitCustomer(models.Model):
 
 class CmcProfitChannel(models.Model):
     _name = "cmc.profit.channel"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Channel Profitability"
     _order = "id"
     _rec_name = "channel_value_id"
@@ -319,7 +319,7 @@ class CmcProfitWaterfall(models.Model):
 
 class CmcProfitSupplier(models.Model):
     _name = "cmc.profit.supplier"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "Supplier Total Cost of Ownership"
     _order = "rank, id"
     _rec_name = "partner_id"
@@ -335,7 +335,7 @@ class CmcProfitSupplier(models.Model):
 
 class CmcProfitSbu(models.Model):
     _name = "cmc.profit.sbu"
-    _inherit = ["cmc.profit.result"]
+    _inherit = ["cmc.profit.result", "cmc.reference.row.mixin"]
     _description = "SBU Margin and Cash Flow"
     _order = "id"
     _rec_name = "sbu_value_id"

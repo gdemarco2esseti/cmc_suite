@@ -6,6 +6,8 @@ from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
+from odoo.addons.cmc_base.models.cmc_utils import company_day
+
 
 @tagged("post_install", "-at_install")
 class TestMrpBridgeIntegration(TransactionCase):
@@ -106,10 +108,10 @@ class TestMrpBridgeIntegration(TransactionCase):
         self.assertEqual(on_center.cmc_directness, "direct")
 
     # ------------------------------------------------------------------
-    # item 2 — competenza: la data viene dall'ordine, non da oggi
+    # item 2 — competence: the day of the closing, not the planned end (DL-551)
     # ------------------------------------------------------------------
 
-    def test_material_line_date_comes_from_the_order(self):
+    def test_material_line_date_is_the_closing(self):
         categ = self._category("DATE")
         mo = self._mo("date", categ)
         mo.action_confirm()
@@ -126,8 +128,8 @@ class TestMrpBridgeIntegration(TransactionCase):
 
         line = mo.move_raw_ids.cmc_mrp_analytic_line_ids
         self.assertTrue(line)
-        self.assertEqual(line.date, last_month.date())
-        self.assertNotEqual(line.date, fields.Date.context_today(self.env.user))
+        self.assertEqual(line.date, company_day(mo.company_id, mo.date_finished))
+        self.assertNotEqual(line.date, last_month.date())
 
     # ------------------------------------------------------------------
     # item 3 — nessuna fuga di costo cross-company

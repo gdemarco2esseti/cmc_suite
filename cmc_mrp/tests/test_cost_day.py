@@ -30,9 +30,6 @@ class TestCostDay(Fs0112MrpCommon):
         cls.env = cls.env(context={**cls.env.context, "tz": "America/New_York"})
 
     def _finished_at(self, moment, mo):
-        if not mo.workorder_ids:
-            # why: without work orders core dates the order at its planned end until the materials are booked
-            mo.sudo().write({"date_start": moment - timedelta(hours=1), "date_finished": moment})
         with freeze_time(moment), patch.object(self.env.cr, "now", fields.Datetime.now):
             for workorder in mo.workorder_ids.with_user(self.production_user):
                 workorder.duration = 60.0
@@ -46,6 +43,73 @@ class TestCostDay(Fs0112MrpCommon):
         lines = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
         self.assertEqual(len(lines), 1)
         return lines.date
+
+    def test_order_closed_late_or_early(self):
+        """DL-551: the costs are of the day of the closing, not of the planned end."""
+        closing = datetime(2026, 12, 30, 10)
+        for planned in (datetime(2026, 11, 20, 8), datetime(2027, 2, 10, 8)):
+            for workcenters in ([], [(self.wc_line, 60.0)]):
+                with self.subTest(planned=planned, workcenters=len(workcenters)):
+                    mo = self._mo(workcenters) if workcenters else self._material_mo()
+                    mo.sudo().write({"date_start": planned, "date_finished": planned + timedelta(hours=2)})
+                    self._finished_at(closing, mo)
+                    lines = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids | self._legs(mo.workorder_ids)
+                    self.assertTrue(lines)
+                    self.assertEqual(set(lines.mapped("date")), {date(2026, 12, 30)})
+
+    def test_order_closed_in_part(self):
+        """DL-551: the part produced costs on the day it is closed; the backorder waits for its own closing."""
+        mo = self._material_mo(qty=3.0)
+        mo.sudo().write({"date_start": datetime(2026, 11, 20, 8), "date_finished": datetime(2026, 11, 20, 10)})
+        with freeze_time(datetime(2026, 12, 30, 10)):
+            production = mo.with_user(self.production_user)
+            production.qty_producing = 1.0
+            production._set_qty_producing()
+            production.with_context(skip_consumption=True, skip_backorder=True, mo_ids_to_backorder=mo.ids).button_mark_done()
+            self.env.flush_all()
+        backorder = mo.production_group_id.production_ids - mo
+        self.assertTrue(backorder, "precondition: two pieces are left")
+        self.assertRecordValues(mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids, [{"date": date(2026, 12, 30), "amount": -500.0}])
+        self.assertFalse(backorder.sudo().move_raw_ids.cmc_mrp_analytic_line_ids)
+
+    def test_component_added_after_the_closing(self):
+        """A component added to a done order belongs to the day the order was closed, not to the day it is added."""
+        mo = self._finished_at(datetime(2026, 11, 20, 10), self._material_mo())
+        with freeze_time(datetime(2026, 12, 2, 10)):
+            move = self.env["stock.move"].sudo().create({
+                "product_id": self.material.id, "product_uom_qty": 2.0, "quantity": 2.0, "picked": True, "state": "done",
+                "raw_material_production_id": mo.id, "company_id": self.company.id,
+                "location_id": mo.location_src_id.id, "location_dest_id": mo.production_location_id.id,
+            })
+            self.env.flush_all()
+        self.assertRecordValues(move.cmc_mrp_analytic_line_ids, [{"date": date(2026, 11, 20), "amount": -40.0}])
+
+    def test_work_orders_ended_before_the_closing(self):
+        """DL-551 does not touch the orders with work orders: their costs stay on the day the last one ended."""
+        self.comp.sudo().with_company(self.company).standard_price = 20.0
+        mo = self._mo([(self.wc_line, 60.0)])
+        with freeze_time(datetime(2026, 11, 30, 10)):
+            workorder = mo.workorder_ids.with_user(self.production_user)
+            workorder.duration = 60.0
+            workorder.button_finish()
+            self.env.flush_all()
+        with freeze_time(datetime(2026, 12, 2, 10)):
+            self._consume(mo)
+            self._finish(mo)
+        materials = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
+        self.assertTrue(materials, "precondition: the component costs")
+        self.assertEqual(set((materials | self._legs(mo.workorder_ids)).mapped("date")), {date(2026, 11, 30)})
+
+    def test_order_planned_on_its_work_centers(self):
+        """DL-551: a planned order keeps its slot in the calendar; the costs follow the closing all the same."""
+        closing = datetime(2026, 12, 30, 10)
+        mo = self._mo([(self.wc_line, 60.0)])
+        mo.sudo().date_start = datetime(2027, 2, 10, 8)
+        mo.sudo().button_plan()
+        self._finished_at(closing, mo)
+        lines = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids | self._legs(mo.workorder_ids)
+        self.assertTrue(lines)
+        self.assertEqual(set(lines.mapped("date")), {date(2026, 12, 30)})
 
     def test_material_line_winter(self):
         self.assertEqual(self._material_day(WINTER[0]), WINTER[1])

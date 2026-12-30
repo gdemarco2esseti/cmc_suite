@@ -2854,8 +2854,7 @@ Nasce da RN-176, seconda obiezione sullo stesso punto. · Scartata: un'altra cor
 | Primaria con equazione | nessuno | minuti | documenti | nessuna (manca il driver) |
 | Primaria con equazione | transazione, quantità del driver nel periodo **uguale** al numero dei documenti cronometrati | minuti | documenti | per documento medio |
 | Primaria con equazione | transazione, quantità del driver **diversa** (conta righe, importi, o solo una parte dei documenti) | minuti | non esiste | nessuna, con avviso e i due numeri |
-| Primaria con equazione | transazione, nessuna quantità, regole che contano altri documenti o altro | minuti | non esiste | nessuna, con avviso |
-| Primaria con equazione | transazione, nessuna quantità | minuti | documenti, per ipotesi: a schermo si legge «documenti» e non si confronta | per documento medio |
+| Primaria con equazione | transazione, nessuna quantità e nessuna regola | minuti | documenti, per ipotesi: a schermo si legge «documenti» e non si confronta | per documento medio |
 | Primaria con equazione | durata, in un'unità di tempo | minuti | minuti convertiti (ore) | per ora |
 | Primaria con equazione | durata senza unità di tempo, o intensità | minuti | non esiste | nessuna, con avviso |
 
@@ -2894,5 +2893,5 @@ Scartata: un avviso sopra ogni report.
 · Scartata: togliere da sole le risorse dell'altra versione, che al salvataggio le cancellava dal database (RN-182).
 
 **DL-545 — Invariante delle unità: una quantità in unità del driver esiste solo se coincide con la quantità del driver nel periodo.** Vale allo stesso modo per
-quantità inserite e contate. I documenti senza oggetto di costo non entrano nel confronto, perché il driver non li conta. Completa la DL-535 (RN-183, RN-186).
+quantità inserite e contate; se quelle contate non sono ancora caricate, il calcolo applica subito le regole del driver. I documenti senza oggetto di costo non entrano nel confronto, perché il driver non li conta. Completa la DL-535 (RN-183, RN-186).
 · Scartata: confrontare il tipo di documento della regola, che dava per uguali 20 consegne urgenti e 100 consegne.

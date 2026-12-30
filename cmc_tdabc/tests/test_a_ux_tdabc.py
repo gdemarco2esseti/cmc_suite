@@ -1,5 +1,6 @@
 """Defects of the user test on the Time-Driven ABC screens: lookups of a new record, prefill, rates per execution, approval, dashboard."""
 from datetime import date
+from itertools import product
 
 from odoo import Command
 from odoo.exceptions import UserError, ValidationError
@@ -230,11 +231,13 @@ class TestUnitOfTheUsedQuantity(UxCase):
         everything, urgent = "[('name', 'like', 'UXJ')]", "[('name', '=', 'UXJ urgent')]"
         self._t_jobs("UXJ normal", count=8)
         self._t_jobs("UXJ urgent", count=2)
-        for counted, timed, expected in ((everything, everything, 10.0), (urgent, everything, 0.0), (everything, urgent, 0.0)):
-            with self.subTest(counted=counted, timed=timed), self.cr.savepoint() as savepoint:
+        cases = ((everything, everything, 10.0), (urgent, everything, 0.0), (everything, urgent, 0.0))
+        for loaded, (counted, timed, expected) in product((True, False), cases):
+            with self.subTest(loaded=loaded, counted=counted, timed=timed), self.cr.savepoint() as savepoint:
                 self.pick.driver_id = driver("UXSUB", counted)
                 self._timed(document_domain=timed)
-                self.env["cmc.measure.quantity"]._cmc_refresh_feeders(JAN_FROM, JAN_FROM, company=self.company_a)
+                if loaded:
+                    self.env["cmc.measure.quantity"]._cmc_refresh_feeders(JAN_FROM, JAN_FROM, company=self.company_a)
                 run = self._t_run()
                 row = self._row(run)
                 self.assertEqual((row.driver_unit_qty, row.driver_unit_assumed), (expected, False))

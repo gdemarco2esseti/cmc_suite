@@ -2928,4 +2928,6 @@ Scelta dell'utente il 30/12; chiude la domanda 17 dell'area 04.
 pianificata non lo dice. Una produzione finita a novembre ma chiusa in Odoo a dicembre conta quindi a dicembre: per averla a novembre va chiusa entro il mese.
 · Gli ordini **con** ordini di lavoro non cambiano: materiali e trasferimento restano al giorno in cui finisce l'ultima lavorazione. Portarli alla chiusura li allinea alla quantità
 prodotta, ma stacca il trasferimento dalla riga che Odoo registra sul centro di lavoro (RN-001 di ronin): è la domanda 19.
+· Limite, già presente prima (RN-003): Odoo aggiorna la data solo dall'ultimo ordine di lavoro della lista. Se è annullato resta la fine prevista, anche futura; se le lavorazioni finiscono
+fuori ordine vale la fine sbagliata. Domanda 20.
 · Scartata: spostare le righe vecchie con l'aggiornamento. Possono stare in mesi già chiusi o consegnati; `scripts/count_mrp_cost_days.sql` le conta.

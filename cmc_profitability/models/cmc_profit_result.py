@@ -2,6 +2,8 @@ from odoo import api, fields, models
 
 from odoo.addons.cmc_base.models.cmc_utils import month_end
 
+from .res_partner import CAUTION_LABELS
+
 FLOOR_STATUS = [("ok", "OK"), ("below_full", "Below full cost"), ("below_variable", "Below variable cost")]
 
 
@@ -107,10 +109,23 @@ class CmcProfitCustomer(models.Model):
     contribution_margin = fields.Monetary(string="M1 Contribution")
     product_sustaining_cost = fields.Monetary()
     product_margin = fields.Monetary(string="M2 Product Margin")
+    distribution_cost = fields.Monetary()
+    distribution_margin = fields.Monetary()
+    service_cost = fields.Monetary()
     cost_to_serve = fields.Monetary()
     served_margin = fields.Monetary(string="M3 Served Margin")
+    # why kept: the runs computed before the layered statement spread the channel cost on their customers
     channel_cost = fields.Monetary()
     customer_profit = fields.Monetary(string="M4 Customer Profit")
+    # why no aggregator: the mean of percentages is not the percentage of the group
+    customer_margin_pct = fields.Float(string="Customer Margin %", digits=(16, 2), aggregator=False)
+    country_id = fields.Many2one("res.country", index=True)
+    country_state_id = fields.Many2one("res.country.state", string="State", index=True)
+    salesperson_ids = fields.Many2many(
+        "res.users", "cmc_profit_customer_agent_rel", "row_id", "user_id", string="Agents",
+    )
+    caution_label = fields.Selection(CAUTION_LABELS, default="none")
+    caution_hint = fields.Char(compute="_compute_caution_hint")
     receivable_balance = fields.Monetary()
     capital_charge = fields.Monetary()
     economic_profit = fields.Monetary()
@@ -119,19 +134,27 @@ class CmcProfitCustomer(models.Model):
     discount_amount = fields.Monetary()
     off_invoice_amount = fields.Monetary()
     pocket_amount = fields.Monetary()
-    whatif_profit = fields.Monetary(compute="_compute_whatif_profit", help="Customer profit plus the surcharge of the run on its small orders.")
+    # why compute_sudo: the Responsible reads his rows, not the run nor the orders the surcharge is counted on
+    whatif_profit = fields.Monetary(compute="_compute_whatif_profit", compute_sudo=True, help="Customer profit plus the surcharge of the run on its small orders.")
     rank = fields.Integer(aggregator=False)
-    cumulative_profit = fields.Monetary(aggregator="max")
-    cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max")
-    net_margin_pct = fields.Float(digits=(16, 2), aggregator="avg")
-    cost_to_serve_pct = fields.Float(digits=(16, 2), aggregator="avg")
+    # why groups: one divided by the other is the operating profit of the company, which the Responsible does not see
+    cumulative_profit = fields.Monetary(aggregator="max", groups="cmc_base.group_cmc_direction")
+    cumulative_profit_pct = fields.Float(digits=(16, 2), aggregator="max", groups="cmc_base.group_cmc_direction")
+    net_margin_pct = fields.Float(digits=(16, 2), aggregator=False)
+    cost_to_serve_pct = fields.Float(digits=(16, 2), aggregator=False)
     quadrant = fields.Selection([
         ("passive", "Passive (high margin, low cost-to-serve)"),
-        ("carriage", "Carriage trade (high margin, high cost-to-serve)"),
-        ("bargain", "Bargain basement (low margin, low cost-to-serve)"),
+        ("carriage", "Savvy (high margin, high cost-to-serve)"),
+        ("bargain", "Cheap (low margin, low cost-to-serve)"),
         ("aggressive", "Aggressive (low margin, high cost-to-serve)"),
     ])
 
+    @api.depends("caution_label")
+    @api.depends_context("lang")
+    def _compute_caution_hint(self):
+        hint = self.env._("New customer: judge it over its whole life cycle, not on one period.")
+        for row in self:
+            row.caution_hint = hint if row.caution_label == "new" else False
 
     @api.depends("customer_profit", "partner_id", "run_id.whatif_surcharge", "run_id.whatif_min_order_amount")
     def _compute_whatif_profit(self):
@@ -154,6 +177,44 @@ class CmcProfitChannel(models.Model):
     served_margin = fields.Monetary()
     channel_cost = fields.Monetary()
     channel_margin = fields.Monetary()
+
+
+class CmcProfitLayerRow(models.AbstractModel):
+    _name = "cmc.profit.layer.row"
+    _inherit = ["cmc.profit.result"]
+    _description = "Layered profitability row"
+    _order = "id"
+
+    revenue = fields.Monetary()
+    variable_cost = fields.Monetary()
+    product_sustaining_cost = fields.Monetary()
+    product_margin = fields.Monetary()
+    distribution_cost = fields.Monetary()
+    distribution_margin = fields.Monetary()
+    service_cost = fields.Monetary()
+    cost_to_serve = fields.Monetary()
+    served_margin = fields.Monetary(string="Customer Margin")
+    capital_charge = fields.Monetary()
+    economic_profit = fields.Monetary()
+
+
+class CmcProfitArea(models.Model):
+    _name = "cmc.profit.area"
+    _inherit = ["cmc.profit.layer.row"]
+    _description = "Area Profitability"
+    _rec_name = "country_id"
+
+    country_id = fields.Many2one("res.country", index=True)
+    country_state_id = fields.Many2one("res.country.state", string="State", index=True)
+
+
+class CmcProfitAgent(models.Model):
+    _name = "cmc.profit.agent"
+    _inherit = ["cmc.profit.layer.row"]
+    _description = "Agent Profitability"
+    _rec_name = "salesperson_id"
+
+    salesperson_id = fields.Many2one("res.users", string="Agent", index=True)
 
 
 class CmcProfitWaterfall(models.Model):

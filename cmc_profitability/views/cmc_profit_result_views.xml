@@ -92,16 +92,22 @@
             <list create="false" edit="false" delete="false" decoration-danger="customer_profit &lt; 0">
                 <field name="run_id" optional="hide"/>
                 <field name="partner_id"/>
-                <field name="segment_value_id" optional="show"/>
-                <field name="channel_value_id" optional="show"/>
+                <field name="caution_label" optional="show" invisible="caution_label == 'none'"/>
+                <field name="segment_value_id" optional="hide"/>
+                <field name="channel_value_id" optional="hide"/>
                 <field name="revenue" sum="Revenue"/>
-                <field name="contribution_margin" sum="M1"/>
-                <field name="product_margin" sum="M2"/>
-                <field name="served_margin" sum="M3"/>
-                <field name="customer_profit" sum="M4"/>
-                <field name="whatif_profit" sum="What-if profit" optional="show"/>
+                <field name="contribution_margin" sum="M1" optional="hide"/>
+                <field name="product_margin" string="Product Margin" sum="M2"/>
+                <field name="distribution_cost" string="Distribution" sum="Distribution"/>
+                <field name="service_cost" string="Service" sum="Service"/>
+                <field name="served_margin" sum="M3" optional="hide"/>
+                <field name="customer_profit" string="Customer Margin" sum="M4"/>
+                <field name="customer_margin_pct" string="Margin %"/>
+                <field name="quadrant" widget="badge"/>
+                <field name="whatif_profit" sum="What-if profit" optional="hide"/>
                 <field name="capital_charge" sum="Capital charge" optional="hide"/>
-                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="economic_profit" sum="Economic profit" optional="hide"/>
+                <field name="channel_cost" sum="Channel cost" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -121,10 +127,15 @@
                             <field name="contribution_margin"/>
                             <field name="product_sustaining_cost"/>
                             <field name="product_margin"/>
-                            <field name="cost_to_serve"/>
-                            <field name="served_margin"/>
-                            <field name="channel_cost"/>
-                            <field name="customer_profit"/>
+                            <field name="distribution_cost"/>
+                            <field name="distribution_margin"/>
+                            <field name="service_cost"/>
+                            <field name="served_margin" invisible="not channel_cost"/>
+                            <field name="channel_cost" invisible="not channel_cost"/>
+                            <field name="customer_profit" string="Customer Margin"/>
+                            <field name="customer_margin_pct"/>
+                            <field name="caution_label" invisible="caution_label == 'none'"/>
+                            <field name="caution_hint" invisible="not caution_hint"/>
                         </group>
                         <group string="Price waterfall and capital">
                             <field name="list_amount"/>
@@ -162,6 +173,7 @@
                 <field name="run_id" optional="hide"/>
                 <field name="rank"/>
                 <field name="partner_id"/>
+                <field name="caution_label" invisible="caution_label == 'none'"/>
                 <field name="customer_profit"/>
                 <field name="cumulative_profit"/>
                 <field name="cumulative_profit_pct"/>
@@ -231,6 +243,7 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
+            <p>A Responsible reads here the customers of the channels, areas and agents the Controller assigned to them.</p>
         </field>
     </record>
 
@@ -373,6 +386,45 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_area_list" model="ir.ui.view">
+        <field name="name">cmc.profit.area.list</field>
+        <field name="model">cmc.profit.area</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="country_id"/>
+                <field name="country_state_id"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="product_margin" sum="Product Margin"/>
+                <field name="distribution_cost" sum="Distribution"/>
+                <field name="service_cost" sum="Service"/>
+                <field name="served_margin" sum="Customer Margin"/>
+                <field name="capital_charge" sum="Capital charge" optional="hide"/>
+                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_agent_list" model="ir.ui.view">
+        <field name="name">cmc.profit.agent.list</field>
+        <field name="model">cmc.profit.agent</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="salesperson_id"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="product_margin" sum="Product Margin"/>
+                <field name="distribution_cost" sum="Distribution"/>
+                <field name="service_cost" sum="Service"/>
+                <field name="served_margin" sum="Customer Margin"/>
+                <field name="capital_charge" sum="Capital charge" optional="hide"/>
+                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
         </field>
     </record>
 

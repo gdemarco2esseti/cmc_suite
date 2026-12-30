@@ -23,10 +23,13 @@ class CmcPlanVersion(models.Model):
         inputs, mix = {"fixed_cost": cvr.fixed_cost / rate}, ()
         if cvr.is_multiproduct:
             mix = tuple(cvr.line_ids.ids)
+            # a declared mix gives the quantities through its shares
+            average = cvr._cmc_mix()
             for line in cvr.line_ids:
                 inputs[f"line/{line.id}/price"] = line.price_unit / rate
                 inputs[f"line/{line.id}/variable_unit"] = line.variable_unit / rate
-                inputs[f"line/{line.id}/qty"] = line.qty
+                declared = average and average["declared"]
+                inputs[f"line/{line.id}/qty"] = average["shares"][line] * average["volume"] if declared else line.qty
         else:
             inputs.update(price=cvr.price_unit / rate, volume=cvr.volume, variable_unit=cvr.variable_unit / rate)
         center_id = cvr.center_id.id or False

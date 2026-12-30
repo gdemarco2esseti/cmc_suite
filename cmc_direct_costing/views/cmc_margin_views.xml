@@ -1,0 +1,220 @@
+<odoo>
+    <record id="cmc_margin_run_view_list" model="ir.ui.view">
+        <field name="name">cmc.margin.run.view.list</field>
+        <field name="model">cmc.margin.run</field>
+        <field name="arch" type="xml">
+            <list string="Direct Costing Runs">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="version_id" placeholder="Actual"/>
+                <field name="scheme_id"/>
+                <field name="revenue_total" optional="show"/>
+                <field name="unclassified_total" optional="hide"/>
+                <field name="result" optional="show"/>
+                <field name="cmc_confirmed" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_margin_run_view_search" model="ir.ui.view">
+        <field name="name">cmc.margin.run.view.search</field>
+        <field name="model">cmc.margin.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="version_id"/>
+                <field name="scheme_id"/>
+                <filter name="computed" string="Computed" domain="[('state', '=', 'done')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('cmc_confirmed', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="cmc_margin_run_view_form" model="ir.ui.view">
+        <field name="name">cmc.margin.run.view.form</field>
+        <field name="model">cmc.margin.run</field>
+        <field name="arch" type="xml">
+            <form string="Direct Costing Run">
+                <header>
+                    <button name="action_compute" type="object" class="oe_highlight" string="Compute"
+                            invisible="state != 'draft'" groups="cmc_base.group_cmc_user"/>
+                    <button name="action_open_statement" type="object" class="oe_highlight" string="Open statement"
+                            invisible="state != 'done'"/>
+                    <button name="action_cmc_confirm" type="object" string="Confirm"
+                            invisible="state != 'done' or cmc_confirmed" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_cmc_unconfirm" type="object" string="Reopen"
+                            invisible="not cmc_confirmed" groups="cmc_base.group_cmc_manager"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset"
+                            invisible="state != 'done' or cmc_confirmed" groups="cmc_base.group_cmc_user"
+                            confirm="Resetting deletes the computed results. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Confirmed" invisible="not cmc_confirmed"/>
+                    <div class="alert alert-warning" role="alert" invisible="not input_warning" groups="cmc_base.group_cmc_direction">
+                        <field name="input_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_message" groups="cmc_base.group_cmc_direction">
+                        <field name="warning_message" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. November 2026" readonly="cmc_confirmed"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from" readonly="state == 'done'"/>
+                            <field name="date_to" readonly="state == 'done'"/>
+                            <field name="scheme_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="version_id" readonly="state == 'done'" placeholder="Actual" options="{'no_create': True}"/>
+                            <field name="company_id" readonly="state == 'done'" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="True"/>
+                            <field name="cmc_confirmed" invisible="True"/>
+                            <field name="cmc_confirmed_by_id" invisible="not cmc_confirmed"/>
+                            <field name="cmc_confirmed_on" invisible="not cmc_confirmed"/>
+                        </group>
+                    </group>
+                    <group string="Reconciliation" groups="cmc_base.group_cmc_direction">
+                        <div class="d-flex flex-wrap align-items-end gap-3 cmc_margin_strip" colspan="2">
+                            <div>
+                                <div class="text-muted small">Input</div>
+                                <field name="input_total"/>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-end gap-3" invisible="state != 'done'">
+                                <span>=</span>
+                                <div>
+                                    <div class="text-muted small">variable</div>
+                                    <field name="variable_total"/>
+                                </div>
+                                <span>+</span>
+                                <div>
+                                    <div class="text-muted small">specific</div>
+                                    <field name="specific_total"/>
+                                </div>
+                                <span>+</span>
+                                <div>
+                                    <div class="text-muted small">common</div>
+                                    <field name="common_total"/>
+                                </div>
+                                <span>+</span>
+                                <div>
+                                    <div class="text-muted small">unclassified</div>
+                                    <field name="unclassified_total" decoration-danger="unclassified_total != 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </group>
+                    <group invisible="state != 'done'" groups="cmc_base.group_cmc_direction">
+                        <group>
+                            <field name="revenue_total"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_margin_run" model="ir.actions.act_window">
+        <field name="name">Direct Costing Runs</field>
+        <field name="res_model">cmc.margin.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a direct costing run</p>
+            <p>A run classifies the costs of a period and gives the margin statement.</p>
+        </field>
+    </record>
+
+    <!-- drill-down of the statement: the summed column is the one the figure clicked is made of -->
+    <record id="view_cmc_margin_line_list" model="ir.ui.view">
+        <field name="name">cmc.margin.line.list</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Source Lines" create="false" delete="false" limit="2000">
+                <field name="date"/>
+                <field name="name" string="Description"/>
+                <field name="cmc_cost_element_id"/>
+                <field name="cmc_center_id" optional="show"/>
+                <field name="unit_amount" string="Quantity" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'quantity'"/>
+                <field name="cmc_cost_amount" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'cost'"/>
+                <field name="amount" sum="Total" column_invisible="context.get('cmc_margin_figure') != 'amount'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cmc_margin_statement_view_form" model="ir.ui.view">
+        <field name="name">cmc.margin.statement.view.form</field>
+        <field name="model">cmc.margin.statement</field>
+        <field name="arch" type="xml">
+            <form string="Margin Statement" create="false" delete="false" duplicate="false">
+                <header>
+                    <button name="%(action_report_margin_statement)d" type="action" string="Print"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="True"/>
+                    <field name="currency_id" invisible="True"/>
+                    <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-2 mb-3 cmc_margin_selectors">
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="run_id" class="mb-0"/>
+                            <field name="run_id" options="{'no_create': True, 'no_open': True}"/>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="dimension" class="mb-0"/>
+                            <field name="dimension"/>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="group_by" class="mb-0"/>
+                            <field name="group_by" placeholder="None"/>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="compare_id" class="mb-0"/>
+                            <field name="compare_id" options="{'no_create': True, 'no_open': True}" placeholder="None"/>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="Statement" name="statement">
+                            <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
+                        </page>
+                        <page string="Ranking" name="ranking">
+                            <field name="ranking_json" widget="cmc_margin_ranking" nolabel="1" readonly="True"/>
+                        </page>
+                        <page string="Volume x CM% matrix" name="matrix">
+                            <group>
+                                <group>
+                                    <field name="volume_threshold"/>
+                                </group>
+                                <group>
+                                    <field name="margin_threshold"/>
+                                </group>
+                            </group>
+                            <div class="text-muted small mb-2">Leave a threshold at 0 to use the default: the median volume and the average margin %.</div>
+                            <field name="matrix_json" widget="cmc_margin_matrix" nolabel="1" readonly="True"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_margin_statement" model="ir.actions.server">
+        <field name="name">Margin Statement</field>
+        <field name="model_id" ref="model_cmc_margin_statement"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_last()</field>
+    </record>
+
+    <menuitem id="menu_cmc_margin_run" name="Direct Costing Runs" parent="menu_cmc_sec_direct" action="action_cmc_margin_run" sequence="5"/>
+    <menuitem id="menu_cmc_margin_statement" name="Margin Statement" parent="cmc_base.menu_cmc_sec_analysis" action="action_cmc_margin_statement" sequence="9"/>
+    <!-- the Responsible has no Analysis tab; a menu cannot exclude the Direction, which implies him: the name says whom it serves -->
+    <menuitem id="menu_cmc_margin_statement_perimeter" name="Margin Statement (Center Managers)" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_margin_statement" sequence="35" groups="cmc_base.group_cmc_responsible"/>
+</odoo>

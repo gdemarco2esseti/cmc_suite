@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="base_view_partner_form_inherit" model="ir.ui.view">
+        <field name="name">base.view.partner.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+
+        <field name="arch" type="xml">
+            <group name="misc" position="inside">
+                <field name="cmc_caution_label" groups="cmc_base.group_cmc_user"/>
+                <field name="cmc_caution_label" groups="!cmc_base.group_cmc_user" readonly="1"
+                       invisible="cmc_caution_label == 'none'"/>
+            </group>
+        </field>
+    </record>
+</odoo>

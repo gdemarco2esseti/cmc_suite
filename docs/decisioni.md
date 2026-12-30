@@ -2202,3 +2202,245 @@ solo punto che scrive il costo standard. Da quotare a parte.
   l'analisi non si calcolava.
 - RN-155: dopo la conferma dell'ordine l'esito resta com'era, anche se una fattura d'acconto aggiunge righe. Precisa DL-278.
 - Simulatore dei costi: il Responsabile non legge più la capacità di un centro altrui.
+
+## Specifica 03 — direct costing, costi-volumi-risultati, decisioni (DL-285…, 29/12)
+
+Mandato di autonomia del 29/12: ogni scelta è la raccomandata, presa senza chiedere. Piano: `docs/plans/2026-12-29-fase2-03-direct-costing.md`.
+
+### Conto a margini (FS-0301) e raccordo (FS-0302)
+
+**DL-285 — Il conto a margini è un'elaborazione nuova con le cifre congelate** (`cmc.margin.run`); il prospetto digitato resta, come «Direct costing
+manuale». · Scartata: riscrivere il prospetto esistente. Chi lo usa conserva dati e cifre.
+
+**DL-286 — Il confronto con il budget sta in un ponte** (`cmc_direct_costing_budget`), che si installa da solo se ci sono i due moduli. · Scartata:
+dipendenza fissa dal budget. Chi non fa budget non se lo trova.
+
+**DL-287 — Costo variabile senza destinazione = industriale; livello che lo schema non ha = costo comune; costo non classificato = riga a parte che
+abbassa il risultato.** · Scartata: ignorarlo con un avviso. Il risultato deve quadrare con i costi letti.
+
+**DL-288 — Il partner di una fattura d'acquisto è un fornitore, mai la chiave «cliente».** · Scartata: leggere il partner com'è. Il costo finirebbe su
+un cliente inesistente.
+
+**DL-289 — Costi di famiglia: campo famiglia sulla registrazione, facoltativo.** · Scartata: un prodotto fittizio per famiglia.
+
+**DL-290 — Il Responsabile vede i fatti dei suoi centri, mai i costi comuni né il risultato aziendale** (AC-12).
+
+**DL-291 — Raccordo: risultato direct = conto a margini + variazione delle rimanenze a costo variabile.** I due risultati vengono da due motori
+indipendenti e la differenza non spiegata resta visibile. · Scartata: ricavare uno dall'altro, che quadra sempre e non dimostra niente.
+
+**DL-292 — La capacità inutilizzata nel raccordo è una riga informativa, fuori dalla somma.** Con capacità 12.500 del caso Beta 10.000 + 16.000 = 26.000
+è già il risultato a costo pieno: sommarla la conterebbe due volte. Diverge dal testo della specifica: è fra le domande aperte.
+
+**DL-293 — Il margine interno nelle rimanenze ha la sua riga nel raccordo.** · Scartata: lasciarlo nella differenza non spiegata.
+
+### Costi-volumi-risultati (FS-0303…0305)
+
+**DL-294 — Si estende l'analisi esistente, non nasce un modello nuovo.** Le quantità arrotondate per eccesso stanno in campi nuovi; quelle esatte
+restano. · Scartata: arrotondare i campi attuali, che cambia le cifre delle analisi già fatte.
+
+**DL-295 — Correggere un valore letto dalla contabilità chiede un motivo e lascia traccia** con il valore della fonte. Vale per prezzo, costo
+variabile, costi fissi e quantità, non per range e quote di mix.
+
+**DL-296 — I gradini dei costi fissi valgono per scenari, sensitività e ricerca obiettivo;** tabella della leva e grafico restano lineari.
+
+**DL-297 — Range di validità assente = nessun limite, con avviso.** La specifica lo dà obbligatorio. · Scartata: bloccare, che ferma le analisi esistenti.
+
+**DL-298 — Mix: base proposta dall'azienda (fatturato); i multiprodotto esistenti restano su quantità.**
+
+### Documento di decisione e tipi (FS-0306…0311)
+
+**DL-299 — Il percorso di approvazione è separato dallo stato di calcolo.** · Scartata: un solo stato. Una decisione calcolata non è approvata.
+
+**DL-300 — Nuovo profilo «Approva decisioni», che nessun altro profilo porta con sé.** All'aggiornamento va agli utenti Direzione che non sono Analisti.
+Chi prepara non approva; senza un approvatore l'invio è rifiutato.
+
+**DL-301 — Seconda approvazione, di un'altra persona, sopra 100.000 di differenziale in valore assoluto.** Soglia nelle Impostazioni.
+
+**DL-302 — Mix ottimo con più vincoli, motore scritto in casa.** Supera AD-118. · Scartata: una libreria esterna, da installare su ogni server.
+
+**DL-303 — Quantità intere: ricerca con un limite.** Oltre il limite il documento dichiara lo scarto massimo. Misurato: 200 prodotti e 5 vincoli in
+19 secondi con scarto sotto 0,006%; prima del limite 193 secondi.
+
+**DL-304 — Orizzonti diversi nella sostituzione: avviso, non blocco,** come dice §7.2.
+
+**DL-305 — La quantità di indifferenza conta il costo opportunità,** anche se la formula del §11 non lo cita. · Scartata: la formula alla lettera, che nel
+caso AC-05 dà 6.667 e consiglia di produrre mentre il confronto dei costi consiglia di comprare; con il costo opportunità è 11.667 e concordano.
+
+**DL-306 — Eliminazione: un costo comune entra solo con una riga scritta a mano e motivata.**
+
+**DL-307 — Quota di ordini sotto il costo pieno:** ordini accettati nel mese diviso ricavi del periodo, digitati. La soglia (10%) va superata, non raggiunta.
+
+### Redditività a strati (FS-0312)
+
+**DL-308 — Il costo di canale resta al canale, non si spalma sui clienti.** Le elaborazioni già calcolate conservano le loro cifre.
+
+**DL-309 — Senza fonte dei costi di servizio il calcolo è bloccato;** si passa solo dichiarando «Senza costi di servizio».
+
+**DL-310 — Il costo variabile si conta una volta sola:** se la contabilità ne ha, vale il contabilizzato e la differenza con lo standard ha la sua riga.
+
+**DL-311 — Redditività e conto a margini restano indipendenti;** il costo orario per attività ha solo il punto di aggancio.
+
+**DL-312 — Difetto precedente corretto: ogni stampa ha il suo nome interno.** Quattro azioni usavano lo stesso e Odoo prende la prima.
+
+### Integrazione e controlli (29/12)
+
+**DL-313 — L'elaborazione di redditività può alimentare la decisione di eliminazione,** in alternativa al conto a margini, mai insieme. · Scartata: tutte
+e due, che conterebbero due volte gli stessi costi.
+
+**DL-314 — Eliminazione di un canale: entrano solo i costi specifici del canale.** Quelli dei suoi clienti restano ai clienti.
+
+**DL-315 — Elaborazioni allegabili a una decisione: elenco chiuso nel codice.** · Scartata: un riferimento libero a qualsiasi modello, che aprirebbe dati non previsti.
+
+**DL-316 — Riconciliazione direct/full: il costo variabile di centro senza prodotto spiega in proporzione gli scarti dei prodotti.** Serve solo a dire su
+quali prodotti cade una differenza: lo scarto totale non cambia e blocca il calcolo come prima. Limite: con più prodotti la ripartizione è una stima, oggi
+scritta solo qui. Le versioni di budget sono rifiutate.
+
+**DL-317 — La capacità inutilizzata resta fuori dai costi di servizio presi dall'ABC.** Un cliente non paga ciò che nessuno usa.
+
+**DL-318 — Mix: nessun avviso di campo di validità sulle funzioni di costo di centro.** Le unità del mix non sono quelle del driver del centro. Le
+correzioni motivate restano quando cambia un prodotto.
+
+**DL-319 — Sostituzione: con un tasso, il «Vantaggio» è il valore attuale.** È la cifra su cui si basa l'esito. · Scartata: l'importo non attualizzato, che
+nel caso della specifica al 15% dava «mantieni, vantaggio 120.000».
+
+**DL-320 — Il simulatore non salva nulla per la Direzione;** lo scenario lo salva l'Analista.
+
+**DL-321 — Termini italiani:** «Conto a margini», «1°/2°/3° MC», «Situazione attuale» per l'alternativa di partenza. Menu nuovo «Decisioni da approvare».
+
+**DL-322 — Il Responsabile legge la fotografia delle elaborazioni confermate solo per i suoi centri.** Corregge DL-115 e vale anche per le elaborazioni già
+fatte; totale e scostamento del registro solo alla Direzione. · Scartata: tutto visibile, che contraddice DL-290.
+
+**DL-323 — Chi ha modificato una decisione non la approva,** oltre a chi l'ha creata e inviata. Vale anche per chi ha preparato la versione che si rivede.
+
+**DL-324 — Perimetro di clienti, canali e aree legato all'azienda.** Una responsabilità nell'azienda A non apre i dati dell'azienda B.
+
+**DL-325 — I dati d'ingresso dichiarati da più moduli si uniscono,** come già fatto per i risultati. · Scartata: la sovrascrittura, che dipende dall'ordine
+di caricamento.
+
+### Dopo ronin (RN-156…158, 29/12): tutte accolte
+
+**DL-326 — I ponti nuovi si installano anche su chi aggiorna.** `auto_install` agisce solo quando si installa una dipendenza: ora lo fa la migrazione di
+`cmc_direct_costing`, con uno strumento comune in `cmc_base` (era la terza volta). Provato su due copie: tutti e due installati.
+
+**DL-327 — Una cifra proposta non sopravvive al cambio della sua fonte.** Cambiato il prodotto si svuotano anche le cifre digitate: erano dell'altro
+prodotto. Cambiata l'elaborazione o l'analisi di capacità, si svuotano solo le proposte. Uno zero digitato è un valore. · Scartata: «il valore presente non si
+tocca», che teneva il costo variabile del prodotto di prima e poteva rovesciare l'esito.
+
+**DL-328 — Mesi della fonte diversi dall'orizzonte: avviso, non riporto automatico.** Solo nell'eliminazione, che legge importi di
+periodo; l'ordine speciale è una tantum e usa costi unitari. A schermo, in stampa e nel documento firmato. La soglia della seconda
+firma guarda il maggiore fra il differenziale e lo stesso riportato all'orizzonte. · Scartata: moltiplicare le cifre, che presume mesi tutti uguali.
+
+**DL-329 — Mix: la soglia della seconda firma guarda il margine totale del mix,** perché il suo differenziale è sempre zero.
+
+**DL-330 — Se servono due firme e gli approvatori sono meno di due, l'invio è rifiutato** con i numeri.
+
+**DL-331 — Il cambio dei dati dopo la conferma si riconosce riga per riga,** non dal totale: un costo spostato da un prodotto a un altro avvisa.
+
+**DL-332 — Conto a margini anche per centro di responsabilità (RF-DC-004).** I costi fissi comuni ai prodotti, se registrati su un centro, sono costi di quel
+centro. Un ricavo senza centro sta nella colonna «Non indicato»; un costo fisso senza centro sta solo nel totale.
+
+**DL-333 — Il Responsabile legge le decisioni del suo centro ma non le propone.** Più stretto della specifica (§3 di FS-0307). · Scartata per ora: la bozza
+aperta al Responsabile, che gli mostrerebbe i costi proposti di altri centri.
+
+**DL-334 — Consolidamento proposto da ronin, da quotare a parte:** due motori di decisione (a righe e a voci) e tre conti a margini. Finché convivono, per il
+risultato del periodo fa fede l'elaborazione direct costing confermata.
+
+### Dopo il secondo giro di ronin (RN-159…161)
+
+**DL-335 — Una cifra svuotata non entra mai in un risultato.** Dopo un cambio di fonte ogni cifra è digitata, letta dalla fonte attuale o svuotata; Calcola si
+ferma ed elenca tutte le svuotate che servono. Uno zero vero si conferma con un pulsante. · Scartata: chiedere solo i costi, che lasciava la quantità
+impegnata a zero e poteva rovesciare l'esito di un ordine speciale.
+
+**DL-336 — Costi interni del make or buy: si rileggono dalla scheda a ogni calcolo se nessuno li ha modificati.** Quelli modificati restano, con un avviso.
+
+**DL-337 — Verifica a posteriori:** l'eliminazione si misura sui mesi della fonte, l'ordine speciale sull'importo intero.
+
+**DL-338 — L'avviso «dati cambiati» si calcola sulle righe già classificate,** come le legge il motore: niente falsi allarmi su attributi che il calcolo scarta, e si
+vede anche il cambio di classificazione su una natura.
+
+### Dopo la prova da utente (29/12)
+
+**DL-339 — Dal conto a margini le righe si aprono in una lista propria,** con il prodotto e una colonna il cui totale è la cifra cliccata. · Scartata: cambiare la
+lista dei costi, che serve altre schermate.
+
+**DL-340 — Il direct costing funziona anche senza Contabilità.** Il prodotto sulla registrazione arriva con quel modulo: se manca, si legge dall'oggetto di costo. ·
+Scartata: la dipendenza da `account`, che lo installerebbe da chi non lo usa.
+
+**DL-341 — Un costo digitato senza natura e che scende in un'alternativa è proposto «Costo cessante».** Con una natura decide la natura, come dice la specifica. Un
+importo non ancora scritto non vale zero. · Scartata: «Irrilevante» per tutti, che impediva di salvare la voce più comune.
+
+**DL-342 — Una decisione con voci proposte non si stampa e non mostra il confronto finché non è calcolata.** · Scartata: un avviso sopra le cifre vecchie.
+
+**DL-343 — Mix, preventivo e investimento: la seconda alternativa la crea il calcolo** («Adottare il mix migliore», «Presentare l'offerta», «Investire»). Prima non
+si potevano inviare in valutazione: servono due alternative e la maschera non permette di scriverle.
+
+**DL-344 — Ipotesi, orizzonte, centro e oggetto si completano anche dopo il calcolo.** Non cambiano le cifre; l'avviso sui mesi si aggiorna.
+
+### Dopo il terzo giro di ronin (RN-162…164)
+
+**DL-345 — Se la scheda di costo non dà più un costo proposto, il make or buy si ferma e nomina la riga.** Un costo nuovo sulla scheda e assente dalla decisione è
+segnalato. · Scartata: togliere la riga, che poteva rovesciare l'esito senza dirlo.
+
+**DL-346 — Niente verifica a posteriori per mix e investimento; il preventivo si misura sull'importo intero.** Il differenziale di un mix è sempre zero e quello di un
+investimento è un valore attuale: confrontarli con il margine di un periodo darebbe quasi sempre «favorevole». · Scartata: un atteso calcolato ora, senza aver deciso
+con il controller quale periodo copre.
+
+**DL-347 — Cambiata l'analisi di capacità, se cambia l'unità di misura la capacità per pezzo si richiede.**
+
+**DL-348 — Centro, oggetto, orizzonte e ipotesi non sono dati di calcolo della decisione:** descrivono il documento. Completa DL-344 rispettando il contratto comune
+delle elaborazioni.
+
+**DL-349 — Un'alternativa a cui manca un importo ferma Calcola,** se quel costo o ricavo oggi esiste: il messaggio elenca le voci, e lo zero si scrive. Vale anche per una
+sostituzione senza flussi. Con più alternative l'esito porta il nome della migliore. · Scartata: leggere zero, che faceva vincere l'alternativa ancora vuota.
+
+**DL-350 — Preventivo: l'esito parla di offerta** («Presentare l'offerta», «Sotto il margine obiettivo: 6,7% contro 15,0%», «Sotto il costo pieno») e il confronto va dal
+prezzo al margine. · Scartata: «Accetta / Rifiuta ordine», che accanto a un margine positivo non diceva perché.
+
+**DL-351 — Mix: un prodotto nuovo nasce senza limite di domanda; con una sola risorsa il consumo si scrive una volta sola.** · Scartata: massimo zero, che dava un mix
+vuoto senza avviso.
+
+**DL-352 — Il Responsabile legge una nota quando la vista non può ricevere i costi fissi dei suoi centri** (cliente, canale). · Scartata: mostrarli in una riga in più, che
+si confonderebbe con i costi comuni.
+
+### Dopo il quarto giro di ronin (RN-165…167)
+
+**DL-353 — Mix: il consumo passa dalla riga alla risorsa solo se qualcuno l'ha scritto; quello di un prodotto aggiunto dopo si chiede.** Corregge DL-351: il valore 1
+proposto dal sistema stava in una colonna nascosta e poteva scegliere il mix sbagliato. Chi consuma davvero 1 lo scrive nei consumi. · Scartata: tenere visibili tutte e
+due le tabelle, cioè due posti per la stessa cifra.
+
+**DL-354 — La capacità per pezzo appartiene all'unità di misura dell'analisi con cui è stata scritta.** Togliere l'analisi la azzera, come cambiarla con una di misura
+diversa; un'altra analisi nella stessa misura la conserva. Completa DL-347.
+
+**DL-355 — Una voce che ha un importo in un'alternativa lo chiede in tutte, compresa la situazione attuale;** lo zero si scrive. Lo stesso per i flussi di una
+sostituzione. Completa DL-349. · Scartata: controllare solo le voci di oggi, che lasciava a zero i costi nuovi.
+
+**DL-356 — Un preventivo a margine zero dice «Pari al costo pieno, nessun margine»,** non «Sotto il costo pieno».
+
+**DL-357 — Una quantità negativa nel budget è rifiutata:** falserebbe prezzo e pareggio. Resi e storni previsti si scrivono come minore quantità. · Scartata: accettarla
+con un avviso.
+
+### Dopo la terza prova da utente
+
+**DL-358 — Calcola senza voci si ferma.** Un make or buy legge da solo la scheda di costo, e se non la trova chiede i costi interni; generica, sostituzione e
+preventivo chiedono costi e ricavi. · Scartata: calcolare con zero, che dava «Produci» con costo interno nullo.
+
+**DL-359 — Tipo e livelli di uno schema usato da un'elaborazione calcolata non cambiano;** il nome sì. Il messaggio elenca le elaborazioni. · Scartata: copiare lo schema
+dentro ogni elaborazione, cioè una seconda copia della stessa configurazione.
+
+**DL-360 — Cambiando prodotto, prezzo di acquisto e volume restano.** Sono scritti da chi prepara la decisione e stanno accanto al prodotto; si azzera solo ciò che veniva
+da una fonte del prodotto di prima. · Scartata: azzerare anche questi.
+
+**DL-361 — Negli elenchi di redditività le percentuali non si aggregano:** la media delle percentuali non è la percentuale del gruppo.
+
+### Dopo il sesto giro di ronin (RN-169…171)
+
+**DL-362 — Ogni cifra che entra nell'esito è scritta, letta da una fonte o confermata a zero.** Una regola sola al posto dei controlli caso per caso: prezzo di acquisto,
+prezzo offerto, costo variabile, volume impegnato e margine perso non scritti si chiedono; lo zero vero si conferma con il pulsante. Nel mix un prodotto senza costo
+variabile dà un avviso, perché un servizio può non averne. · Scartata: campi obbligatori nella maschera, che uno zero soddisfa.
+
+**DL-363 — Anche il modo di leggere un oggetto di costo** (piano, attributo) **non cambia se lo leggono elaborazioni di direct costing calcolate.** Completa DL-359.
+
+**DL-364 — Nel pareggio il costo fisso negativo è rifiutato solo se scritto a mano;** quello ricavato dalle righe di un centro può avere più storni che costi.
+
+**DL-365 — Un ordine speciale più grande dell'intera capacità pratica esce con un avviso:** rinunciare a tutte le altre vendite non basta. · Scartata: il rifiuto,
+perché la capacità in più si può comprare e allora se ne scrivono i costi.

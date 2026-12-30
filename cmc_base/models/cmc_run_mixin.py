@@ -280,7 +280,7 @@ class CmcRunMixin(models.AbstractModel):
         raise UserError(
             self.env._(
                 "%(origins)s is read by the computed runs %(runs)s. Reset them to draft first.",
-                origins=", ".join(self.browse(usages.mapped("origin_id")).mapped("display_name")),
+                origins=", ".join(self.filtered(lambda rec: rec.id in usages.mapped("origin_id")).mapped("display_name")),
                 runs=", ".join(consumers),
             )
         )
@@ -533,7 +533,7 @@ class CmcRunMixin(models.AbstractModel):
         return {
             fname for fname in vals
             if fname not in free
-            and (fname in self._cmc_input_fields or ((field := self._fields.get(fname)) and field.store and field.column_type))
+            and (fname in self._cmc_extended("_cmc_input_fields") or ((field := self._fields.get(fname)) and field.store and field.column_type))
         }
 
     def _cmc_check_editable(self):

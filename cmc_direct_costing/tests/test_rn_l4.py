@@ -66,5 +66,6 @@ class TestRnL4SpecialOrderInputs(Wp10Case):
     def test_rn003_filled_inputs_still_compute(self):
         """RN-003 ronin L4, 17/12/2026: with capacity filled the same order computes (500 x 6 = +3.000, accept)."""
         order = self._order(capacity_qty=12000.0)
+        order.action_confirm_zeros()  # nothing committed yet: said, not assumed (DL-362)
         order.action_compute()
         self.assertRecordValues(order, [{"state": "done", "displaced_qty": 0.0, "differential": 3000.0, "verdict": "alternative"}])

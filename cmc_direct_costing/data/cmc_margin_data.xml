@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- at install and at every update: only the companies that lack a scheme get it -->
+    <function model="res.company" name="_cmc_ensure_margin_schemes"/>
+</odoo>

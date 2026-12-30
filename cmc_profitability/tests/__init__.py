@@ -14,3 +14,6 @@ from . import test_fix_course_c8_dashboard
 from . import test_run_output_contract
 from . import test_acc_fs0312
 from . import test_rn_l4
+from . import test_h4_fs0312
+from . import test_h4_drop
+from . import test_security_audit_spec03

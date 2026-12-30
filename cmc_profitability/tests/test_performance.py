@@ -48,7 +48,7 @@ class TestPerformance(ProfitCase):
             self._entry(day, [(self.freight_account, 1.0, partner), (self.bank_account, -1.0, False)])
         for i in range(max(1, n // 3)):
             self._invoice(partners[i], [(self.product_a, 1, 100.0, 0.0)], day, move_type="in_invoice")
-        return self._run(compute=False, name="WP09 vol %s" % n, date_from=first, date_to=last, abc_run_id=False,
+        return self._run(compute=False, name="WP09 vol %s" % n, date_from=first, date_to=last, abc_run_id=False, without_service_costs=True,
                          cost_version_id=version.id)
 
     def test_compute_query_count_independent_of_volume(self):

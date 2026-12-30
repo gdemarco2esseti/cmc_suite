@@ -1,0 +1,87 @@
+<odoo>
+    <template id="report_cvr_analysis">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                <t t-set="units" t-value="{'widget': 'float', 'precision': 0}"/>
+                <t t-set="two" t-value="{'widget': 'float', 'precision': 2}"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3><span t-field="o.name"/></h3>
+                        <table class="table table-sm table-borderless w-auto">
+                            <tr><th>Period</th><td><span t-field="o.date_from"/> - <span t-field="o.date_to"/></td></tr>
+                            <tr><th>Source</th><td><span t-field="o.source_type"/> <span t-if="o.margin_run_id" t-out="o.margin_run_id.sudo().display_name"/></td></tr>
+                        </table>
+                        <p t-if="o.source_warning" t-out="o.source_warning"/>
+
+                        <h5 class="mt-3">Parameters and Results</h5>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr t-if="not o.is_multiproduct"><th>Unit price</th><td class="text-end"><span t-out="o.price_unit" t-options="two"/></td></tr>
+                                <tr t-if="not o.is_multiproduct"><th>Unit variable cost</th><td class="text-end"><span t-out="o.variable_unit" t-options="two"/></td></tr>
+                                <tr><th>Fixed cost</th><td class="text-end"><span t-field="o.fixed_cost" t-options="money"/></td></tr>
+                                <tr t-if="not o.is_multiproduct"><th>Volume</th><td class="text-end"><span t-out="o.volume" t-options="units"/></td></tr>
+                                <tr t-if="o.is_multiproduct"><th>Average unit margin</th><td class="text-end"><span t-out="o.mix_mc_unit" t-options="two"/></td></tr>
+                                <tr t-if="o.has_breakeven"><th>Break-even units</th><td class="text-end"><span t-out="o.bep_units" t-options="units"/></td></tr>
+                                <tr t-if="o.has_breakeven"><th>Break-even revenue</th><td class="text-end"><span t-field="o.bep_revenue" t-options="money"/></td></tr>
+                                <tr t-if="o.has_breakeven and o.extra_charges"><th>Break-even units with charges</th><td class="text-end"><span t-out="o.extended_bep_units" t-options="units"/></td></tr>
+                                <tr t-if="o.has_breakeven and o.extra_charges"><th>Break-even revenue with charges</th><td class="text-end"><span t-field="o.extended_bep_revenue" t-options="money"/></td></tr>
+                                <tr t-if="o.has_breakeven and o.target_units and not o.is_multiproduct"><th>Target units</th><td class="text-end"><span t-out="o.target_units" t-options="units"/></td></tr>
+                                <tr t-if="o.has_breakeven and o.target_units and not o.is_multiproduct"><th>Target revenue</th><td class="text-end"><span t-field="o.target_revenue" t-options="money"/></td></tr>
+                                <tr><th>Operating result</th><td class="text-end"><span t-field="o.operating_result" t-options="money"/></td></tr>
+                                <tr t-if="o.has_breakeven"><th>Margin of safety</th><td class="text-end"><span t-field="o.margin_of_safety" t-options="money"/> (<span t-field="o.mos_ratio"/>%)</td></tr>
+                                <tr><th>Operating leverage</th><td class="text-end">
+                                    <span t-if="o.leverage_status != 'undefined'" t-field="o.operating_leverage"/>
+                                    <span t-else="">not defined (result is zero)</span>
+                                </td></tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm" t-if="o.is_multiproduct">
+                            <thead>
+                                <tr><th>Product</th><th class="text-end">Unit margin</th><th class="text-end">P/V</th><th class="text-end">Break-even revenue</th><th class="text-end">Break-even units</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td class="text-end"><span t-field="line.mc_unit" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.pv_ratio" t-options="{'widget': 'float', 'precision': 3}"/></td>
+                                    <td class="text-end"><span t-field="line.bep_revenue" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.bep_units" t-options="units"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p t-if="o.range_warning" t-field="o.range_warning"/>
+                        <p t-if="o.mix_warning" t-field="o.mix_warning"/>
+
+                        <h5 class="mt-3">Declared Assumptions</h5>
+                        <ul>
+                            <li t-foreach="o.declared_assumptions" t-as="assumption" t-out="assumption['text']"/>
+                        </ul>
+                        <p t-if="o.assumptions" t-field="o.assumptions"/>
+
+                        <t t-if="o.change_ids">
+                            <h5 class="mt-3">Change Log</h5>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Date</th><th>User</th><th>Parameter</th><th class="text-end">Value read</th><th class="text-end">New value</th><th>Reason</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.change_ids" t-as="change">
+                                        <td><span t-field="change.date"/></td>
+                                        <td><span t-field="change.user_id"/></td>
+                                        <td><span t-field="change.parameter"/> <span t-if="change.product_id" t-field="change.product_id"/></td>
+                                        <td class="text-end"><span t-out="change.original_value" t-options="two"/></td>
+                                        <td class="text-end"><span t-out="change.new_value" t-options="two"/></td>
+                                        <td><span t-field="change.reason"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

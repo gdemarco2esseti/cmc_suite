@@ -1162,6 +1162,7 @@ msgstr "Calcola"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
 #: code:addons/cmc_base/models/cmc_closing_qac.py:0
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__done
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__done
 msgid "Computed"
 msgstr "Calcolato"
 
@@ -2135,6 +2136,7 @@ msgstr "Fermo %"
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_plan_version_search
 #: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_run_register_search
 #: model:ir.model.fields.selection,name:cmc_base.selection__cmc_inventory_valuation__state__draft
+#: model:ir.model.fields.selection,name:cmc_base.selection__cmc_margin_run__state__draft
 msgid "Draft"
 msgstr "Bozza"
 
@@ -9165,8 +9167,23 @@ msgstr "Avvisi"
 msgid "Why this base represents the use of the cost."
 msgstr "Perché questa base rappresenta l'uso del costo."
 
-#~ msgid "Cost Elements"
-#~ msgstr "Elementi di costo"
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/reclass/cmc_reclass.xml:0
+msgid "Favourable"
+msgstr "Favorevole"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/reclass/cmc_reclass.xml:0
+msgid "Open the source lines"
+msgstr "Apri le righe di origine"
+
+#. module: cmc_base
+#. odoo-javascript
+#: code:addons/cmc_base/static/src/reclass/cmc_reclass.xml:0
+msgid "Unfavourable"
+msgstr "Sfavorevole"
 
 #~ msgid "%s (copy)"
 #~ msgstr "%s (copia)"
@@ -9179,3 +9196,13 @@ msgstr "Perché questa base rappresenta l'uso del costo."
 
 #~ msgid "%(count)s lines of %(company)s: activate that company"
 #~ msgstr "%(count)s righe di %(company)s: attiva quell'azienda"
+
+#. module: cmc_base
+#: model:ir.model,name:cmc_base.model_cmc_closing_quota
+msgid "Closing Charge"
+msgstr "Quota di chiusura"
+
+#. module: cmc_base
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_localization_rule__element_ids
+msgid "Cost Elements"
+msgstr "Elementi di costo"

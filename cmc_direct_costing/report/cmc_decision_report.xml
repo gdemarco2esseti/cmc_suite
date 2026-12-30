@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_cmc_decision">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="doc" t-value="documents[o.id]"/>
+                <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3><span t-out="doc['number']"/> - <span t-out="doc['title']"/></h3>
+                        <table class="table table-sm table-borderless">
+                            <tr><th>Type</th><td t-out="doc['type']"/></tr>
+                            <tr><th>Object</th><td t-out="doc['object']"/></tr>
+                            <tr t-if="doc.get('customer')"><th>Customer</th><td t-out="doc['customer']"/></tr>
+                            <tr><th>Horizon</th><td t-out="doc['horizon']"/></tr>
+                            <tr><th>Assumptions</th><td t-out="doc['assumptions']"/></tr>
+                            <tr t-if="o.method_statement"><th>Method</th><td><span t-field="o.method_statement"/></td></tr>
+                        </table>
+                        <p class="h5" t-if="o.state == 'done' and o.verdict_label">
+                            <strong>Verdict:</strong> <span t-field="o.verdict_label"/> -
+                            <strong><t t-out="o._cmc_verdict_amount_label()"/>:</strong> <span t-field="o.verdict_amount"/>
+                        </p>
+                        <table class="table table-sm" t-if="doc.get('quote')">
+                            <tr t-foreach="doc['quote']" t-as="line" t-attf-class="{{ 'fw-bold' if line[2] else '' }}">
+                                <td t-out="line[0]"/>
+                                <td class="text-end"><span t-out="line[1]" t-options="money"/></td>
+                            </tr>
+                        </table>
+                        <t t-if="o.mix_result_ids">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Product</th><th class="text-end">Unit contribution</th><th class="text-end">Planned quantity</th><th class="text-end">Contribution</th></tr>
+                                </thead>
+                                <tr t-foreach="o.mix_result_ids" t-as="row">
+                                    <td t-out="row.mix_line_id.name"/>
+                                    <td class="text-end"><span t-field="row.mc_unit"/></td>
+                                    <td class="text-end"><span t-field="row.planned_qty"/></td>
+                                    <td class="text-end"><span t-field="row.contribution"/></td>
+                                </tr>
+                            </table>
+                            <table class="table table-sm" t-if="o.mix_resource_result_ids">
+                                <thead>
+                                    <tr><th>Constraint</th><th class="text-end">Capacity</th><th class="text-end">Used</th><th class="text-end">Saturation %</th><th class="text-end">Value of one more unit</th></tr>
+                                </thead>
+                                <tr t-foreach="o.mix_resource_result_ids" t-as="row">
+                                    <td t-out="row.resource_id.name or 'Revenue cap'"/>
+                                    <td class="text-end"><span t-field="row.capacity"/></td>
+                                    <td class="text-end"><span t-field="row.used_qty"/></td>
+                                    <td class="text-end"><span t-field="row.saturation"/></td>
+                                    <td class="text-end"><span t-out="row.shadow_price" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                            </table>
+                            <p><strong>Total contribution of the mix:</strong> <span t-field="o.mix_total_mc"/> -
+                                <strong>Contribution ranking on one constraint:</strong> <span t-field="o.mix_single_mc"/></p>
+                        </t>
+                        <t t-if="o.cash_flow_result_ids">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Year</th><th class="text-end">Differential flow</th><th class="text-end">Present value</th><th class="text-end">Cumulative present value</th></tr>
+                                </thead>
+                                <tr t-foreach="o.cash_flow_result_ids" t-as="row">
+                                    <td t-out="row.year"/>
+                                    <td class="text-end"><span t-field="row.net_flow"/></td>
+                                    <td class="text-end"><span t-field="row.present_value"/></td>
+                                    <td class="text-end"><span t-field="row.cumulative_pv"/></td>
+                                </tr>
+                            </table>
+                            <p t-if="o.has_irr"><strong>Indifference rate %:</strong> <span t-out="o.irr" t-options="{'widget': 'float', 'precision': 2}"/></p>
+                        </t>
+                        <table class="table table-sm" t-if="doc['entries']">
+                            <thead>
+                                <tr>
+                                    <th>Entry</th>
+                                    <th t-foreach="doc['alternatives']" t-as="alternative" class="text-end" t-out="alternative['name']"/>
+                                    <th>Classification</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc['entries']" t-as="entry">
+                                    <td t-out="entry['name']"/>
+                                    <td t-foreach="entry['amounts']" t-as="amount" class="text-end"><span t-out="amount" t-options="money"/></td>
+                                    <td>
+                                        <span t-out="labels[entry['classification']]"/>
+                                        <div t-if="entry['is_reclassified']" class="small" t-out="entry['classification_reason']"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm" t-if="any(a['benefits'] or a['costs'] for a in doc['alternatives'])">
+                            <thead>
+                                <tr>
+                                    <th>Alternative</th>
+                                    <th class="text-end">Benefits</th>
+                                    <th class="text-end">Costs</th>
+                                    <th class="text-end">Differential result</th>
+                                    <th class="text-end">Excluded items</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc['alternatives']" t-as="alternative">
+                                    <td t-out="alternative['name']"/>
+                                    <td class="text-end"><span t-out="alternative['benefits']" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="alternative['costs']" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="alternative['differential']" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="alternative['excluded_total']" t-options="money"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="doc['excluded']">
+                            <h5>Excluded from the differential result</h5>
+                            <table class="table table-sm">
+                                <tr t-foreach="doc['excluded']" t-as="item">
+                                    <td t-out="item['name']"/>
+                                    <td t-out="labels[item['classification']]"/>
+                                    <td class="text-end"><span t-out="item['amount']" t-options="money"/></td>
+                                </tr>
+                            </table>
+                        </t>
+                        <p t-if="o.book_value"><strong>Accounting information, loss on disposal:</strong> <span t-field="o.disposal_loss"/></p>
+                        <t t-if="doc['links']">
+                            <h5>Attached analyses</h5>
+                            <ul><li t-foreach="doc['links']" t-as="link" t-out="link['name']"/></ul>
+                        </t>
+                        <h5 t-if="doc['qualitative_aspects']">Qualitative aspects</h5>
+                        <p t-if="doc['qualitative_aspects']" t-out="doc['qualitative_aspects']"/>
+                        <p t-if="doc['proposed_outcome']"><strong>Proposed outcome:</strong> <span t-out="doc['proposed_outcome']"/></p>
+                        <t t-if="o.approval_ids">
+                            <h5>Approvals</h5>
+                            <table class="table table-sm">
+                                <tr t-foreach="o.approval_ids" t-as="approval">
+                                    <td t-out="approval.user_id.name"/>
+                                    <td t-out="format_date(approval.date.date())"/>
+                                    <td t-out="approval.reason"/>
+                                </tr>
+                            </table>
+                        </t>
+                        <p t-if="o.decided_by_id">
+                            <strong t-field="o.document_state"/>: <span t-out="o.decided_by_id.name"/>,
+                            <span t-out="format_date(o.decided_on.date())"/>. <span t-field="o.decided_reason"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

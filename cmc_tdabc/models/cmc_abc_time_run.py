@@ -148,7 +148,7 @@ class CmcAbcRun(models.Model):
         if driver and not counted:
             source = driver._cmc_effective_driver()
             if source.source == "documents" and source.count_rule_ids:
-                # months where the quantities are not written, closed ones: what the rules count now. why sudo: engine, as the feeders
+                # months locked by a confirmed run and never loaded: what the rules count now. why sudo: engine, as the feeders
                 totals, _lost = source.sudo().count_rule_ids._cmc_count(self.company_id, month_range(self.date_from, self.date_to))
                 counted = sum(totals.values())
             elif not source.cmc_component_ids:  # a weighted index is never a number of documents by itself

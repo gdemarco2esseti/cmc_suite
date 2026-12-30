@@ -41,6 +41,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 13. **Soglia della varianza ABM** al 15% anche in produzione, e **pausa** di 30 minuti negli uffici. **Raccomandata: confermare.**
 14. **Chi certifica il beneficio realizzato.** **Raccomandata: il Controller.**
 15. **Fornitori senza ricavi** che compaiono fra i clienti nella redditività: vanno esclusi? **Raccomandata: sì** (da fare).
+16. **Confronto tradizionale/ABC, Responsabile di centro:** per i suoi prodotti legge costi, ricavi e margini del prodotto intero, anche con costi di altri centri.
+    **Raccomandata: confermare, prima del rilascio.**
 
 ## 3. Consulenti del cliente
 1. **Consulente del lavoro, prima di accendere i tempi letti dai documenti.** L'art. 4 della legge 300/1970 (testo in vigore dall'8/10/2016, letto il 30/12/2026)

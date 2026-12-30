@@ -1004,7 +1004,7 @@
                             <field name="freed_capacity_qty" invisible="freed_capacity_unknown"/>
                             <field name="freed_capacity_cost" invisible="freed_capacity_unknown"/>
                             <div class="text-warning" colspan="2" invisible="not freed_capacity_unknown">
-                                Freed capacity not available: only one of the two runs measures the activity in minutes, and they cannot be told in the unit of its driver.
+                                Freed capacity not available: only one of the two runs measures the activity in minutes, and they cannot be told in the unit of its driver, or some documents have no cost object.
                             </div>
                         </group>
                     </group>

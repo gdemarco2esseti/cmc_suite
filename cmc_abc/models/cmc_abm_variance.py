@@ -78,7 +78,7 @@ class CmcAbmVariance(models.Model):
             self.env["cmc.abm.variance.center"].sudo().create(centers)
             report.sudo().warning = mute and self.env._(
                 "The cost of these activities does not follow the volume: only one of the two runs measures them in minutes, "
-                "and minutes cannot be told in the unit of their driver: %s", ", ".join(mute.mapped("name")))
+                "and minutes cannot be told in the unit of their driver, or some documents have no cost object: %s", ", ".join(mute.mapped("name")))
         return True
 
     def _cmc_variance_vals(self, actual, abc, **vals):

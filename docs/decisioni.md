@@ -2893,6 +2893,6 @@ Scartata: un avviso sopra ogni report.
 · Scartata: togliere da sole le risorse dell'altra versione, che al salvataggio le cancellava dal database (RN-182).
 
 **DL-545 — Invariante delle unità: una quantità in unità del driver esiste solo se coincide con la quantità del driver nel periodo.** Vale allo stesso modo per
-quantità inserite e contate; «Calcola» aggiorna prima quelle contate, e nei mesi chiusi applica le regole del driver. Se tornano
+quantità inserite e contate; «Calcola» aggiorna prima quelle contate, e nei mesi bloccati da un'elaborazione confermata e mai caricati applica le regole del driver. Se tornano
 ma qualche documento non ha un oggetto di costo, la tariffa è per documento, su tutti i documenti, e non si confronta (RN-187, RN-188). I documenti senza oggetto di costo non entrano nel confronto, perché il driver non li conta. Completa la DL-535 (RN-183, RN-186).
 · Scartata: confrontare il tipo di documento della regola, che dava per uguali 20 consegne urgenti e 100 consegne.

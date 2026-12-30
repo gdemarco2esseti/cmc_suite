@@ -20,7 +20,7 @@ Le 12 schede della specifica sono sviluppate. Ognuno dei 169 criteri di accettaz
 | FS-0411 Confronto | Tradizionale contro ABC sullo stesso periodo, con le cause | 10 |
 | FS-0412 Modello versionato | Versioni, prototipo, aggiornamento periodico | 18 |
 
-**Diverso dalla specifica, per scelta** (le altre scelte: DL-366…544):
+**Diverso dalla specifica, per scelta** (le altre scelte: DL-366…545):
 - la nota di miglioramento sui driver di durata è un consiglio, non un obbligo (DL-415);
 - i centesimi si distribuiscono sui documenti, non vanno tutti sul più grande (DL-424);
 - soglie dei quadranti e assegnazioni delle risorse non hanno una voce di menu propria (DL-447, DL-464);
@@ -30,8 +30,7 @@ Versioni: cmc_abc 19.0.4.0.0, cmc_tdabc 19.0.2.0.0, cmc_profitability 19.0.1.3.0
 cmc_suite 1.4.0. Modulo nuovo: `cmc_abc_comparison` 19.0.1.0.0.
 
 ## Rilascio
-`-u cmc_base -i cmc_abc_comparison --i18n-overwrite`, prima su una copia. Il modulo nuovo si installa da solo solo in un'installazione da zero: su un database già
-in uso va nominato con `-i` (provato). Senza `--i18n-overwrite` 11 etichette italiane restano quelle vecchie; con l'opzione si riscrivono anche
+`-u cmc_base --i18n-overwrite`, prima su una copia. L'aggiornamento installa anche il modulo nuovo, se ABC e full costing sono già installati (provato). Senza `--i18n-overwrite` 11 etichette italiane restano quelle vecchie; con l'opzione si riscrivono anche
 quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/doc/guida-installazione.pdf`.
 
 **Subito dopo l'aggiornamento**
@@ -51,10 +50,10 @@ quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/
 ## Verifiche
 | Riga | Esito | Evidenza |
 |---|---|---|
-| a. Test e lint | OK | Suite completa su `1bcbfc7`: **6.316 test, 0 rossi**. Ruff pulito. |
+| a. Test e lint | OK | Suite completa su `e461f4c`: **6.320 test, 0 rossi**. Ruff pulito. |
 | b. Traduzioni | OK | Nessuna etichetta mancante; restano fuori solo sigle e un nome tecnico. |
 | c. Uso a schermo | {{UX}} | Due prove da utente per area, con profili non amministratori. |
-| d. Ronin | {{RONIN}} | |
+| d. Ronin | OK | Otto giri. Ultimo verdetto, sull'intera consegna: «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte corrette, con un test. |
 | e. Popolazione | INCERTO | Provato fino a 9.000 documenti, non su volumi veri. |
 | f. Fedeltà | OK | Esempi numerici della specifica nei test. Copia con dati vecchi: 13 elaborazioni ricalcolate, cifre uguali al codice di prima. |
 | g. Rilascio | OK | Aggiornamento della copia con dati su `1bcbfc7`: 13 secondi, 0 errori, cifre identiche, modulo nuovo installato. La copia non ha gruppi di tempo. |
@@ -73,9 +72,12 @@ domande aperte.
 
 ## Limiti noti
 - **Prestazioni** oltre 9.000 documenti e **uso contemporaneo** di più utenti: non misurati.
-- **Driver che conta righe** su un'attività a tempo: nessuna tariffa per riga, con un avviso. I minuti e il costo restano giusti.
-- **Driver senza regole né quantità:** un'unità vale un documento per ipotesi. Lo si legge a schermo, e non si confronta con altre elaborazioni.
+- **Driver che conta righe, o solo una parte dei documenti,** su un'attività a tempo: nessuna tariffa per unità, con un avviso. I minuti e il costo restano giusti.
+- **Attività a tempo con un driver senza quantità, o con documenti senza cliente:** la tariffa è per documento, lo si legge a schermo, e non si confronta con
+  elaborazioni senza tempi. Basta un documento senza cliente.
+- **Quantità bloccate da un'elaborazione confermata:** se dopo arrivano altri documenti, la nuova elaborazione non pubblica la tariffa e avvisa con i due numeri.
 - **Confronto tradizionale/ABC:** nessuna stampa propria, solo l'esportazione degli elenchi.
+- **Tariffe a tempo sui dati veri del cliente:** mai provate, la copia non ha gruppi di tempo.
 - **Menu lunghi** e alcune **intestazioni di colonna tagliate** sugli schermi piccoli.
 - **Due elaborazioni** su 13 della copia non si ricalcolano: era così anche con il codice di prima.
 

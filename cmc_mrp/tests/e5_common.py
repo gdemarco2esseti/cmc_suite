@@ -29,7 +29,10 @@ class E5Common(F201bCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.today = fields.Date.context_today(cls.env.user)
+        # why one timezone: near midnight the day of the test user and the one of the company would differ
+        cls.env = cls.env(context={**cls.env.context, "tz": "Europe/Rome"})
+        cls.company.resource_calendar_id.tz = "Europe/Rome"
+        cls.today = fields.Date.context_today(cls.env["res.users"])
         cls.month = month_start(cls.today)
         cls.month_end = month_end(cls.today)
         cls.prd = cls.env["account.analytic.account"].create({
@@ -116,6 +119,10 @@ class E5Common(F201bCommon):
     def _done_mo(self, operations, minutes, **kwargs):
         user = kwargs.pop("user", None)
         return self._complete(self._mo(operations, user=user, **kwargs), minutes, user=user)
+
+    def _day(self, mo):
+        """The day `mo` was done, for the company."""
+        return fields.Date.context_today(self.env["res.users"], mo.date_finished)
 
     # ---- readers ------------------------------------------------------------------------------------------------------
 

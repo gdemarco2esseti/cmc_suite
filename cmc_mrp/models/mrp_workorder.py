@@ -6,6 +6,8 @@ from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_GL_D
 from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
+from .mrp_production import company_day
+
 INTERNAL_XMLID = "cmc_mrp.cmc_element_internal_processing"
 ABSORBED_XMLID = "cmc_mrp.cmc_element_absorbed_processing"
 MISSING_CENTER = "missing_workcenter_center"
@@ -29,6 +31,15 @@ class MrpWorkorder(models.Model):
         workorders._cmc_stamp_cost_object()
         self._cmc_sync_processing_pair()
         return res
+
+    def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
+        # why: core gives its line no date, so it would take the day of whoever logs the time (DL-546); the lines of the
+        # project and, in Enterprise, of the employee come from here too
+        # why sudo: the operator may not read the calendar of the company
+        return {
+            **super()._prepare_analytic_line_values(account_field_values, amount, unit_amount),
+            "date": company_day(self.sudo().company_id),
+        }
 
     def _cmc_stop_timers(self):
         # why before core deletes the lines: a timer stopped afterwards books the hours again
@@ -108,7 +119,7 @@ class MrpWorkorder(models.Model):
             production, paired = wo.production_id, wo.cmc_has_pair
             currency = wo.company_id.currency_id
             cost, hours = currency.round(wo._cal_cost()), wo.duration / 60.0
-            day = (production.date_finished or fields.Datetime.now()).date()
+            day = company_day(production.company_id, production.date_finished)
             legs = current.get((wo.id, internal.id), Line.browse())
             anomaly = anomalies.get(wo.id, self.env["cmc.operational.anomaly"])
             # why the booked legs: a centre removed or changed later does not move the pair

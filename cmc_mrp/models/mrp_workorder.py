@@ -95,7 +95,7 @@ class MrpWorkorder(models.Model):
 
         The pair is posted once, at done (`at_done`) and only when both centres exist then: no late pair. A pair keeps its
         accounts, whatever the centres are today. The first leg is rewritten while its month is open; a change after the close
-        is a delta pair dated at the MO, which AD-206 moves to the first open month."""
+        is a delta pair dated as the costs of the MO, which AD-206 moves to the first open month."""
         # why sudo: the shop floor closing the order has no CdG rights; the pair is system data
         # why browse(ids): a lazy x2many prefetch (production.workorder_ids) would read the work orders one by one
         orders = self.sudo().browse(self.ids).filtered(
@@ -107,6 +107,7 @@ class MrpWorkorder(models.Model):
         internal, absorbed = Line._cmc_element_ref(INTERNAL_XMLID), Line._cmc_element_ref(ABSORBED_XMLID)
         hour = self.env.ref("uom.product_uom_hour")
         object_ids = orders.production_id._cmc_product_object_ids()
+        cost_days = orders.production_id._cmc_cost_days()
         found = Line.with_context(active_test=False).search([("cmc_workorder_id", "in", orders.ids)], order="id")
         current = found.grouped(lambda line: (line.cmc_workorder_id.id, line.cmc_cost_element_id.id))
         anomalies = self.env["cmc.operational.anomaly"].sudo().with_context(active_test=False).search([
@@ -117,7 +118,7 @@ class MrpWorkorder(models.Model):
             production, paired = wo.production_id, wo.cmc_has_pair
             currency = wo.company_id.currency_id
             cost, hours = currency.round(wo._cal_cost()), wo.duration / 60.0
-            day = company_day(production.company_id, production.date_finished)
+            day = cost_days[production.id]
             legs = current.get((wo.id, internal.id), Line.browse())
             anomaly = anomalies.get(wo.id, self.env["cmc.operational.anomaly"])
             # why the booked legs: a centre removed or changed later does not move the pair

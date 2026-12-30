@@ -31,10 +31,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 18. **Chiusa il 30/12 (DL-547):** la regola del giorno dell'azienda vale ora in tutti i moduli.
 19. **Ordini con lavorazioni finite prima della chiusura:** ultima lavorazione il 30/11, ordine chiuso il 2/12. Materiali e trasferimento vanno al 30/11, la quantità prodotta e gli
     scostamenti al 2/12. Usare la chiusura anche qui li allinea, ma il centro di lavoro resta con il costo a novembre e lo scarico a dicembre.
-    Un componente aggiunto dopo la chiusura va invece al 2/12. **Raccomandata: lasciare com'è**, e chiudere gli ordini entro il mese.
-20. **Difetto più vecchio:** se l'ultima lavorazione è annullata, i costi vanno ancora alla fine prevista; se le lavorazioni finiscono fuori ordine, alla fine sbagliata.
-    Provato: unica lavorazione annullata, ordine chiuso il 30/12, materiali al 20/11. **Raccomandata: usare la fine più recente fra le lavorazioni concluse, e la chiusura
-    se non ce n'è nessuna** (da fare).
+    **Raccomandata: lasciare com'è**, e chiudere gli ordini entro il mese.
+20. **Chiusa il 30/12 (DL-552):** con una lavorazione annullata, o finita fuori ordine, i costi hanno il giorno dell'ultima lavorazione conclusa.
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

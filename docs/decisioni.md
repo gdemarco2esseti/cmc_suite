@@ -2931,3 +2931,9 @@ prodotta, ma stacca il trasferimento dalla riga che Odoo registra sul centro di 
 · Limite, già presente prima (RN-003): Odoo aggiorna la data solo dall'ultimo ordine di lavoro della lista. Se è annullato resta la fine prevista, anche futura; se le lavorazioni finiscono
 fuori ordine vale la fine sbagliata. Domanda 20.
 · Scartata: spostare le righe vecchie con l'aggiornamento. Possono stare in mesi già chiusi o consegnati; `scripts/count_mrp_cost_days.sql` le conta.
+
+**DL-552 — Con ordini di lavoro, i costi hanno il giorno dell'ultima lavorazione conclusa; se non ce n'è nessuna, quello della chiusura.** Una sola regola per materiali, trasferimenti
+e anomalia «centro mancante», mai oltre la chiusura: il calendario può spostare nel futuro una lavorazione già conclusa (RN-005). Odoo aggiorna la data dell'ordine solo dall'ultima lavorazione della lista: se era annullata restava la fine prevista, anche futura; se le lavorazioni
+finivano fuori ordine valeva la fine sbagliata. Negli ordini normali non cambia niente. Un componente aggiunto dopo la chiusura va ora con gli altri materiali. Le righe già registrate
+tengono la loro data. Scelta dell'utente il 30/12; chiude la domanda 20 dell'area 04 e il limite di DL-551.
+· Scartata: usare la chiusura per tutti. Stacca il trasferimento dalla riga che Odoo registra sul centro di lavoro (domanda 19).

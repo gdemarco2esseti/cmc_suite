@@ -33,6 +33,6 @@ Una produzione finita a novembre ma chiusa in Odoo a dicembre conta a dicembre. 
   RN-003 è il limite qui sotto, RN-004 una frase aggiunta nel README del rilascio.
 
 ## Limiti
-- Con l'ultima lavorazione annullata, o lavorazioni finite fuori ordine, la data può essere ancora sbagliata, come prima (domanda 20).
+- Con l'ultima lavorazione annullata, o lavorazioni finite fuori ordine, la data può essere ancora sbagliata, come prima (domanda 20). **Corretto dopo, sul ramo `fix/cmc-workorder-date` (DL-552).**
 - Quante righe siano interessate sui dati reali non è stato misurato.
 - Conto lavoro ed Enterprise: letto il codice, non provati a mano.

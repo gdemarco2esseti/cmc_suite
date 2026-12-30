@@ -65,9 +65,7 @@ class MrpProduction(models.Model):
                 ))
 
     def _post_inventory(self, cancel_backorder=False):
-        # why only without work orders: with them core has already dated the order at the end of the last one, and the cost
-        # stays on that day, beside the line core books for the work center (DL-551)
-        closing = self.filtered(lambda mo: mo.state != "done" and not mo.workorder_ids)
+        closing = self.filtered(lambda mo: mo.state != "done")
         res = super()._post_inventory(cancel_backorder=cancel_backorder)
         done = self.filtered(lambda mo: mo.state == "done")
         # why: core writes the closing only after the inventory; until then `date_finished` is the planned end
@@ -101,6 +99,17 @@ class MrpProduction(models.Model):
             })
         return res
 
+    def _cmc_cost_days(self):
+        """{production id: day of its costs}: the last end among its work orders done, else its closing (DL-551, DL-552).
+
+        Core dates the order at the end of the last work order of the list only: with that one cancelled, or ended before the
+        others, `date_finished` is the planned end or the wrong one until the closing. Never past the closing: the calendar can
+        move the end of a work order already done."""
+        ends = dict(self.env["mrp.workorder"]._read_group(
+            [("production_id", "in", self.ids), ("state", "=", "done")], ["production_id"], ["date_finished:max"],
+        ))
+        return {mo.id: company_day(mo.company_id, min(ends.get(mo) or mo.date_finished, mo.date_finished)) for mo in self}
+
     def _cmc_create_material_lines(self):
         """Align the direct material (MP) cost of each consumed move of the orders with its value, on the MO cost center.
 
@@ -125,6 +134,7 @@ class MrpProduction(models.Model):
             line_centers.setdefault((move.unbuild_id.mo_id or move.raw_material_production_id).id, line.cmc_center_id)
         open_ids = set(moves.analytic_account_line_ids._cmc_open_lines().ids)
         object_ids = productions._cmc_product_object_ids()
+        cost_days = productions._cmc_cost_days()
         plan, adopted, first_bookings = [], [], {}
         for move in moves:
             # M89: the components an unbuild gave back leave the cost, opposite to the consumption
@@ -152,8 +162,8 @@ class MrpProduction(models.Model):
                 (line.id, {**self._cmc_adopt_vals(line, move, mp), "cmc_cost_object_id": object_ids[production.id]})
                 for line in core_lines - lines if line.id in open_ids
             ]
-            # why not today: a correction made later belongs to the day the order was closed
-            day = company_day(production.company_id, move.date if unbuilt else production.date_finished)
+            # why not today: a correction made later belongs to the day of the other costs of the order
+            day = company_day(production.company_id, move.date) if unbuilt else cost_days[production.id]
             quantity = move._get_valued_qty()
             # the natural SVL sign: a return credits the material cost
             plan.append((lines | core_lines, -value, -quantity if unbuilt else quantity, {

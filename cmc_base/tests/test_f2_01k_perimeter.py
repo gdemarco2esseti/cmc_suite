@@ -13,8 +13,8 @@ CONTRACT: see ``f2_01k_common``. Here:
   does not depend on the number of lines nor on the number of sub-centers of a level.
 """
 
-from odoo.exceptions import UserError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from .f2_01k_common import (
     ALL_OCT,
@@ -244,7 +244,34 @@ class TestF201kPerimeter(F201kMixin, TransactionCase):
         snapshots = (confirmed | computed).snapshot_ids
         self.assertTrue(computed.snapshot_ids, "precondition: the computed run has a snapshot")
         Snapshot = self.env(user=self.gialli, su=False)["cmc.run.snapshot"]
-        self.assertEqual(Snapshot.search([("id", "in", snapshots.ids)]), confirmed.snapshot_ids)
+        self.assertEqual(Snapshot.search([("id", "in", snapshots.ids)]), confirmed.snapshot_ids.filtered(lambda row: row.center_id in self.centers))
+
+    def test_responsible_reads_only_the_snapshot_rows_of_his_centers(self):
+        # DL-290 corrects DL-115: the confirmed snapshot holds the costs of every center, the perimeter still applies
+        confirmed = self._closing(confirm=True)
+        self.assertGreater(len(confirmed.snapshot_ids.center_id), 1, "precondition: more centers than his")
+        self.env.invalidate_all()
+        mine = self.env(user=self.bianchi, su=False)["cmc.run.register"].browse(confirmed.id)
+        self.assertEqual(mine.snapshot_ids.center_id, self.mon)
+        for fname in ("snapshot_total", "input_delta"):
+            with self.subTest(field=fname):
+                self.assertNotIn(fname, mine.fields_get())
+                with self.assertRaises(AccessError):
+                    mine.read([fname])
+        self.assertTrue(mine.read(["state", "upstream_changed"]))
+
+    def test_direction_reads_the_whole_confirmed_snapshot(self):
+        confirmed = self._closing(confirm=True)
+        computed = self._closing()
+        direction = new_test_user(
+            self.env, login="audit_direction", groups="base.group_user,cmc_base.group_cmc_direction",
+            company_id=self.company.id, company_ids=[(6, 0, self.company.ids)],
+        )
+        self.env.invalidate_all()
+        env = self.env(user=direction, su=False)
+        self.assertEqual(env["cmc.run.snapshot"].search([("id", "in", (confirmed | computed).snapshot_ids.ids)]), confirmed.snapshot_ids)
+        self.assertEqual(env["cmc.run.register"].browse(confirmed.id).snapshot_total, confirmed.snapshot_total)
+        self.assertEqual(env["cmc.run.register"].browse(confirmed.id).input_delta, 0.0)
 
     # ---- AC-08 manual measures ---------------------------------------------------------------------
 

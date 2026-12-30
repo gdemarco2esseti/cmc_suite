@@ -485,10 +485,18 @@
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
+        <!-- the snapshot holds the costs of every center: the Responsible reads the rows of his perimeter only -->
         <record id="cmc_run_snapshot_responsible_rule" model="ir.rule">
-            <field name="name">CMC run snapshot: confirmed (responsible)</field>
+            <field name="name">CMC run snapshot: confirmed, perimeter (responsible)</field>
             <field name="model_id" ref="model_cmc_run_snapshot"/>
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">[('register_id.state', '=', 'confirmed'), ('center_id', 'in', user.cmc_perimeter_center_ids.ids)]</field>
+        </record>
+
+        <record id="cmc_run_snapshot_direction_rule" model="ir.rule">
+            <field name="name">CMC run snapshot: confirmed (direction)</field>
+            <field name="model_id" ref="model_cmc_run_snapshot"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[('register_id.state', '=', 'confirmed')]</field>
         </record>
 

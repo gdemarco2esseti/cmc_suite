@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cmc_costing_reconciliation_direction,cmc.costing.reconciliation.direction,model_cmc_costing_reconciliation,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_reconciliation_user,cmc.costing.reconciliation.user,model_cmc_costing_reconciliation,cmc_base.group_cmc_user,1,1,1,0
+access_cmc_costing_reconciliation_manager,cmc.costing.reconciliation.manager,model_cmc_costing_reconciliation,cmc_base.group_cmc_manager,1,1,1,1
+access_cmc_costing_reconciliation_line_direction,cmc.costing.reconciliation.line.direction,model_cmc_costing_reconciliation_line,cmc_base.group_cmc_direction,1,0,0,0
+access_cmc_costing_reconciliation_statement_direction,cmc.costing.reconciliation.statement.direction,model_cmc_costing_reconciliation_statement,cmc_base.group_cmc_direction,1,1,1,1

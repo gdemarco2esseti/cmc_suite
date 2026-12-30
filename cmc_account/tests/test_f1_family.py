@@ -40,7 +40,10 @@ class TestF1Family(E7Common):
         pumps = self.env["product.category"].create({"name": "F1 Pompe"})
         self.p1.categ_id = pumps
         self.assertEqual(line.product_category, pumps)
-        family = self.env["cmc.cost.object.type"].sudo().create({"company_id": self.company.id, "object_type": "product_family"})
+        # cmc_direct_costing (FS-0301 §6) may have given the company the type already
+        Type = self.env["cmc.cost.object.type"].sudo()
+        family = Type.search([("company_id", "=", self.company.id), ("object_type", "=", "product_family")]) or Type.create(
+            {"company_id": self.company.id, "object_type": "product_family"})
         rows = line.with_user(self.analyst)._cmc_revenue_by_object(self.company, OCT, OCT_END, family)
         self.assertEqual({category.id: value for category, value in rows.items()}, {pumps.id: (12000.00, 100.0)})
         self.assertEqual(self._group(line), {pumps.id: (12000.00, 100.0)})

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_cmc_abm_simulation" model="ir.actions.act_window">
+        <field name="name">Simulations</field>
+        <field name="res_model">cmc.abm.simulation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Simulate an improvement</p>
+            <p>Only confirmed runs can be chosen as a start: confirm a computed run first. Spending falls only with an action on the resources.</p>
+        </field>
+    </record>
+    <record id="action_cmc_abm_variance" model="ir.actions.act_window">
+        <field name="name">ABM Variance</field>
+        <field name="res_model">cmc.abm.variance</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Compare spending and ABC cost</p>
+            <p>Choose the run of a period: the departments over the threshold stand out.</p>
+        </field>
+    </record>
+    <record id="view_cmc_abc_process_cost_search" model="ir.ui.view">
+        <field name="name">cmc.abc.process.cost.search</field>
+        <field name="model">cmc.abc.process.cost</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="process_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('run_id.cmc_is_reference', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_abm_process_cost" model="ir.actions.act_window">
+        <field name="name">Cost of the Processes</field>
+        <field name="res_model">cmc.abc.process.cost</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No process cost yet</p>
+            <p>Compute a run of a model version: each process shows the cost of its activities.</p>
+        </field>
+    </record>
+    <record id="action_cmc_abm_plan_summary" model="ir.actions.act_window">
+        <field name="name">Action Plan Summary</field>
+        <field name="res_model">cmc.abm.plan.summary</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_cmc_abc_prototype" model="ir.actions.act_window">
+        <field name="name">Rapid Prototype</field>
+        <field name="res_model">cmc.abc.prototype</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Build the Model 0</p>
+            <p>Total spending, headcount and at most three activities a group are enough.</p>
+        </field>
+    </record>
+    <record id="action_cmc_abc_sensitivity" model="ir.actions.act_window">
+        <field name="name">Sensitivity</field>
+        <field name="res_model">cmc.abc.sensitivity</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_cmc_abc_branch" model="ir.actions.act_window">
+        <field name="name">Branch Types</field>
+        <field name="res_model">cmc.abc.branch.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Describe a type of branch</p>
+            <p>A type is modelled once: every branch of that type costs the same.</p>
+        </field>
+    </record>
+    <record id="action_cmc_abc_refresh" model="ir.actions.act_window">
+        <field name="name">Model Refresh</field>
+        <field name="res_model">cmc.abc.refresh</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Refresh a model version</p>
+            <p>Three tests tell which groups have to answer a survey again.</p>
+        </field>
+    </record>
+    <record id="action_cmc_abc_aging" model="ir.actions.act_window">
+        <field name="name">ABC Aging</field>
+        <field name="res_model">cmc.abc.aging</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

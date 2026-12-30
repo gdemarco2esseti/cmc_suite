@@ -211,12 +211,12 @@ class TestFixCourseC8(ProfitCase):
         as_user.write({"whatif_surcharge": 50.0})
         profit = {row.partner_id: row.whatif_profit for row in as_user.customer_ids}
         self.assertEqual({p.id: v for p, v in profit.items() if p}, run._cmc_whatif_surcharge(50.0))
-        self.assertEqual((profit[self.c1], profit[self.c2], profit[self.c3]), (490.0, 250.0, -290.0))
+        self.assertEqual((profit[self.c1], profit[self.c2], profit[self.c3]), (540.0, 350.0, -240.0))
         as_user.write({"whatif_min_order_amount": 600.0})
         as_user.customer_ids.invalidate_recordset(["whatif_profit"])
         profit = {row.partner_id: row.whatif_profit for row in as_user.customer_ids}
-        self.assertEqual((profit[self.c1], profit[self.c2], profit[self.c3]), (440.0, 200.0, -290.0))
-        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -340.0, msg="a what-if never writes the results")
+        self.assertEqual((profit[self.c1], profit[self.c2], profit[self.c3]), (490.0, 300.0, -240.0))
+        self.assertAlmostEqual(self._customer(run, self.c3).customer_profit, -290.0, msg="a what-if never writes the results")
 
     def _whatif_rows(self, run, count):
         partners = self.env["res.partner"].create([{"name": "WP09 whatif %s" % i, "is_company": True} for i in range(count)])
@@ -305,7 +305,7 @@ class TestFixCourseC8(ProfitCase):
         self.assertAlmostEqual(quarter.abc_coverage_pct, 100.0 / 3, places=2)
         month = self._run(name="WP09 March full")
         self.assertAlmostEqual(month.abc_coverage_pct, 100.0, places=2)
-        self.assertAlmostEqual(self._run(name="WP09 no ABC", abc_run_id=False).abc_coverage_pct, 0.0)
+        self.assertAlmostEqual(self._run(name="WP09 no ABC", abc_run_id=False, without_service_costs=True).abc_coverage_pct, 0.0)
 
     def test_m105_coverage_reset_with_the_run(self):
         # M105 / AD-125: the coverage is an output of Compute, cleared by Reset

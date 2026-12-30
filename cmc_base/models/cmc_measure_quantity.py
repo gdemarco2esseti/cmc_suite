@@ -10,7 +10,7 @@ from odoo.fields import Domain
 from odoo.tools import SQL, float_compare, float_round, format_date
 
 from .cmc_quality_check import month_label
-from .cmc_utils import month_end, month_start
+from .cmc_utils import company_day, company_tz, month_end, month_start
 
 _logger = logging.getLogger(__name__)
 
@@ -318,9 +318,8 @@ class CmcMeasureQuantity(models.Model):
 
     @api.model
     def _cmc_cron_measure_reminders(self):
-        month = month_start(fields.Date.context_today(self) - relativedelta(months=1))
         for company in self.env["res.company"].search([]):
-            self._cmc_carry_forward_measures(company, month)
+            self._cmc_carry_forward_measures(company, month_start(company_day(company) - relativedelta(months=1)))
 
     # ---- feeders --------------------------------------------------------
 
@@ -365,8 +364,8 @@ class CmcMeasureQuantity(models.Model):
 
     @api.model
     def _cmc_cron_refresh_feeders(self):
-        today = fields.Date.context_today(self)
         for company in self.env["res.company"].search([]):
+            today = company_day(company)
             self._cmc_refresh_feeders(month_start(today - relativedelta(months=1)), today, company=company)
 
     @api.model
@@ -394,7 +393,9 @@ class CmcMeasureQuantity(models.Model):
                 [("company_id", "=", company.id)],
             ])
             quantity = "__count" if profile["quantity"] == "__count" else f"{profile['quantity']}:sum"
-            for *group, qty in self.env[profile["model"]]._read_group(domain, groupby, [quantity]):
+            # why the timezone: the bounds and the month of a date and time are those of the company, not of who collects (DL-547)
+            Source = self.env[profile["model"]].with_context(tz=company_tz(company))
+            for *group, qty in Source._read_group(domain, groupby, [quantity]):
                 group = iter(group)
                 month = fields.Date.to_date(next(group))
                 center = next(group) if profile.get("center_field") else False

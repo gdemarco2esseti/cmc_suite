@@ -1,5 +1,4 @@
 from collections import defaultdict
-from datetime import datetime, timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -134,7 +133,7 @@ class CmcEvmRun(models.Model):
             return progress
         engine.env.flush_all()
         field = engine.env["ir.model.fields"]._get("project.task", "cmc_progress")
-        cutoff = datetime.combine(self.status_date + timedelta(days=1), datetime.min.time())
+        _start, cutoff = cmc_utils.company_bounds(self.company_id, self.status_date, self.status_date)
         # why DISTINCT ON: one row per task is read, never the history; the earlier-value pass comes first, the later one overrides it
         queries = (
             """SELECT DISTINCT ON (m.res_id) m.res_id, t.old_value_float FROM mail_tracking_value t JOIN mail_message m ON m.id = t.mail_message_id

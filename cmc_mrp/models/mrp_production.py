@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 _logger = logging.getLogger(__name__)
 
@@ -147,7 +148,7 @@ class MrpProduction(models.Model):
                 for line in core_lines - lines if line.id in open_ids
             ]
             # core books the cost at the source document's date; today would push an order closed late into the wrong month
-            day = move.date.date() if unbuilt else (production.date_finished or fields.Datetime.now()).date()
+            day = company_day(production.company_id, move.date if unbuilt else production.date_finished)
             quantity = move._get_valued_qty()
             # the natural SVL sign: a return credits the material cost
             plan.append((lines | core_lines, -value, -quantity if unbuilt else quantity, {

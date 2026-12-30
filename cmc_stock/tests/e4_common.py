@@ -21,7 +21,7 @@ from odoo import Command, fields
 from odoo.tests.common import new_test_user
 
 from odoo.addons.cmc_account.tests.f2_01b_common import F201bCommon
-from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
+from odoo.addons.cmc_base.models.cmc_utils import company_day, month_end, month_start
 
 NO_LIMIT = 1e9
 PICK_NO_CENTER = r"Indicate the destination cost center of the internal pick"
@@ -32,7 +32,7 @@ class E4Common(F201bCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.today = fields.Date.context_today(cls.env.user)
+        cls.today = company_day(cls.company)
         cls.month = month_start(cls.today)
         cls.month_end = month_end(cls.today)
         Element = cls.env["cmc.cost.element"]

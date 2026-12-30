@@ -168,6 +168,8 @@ class TestAccountBridgeIntegration(TransactionCase):
             "general_account_id": self.expense.id, "amount": -1.0,
             "date": fields.Date.context_today(self.env.user) - relativedelta(days=1),
         } for i in range(100)]
+        # one line first: cold caches depend on the tests that ran before, not on the batch
+        self.AL.create(vals_list[:1])
         # Upper bound. Almost all of these queries are core's (hr_timesheet
         # pre-processes one employee lookup per row): the classification engine
         # itself adds a constant handful. Going back to a per-record write would

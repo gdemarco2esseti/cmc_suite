@@ -5,3 +5,9 @@ from . import test_fix_course_c1
 from . import test_fix_course_c1_dashboard
 from . import test_run_output_contract
 from . import test_f2_01k_ronin16
+from . import test_a_fs0406
+from . import test_a_fs0407
+from . import test_a_security
+from . import test_a_views_a7
+from . import test_a_ux_tdabc
+from . import test_a_ux_profit

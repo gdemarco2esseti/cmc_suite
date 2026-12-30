@@ -23,7 +23,10 @@ NO_LIMIT = 1e9
 @tagged("post_install", "-at_install")
 class TestE7RevenueAnalysis(E7Common):
     def _object_type(self, object_type, company=None):
-        return self.env["cmc.cost.object.type"].sudo().create({"company_id": (company or self.company).id, "object_type": object_type})
+        # cmc_direct_costing (FS-0301 §6) may have given the company the type already
+        Type = self.env["cmc.cost.object.type"].sudo()
+        vals = {"company_id": (company or self.company).id, "object_type": object_type}
+        return Type.search([(key, "=", value) for key, value in vals.items()]) or Type.create(vals)
 
     def _by(self, object_type, user=None, date_from=OCT, date_to=OCT_END, company=None):
         result = self.env["account.analytic.line"].with_user(user or self.analyst)._cmc_revenue_by_object(

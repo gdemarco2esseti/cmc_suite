@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cmc_abc_comparison_company_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison: multi-company</field>
+        <field name="model_id" ref="model_cmc_abc_comparison"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_abc_comparison_line_company_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison line: multi-company</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_abc_comparison_detail_company_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison detail: multi-company</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_detail"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_abc_comparison_item_company_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison reconciliation: multi-company</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_item"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_abc_comparison_order_company_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison order: multi-company</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_order"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_abc_comparison_line_responsible_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison line: own centers (responsible)</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_line"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('center_ids', 'in', user.cmc_perimeter_center_ids.ids),
+            '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+    </record>
+    <record id="cmc_abc_comparison_line_direction_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison line: all (direction)</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_line"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_abc_comparison_detail_responsible_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison detail: own centers (responsible)</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_detail"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <!-- of the activities and centers that make up the product, only those of his perimeter -->
+        <field name="domain_force">[('line_id.center_ids', 'in', user.cmc_perimeter_center_ids.ids),
+            '|', ('center_id', 'in', user.cmc_perimeter_center_ids.ids), '&amp;', ('center_id', '=', False), ('kind', '!=', 'activity'),
+                '!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+    </record>
+    <record id="cmc_abc_comparison_detail_direction_rule" model="ir.rule">
+        <field name="name">CMC ABC comparison detail: all (direction)</field>
+        <field name="model_id" ref="model_cmc_abc_comparison_detail"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

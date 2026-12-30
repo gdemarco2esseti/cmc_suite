@@ -14,11 +14,14 @@ models of its own.
 * ``cmc_kpi_mrp`` is installed automatically (``cmc_kpi`` + ``cmc_mrp``).
 * ``cmc_full_costing_mrp``, ``cmc_full_costing_stock``, ``cmc_full_costing_sale`` and ``cmc_full_costing_decision``
   are installed automatically with full costing and, in turn, manufacturing, stock valuation, sales and direct costing.
+* ``cmc_full_costing_margin`` (full + direct costing) and ``cmc_direct_costing_budget`` (direct costing + budget) are
+  installed automatically too.
+* ``cmc_abc_comparison`` (ABC + full costing: traditional against ABC cost per product) is installed automatically.
 * ``cmc_timesheet_grid`` is installed automatically only with Odoo Enterprise.
 * Odoo apps pulled in by the bridges: Accounting, Timesheet, Manufacturing, Inventory.
 * The app appears in the main menu as "Controllo di gestione".
 """,
-    "version": "19.0.1.3.1",
+    "version": "19.0.1.4.0",
     "category": "Accounting/Accounting",
     "license": "LGPL-3",
     "author": "Giulia De Marco",

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cmc_cvr_step_company_rule" model="ir.rule">
+        <field name="name">CMC CVR step: multi-company</field>
+        <field name="model_id" ref="model_cmc_cvr_step"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_cvr_scenario_company_rule" model="ir.rule">
+        <field name="name">CMC CVR scenario: multi-company</field>
+        <field name="model_id" ref="model_cmc_cvr_scenario"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cmc_cvr_change_company_rule" model="ir.rule">
+        <field name="name">CMC CVR change: multi-company</field>
+        <field name="model_id" ref="model_cmc_cvr_change"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- the Responsible reads the analyses of his centers, never the ones of the whole company; the Direction, and who implies it, all -->
+    <record id="cmc_cvr_analysis_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR analysis: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_analysis"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('center_id', 'in', user.cmc_perimeter_center_ids.ids), ('object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_analysis_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR analysis: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_analysis"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_cvr_line_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR line: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_line"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('analysis_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('analysis_id.object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_line_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR line: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_line"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_cvr_curve_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR curve: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_curve"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('analysis_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('analysis_id.object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_curve_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR curve: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_curve"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_cvr_step_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR step: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_step"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('analysis_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('analysis_id.object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_step_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR step: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_step"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_cvr_scenario_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR scenario: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_scenario"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('analysis_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('analysis_id.object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_scenario_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR scenario: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_scenario"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="cmc_cvr_change_perimeter_rule" model="ir.rule">
+        <field name="name">CMC CVR change: perimeter of the responsible</field>
+        <field name="model_id" ref="model_cmc_cvr_change"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+        <field name="domain_force">[('analysis_id.center_id', 'in', user.cmc_perimeter_center_ids.ids), ('analysis_id.object_type', '!=', 'company')]</field>
+    </record>
+    <record id="cmc_cvr_change_direction_rule" model="ir.rule">
+        <field name="name">CMC CVR change: all (direction)</field>
+        <field name="model_id" ref="model_cmc_cvr_change"/>
+        <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

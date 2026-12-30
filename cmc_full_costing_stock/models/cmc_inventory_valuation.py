@@ -1,5 +1,9 @@
+from datetime import timedelta
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+from odoo.addons.cmc_base.models.cmc_utils import company_bounds
 
 PRECISE = (16, 6)
 
@@ -21,9 +25,11 @@ class CmcInventoryValuation(models.Model):
     def _cmc_valuation_lines(self, previous, warnings):
         """Next to the management figures, what Odoo says at the same date: frozen, as the rest of the run."""
         vals_list = super()._cmc_valuation_lines(previous, warnings)
+        # why an instant: Odoo ends a plain date at midnight UTC, not at that of the company (DL-547)
+        _start, stop = company_bounds(self.company_id, self.date_to, self.date_to)
         # why sudo: an analyst has no right on stock; the quantities and values of the run company only
         products = self.env["product.product"].sudo().with_company(self.company_id).with_context(
-            allowed_company_ids=self.company_id.ids, to_date=self.date_to).browse([vals["product_id"] for vals in vals_list])
+            allowed_company_ids=self.company_id.ids, to_date=stop - timedelta(microseconds=1)).browse([vals["product_id"] for vals in vals_list])
         for vals, product in zip(vals_list, products, strict=True):
             quantity, value = product.qty_available, product.total_value
             unit = value / quantity if quantity else product.standard_price

@@ -1,18 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_cmc_decision_list" model="ir.ui.view">
         <field name="name">cmc.decision.list</field>
         <field name="model">cmc.decision</field>
         <field name="arch" type="xml">
             <list string="Decisions">
-                <field name="date"/>
-                <field name="name"/>
+                <field name="number"/>
                 <field name="decision_type"/>
-                <field name="differential"/>
-                <field name="verdict_label"/>
-                <field name="state" widget="badge" decoration-success="state == 'done'"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-                <field name="currency_id" column_invisible="1"/>
+                <field name="name" string="Question"/>
+                <field name="document_state" widget="badge" decoration-info="document_state == 'evaluation'"
+                       decoration-success="document_state == 'approved'" decoration-danger="document_state == 'rejected'"
+                       decoration-muted="document_state == 'archived'"/>
+                <field name="verdict_label" string="Verdict"/>
+                <field name="proposed_outcome_name" string="Proposed Outcome"/>
+                <field name="differential" invisible="decision_type == 'mix'"/>
+                <field name="create_uid" string="Prepared by" widget="many2one_avatar_user"/>
+                <field name="date"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -22,16 +26,79 @@
         <field name="model">cmc.decision</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
-                <filter name="quote" string="Quotes" domain="[('decision_type', '=', 'quote')]"/>
-                <filter name="special_order" string="Special Orders" domain="[('decision_type', '=', 'special_order')]"/>
+                <field name="name" string="Question" filter_domain="['|', ('name', 'ilike', self), ('number', 'ilike', self)]"/>
+                <field name="center_id"/>
+                <field name="product_id"/>
+                <filter name="my_decisions" string="My Decisions" domain="[('create_uid', '=', uid)]"/>
+                <filter name="to_approve" string="To Approve" domain="[('document_state', '=', 'evaluation')]"
+                        groups="cmc_direct_costing.group_cmc_decision_approver"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('document_state', '=', 'draft')]"/>
+                <filter name="evaluation" string="In Evaluation" domain="[('document_state', '=', 'evaluation')]"/>
+                <filter name="approved" string="Approved" domain="[('document_state', '=', 'approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('document_state', '=', 'rejected')]"/>
+                <filter name="archived_decisions" string="Archived" domain="[('document_state', '=', 'archived')]"/>
+                <separator/>
+                <filter name="generic" string="Generic Alternatives" domain="[('decision_type', '=', 'generic')]"/>
+                <filter name="drop_line" string="Eliminations" domain="[('decision_type', '=', 'drop_line')]"/>
                 <filter name="make_or_buy" string="Make or Buy" domain="[('decision_type', '=', 'make_or_buy')]"/>
+                <filter name="special_order" string="Special Orders" domain="[('decision_type', '=', 'special_order')]"/>
+                <filter name="quote" string="Quotes" domain="[('decision_type', '=', 'quote')]"/>
+                <filter name="replace" string="Replacements" domain="[('decision_type', '=', 'replace')]"/>
                 <filter name="mix" string="Product Mix" domain="[('decision_type', '=', 'mix')]"/>
                 <filter name="investment" string="Investments" domain="[('decision_type', '=', 'investment')]"/>
                 <group>
                     <filter name="group_type" string="Type" context="{'group_by': 'decision_type'}"/>
+                    <filter name="group_state" string="Document Status" context="{'group_by': 'document_state'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_decision_expost_list" model="ir.ui.view">
+        <field name="name">cmc.decision.expost.list</field>
+        <field name="model">cmc.decision.expost</field>
+        <field name="arch" type="xml">
+            <list string="Ex-post Checks" editable="bottom">
+                <!-- needed by the expected figure of a row not saved yet -->
+                <field name="decision_id" column_invisible="True"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="expected"/>
+                <field name="actual"/>
+                <field name="variance" decoration-danger="is_unfavorable"/>
+                <field name="comment" required="is_unfavorable"/>
+                <field name="is_unfavorable" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cmc_decision_expost" model="ir.actions.act_window">
+        <field name="name">Ex-post Checks</field>
+        <field name="res_model">cmc.decision.expost</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('decision_id', '=', active_id)]</field>
+        <field name="context">{'default_decision_id': active_id}</field>
+    </record>
+
+    <record id="view_cmc_decision_decide_form" model="ir.ui.view">
+        <field name="name">cmc.decision.decide.form</field>
+        <field name="model">cmc.decision.decide</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="decision_id" invisible="True"/>
+                <field name="outcome" invisible="True"/>
+                <label for="reason"/>
+                <field name="reason" required="True" placeholder="Why? The reason is kept on the decision."/>
+                <footer>
+                    <button name="action_confirm" type="object" class="btn-primary" string="Approve"
+                            invisible="outcome != 'approve'"/>
+                    <button name="action_confirm" type="object" class="btn-danger" string="Reject"
+                            invisible="outcome != 'reject'"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
         </field>
     </record>
 
@@ -41,181 +108,657 @@
         <field name="arch" type="xml">
             <form string="Decision">
                 <header>
-                    <button name="action_compute" groups="cmc_base.group_cmc_user" type="object" string="Compute" class="btn-primary"
-                            invisible="state == 'done'"/>
-                    <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" type="object" string="Reset to Draft"
+                    <button name="action_propose_entries" type="object" string="Propose Items" groups="cmc_base.group_cmc_user"
+                            invisible="document_state != 'draft' or state == 'done' or decision_type not in ('drop_line', 'make_or_buy', 'special_order')"/>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary" groups="cmc_base.group_cmc_user"
+                            invisible="document_state != 'draft' or state == 'done'"/>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary" groups="cmc_base.group_cmc_user"
+                            invisible="document_state != 'draft' or state != 'done'"/>
+                    <button name="action_submit" type="object" string="Submit" groups="cmc_base.group_cmc_user"
+                            invisible="document_state != 'draft' or state == 'done'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" groups="cmc_base.group_cmc_user"
                             confirm="Resetting deletes the computed results. Continue?"
-                            invisible="state == 'draft'"/>
-                    <field name="state" widget="statusbar"/>
+                            invisible="document_state != 'draft' or state != 'done'"/>
+                    <button name="action_open_approve" type="object" string="Approve" class="btn-primary"
+                            groups="cmc_direct_costing.group_cmc_decision_approver"
+                            invisible="document_state != 'evaluation'"/>
+                    <button name="action_open_reject" type="object" string="Reject" groups="cmc_direct_costing.group_cmc_decision_approver"
+                            invisible="document_state != 'evaluation'"/>
+                    <button name="action_back_to_draft" type="object" string="Back to Draft" groups="cmc_base.group_cmc_user"
+                            invisible="document_state != 'evaluation'"/>
+                    <button name="action_create_revision" type="object" string="New Revision" groups="cmc_base.group_cmc_user"
+                            invisible="document_state not in ('approved', 'rejected')"/>
+                    <button name="action_archive_decision" type="object" string="Archive" groups="cmc_base.group_cmc_user"
+                            invisible="document_state not in ('approved', 'rejected')"/>
+                    <button name="action_export_xlsx" type="object" string="Excel" invisible="not id"/>
+                    <button name="%(cmc_direct_costing.action_report_cmc_decision)d" type="action" string="Print" invisible="not id"/>
+                    <field name="document_state" widget="statusbar" statusbar_visible="draft,evaluation,approved"/>
                 </header>
                 <sheet>
+                    <field name="state" invisible="True"/>
+                    <field name="currency_id" invisible="True"/>
+                    <field name="has_indifference" invisible="True"/>
+                    <field name="has_target_price" invisible="True"/>
+                    <field name="has_npv" invisible="True"/>
+                    <field name="has_irr" invisible="True"/>
+                    <field name="has_payback" invisible="True"/>
+                    <field name="has_discounted_payback" invisible="True"/>
+                    <field name="drop_model" invisible="True"/>
                     <div class="oe_title">
-                        <label for="name"/>
-                        <h1><field name="name" readonly="state == 'done'"/></h1>
+                        <div class="text-muted" invisible="not number">
+                            <field name="number" class="oe_inline"/> · <field name="decision_type" class="oe_inline" readonly="True"/>
+                        </div>
+                        <label for="name" string="Question"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Outsource the alternator overhaul?"
+                                   readonly="state == 'done' or document_state != 'draft'"/>
+                        </h1>
                     </div>
-                    <group>
-                        <group string="Inputs">
-                            <field name="decision_type" readonly="state == 'done'"/>
-                            <field name="date" readonly="state == 'done'"/>
-                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
-                            <field name="currency_id" invisible="1"/>
-                            <field name="volume" readonly="state == 'done'" invisible="decision_type not in ('make_or_buy', 'special_order')"/>
-                            <field name="buy_price_unit" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
-                            <field name="opportunity_cost" readonly="state == 'done'" invisible="decision_type != 'make_or_buy'"/>
-                            <field name="quote_price" readonly="state == 'done'" invisible="decision_type not in ('quote', 'special_order')"/>
-                            <field name="variable_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="incremental_cost" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="capacity_qty" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="committed_qty" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="displaced_mc_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="full_cost_unit" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="markup_pct" readonly="state == 'done'" invisible="decision_type != 'special_order'"/>
-                            <field name="target_margin_pct" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
-                            <field name="capital_charge" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
-                            <field name="include_idle" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
-                            <field name="idle_burden_pct" readonly="state == 'done'" invisible="decision_type != 'quote' or not include_idle"/>
-                            <field name="include_sustaining" readonly="state == 'done'" invisible="decision_type != 'quote'"/>
-                            <field name="sustaining_burden_pct" readonly="state == 'done'" invisible="decision_type != 'quote' or not include_sustaining"/>
-                            <field name="resource_available" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
-                            <field name="fixed_cost" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
-                            <field name="mix_ranking" readonly="state == 'done'" invisible="decision_type != 'mix'"/>
-                            <field name="discount_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
-                            <field name="inflation_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
-                            <field name="tax_rate" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
-                            <field name="rate_basis" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
-                            <field name="flows_basis" readonly="state == 'done'" invisible="decision_type != 'investment'"/>
-                        </group>
-                        <group string="Verdict" invisible="state == 'draft'">
-                            <field name="verdict_label" invisible="decision_type == 'mix'" class="fw-bold"/>
-                            <field name="current_total" invisible="decision_type in ('mix', 'investment', 'quote', 'special_order')"/>
-                            <field name="alternative_total" invisible="decision_type in ('mix', 'investment', 'quote', 'special_order')"/>
-                            <field name="differential" invisible="decision_type == 'mix'"/>
-                            <field name="has_indifference" invisible="1"/>
-                            <field name="indifference_qty" invisible="decision_type != 'make_or_buy' or not has_indifference"/>
-                            <field name="displaced_qty" invisible="decision_type != 'special_order'"/>
-                            <field name="displaced_cost" invisible="decision_type != 'special_order'"/>
-                            <field name="min_price" invisible="decision_type != 'special_order'"/>
-                            <field name="has_target_price" invisible="1"/>
-                            <field name="target_price" invisible="decision_type != 'special_order' or not has_target_price"/>
-                            <field name="price_warning" invisible="decision_type != 'special_order' or not price_warning" class="text-danger"/>
-                            <field name="activity_cost" invisible="decision_type != 'quote'"/>
-                            <field name="idle_burden" invisible="decision_type != 'quote'"/>
-                            <field name="sustaining_burden" invisible="decision_type != 'quote'"/>
-                            <field name="quote_cost" invisible="decision_type != 'quote'"/>
-                            <field name="quote_margin" invisible="decision_type != 'quote'"/>
-                            <field name="quote_margin_pct" invisible="decision_type != 'quote'"/>
-                            <field name="mix_total_mc" invisible="decision_type != 'mix'"/>
-                            <field name="mix_total_throughput" invisible="decision_type != 'mix'"/>
-                            <field name="mix_result" invisible="decision_type != 'mix'"/>
-                            <field name="resource_used" invisible="decision_type != 'mix'"/>
-                            <field name="effective_rate" invisible="decision_type != 'investment'"/>
-                            <field name="npv" invisible="decision_type != 'investment'"/>
-                            <field name="has_irr" invisible="1"/>
-                            <field name="irr" invisible="decision_type != 'investment' or not has_irr"/>
-                            <field name="irr_note" invisible="decision_type != 'investment' or not irr_note"/>
-                            <field name="has_payback" invisible="1"/>
-                            <field name="payback_years" invisible="decision_type != 'investment' or not has_payback"/>
-                            <field name="has_discounted_payback" invisible="1"/>
-                            <field name="discounted_payback_years" invisible="decision_type != 'investment' or not has_discounted_payback"/>
-                            <field name="roi" invisible="decision_type != 'investment'"/>
-                            <field name="cbr" invisible="decision_type != 'investment'"/>
-                        </group>
-                    </group>
+
+                    <div name="verdict" class="d-flex flex-wrap align-items-center gap-4 border rounded bg-light p-3 mb-3"
+                         invisible="state != 'done'">
+                        <div invisible="decision_type == 'mix'">
+                            <div class="small text-muted">Verdict</div>
+                            <div class="fs-3 fw-bold"><field name="verdict_label"/></div>
+                        </div>
+                        <div invisible="decision_type != 'quote'">
+                            <div class="small text-muted">Margin of the quote</div>
+                            <div class="fs-3 fw-bold"><field name="verdict_amount"/></div>
+                        </div>
+                        <div invisible="decision_type in ('mix', 'quote')">
+                            <div class="small text-muted" invisible="has_npv">Advantage</div>
+                            <div class="small text-muted" invisible="not has_npv">Advantage (present value)</div>
+                            <div class="fs-3 fw-bold"><field name="verdict_amount"/></div>
+                        </div>
+                        <div invisible="decision_type != 'mix'">
+                            <div class="small text-muted">Total contribution of the mix</div>
+                            <div class="fs-3 fw-bold"><field name="mix_total_mc"/></div>
+                        </div>
+                        <div invisible="decision_type != 'mix'">
+                            <div class="small text-muted">Gain over the one-constraint ranking</div>
+                            <div class="fs-3 fw-bold"><field name="mix_single_gain"/></div>
+                        </div>
+                        <div invisible="decision_type in ('mix', 'quote')">
+                            <div class="small text-muted">Differential result (alternative - current)</div>
+                            <div class="fs-5"><field name="differential"/></div>
+                        </div>
+                        <div invisible="not proposed_outcome_name">
+                            <div class="small text-muted">Proposed outcome</div>
+                            <div class="fs-5"><field name="proposed_outcome_name"/></div>
+                        </div>
+                        <div invisible="not approval_required">
+                            <div class="small text-muted">Approvals</div>
+                            <div class="fs-5"><field name="approval_label"/></div>
+                        </div>
+                    </div>
+
+                    <field name="cleared_can_confirm" invisible="True"/>
+                    <field name="cleared_unit" invisible="True"/>
+                    <div name="cleared_figures" class="alert alert-danger d-flex flex-wrap align-items-center gap-2 mb-2" role="alert"
+                         invisible="not cleared_note">
+                        <field name="cleared_note" class="flex-grow-1"/>
+                        <button name="action_confirm_zeros" type="object" string="Confirm the zero values" class="btn-secondary"
+                                groups="cmc_base.group_cmc_user" invisible="not cleared_can_confirm"/>
+                        <button name="action_confirm_unit_capacity" type="object" string="Confirm 1 per unit" class="btn-secondary"
+                                groups="cmc_base.group_cmc_user" invisible="not cleared_unit"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not unit_cost_warning">
+                        <field name="unit_cost_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not source_warning">
+                        <field name="source_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not period_warning">
+                        <field name="period_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not capacity_warning">
+                        <field name="capacity_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not caution_warning">
+                        <field name="caution_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not price_warning">
+                        <field name="price_warning"/>
+                    </div>
+                    <div class="alert alert-danger mb-2" role="alert" invisible="not below_cost_warning" groups="cmc_base.group_cmc_direction">
+                        <field name="below_cost_warning"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not horizon_note">
+                        <field name="horizon_note"/>
+                    </div>
+                    <div class="alert alert-info mb-2" role="alert" invisible="not indifference_note">
+                        <field name="indifference_note"/>
+                    </div>
+                    <div class="alert alert-info mb-2" role="alert" invisible="not mix_note">
+                        <field name="mix_note"/>
+                    </div>
+
+                    <div invisible="not comparison_html">
+                        <h4>Comparison of the alternatives (relevant items)</h4>
+                        <field name="comparison_html" nolabel="1" readonly="True"/>
+                    </div>
+
                     <notebook>
-                        <page string="Revenues &amp; Costs" name="lines"
-                              invisible="decision_type in ('mix', 'investment')">
-                            <field name="line_ids" readonly="state == 'done'">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="line_type"/>
-                                    <field name="element_id"/>
-                                    <field name="cost_behavior"/>
-                                    <field name="amount_current" column_invisible="parent.decision_type == 'quote'"/>
-                                    <field name="amount_alternative" column_invisible="parent.decision_type in ('drop_line', 'make_or_buy')"/>
-                                    <field name="avoidable"/>
-                                    <field name="sunk"/>
-                                    <field name="relevant"/>
-                                    <field name="currency_id" column_invisible="1"/>
-                                </list>
-                            </field>
+                        <page string="Data" name="data">
+                            <group>
+                                <group>
+                                    <field name="decision_type" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="date" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="company_id" groups="base.group_multi_company"
+                                           readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="center_id" readonly="document_state != 'draft'"
+                                           options="{'no_create': True}" invisible="decision_type == 'drop_line' and not center_id"/>
+                                    <field name="cost_object_id" readonly="document_state != 'draft'"
+                                           options="{'no_create': True}" invisible="not cost_object_id and (center_id or decision_type == 'drop_line')"/>
+                                    <field name="horizon_start" readonly="document_state != 'draft'"/>
+                                    <field name="horizon_periods" readonly="document_state != 'draft'"
+                                           invisible="decision_type == 'replace'"/>
+                                    <field name="horizon_years" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'replace'"/>
+                                </group>
+                                <group invisible="decision_type != 'make_or_buy'" name="make_or_buy_inputs">
+                                    <field name="product_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'make_or_buy'"/>
+                                    <field name="volume" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'make_or_buy'"/>
+                                    <field name="reference_qty" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="not cleared_note and (not reference_qty or reference_qty == volume)"/>
+                                    <field name="buy_price_unit" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="opportunity_cost" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="capacity_analysis_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'make_or_buy'" options="{'no_create': True}"/>
+                                    <field name="capacity_per_unit" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'make_or_buy' or not capacity_analysis_id"/>
+                                </group>
+                                <group invisible="decision_type != 'special_order'" name="order_inputs">
+                                    <field name="product_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order'"/>
+                                    <field name="partner_id" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="volume" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order'"/>
+                                    <field name="quote_price" string="Offered Unit Price"
+                                           readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order'"/>
+                                    <field name="variable_unit" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="incremental_cost" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="margin_run_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order'" options="{'no_create': True}"/>
+                                    <field name="capacity_analysis_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order'" options="{'no_create': True}"/>
+                                    <field name="capacity_per_unit" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'special_order' or not capacity_analysis_id"/>
+                                    <field name="capacity_qty" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="committed_qty" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="displaced_mc_unit" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="full_cost_unit" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="markup_pct" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="period_revenue" readonly="state == 'done' or document_state != 'draft'"/>
+                                </group>
+                                <group invisible="decision_type != 'quote'" name="quote_inputs">
+                                    <field name="quote_price" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'quote'"/>
+                                    <field name="target_margin_pct" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="capital_charge" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="include_idle" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="idle_burden_pct" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="not include_idle"/>
+                                    <field name="include_sustaining" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="sustaining_burden_pct" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="not include_sustaining"/>
+                                </group>
+                                <group invisible="decision_type != 'drop_line'" name="drop_inputs">
+                                    <field name="margin_run_id" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'drop_line'" options="{'no_create': True}"/>
+                                    <field name="drop_dimension" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="caution_reason" readonly="document_state != 'draft'" invisible="not caution_warning"
+                                           placeholder="Why drop it despite the caution?"/>
+                                </group>
+                                <group invisible="decision_type != 'mix'" name="mix_inputs">
+                                    <field name="resource_available" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="mix_resource_ids"/>
+                                    <field name="revenue_cap" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="integer_quantities" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="fixed_cost" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="mix_ranking" readonly="state == 'done' or document_state != 'draft'"/>
+                                </group>
+                                <group invisible="decision_type not in ('replace', 'investment')" name="rate_inputs">
+                                    <field name="discount_rate" readonly="state == 'done' or document_state != 'draft'"/>
+                                    <field name="flow_timing" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'replace'"/>
+                                    <field name="book_value" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'replace'"/>
+                                    <field name="inflation_rate" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'investment'"/>
+                                    <field name="tax_rate" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'investment'"/>
+                                    <field name="rate_basis" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'investment'"/>
+                                    <field name="flows_basis" readonly="state == 'done' or document_state != 'draft'"
+                                           invisible="decision_type != 'investment'"/>
+                                </group>
+                            </group>
+
+                            <div invisible="decision_type not in ('generic', 'replace')">
+                                <separator string="Alternatives"/>
+                                <field name="alternative_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name" readonly="is_current"/>
+                                        <field name="horizon_years" column_invisible="parent.decision_type != 'replace'"/>
+                                        <field name="is_current" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <div invisible="decision_type != 'replace'">
+                                <separator string="Flows"/>
+                                <field name="flow_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="alternative_id" options="{'no_create': True}"/>
+                                        <field name="year"/>
+                                        <field name="kind"/>
+                                        <field name="amount"/>
+                                        <field name="element_id" optional="hide"/>
+                                        <field name="relevant"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <div name="unit_costs" invisible="decision_type != 'make_or_buy'">
+                                <separator string="Unit Costs"/>
+                                <field name="unit_cost_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="element_id" optional="show"/>
+                                        <field name="side"/>
+                                        <field name="cost_behavior"/>
+                                        <field name="unit_cost"/>
+                                        <field name="avoidable"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <div name="drop_objects" invisible="decision_type != 'drop_line'"/>
+
+                            <div name="drop_costs" invisible="decision_type != 'drop_line'">
+                                <separator string="Fixed Costs at Stake"/>
+                                <p class="text-muted">
+                                    The specific costs come from the direct costing run: type the avoidable part and its reason.
+                                    Common costs are added by hand.
+                                </p>
+                                <field name="drop_cost_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="name" readonly="source_key"/>
+                                        <field name="kind" readonly="source_key"/>
+                                        <field name="amount" readonly="source_key"/>
+                                        <field name="avoidable_amount"/>
+                                        <field name="avoidable_reason"/>
+                                        <field name="idle_amount"/>
+                                        <field name="source_key" column_invisible="True"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                                <separator string="Induced Effects"/>
+                                <field name="drop_effect_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="effect_type"/>
+                                        <field name="amount"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <div name="mix_data" invisible="decision_type != 'mix'">
+                                <separator string="Resources"/>
+                                <field name="mix_resource_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="capacity_analysis_id" options="{'no_create': True}"/>
+                                        <field name="capacity_practical" readonly="True" invisible="not capacity_analysis_id"/>
+                                        <field name="capacity"/>
+                                        <field name="capacity_reason" invisible="not capacity_analysis_id"/>
+                                    </list>
+                                </field>
+                                <separator string="Products"/>
+                                <field name="mix_line_ids" readonly="state == 'done' or document_state != 'draft'" context="{'default_no_max_demand': True}">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="product_id" optional="show"/>
+                                        <field name="price_unit"/>
+                                        <field name="variable_unit"/>
+                                        <field name="material_unit" optional="hide"/>
+                                        <field name="resource_per_unit" column_invisible="parent.mix_resource_ids"/>
+                                        <field name="min_demand"/>
+                                        <field name="max_demand"/>
+                                        <field name="no_max_demand"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                                <div invisible="not mix_resource_ids">
+                                    <separator string="Consumption per Unit"/>
+                                    <div class="text-muted">Save the decision to choose a product or a resource just added.</div>
+                                    <field name="mix_consumption_ids" readonly="state == 'done' or document_state != 'draft'">
+                                        <list editable="bottom">
+                                            <field name="mix_line_id" domain="[('decision_id', '=', parent.id)]"
+                                                   options="{'no_create': True}"/>
+                                            <field name="resource_id" domain="[('decision_id', '=', parent.id)]"
+                                                   options="{'no_create': True}"/>
+                                            <field name="quantity"/>
+                                        </list>
+                                    </field>
+                                </div>
+                            </div>
+
+                            <div invisible="decision_type != 'investment'">
+                                <separator string="Cash Flows"/>
+                                <field name="cash_flow_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="year"/>
+                                        <field name="amount"/>
+                                        <field name="taxable"/>
+                                        <field name="depreciation"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <div name="lines" invisible="decision_type != 'quote' and not line_ids">
+                                <separator string="Revenues &amp; Costs"/>
+                                <field name="line_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="line_type"/>
+                                        <field name="element_id"/>
+                                        <field name="cost_behavior"/>
+                                        <field name="amount_current" column_invisible="parent.decision_type == 'quote'"/>
+                                        <field name="amount_alternative"
+                                               column_invisible="parent.decision_type in ('drop_line', 'make_or_buy')"/>
+                                        <field name="avoidable" optional="show"/>
+                                        <field name="sunk" optional="show"/>
+                                        <field name="relevant" optional="hide"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+                            <div name="activities" invisible="decision_type != 'quote' and not activity_ids">
+                                <separator string="Activities"/>
+                                <field name="activity_ids" readonly="state == 'done' or document_state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="holder_ref"/>
+                                        <field name="holder_model" column_invisible="True"/>
+                                        <field name="holder_id" column_invisible="True"/>
+                                        <field name="driver_id"/>
+                                        <field name="quantity"/>
+                                        <field name="side" column_invisible="parent.decision_type == 'quote'"/>
+                                        <field name="rate_value"/>
+                                        <field name="amount"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
                         </page>
-                        <page string="Activities" name="activities"
-                              invisible="decision_type in ('mix', 'investment', 'drop_line')">
-                            <field name="activity_ids" readonly="state == 'done'">
-                                <list editable="bottom">
-                                    <field name="name"/>
-                                    <field name="holder_ref"/>
-                                    <field name="holder_model" column_invisible="1"/>
-                                    <field name="holder_id" column_invisible="1"/>
-                                    <field name="driver_id"/>
-                                    <field name="quantity"/>
-                                    <field name="side" column_invisible="parent.decision_type == 'quote'"/>
-                                    <field name="rate_value"/>
-                                    <field name="amount"/>
-                                    <field name="currency_id" column_invisible="1"/>
-                                </list>
-                            </field>
+
+                        <page string="Items" name="items"
+                              invisible="not entry_ids and not items_html and decision_type not in ('generic', 'drop_line', 'make_or_buy', 'special_order')">
+                            <div invisible="decision_type == 'generic' and document_state == 'draft' and state != 'done'">
+                                <div class="text-muted" invisible="entry_ids or items_html">
+                                    No items yet: fill in the data and use Propose Items.
+                                </div>
+                                <field name="items_html" nolabel="1" readonly="True"/>
+                            </div>
+                            <div invisible="decision_type != 'generic' or document_state != 'draft' or state == 'done'">
+                                <p class="text-muted" invisible="not id">
+                                    One row per revenue or cost, with its amount in every alternative. Rows in grey are left out of the result.
+                                </p>
+                                <p class="text-muted" invisible="id">
+                                    Save the decision first: the amounts are typed for the saved alternatives.
+                                </p>
+                                <field name="entry_ids" invisible="not id">
+                                    <list decoration-muted="classification in ('sunk', 'irrelevant')">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="amounts_label"/>
+                                        <field name="proposed_classification" string="Proposed" optional="show"/>
+                                        <field name="classification"/>
+                                        <field name="classification_reason" string="Reason" optional="show"/>
+                                    </list>
+                                    <form>
+                                        <field name="decision_id" invisible="True"/>
+                                        <field name="currency_id" invisible="True"/>
+                                        <field name="chosen_classification" invisible="True"/>
+                                        <group>
+                                            <group>
+                                                <field name="name"/>
+                                                <field name="entry_type"/>
+                                                <field name="element_id" options="{'no_create': True}"/>
+                                                <field name="minimum_commitment"/>
+                                            </group>
+                                            <group>
+                                                <field name="proposed_classification"/>
+                                                <field name="classification"/>
+                                                <field name="classification_reason"
+                                                       required="proposed_classification and classification != proposed_classification"/>
+                                            </group>
+                                        </group>
+                                        <field name="amount_ids">
+                                            <list editable="bottom">
+                                                <field name="alternative_id" options="{'no_create': True}"
+                                                       domain="[('decision_id', '=', parent.decision_id)]"/>
+                                                <field name="amount"/>
+                                                <field name="currency_id" column_invisible="True"/>
+                                            </list>
+                                        </field>
+                                    </form>
+                                </field>
+                            </div>
                         </page>
-                        <page string="Products" name="mix" invisible="decision_type != 'mix'">
-                            <field name="mix_line_ids" readonly="state == 'done'">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="product_id"/>
-                                    <field name="price_unit"/>
-                                    <field name="variable_unit"/>
-                                    <field name="material_unit"/>
-                                    <field name="resource_per_unit"/>
-                                    <field name="max_demand"/>
-                                    <field name="currency_id" column_invisible="1"/>
-                                </list>
-                            </field>
+
+                        <page string="Result" name="result" invisible="state != 'done'">
+                            <field name="statement_html" nolabel="1" readonly="True" invisible="not statement_html"/>
+
+                            <group invisible="decision_type != 'mix'">
+                                <group>
+                                    <field name="mix_total_mc"/>
+                                    <field name="mix_total_throughput"/>
+                                    <field name="mix_result"/>
+                                    <field name="resource_used" invisible="mix_resource_result_ids"/>
+                                </group>
+                                <group string="Against the simple rankings">
+                                    <field name="mix_pct_mc"/>
+                                    <field name="mix_pct_gain"/>
+                                    <field name="mix_single_mc"/>
+                                    <field name="mix_single_gain"/>
+                                </group>
+                            </group>
+                            <div invisible="decision_type != 'mix'">
+                                <separator string="Products"/>
+                                <field name="mix_result_ids" readonly="True">
+                                    <list>
+                                        <field name="rank"/>
+                                        <field name="mix_line_id"/>
+                                        <field name="mc_unit"/>
+                                        <field name="ranking_value" optional="hide"/>
+                                        <field name="mc_per_resource" optional="hide"/>
+                                        <field name="throughput_per_resource" optional="hide"/>
+                                        <field name="planned_qty"/>
+                                        <field name="resource_used" optional="hide"/>
+                                        <field name="contribution" sum="Total"/>
+                                        <field name="throughput" optional="hide"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                                <div invisible="not mix_resource_result_ids">
+                                    <separator string="Resources"/>
+                                    <field name="mix_resource_result_ids" readonly="True">
+                                        <list>
+                                            <field name="kind"/>
+                                            <field name="resource_id"/>
+                                            <field name="capacity"/>
+                                            <field name="used_qty"/>
+                                            <field name="saturation"/>
+                                            <field name="shadow_price" options="{'digits': [16, 2]}"/>
+                                        </list>
+                                    </field>
+                                </div>
+                            </div>
+
+                            <group invisible="decision_type != 'make_or_buy'">
+                                <group>
+                                    <field name="make_unit_cost"/>
+                                    <field name="buy_unit_cost"/>
+                                    <field name="indifference_qty" invisible="not has_indifference"/>
+                                </group>
+                            </group>
+
+                            <group invisible="decision_type != 'special_order'">
+                                <group>
+                                    <field name="price_advice"/>
+                                    <field name="below_cost_share" invisible="not below_cost_share"/>
+                                </group>
+                                <group>
+                                    <field name="displaced_qty"/>
+                                    <field name="displaced_cost"/>
+                                </group>
+                            </group>
+
+                            <group invisible="decision_type != 'drop_line'">
+                                <group>
+                                    <field name="lost_margin"/>
+                                    <field name="induced_total"/>
+                                </group>
+                                <group>
+                                    <field name="idle_capacity_cost"/>
+                                    <field name="company_cm1"/>
+                                </group>
+                            </group>
+
+                            <group invisible="decision_type != 'replace' or not method_statement">
+                                <group>
+                                    <field name="npv" invisible="not has_npv"/>
+                                    <field name="npv_note" invisible="not npv_note"/>
+                                    <field name="irr" string="Indifference Rate %" invisible="not has_irr"
+                                           options="{'digits': [16, 2]}"/>
+                                    <field name="irr_note" invisible="not irr_note"/>
+                                </group>
+                                <group>
+                                    <field name="method_statement"/>
+                                    <field name="disposal_loss" invisible="not book_value"/>
+                                </group>
+                            </group>
+
+                            <group invisible="decision_type != 'investment'">
+                                <group>
+                                    <field name="effective_rate"/>
+                                    <field name="npv"/>
+                                    <field name="irr" invisible="not has_irr" options="{'digits': [16, 2]}"/>
+                                    <field name="irr_note" invisible="not irr_note"/>
+                                </group>
+                                <group>
+                                    <field name="payback_years" invisible="not has_payback"/>
+                                    <field name="discounted_payback_years" invisible="not has_discounted_payback"/>
+                                    <field name="roi"/>
+                                    <field name="cbr"/>
+                                </group>
+                            </group>
+                            <div invisible="not cash_flow_result_ids">
+                                <separator string="Differential Flows by Year"/>
+                                <field name="cash_flow_result_ids" readonly="True">
+                                    <list>
+                                        <field name="year"/>
+                                        <field name="amount" optional="show"/>
+                                        <field name="tax" optional="hide"/>
+                                        <field name="net_flow"/>
+                                        <field name="discount_factor" optional="show"/>
+                                        <field name="present_value"/>
+                                        <field name="cumulative_flow" optional="hide"/>
+                                        <field name="cumulative_pv"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
+
+                            <group invisible="decision_type != 'quote'">
+                                <group>
+                                    <field name="activity_cost"/>
+                                    <field name="idle_burden"/>
+                                    <field name="sustaining_burden"/>
+                                </group>
+                                <group>
+                                    <field name="quote_cost"/>
+                                    <field name="quote_margin"/>
+                                    <field name="quote_margin_pct"/>
+                                </group>
+                            </group>
+                            <group invisible="decision_type != 'generic'">
+                                <group>
+                                    <field name="current_total"/>
+                                    <field name="alternative_total"/>
+                                </group>
+                            </group>
                         </page>
-                        <page string="Mix Results" name="mix_results" invisible="decision_type != 'mix' or state == 'draft'">
-                            <field name="mix_result_ids">
+
+                        <page string="Qualitative Aspects &amp; Assumptions" name="qualitative">
+                            <group>
+                                <field name="proposed_alternative_id" readonly="document_state != 'draft'"
+                                       options="{'no_create': True, 'no_open': True}" placeholder="Which alternative do you propose?"/>
+                                <field name="assumptions" readonly="document_state != 'draft'"
+                                       placeholder="Volumes, prices, contracts, capacity, rate"/>
+                                <field name="qualitative_aspects" readonly="document_state != 'draft'"
+                                       placeholder="Strategy, dependence on suppliers, quality, people"/>
+                            </group>
+                        </page>
+
+                        <page string="Approvals &amp; Check" name="approvals">
+                            <group>
+                                <group>
+                                    <field name="submitted_by_id" invisible="not submitted_by_id"/>
+                                    <field name="submitted_on" invisible="not submitted_on"/>
+                                    <field name="approval_required" invisible="not approval_required"/>
+                                    <field name="revision_of_id" invisible="not revision_of_id"/>
+                                </group>
+                                <group invisible="not decided_by_id">
+                                    <field name="decided_by_id"/>
+                                    <field name="decided_on"/>
+                                    <field name="decided_reason"/>
+                                </group>
+                            </group>
+                            <div class="text-muted" invisible="approval_ids">Nothing approved yet.</div>
+                            <field name="approval_ids" readonly="True" invisible="not approval_ids">
                                 <list>
-                                    <field name="rank"/>
-                                    <field name="mix_line_id"/>
-                                    <field name="mc_unit"/>
-                                    <field name="mc_per_resource"/>
-                                    <field name="throughput_per_resource"/>
-                                    <field name="planned_qty"/>
-                                    <field name="resource_used"/>
-                                    <field name="contribution"/>
-                                    <field name="throughput"/>
-                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="date"/>
+                                    <field name="reason"/>
                                 </list>
                             </field>
+                            <div invisible="not expost_ids and (document_state != 'approved' or decision_type in ('mix', 'investment'))">
+                                <separator string="Check Afterwards"/>
+                                <button name="%(cmc_direct_costing.action_cmc_decision_expost)d" type="action" class="btn-link"
+                                        string="Record a check" icon="fa-plus" groups="cmc_base.group_cmc_manager"
+                                        invisible="document_state != 'approved' or decision_type in ('mix', 'investment')"/>
+                                <field name="expost_ids" readonly="True">
+                                    <list>
+                                        <field name="date_from"/>
+                                        <field name="date_to"/>
+                                        <field name="expected"/>
+                                        <field name="actual"/>
+                                        <field name="variance" decoration-danger="is_unfavorable"/>
+                                        <field name="comment"/>
+                                        <field name="is_unfavorable" column_invisible="True"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </list>
+                                </field>
+                            </div>
                         </page>
-                        <page string="Cash Flows" name="cash_flows" invisible="decision_type != 'investment'">
-                            <field name="cash_flow_ids" readonly="state == 'done'">
-                                <list editable="bottom">
-                                    <field name="year"/>
-                                    <field name="amount"/>
-                                    <field name="taxable"/>
-                                    <field name="depreciation"/>
-                                    <field name="currency_id" column_invisible="1"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Cash Flow Table" name="cash_flow_results" invisible="decision_type != 'investment' or state == 'draft'">
-                            <field name="cash_flow_result_ids">
-                                <list>
-                                    <field name="year"/>
-                                    <field name="amount"/>
-                                    <field name="tax"/>
-                                    <field name="net_flow"/>
-                                    <field name="discount_factor"/>
-                                    <field name="present_value"/>
-                                    <field name="cumulative_flow"/>
-                                    <field name="cumulative_pv"/>
-                                    <field name="currency_id" column_invisible="1"/>
-                                </list>
-                            </field>
-                        </page>
+
+                        <page string="Attached Analyses" name="links"/>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -226,9 +769,30 @@
         <field name="view_mode">list,form</field>
     </record>
 
+    <record id="action_cmc_decision_to_approve" model="ir.actions.act_window">
+        <field name="name">Decisions to Approve</field>
+        <field name="res_model">cmc.decision</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+
     <menuitem id="menu_cmc_decision"
               name="Decisions"
               parent="menu_cmc_sec_direct"
               action="action_cmc_decision"
               sequence="30"/>
+
+    <menuitem id="menu_cmc_decision_to_approve"
+              name="Decisions to Approve"
+              parent="menu_cmc_sec_direct"
+              action="action_cmc_decision_to_approve"
+              groups="cmc_direct_costing.group_cmc_decision_approver"
+              sequence="35"/>
+
+    <menuitem id="menu_cmc_decision_responsible"
+              name="Decisions on My Centers"
+              parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_decision"
+              groups="cmc_base.group_cmc_responsible"
+              sequence="70"/>
 </odoo>

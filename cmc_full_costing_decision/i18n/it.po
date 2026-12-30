@@ -38,3 +38,47 @@ msgstr "Ordine speciale"
 #: code:addons/cmc_full_costing_decision/models/cmc_offer_check.py:0
 msgid "Special order: %s"
 msgstr "Ordine speciale: %s"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_decision__cost_sheet_run_id
+msgid "Cost Sheet Run"
+msgstr "Elaborazione della scheda di costo"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,help:cmc_full_costing_decision.field_cmc_decision__cost_sheet_run_id
+msgid "Full costing run whose cost sheet feeds this decision."
+msgstr "Elaborazione full costing la cui scheda di costo alimenta questa decisione."
+
+#. module: cmc_full_costing_decision
+#. odoo-python
+#: code:addons/cmc_full_costing_decision/models/cmc_decision.py:0
+msgid "Fixed industrial cost"
+msgstr "Costo industriale fisso"
+
+#. module: cmc_full_costing_decision
+#. odoo-python
+#: code:addons/cmc_full_costing_decision/models/cmc_decision.py:0
+msgid "Variable industrial cost"
+msgstr "Costo industriale variabile"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model,name:cmc_full_costing_decision.model_cmc_decision
+msgid "Decision (differential analysis)"
+msgstr "Decisione (analisi differenziale)"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_decision__display_name
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_offer_check__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_decision__id
+#: model:ir.model.fields,field_description:cmc_full_costing_decision.field_cmc_offer_check__id
+msgid "ID"
+msgstr "ID"
+
+#. module: cmc_full_costing_decision
+#: model:ir.model,name:cmc_full_costing_decision.model_cmc_offer_check
+msgid "Offer Check"
+msgstr "Verifica dell'offerta"

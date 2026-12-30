@@ -12,3 +12,4 @@ from . import test_e5_workorder_pair
 from . import test_e5_statement_qc
 from . import test_fs0112_closed_month
 from . import test_fs0112_migration
+from . import test_cost_day

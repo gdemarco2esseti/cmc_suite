@@ -1,0 +1,176 @@
+<templates xml:space="preserve">
+    <t t-name="cmc_direct_costing.CmcSourced">
+        <div class="d-flex flex-column w-100">
+            <Input t-props="props"/>
+            <small t-if="read" class="text-muted">Read from <t t-esc="read.source"/>: <t t-esc="read.value"/></small>
+        </div>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrSvg">
+        <svg class="w-100" t-att-viewBox="'0 0 ' + box.width + ' ' + box.height" role="img" t-att-aria-label="chart.title">
+            <g t-if="chart.band">
+                <rect t-att-x="chart.band.x" t-att-y="box.top" t-att-width="chart.band.width" t-att-height="box.bottom - box.top"
+                      fill="currentColor" fill-opacity="0.07"/>
+                <text t-att-x="chart.band.x + 4" t-att-y="box.bottom + 14" font-size="11" fill="currentColor" t-esc="chart.band.label"/>
+            </g>
+            <line t-att-x1="box.left" t-att-x2="box.right" t-att-y1="chart.zero" t-att-y2="chart.zero" stroke="currentColor" stroke-opacity="0.4"/>
+            <line t-att-x1="box.left" t-att-x2="box.left" t-att-y1="box.top" t-att-y2="box.bottom" stroke="currentColor" stroke-opacity="0.4"/>
+            <text t-foreach="chart.yTicks" t-as="tick" t-key="tick_index" t-att-x="box.left - 4" t-att-y="tick.y + 4"
+                  text-anchor="end" font-size="11" fill="currentColor" t-esc="tick.label"/>
+            <g t-foreach="chart.markers" t-as="marker" t-key="marker.key">
+                <line t-att-x1="marker.x" t-att-x2="marker.x" t-att-y1="marker.y" t-att-y2="box.bottom" stroke="currentColor"
+                      t-att-stroke-dasharray="marker.dash"/>
+                <text t-att-x="marker.anchor === 'end' ? marker.x - 4 : marker.x + 4" t-att-y="marker.y + 9" t-att-text-anchor="marker.anchor"
+                      font-size="11" fill="currentColor" t-esc="marker.label"/>
+            </g>
+            <g t-foreach="chart.lines" t-as="line" t-key="line.key" t-att-class="line.css">
+                <polyline t-att-points="line.path" fill="none" stroke="currentColor" stroke-width="2.5" t-att-stroke-dasharray="line.dash"/>
+                <circle t-foreach="line.dots" t-as="dot" t-key="dot_index" t-att-cx="dot.x" t-att-cy="dot.y" r="3" fill="currentColor"/>
+            </g>
+        </svg>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrChart">
+        <div class="w-100" t-if="data">
+            <t t-if="data.points">
+                <div class="row" t-if="data.points.length">
+                    <div class="col-12 col-lg-7">
+                        <h5>Result as products are added, by decreasing P/V</h5>
+                        <t t-call="cmc_direct_costing.CmcCvrSvg">
+                            <t t-set="chart" t-value="path"/>
+                        </t>
+                    </div>
+                    <div class="col-12 col-lg-5">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Step</th><th class="text-end">Cumulated revenue</th><th class="text-end">Cumulated result</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data.points" t-as="point" t-key="point_index">
+                                    <td t-esc="point.label"/>
+                                    <td class="text-end text-nowrap" t-esc="money(point.revenue)"/>
+                                    <td class="text-end text-nowrap" t-esc="money(point.result)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+            <p class="text-muted" t-elif="empty">Enter price, costs and volume to draw the charts.</p>
+            <t t-else="">
+                <div class="row">
+                    <div class="col-12 col-lg-6" t-foreach="charts" t-as="chart" t-key="chart.key">
+                        <h5 t-esc="chart.title"/>
+                        <t t-call="cmc_direct_costing.CmcCvrSvg"/>
+                        <div class="small">
+                            <span t-foreach="chart.lines" t-as="line" t-key="line.key" class="me-3" t-att-class="line.css">
+                                <svg width="30" height="8" class="me-1"><line x1="0" x2="30" y1="4" y2="4" stroke="currentColor" stroke-width="2.5" t-att-stroke-dasharray="line.dash"/></svg>
+                                <t t-esc="line.label"/>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <table class="table table-sm mt-2">
+                    <thead>
+                        <tr><th class="text-end">Volume</th><th class="text-end">Revenue</th><th class="text-end">Total cost</th><th class="text-end">Result</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="row" t-key="row_index">
+                            <td class="text-end" t-esc="row.volume"/>
+                            <td class="text-end" t-esc="row.revenue"/>
+                            <td class="text-end" t-esc="row.cost"/>
+                            <td class="text-end" t-esc="row.result"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrLeverage">
+        <table class="table table-sm w-100" t-if="data">
+            <thead>
+                <tr>
+                    <th class="text-end">Volume</th><th class="text-end">Revenue</th><th class="text-end">Contribution margin</th>
+                    <th class="text-end">Result</th><th class="text-end">Operating leverage</th><th class="text-end">Margin of safety %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="data.rows" t-as="row" t-key="row_index">
+                    <td class="text-end" t-esc="number(row.volume)"/>
+                    <td class="text-end" t-esc="money(row.revenue)"/>
+                    <td class="text-end" t-esc="money(row.contribution)"/>
+                    <td class="text-end" t-esc="money(row.result)"/>
+                    <td class="text-end" t-esc="leverage(row)"/>
+                    <td class="text-end"><t t-esc="number(row.mos_pct, 1)"/>%</td>
+                </tr>
+            </tbody>
+        </table>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrTornado">
+        <div class="w-100" t-if="data">
+            <p>Base result: <strong t-esc="money(data.base_result)"/></p>
+            <div class="alert alert-info" t-if="data.message" t-esc="data.message"/>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Lever</th>
+                            <th class="w-25 text-center">Loss | Gain (solid +, striped -)</th>
+                            <th class="text-end">Lever +<t t-esc="number(data.pct, 1)"/>%</th>
+                            <th class="text-end">Lever -<t t-esc="number(data.pct, 1)"/>%</th>
+                            <th class="text-end">Elasticity</th>
+                            <th class="text-end">Break value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="row" t-key="row.lever">
+                            <td t-esc="row.label"/>
+                            <td>
+                                <div class="d-flex mb-1" t-foreach="row.bars" t-as="bar" t-key="bar.key" style="height: 8px">
+                                    <div class="w-50 d-flex justify-content-end border-end border-dark">
+                                        <div t-if="!bar.gain" class="progress-bar bg-danger" t-att-class="{'progress-bar-striped': bar.key === 'down'}" t-attf-style="width: {{ bar.width }}%"/>
+                                    </div>
+                                    <div class="w-50 d-flex">
+                                        <div t-if="bar.gain" class="progress-bar bg-success" t-att-class="{'progress-bar-striped': bar.key === 'down'}" t-attf-style="width: {{ bar.width }}%"/>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-end text-nowrap"><t t-esc="money(row.result_up)"/> (<t t-esc="percent(row.delta_up_pct)"/>)</td>
+                            <td class="text-end text-nowrap"><t t-esc="money(row.result_down)"/> (<t t-esc="percent(row.delta_down_pct)"/>)</td>
+                            <td class="text-end" t-esc="row.elasticity === null ? '-' : number(row.elasticity, 2)"/>
+                            <td class="text-end text-nowrap" t-esc="breakValue(row)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrComparison">
+        <div class="table-responsive w-100" t-if="data">
+            <h5 class="mt-2">Base and scenarios</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th/>
+                        <th class="text-end" t-foreach="data.columns" t-as="column" t-key="column.key" t-esc="column.label"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="data.rows" t-as="row" t-key="row.key">
+                        <td t-esc="row.label"/>
+                        <td class="text-end text-nowrap" t-foreach="data.columns" t-as="column" t-key="column.key" t-esc="format(row, column)"/>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+
+    <t t-name="cmc_direct_costing.CmcCvrAssumptions">
+        <ul class="w-100" t-if="data">
+            <li t-foreach="data" t-as="assumption" t-key="assumption.key" t-esc="assumption.text"/>
+        </ul>
+    </t>
+</templates>

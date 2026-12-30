@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare, float_round
+from odoo.tools import float_compare, float_round, formatLang
 
 from odoo.addons.cmc_base.models import cmc_utils
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
@@ -28,6 +28,54 @@ OUTPUTS = (
     "discounted_payback_years", "roi", "cbr",
     "displaced_qty", "displaced_cost", "min_price", "target_price", "has_target_price", "price_warning",
 )
+
+
+class CmcDecisionGuardMixin(models.AbstractModel):
+    """Row of a decision: its computed figures are the engine's, a change of it is a preparation of the decision."""
+
+    _name = "cmc.decision.guard.mixin"
+    _description = "Decision row guard"
+
+    # stored computed figures: the ORM lets a caller write them, the approver must read only the engine's
+    _cmc_engine_fields = ()
+    _cmc_is_preparation = True
+
+    def _cmc_engine(self):
+        return self.env.context.get("cmc_run_state") is CMC_RUN_STATE
+
+    def _cmc_refuse_engine_fields(self, vals_list):
+        if not self._cmc_engine() and any(
+            "default_%s" % name in self.env.context or any(name in vals for vals in vals_list) for name in self._cmc_engine_fields
+        ):
+            raise UserError(self.env._("The computed figures of a decision are written by the engine only."))
+
+    def _cmc_trace(self, decisions):
+        if self._cmc_is_preparation and not self._cmc_engine():
+            decisions.exists()._cmc_add_preparer()
+
+    def _cmc_recompute(self, *fnames):
+        for fname in fnames or self._cmc_engine_fields:
+            self.env.add_to_compute(self._fields[fname], self)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cmc_refuse_engine_fields(vals_list)
+        rows = super().create(vals_list)
+        rows._cmc_trace(rows.decision_id)
+        return rows
+
+    def write(self, vals):
+        self._cmc_refuse_engine_fields([vals])
+        decisions = self.decision_id
+        res = super().write(vals)
+        self._cmc_trace(decisions | self.decision_id)
+        return res
+
+    def unlink(self):
+        decisions = self.decision_id
+        res = super().unlink()
+        self._cmc_trace(decisions)
+        return res
 
 
 class CmcDecision(models.Model):
@@ -118,8 +166,12 @@ class CmcDecision(models.Model):
         "capacity_qty", "committed_qty", "displaced_mc_unit", "full_cost_unit", "markup_pct", "target_margin_pct", "capital_charge",
         "include_idle", "include_sustaining", "idle_burden_pct", "sustaining_burden_pct", "resource_available",
         "fixed_cost", "mix_ranking", "discount_rate", "inflation_rate", "tax_rate", "rate_basis", "flows_basis",
+        # center, object, horizon and assumptions describe the document: no figure is computed from them (FS-0307)
+        "alternative_ids", "entry_ids", "link_ids",
+        "mix_resource_ids", "mix_consumption_ids", "revenue_cap", "integer_quantities",
+        "flow_ids", "horizon_years", "flow_timing", "book_value",
     )
-    _cmc_result_fields = ("mix_result_ids", "cash_flow_result_ids")
+    _cmc_result_fields = ("mix_result_ids", "cash_flow_result_ids", "mix_resource_result_ids")
     _cmc_output_fields = OUTPUTS
 
     def write(self, vals):
@@ -149,7 +201,7 @@ class CmcDecision(models.Model):
             "make_or_buy": (self.env._("Buy"), self.env._("Make")),
             "drop_line": (self.env._("Eliminate line"), self.env._("Keep line")),
             "special_order": (self.env._("Accept order"), self.env._("Reject order")),
-            "quote": (self.env._("Accept order"), self.env._("Reject order")),
+            "quote": (self.env._("Submit the quote"), self.env._("Below the full cost")),
             "replace": (self.env._("Replace"), self.env._("Keep machine")),
             "investment": (self.env._("Invest"), self.env._("Do not invest")),
             "generic": (self.env._("Alternative"), self.env._("Current")),
@@ -239,8 +291,16 @@ class CmcDecision(models.Model):
         margin = self.currency_id.round(self.quote_price - cost)
         pct = margin / self.quote_price * 100 if self.quote_price else 0.0
         accept = margin > 0 and float_compare(pct, self.target_margin_pct, precision_digits=2) >= 0
+        extra = {}
+        if margin > 0 and not accept:
+            extra["verdict_label"] = self.env._(
+                "Below the target margin: %(margin)s%% against %(target)s%%", margin=formatLang(self.env, pct, digits=1),
+                target=formatLang(self.env, self.target_margin_pct, digits=1),
+            )
+        elif not margin:
+            extra["verdict_label"] = self.env._("At the full cost, no margin")
         self._cmc_finish(
-            0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost,
+            0.0, margin, verdict="alternative" if accept else "current", activity_cost=activity_cost, **extra,
             idle_burden=idle, sustaining_burden=sustaining, quote_cost=cost, quote_margin=margin, quote_margin_pct=pct,
         )
 
@@ -257,60 +317,25 @@ class CmcDecision(models.Model):
         differential = qty * (price - unit_var) - relevant
         covers_variable = currency.compare_amounts(price, unit_var) > 0
         has_target = currency.compare_amounts(self.full_cost_unit, 0.0) > 0
+        # why: rounded UP, a price rounded down would fall short of the relevant costs
+        min_price = float_round(unit_var + relevant / qty, precision_rounding=currency.rounding, rounding_method="UP")
         warning = False
         if not covers_variable:
             warning = self.env._(
-                "The offered price (%(price).2f) does not cover the variable cost (%(cost).2f): the order loses money on every unit.",
-                price=price, cost=unit_var,
+                "The offered price (%(price)s) does not cover the variable cost (%(cost)s): every unit sold reduces the profit.",
+                price=formatLang(self.env, price, digits=2), cost=formatLang(self.env, unit_var, digits=2),
             )
-        elif has_target and currency.compare_amounts(price, self.full_cost_unit) < 0:
+        elif has_target and currency.compare_amounts(price, self.full_cost_unit) < 0 and currency.compare_amounts(price, min_price) >= 0:
             warning = self.env._(
-                "The offered price (%(price).2f) covers the relevant costs but not the full cost (%(full).2f): accept it as an incremental order only.",
-                price=price, full=self.full_cost_unit,
+                "The price covers the relevant costs but not the full cost: acceptable only as an incremental order, not as a list price."
             )
         self._cmc_finish(
             0.0, differential, verdict="alternative" if currency.compare_amounts(differential, 0.0) > 0 and covers_variable else "current",
             displaced_qty=displaced_qty, displaced_cost=displaced_cost,
-            # rounded UP: a price rounded down would fall short of the relevant costs
-            min_price=float_round(unit_var + relevant / qty, precision_rounding=currency.rounding, rounding_method="UP") if qty else 0.0,
+            min_price=min_price,
             has_target_price=has_target, target_price=currency.round(self.full_cost_unit * (1 + self.markup_pct / 100)) if has_target else 0.0,
             price_warning=warning,
         )
-
-    def _cmc_compute_mix(self):
-        if self.resource_available <= 0:
-            raise UserError(self.env._("Enter the available quantity of the scarce resource."))
-        by_throughput = self.mix_ranking == "throughput"
-        rows = []
-        for line in self.mix_line_ids.sorted(lambda ln: (ln.sequence, ln.id)):
-            mc = line.price_unit - line.variable_unit
-            throughput = line.price_unit - line.material_unit
-            rows.append({
-                "line": line, "mc_unit": mc, "throughput_unit": throughput,
-                "mc_per_resource": mc / line.resource_per_unit,
-                "throughput_per_resource": throughput / line.resource_per_unit,
-            })
-        key = "throughput_per_resource" if by_throughput else "mc_per_resource"
-        remaining = self.resource_available
-        vals_list = []
-        for rank, row in enumerate(sorted(rows, key=lambda r: -r[key]), start=1):  # stable: ties keep line order
-            line = row["line"]
-            planned = min(line.max_demand, remaining / line.resource_per_unit) if row[key] > 0 else 0.0
-            used = planned * line.resource_per_unit
-            remaining -= used
-            vals_list.append({
-                "decision_id": self.id, "mix_line_id": line.id, "rank": rank, "mc_unit": row["mc_unit"],
-                "mc_per_resource": row["mc_per_resource"], "throughput_per_resource": row["throughput_per_resource"],
-                "planned_qty": planned, "resource_used": used, "contribution": planned * row["mc_unit"],
-                "throughput": planned * row["throughput_unit"],
-            })
-        # why sudo: users read the results, the engine writes them (one create for the whole mix)
-        self.env["cmc.decision.mix.result"].sudo().create(vals_list)
-        total_mc = sum(vals["contribution"] for vals in vals_list)
-        self.write({
-            "mix_total_mc": total_mc, "mix_total_throughput": sum(vals["throughput"] for vals in vals_list),
-            "mix_result": total_mc - self.fixed_cost, "resource_used": sum(vals["resource_used"] for vals in vals_list),
-        })
 
     def _cmc_effective_rate(self):
         """Discount rate (percent) consistent with the basis of the flows (Fisher, exact)."""
@@ -372,11 +397,12 @@ class CmcDecision(models.Model):
 
 class CmcDecisionLine(models.Model):
     _name = "cmc.decision.line"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision line (revenue / cost, current vs alternative)"
     _order = "sequence, id"
     _check_company_auto = True
     _cmc_run_field = "decision_id"
+    _cmc_engine_fields = ("relevant",)
 
     decision_id = fields.Many2one("cmc.decision", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="decision_id.company_id", store=True, index=True)
@@ -411,7 +437,7 @@ class CmcDecisionLine(models.Model):
 
 class CmcDecisionActivity(models.Model):
     _name = "cmc.decision.activity"
-    _inherit = ["cmc.run.line.mixin", "cmc.rate.holder.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin", "cmc.rate.holder.mixin"]
     _description = "Decision activity consumption (rate x quantity)"
     _order = "id"
     _check_company_auto = True
@@ -438,7 +464,7 @@ class CmcDecisionActivity(models.Model):
 
 class CmcDecisionMixLine(models.Model):
     _name = "cmc.decision.mix.line"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision mix product"
     _order = "sequence, id"
     _check_company_auto = True
@@ -464,7 +490,7 @@ class CmcDecisionMixLine(models.Model):
 
 class CmcDecisionCashFlow(models.Model):
     _name = "cmc.decision.cash.flow"
-    _inherit = ["cmc.run.line.mixin"]
+    _inherit = ["cmc.decision.guard.mixin", "cmc.run.line.mixin"]
     _description = "Decision cash flow (one per year and kind)"
     _order = "year"
     _cmc_run_field = "decision_id"

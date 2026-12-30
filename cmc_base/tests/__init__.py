@@ -92,3 +92,6 @@ from . import test_fs0112_closed_month
 from . import test_f10_base
 from . import test_cost_amount_aggregate
 from . import test_f2_02a_localization_closing
+from . import test_report_names
+from . import test_new_capacity_form
+from . import test_company_day

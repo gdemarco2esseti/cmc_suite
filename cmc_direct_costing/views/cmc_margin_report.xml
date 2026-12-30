@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_margin_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="p" t-value="o._cmc_print()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3 t-out="p['title']"/>
+                        <div class="text-muted mb-2" t-out="p['subtitle']"/>
+                        <div class="mb-2">
+                            <span t-foreach="p['info']" t-as="item" class="me-4">
+                                <span class="text-muted"><t t-out="item[0]"/>:</span> <strong t-out="item[1]"/>
+                            </span>
+                        </div>
+                        <div t-if="p['check']" class="mb-3 cmc_margin_check" t-out="p['check']"/>
+                        <div t-foreach="p['blocks']" t-as="block" style="page-break-inside: avoid;">
+                            <!-- why: a short last block is narrower, so its columns keep the width of the others -->
+                            <t t-set="column_width" t-value="75.0 / (6 if o.compare_id else 7)"/>
+                            <t t-set="table_width" t-value="25 + column_width * len(block)"/>
+                            <table class="table table-sm mb-4 cmc_margin_print" t-attf-style="table-layout: fixed; width: {{ table_width }}%; font-size: 11px;">
+                                <thead>
+                                    <tr>
+                                        <th t-attf-style="width: {{ 2500.0 / table_width }}%;">Item</th>
+                                        <th t-foreach="block" t-as="column" class="text-end px-1"
+                                            t-attf-style="width: {{ column_width * 100.0 / table_width }}%;" t-out="column['label']"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="p['rows']" t-as="row"
+                                        t-att-class="'fw-bold' if row['kind'] in ('subtotal', 'result') else 'fst-italic text-muted' if row['kind'] == 'percent' else ''">
+                                        <td t-out="row['label']"/>
+                                        <td t-foreach="block" t-as="column" class="text-end text-nowrap px-1" t-out="row['cells'][column['key']]"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small text-muted" t-out="p['note']"/>
+                        <p class="small text-muted" t-out="p['printed']"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat_margin_statement" model="report.paperformat">
+        <field name="name">A4 landscape (margin statement)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">35</field>
+        <field name="margin_bottom">20</field>
+        <field name="header_spacing">30</field>
+    </record>
+
+    <record id="action_report_margin_statement" model="ir.actions.report">
+        <field name="name">Margin Statement</field>
+        <field name="model">cmc.margin.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_direct_costing.report_margin_statement</field>
+        <field name="report_file">cmc_direct_costing.report_margin_statement</field>
+        <field name="print_report_name">'Margin statement - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_margin_statement"/>
+    </record>
+</odoo>

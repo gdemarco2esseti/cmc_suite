@@ -1,0 +1,27 @@
+<odoo>
+    <!-- why a template of its own: a report is looked up by report_name, one shared name would print another model -->
+    <template id="report_profit_statement">
+        <t t-call="cmc_base.report_reclass"/>
+    </template>
+
+    <record id="paperformat_profit_statement" model="report.paperformat">
+        <field name="name">A4 landscape (profitability)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">35</field>
+        <field name="margin_bottom">25</field>
+        <field name="header_spacing">30</field>
+    </record>
+
+    <record id="action_report_profit_statement" model="ir.actions.report">
+        <field name="name">Layered profitability</field>
+        <field name="model">cmc.profit.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_profitability.report_profit_statement</field>
+        <field name="report_file">cmc_profitability.report_profit_statement</field>
+        <field name="print_report_name">'Layered profitability - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_profit_statement"/>
+        <field name="binding_model_id" ref="model_cmc_profit_run"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

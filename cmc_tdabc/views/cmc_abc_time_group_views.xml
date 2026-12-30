@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Time groups (FS-0406 par. 5.1) ===== -->
+    <record id="view_cmc_abc_time_group_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.group.list</field>
+        <field name="model">cmc.abc.time.group</field>
+        <field name="arch" type="xml">
+            <list string="Time Groups">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="unit_count"/>
+                <field name="practical_percent"/>
+                <field name="practical_minutes"/>
+                <field name="standard_cost" optional="show"/>
+                <field name="rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                <field name="responsibility_id"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_group_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.group.search</field>
+        <field name="model">cmc.abc.time.group</field>
+        <field name="arch" type="xml">
+            <search string="Time Groups">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="responsibility_id"/>
+                <group>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_group_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.group.form</field>
+        <field name="model">cmc.abc.time.group</field>
+        <field name="arch" type="xml">
+            <form string="Time Group">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Warehouse people"/></h1>
+                    </div>
+                    <group>
+                        <group string="Capacity of a Month">
+                            <field name="model_id" domain="[('state', '=', 'draft')]" options="{'no_create': True}"
+                                   readonly="resource_ids or equation_ids or share_ids" force_save="1"/>
+                            <field name="unit_count"/>
+                            <field name="calendar_id" help="It proposes the theoretical minutes of one unit."/>
+                            <field name="theoretical_minutes"/>
+                            <field name="practical_percent"/>
+                            <field name="practical_minutes"/>
+                        </group>
+                        <group string="Cost of the Time">
+                            <field name="standard_cost"/>
+                            <field name="rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                            <field name="hourly_rate" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                            <field name="responsibility_id"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Resources">
+                        <field name="resource_ids" nolabel="1" colspan="2" widget="many2many" invisible="not model_id"
+                               domain="[('model_id', '=', model_id), ('time_group_id', '=', False)]">
+                            <list>
+                                <field name="code"/>
+                                <field name="name"/>
+                                <field name="center_id"/>
+                                <field name="headcount"/>
+                                <field name="period_cost" sum="Total"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                    <notebook>
+                        <page string="Time Equations" name="equations" invisible="not id">
+                            <field name="equation_ids" readonly="1">
+                                <list>
+                                    <field name="activity_id"/>
+                                    <field name="name"/>
+                                    <field name="base_minutes"/>
+                                    <field name="version"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Activities at Percent" name="shares">
+                            <p class="text-muted">Activities with no time equation that take a fixed share of the practical capacity.</p>
+                            <field name="share_ids">
+                                <list editable="bottom">
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"
+                                           context="{'cmc_show_version': True}" options="{'no_create': True}"/>
+                                    <field name="percent" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_group" model="ir.actions.act_window">
+        <field name="name">Time Groups</field>
+        <field name="res_model">cmc.abc.time.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a time group</p>
+            <p>People or machines with the same cost per minute of practical capacity.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_model_form_time" model="ir.ui.view">
+        <field name="name">cmc.abc.model.form.time</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="inherit_id" ref="cmc_abc.view_cmc_abc_model_form"/>
+        <field name="arch" type="xml">
+            <page name="resources" position="after">
+                <page string="Time Groups" name="time_groups" invisible="not id">
+                    <field name="time_group_ids" readonly="cmc_readonly"
+                           context="{'default_model_id': id, 'default_company_id': company_id}">
+                        <list>
+                            <field name="name"/>
+                            <field name="unit_count"/>
+                            <field name="practical_minutes"/>
+                            <field name="rate"/>
+                            <field name="responsibility_id"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_resource_form_time" model="ir.ui.view">
+        <field name="name">cmc.abc.resource.form.time</field>
+        <field name="model">cmc.abc.resource</field>
+        <field name="inherit_id" ref="cmc_abc.view_cmc_abc_resource_form"/>
+        <field name="arch" type="xml">
+            <field name="center_id" position="after">
+                <field name="time_group_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}" invisible="not model_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

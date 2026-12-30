@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- activity drivers of FS-0403 par. 5.4, off until the Controller wants them; their counting rules are created where possible -->
+    <record id="cmc_abc_driver_sale_orders" model="cmc.cost.driver">
+        <field name="name">Sales orders</field>
+        <field name="code">ABC-SO</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_sale_order_lines" model="cmc.cost.driver">
+        <field name="name">Sales order lines</field>
+        <field name="code">ABC-SOL</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_deliveries" model="cmc.cost.driver">
+        <field name="name">Deliveries</field>
+        <field name="code">ABC-DEL</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_receipts" model="cmc.cost.driver">
+        <field name="name">Receipts</field>
+        <field name="code">ABC-REC</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_purchase_orders" model="cmc.cost.driver">
+        <field name="name">Purchase orders placed</field>
+        <field name="code">ABC-PO</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_invoices" model="cmc.cost.driver">
+        <field name="name">Customer invoices and credit notes</field>
+        <field name="code">ABC-INV</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_manufacturing_orders" model="cmc.cost.driver">
+        <field name="name">Manufacturing orders</field>
+        <field name="code">ABC-MO</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_setups" model="cmc.cost.driver">
+        <field name="name">Set-ups</field>
+        <field name="code">ABC-SET</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_setup_hours" model="cmc.cost.driver">
+        <field name="name">Set-up hours</field>
+        <field name="code">ABC-SETH</field>
+        <field name="measure_type">duration</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_machine_hours" model="cmc.cost.driver">
+        <field name="name">Work order machine hours</field>
+        <field name="code">ABC-MH</field>
+        <field name="measure_type">duration</field>
+        <field name="cmc_abc_level">unit</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_active_products" model="cmc.cost.driver">
+        <field name="name">Active product codes</field>
+        <field name="code">ABC-APR</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">product</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_bom_changes" model="cmc.cost.driver">
+        <field name="name">Bill of materials changes</field>
+        <field name="code">ABC-ECN</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">product</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_active_customers" model="cmc.cost.driver">
+        <field name="name">Active customers</field>
+        <field name="code">ABC-ACU</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">customer</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_service_hours" model="cmc.cost.driver">
+        <field name="name">Customer service hours</field>
+        <field name="code">ABC-SRV</field>
+        <field name="measure_type">duration</field>
+        <field name="cmc_abc_level">customer</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+    <record id="cmc_abc_driver_order_items" model="cmc.cost.driver">
+        <field name="name">Order lines of non-stocked items</field>
+        <field name="code">ABC-MTO</field>
+        <field name="measure_type">transaction</field>
+        <field name="cmc_abc_level">batch</field>
+        <field name="source">documents</field>
+        <field name="company_id" eval="False"/>
+        <field name="active" eval="False"/>
+        <field name="use_activity_driver" eval="True"/>
+    </record>
+</odoo>

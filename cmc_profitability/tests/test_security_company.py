@@ -34,8 +34,8 @@ class TestSecurityCompany(ProfitCase):
         run.action_compute()
         self.assertEqual(run.state, "done")
         self.assertEqual(len(run.with_user(self.cmc_user).fact_ids), 5)
-        # M103: pocket-based customer profits (600 - 100 off-invoice)
-        self.assertAlmostEqual(sum(run.with_user(self.cmc_user).customer_ids.mapped("customer_profit")), 500.0)
+        # M103: pocket-based customer profits (800 - 100 off-invoice), the channel cost stays on the channels (FS-0312)
+        self.assertAlmostEqual(sum(run.with_user(self.cmc_user).customer_ids.mapped("customer_profit")), 700.0)
         run.action_reset_to_draft()
         self.assertFalse(run.fact_ids)
 
@@ -117,7 +117,7 @@ class TestSecurityCompany(ProfitCase):
         abc.action_compute()
         run = env_b["cmc.profit.run"].with_user(self.cmc_user_b).create({
             "name": "WP09 B March", "company_id": company.id, "date_from": D_FROM, "date_to": D_TO,
-            "unit_cost_driver_id": units.id,
+            "unit_cost_driver_id": units.id, "without_service_costs": True,
         })
         run.action_compute()
         self.assertRecordValues(run.fact_ids, [{

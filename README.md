@@ -39,3 +39,18 @@ odoo-bin -d X --addons-path=... -u <all 10 modules> --test-enable \
 
 To upgrade an existing database, run `-u` on **all** cmc modules with `--i18n-overwrite`: without it,
 Odoo keeps the Italian terms already in the database.
+
+### Upgrade to the release of 2026-12-30, in this order
+
+Try it on a copy of the database first.
+
+1. **Before the update**, check the timezone on the working calendar of each company. Dates now follow it. Correcting it
+   afterwards recomputes the on-time flag of every past transfer, closed months included.
+2. Before the update, list the documents that change month (read-only):
+   `psql -d <database> -f scripts/count_company_day_shift.sql`
+3. Run `-u` on all cmc modules with `--i18n-overwrite`. The new modules `cmc_abc_comparison`, `cmc_direct_costing_budget`
+   and `cmc_full_costing_margin` install by themselves when the modules they depend on are installed.
+4. Fill `MONTHS` in `scripts/refresh_company_day_months.py` with the months listed at step 2 and run it in the Odoo shell.
+   It saves nothing until `APPLY` is `True`. Without it, a document across two older open months counts in both.
+
+Closed months, confirmed runs, posted cost lines and the data of the previous Time-Driven ABC are not rewritten.

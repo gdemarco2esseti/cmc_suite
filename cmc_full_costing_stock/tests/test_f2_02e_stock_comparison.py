@@ -1,13 +1,17 @@
 """Acceptance FS-0209, comparison with the stock of Odoo and update of the standard cost (spec 02, lot G4)."""
 
-from odoo.exceptions import AccessError, UserError
-from odoo.tests.common import tagged
+from datetime import timedelta
 
+from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import freeze_time, tagged
+
+from odoo.addons.cmc_base.models.cmc_utils import company_bounds
+from odoo.addons.cmc_base.tests.day_common import CompanyDayMixin
 from odoo.addons.cmc_full_costing.tests.sheet_common import SheetCommon
 
 
 @tagged("post_install", "-at_install")
-class TestStockComparison(SheetCommon):
+class TestStockComparison(CompanyDayMixin, SheetCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -38,6 +42,34 @@ class TestStockComparison(SheetCommon):
         p1, p2 = self._line(valuation, self.p1), self._line(valuation, self.p2)
         self.assertEqual((p1.odoo_value, p1.value, p1.difference_value, round(p1.difference_percent, 2)), (10000.0, 10593.28, 593.28, 5.93))
         self.assertEqual((round(p2.difference_unit, 4), p2.value, p2.odoo_value), (-3.9759, 0.0, 0.0))
+
+    def _receive(self, product, quantity, moment):
+        move = self.env["stock.move"].with_company(self.company).create({
+            "product_id": product.id, "product_uom_qty": quantity, "company_id": self.company.id,
+            "location_id": self.env.ref("stock.stock_location_suppliers").id, "location_dest_id": self.warehouse.lot_stock_id.id})
+        move._action_confirm()
+        move.quantity = quantity
+        move.picked = True
+        move._action_done()
+        move.date = moment
+        return move
+
+    def test_stock_at_midnight_of_the_company(self):
+        """RN-001 (DL-547): Odoo ends a plain date at midnight UTC; the comparison ends it where the company works."""
+        self._set_company_zone(self.company)
+        run = self._costing()
+        for record in (run.closing_run_id, run):
+            record.with_user(self.users["controller"]).action_cmc_confirm()
+        day = run.date_to
+        _start, stop = company_bounds(self.company, day, day)
+        self._receive(self.p1, 5, stop - timedelta(minutes=1))
+        self._receive(self.p1, 7, stop)
+        for env in self._callers(self.users["analyst"]):
+            with freeze_time(stop + timedelta(days=10)):  # why: Odoo reads the stock of today when the date is not past
+                valuation = env["cmc.inventory.valuation"].create({"costing_run_id": run.id, "company_id": self.company.id})
+                valuation.action_compute()
+            line = self._line(valuation, self.p1)
+            self.assertEqual((line.odoo_quantity, line.odoo_value), (205.0, 10250.0))
 
     def test_approved_update_revalues_the_stock(self):
         valuation = self._valued()

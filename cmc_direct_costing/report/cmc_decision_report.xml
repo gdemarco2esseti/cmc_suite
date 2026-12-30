@@ -129,14 +129,14 @@
                             <table class="table table-sm">
                                 <tr t-foreach="o.approval_ids" t-as="approval">
                                     <td t-out="approval.user_id.name"/>
-                                    <td t-out="format_date(approval.date.date())"/>
+                                    <td t-out="o._cmc_printed_day(approval.date)"/>
                                     <td t-out="approval.reason"/>
                                 </tr>
                             </table>
                         </t>
                         <p t-if="o.decided_by_id">
                             <strong t-field="o.document_state"/>: <span t-out="o.decided_by_id.name"/>,
-                            <span t-out="format_date(o.decided_on.date())"/>. <span t-field="o.decided_reason"/>
+                            <span t-out="o._cmc_printed_day(o.decided_on)"/>. <span t-field="o.decided_reason"/>
                         </p>
                     </div>
                 </t>

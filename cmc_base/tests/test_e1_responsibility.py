@@ -18,6 +18,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
 
+from .day_common import CompanyDayMixin
 from .f2_01_common import NOV_DAY, OCT_DAY, F201Mixin
 
 TODAY = "2026-12-21"
@@ -33,7 +34,7 @@ OVERLAP = r"The center MON already belongs to RESP-PROD in this period\."
 
 @tagged("post_install", "-at_install")
 @freeze_time(TODAY)
-class TestE1Responsibility(F201Mixin, TransactionCase):
+class TestE1Responsibility(CompanyDayMixin, F201Mixin, TransactionCase):
     """FS-0103 US-04: each cost centre answers to one responsibility centre at a date."""
 
     @classmethod
@@ -140,6 +141,18 @@ class TestE1Responsibility(F201Mixin, TransactionCase):
         cron = self.env.ref("cmc_base.ir_cron_cmc_responsibility_current_centers")
         self.assertEqual((cron.interval_number, cron.interval_type), (1, "days"))
         self.assertEqual((cron.nextcall.hour, cron.nextcall.minute), (23, 5))
+
+    def test_daily_refresh_reads_the_new_day_of_the_company(self):
+        """DL-547: at 23:05 UTC it is already tomorrow in Italy, also for a scheduled action without a timezone."""
+        self._set_company_zone(self.company)
+        self._assign(self.resp_prod, date_to=date(2026, 12, 31))
+        self._assign(self.resp_com, date_from=date(2027, 1, 1))
+        for env in self._callers():
+            with freeze_time("2026-12-31 23:05:00"):
+                env["cmc.responsibility.center"]._cmc_refresh_current_centers()
+                self.env.invalidate_all()
+                self.assertEqual(self.resp_com.center_ids, self.mon)
+                self.assertFalse(self.resp_prod.center_ids)
 
     def test_ad210_undated_link_is_an_assignment_since_ever(self):
         """AD-210: writing center_ids (old writers) creates an open assignment from 01/01/1900."""

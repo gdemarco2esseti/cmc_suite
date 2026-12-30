@@ -1,8 +1,7 @@
 from odoo import api, fields, models
 
 from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
-
-from .mrp_production import company_day
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 
 class StockMove(models.Model):
@@ -39,7 +38,7 @@ class StockMove(models.Model):
         vals = super()._prepare_analytic_line_values(account_field_values, amount, unit_amount)
         if self.raw_material_production_id or self.unbuild_id:
             # why: as for the lines of the work orders (DL-546)
-            vals["date"] = company_day(self.sudo().company_id)
+            vals["date"] = company_day(self.company_id)
         return vals
 
     def _cmc_realign_materials(self):

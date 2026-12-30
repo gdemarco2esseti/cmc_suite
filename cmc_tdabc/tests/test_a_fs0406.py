@@ -20,6 +20,8 @@ from odoo.modules import Manifest
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.cmc_base.tests.day_common import CompanyDayMixin
+
 from .a_common import CAPACITY, COST, EQUATION, GROUP, JAN_DAY, JAN_FROM, JAN_TO, RATE, SHARE, TERM, TimeCase
 
 MSG_FIELD = "The condition uses an information that the document %s does not have."
@@ -284,8 +286,22 @@ class TestFs0406Group(Fs0406Case):
 
 
 @tagged("post_install", "-at_install")
-class TestFs0406Run(Fs0406Case):
+class TestFs0406Run(CompanyDayMixin, Fs0406Case):
     # ---- US-03: documents and their costs -----------------------------------------
+
+    def test_document_after_midnight_is_of_the_month_of_the_company(self):
+        # DL-547: delivered at 00:30 of 1 February in Italy: timed in February, with that day
+        self._need("stock.picking")
+        self._set_company_zone(self.company_a)
+        self._t_equation(
+            self._t_activity("Ship by night", "T-NIGHT"), 5, document_model="stock.picking", object_path="partner_id",
+            document_domain="[('state', '=', 'done'), ('picking_type_code', '=', 'outgoing')]", date_field="date_done")
+        self._t_deliveries(self.customer_a, [self.p1], when="2027-01-31 23:30:00")
+        self.assertFalse(self._t_run().time_cost_ids)
+        for env in self._callers(self.analyst):
+            run = env["cmc.abc.run"].create(self._t_run_vals(date(2027, 2, 1), date(2027, 2, 28)))
+            run.action_compute()
+            self.assertEqual(run.time_cost_ids.mapped("date"), [date(2027, 2, 1)])
 
     def test_ac09_cost_per_order_of_two_customers(self):
         # FS-0406 AC-09: A only picks (15 minutes, 7.58); B is dangerous, packed and flown (30 minutes, 15.15)

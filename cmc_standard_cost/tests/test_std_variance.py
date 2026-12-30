@@ -4,16 +4,19 @@ CONTRACT: common.py §5 (hand-computed MO of F in the fixture docstring). Actual
 (MP lines of the consumption moves, MOD workcenter lines), never rebuilt by hand.
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import tagged
 
-from .common import Y_TO, StdCase
+from odoo.addons.cmc_base.models.cmc_utils import month_end
+from odoo.addons.cmc_base.tests.day_common import SUMMER, WINTER, CompanyDayMixin
+
+from .common import Y, Y_TO, StdCase
 
 
 @tagged("post_install", "-at_install")
-class TestStdVariance(StdCase):
+class TestStdVariance(CompanyDayMixin, StdCase):
     def test_precondition_actuals_from_bridge(self):
         # precondition of the whole file: the bridge booked MP at the actual valuation and MOD at the actual rate
         mp = self.mo_f.move_raw_ids.cmc_mrp_analytic_line_ids
@@ -121,6 +124,19 @@ class TestStdVariance(StdCase):
         no_center.with_context(skip_consumption=True).button_mark_done()
         run = self._run(self._std_version())
         self.assertEqual(run.line_ids.production_id, self.mo_f)
+
+    def test_order_closed_after_midnight_is_of_the_month_of_the_company(self):
+        # DL-547: the analysis of the month takes the orders whose cost is in that month (DL-546)
+        self._set_company_zone(self.company)
+        version = self._std_version()
+        for moment, day in (WINTER, SUMMER):
+            self.mo_f.date_finished = moment.replace(year=Y)
+            month = day.replace(year=Y)
+            for env in self._callers():
+                spans = ((date(Y, month.month - 1, 1), month - timedelta(days=1)), (month, month_end(month)))
+                runs = [self._run(version, compute=False, date_from=start, date_to=stop).with_env(env) for start, stop in spans]
+                self.assertNotIn(self.mo_f, runs[0]._cmc_std_productions())
+                self.assertIn(self.mo_f, runs[1]._cmc_std_productions())
 
     def test_draft_version_refused(self):
         # AD-113: variances are measured only against an approved (locked) standard

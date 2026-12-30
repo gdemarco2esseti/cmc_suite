@@ -32,7 +32,7 @@ dell'azienda; non quello di chiusura dell'ordine.
 ## Trovato lungo la strada, non corretto
 - **Ordini senza ordini di lavoro:** i materiali vanno alla fine prevista, non alla chiusura. Provato: ordine previsto per il 20/11 e chiuso il 30/12, costo al 20/11.
   Pesa più della mezzanotte (domanda 17).
-- **Stesso errore di fuso in altri moduli** (domanda 18). La quantità prodotta si conta ancora nel fuso di chi lancia la raccolta: per un ordine chiuso dopo mezzanotte, da un
+- **Stesso errore di fuso in altri moduli** (domanda 18). **Corretto dopo, sul ramo `fix/cmc-company-day` (DL-547): questo punto e il prossimo sono chiusi.** La quantità prodotta si conta ancora nel fuso di chi lancia la raccolta: per un ordine chiuso dopo mezzanotte, da un
   lavoro pianificato può restare nel mese prima, mentre il costo è nel mese giusto. **È un effetto nuovo:** prima sbagliavano insieme. Il calcolo a mano la rifà nel fuso di
   chi lo lancia, quindi con un utente italiano torna.
 - **Scostamenti dai costi standard:** scelgono gli ordini del mese in orario UTC. Un ordine chiuso dopo mezzanotte il primo del mese resta nell'analisi del mese prima, mentre

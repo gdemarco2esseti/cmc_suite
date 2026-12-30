@@ -9,6 +9,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
+from odoo.addons.cmc_base.models.cmc_utils import company_day
+
 
 class CmcDecision(models.Model):
     _inherit = "cmc.decision"
@@ -27,6 +29,11 @@ class CmcDecision(models.Model):
             name: value for name, value in document.get("results", {}).items() if self._has_field_access(self._fields[name], "read")
         }
         return {key: value for key, value in {**document, "results": results}.items() if key != "with_without"}
+
+    def _cmc_printed_day(self, moment):
+        """The day of a signature is that of the company, whoever prints (DL-547)."""
+        self.ensure_one()
+        return format_date(self.env, company_day(self.company_id, moment))
 
     def _cmc_classification_labels(self):
         return dict(self.env["cmc.decision.entry"]._fields["classification"]._description_selection(self.env))
@@ -91,7 +98,7 @@ class CmcDecision(models.Model):
             [self.env._("Qualitative aspects"), document["qualitative_aspects"]],
             [self.env._("Proposed outcome"), document["proposed_outcome"]],
             *(
-                [self.env._("Approval"), approval.user_id.name, format_date(self.env, approval.date.date()), approval.reason]
+                [self.env._("Approval"), approval.user_id.name, self._cmc_printed_day(approval.date), approval.reason]
                 for approval in self.approval_ids
             ),
         ]

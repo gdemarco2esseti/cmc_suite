@@ -7,6 +7,7 @@ no criterion covers, then the rights of §3, each one acting as the user it name
 import io
 from datetime import date
 
+from freezegun import freeze_time
 from lxml import html as lxml_html
 from openpyxl import load_workbook
 
@@ -15,13 +16,16 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools import format_date
 
+from odoo.addons.cmc_base.models.cmc_utils import company_day
+from odoo.addons.cmc_base.tests.day_common import SUMMER, WINTER, CompanyDayMixin
+
 from .h3_common import APPROVED_MSG, APPROVER, CURRENT, DAY, EVALUATION_MSG, PREPARER_MSG, YEAR_FROM, YEAR_TO, H3Case
 
 REPORT = "cmc_direct_costing.action_report_cmc_decision"
 REASON = "external cost above the saving"
 
 
-class Fs0307Case(H3Case):
+class Fs0307Case(CompanyDayMixin, H3Case):
     def _entry_of(self, decision, name):
         return decision.entry_ids.filtered(lambda entry: entry.name == name)
 
@@ -225,11 +229,26 @@ class TestH3Fs0307Criteria(Fs0307Case):
             decision.number, "Outsource the alternator overhaul", "2,400 hours a year of alternator work", "H3 Workshop",
             CURRENT, "Outsource", "Technician wages, 1,600 h", "Supervisor", "External service", "Ceasing cost", "Irrelevant",
             "Source cost", "16,000.00", "20,000.00", "4,000.00", "Dependence on a single supplier", "h3_direction",
-            format_date(self.env, decision.decided_on.date()),
+            format_date(self.env, company_day(self.company, decision.decided_on)),
         ):
             with self.subTest(expected):
                 self.assertIn(expected, text)
         self.assertNotIn("Renamed center", text)
+
+    def test_day_of_the_decision_is_that_of_the_company(self):
+        # DL-547: approved at 00:30 of 1 February and of 1 July in Italy: the print and the Excel carry that day
+        self._set_company_zone(self.company)
+        for moment, day in (WINTER, SUMMER):
+            with freeze_time(moment):
+                decision = self._approved()
+            printed, before = format_date(self.env, day), format_date(self.env, moment.date())
+            for env in self._callers(self.direction):
+                decision = decision.with_env(env)
+                text = " ".join(lxml_html.fromstring(env["ir.actions.report"]._render_qweb_html(REPORT, decision.ids)[0].decode()).text_content().split())
+                self.assertEqual((text.count(printed) >= 2, before in text), (True, False))
+                book = load_workbook(io.BytesIO(decision._cmc_xlsx_content()))
+                cells = [cell for sheet in book for row in sheet.iter_rows(values_only=True) for cell in row]
+                self.assertEqual((printed in cells, before in cells), (True, False))
 
     def test_ac15_ex_post_check(self):
         # FS-0307 AC-15: a line dropped for +2,000 a year gave -5,000: -7,000 unfavorable, to be commented

@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
-from .cmc_utils import month_range, month_start
+from .cmc_utils import company_day, month_range, month_start
 
 SINCE_EVER = date(1900, 1, 1)
 
@@ -74,16 +74,17 @@ class CmcResponsibilityCenter(models.Model):
 
     @api.depends("assignment_ids.center_id", "assignment_ids.date_from", "assignment_ids.date_to")
     def _compute_center_ids(self):
-        today = fields.Date.context_today(self)
         for resp in self:
+            # why the day of the company: the daily job runs just after midnight there, and has no timezone of its own (DL-547)
+            today = company_day(resp.company_id or self.env.company)
             resp.center_ids = resp.assignment_ids.filtered(lambda a: a._cmc_valid_on(today)).center_id
 
     def _inverse_center_ids(self):
         """An old writer of center_ids: an added center is assigned since ever, a removed one is closed yesterday."""
-        today = fields.Date.context_today(self)
         Assignment = self.env["cmc.responsibility.assignment"]
         vals_list, to_unlink = [], Assignment
         for resp in self:
+            today = company_day(resp.company_id)
             current = resp.assignment_ids.filtered(lambda a: a._cmc_valid_on(today))
             wanted = resp.center_ids
             vals_list += [

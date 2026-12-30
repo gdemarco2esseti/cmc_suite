@@ -1,15 +1,35 @@
 import calendar
 import math
-
-
-
 import statistics
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
+import pytz
+
+from odoo import fields
 from odoo.tools import float_round, formatLang
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
+
+
+def company_tz(company):
+    """Name of the timezone where the company works: the one of its working calendar, else of its address, else UTC."""
+    # why sudo: whoever validates a document may not read the calendar of the company
+    company = company.sudo()
+    # why the calendar first: it always has a timezone and shows it, the one of the address is on no standard form
+    return company.resource_calendar_id.tz or company.partner_id.tz or "UTC"
+
+
+def company_day(company, moment=None):
+    """Day of `moment` (UTC, now when empty) where the company works, whoever asks (DL-546, DL-547)."""
+    return fields.Date.context_today(company.with_context(tz=company_tz(company)), moment or fields.Datetime.now())
+
+
+def company_bounds(company, date_from, date_to):
+    """(start, stop) UTC instants of the days of the company from `date_from` to `date_to`: `stop` is the first one after them."""
+    tz = pytz.timezone(company_tz(company))
+    return tuple(
+        tz.localize(datetime.combine(day, time.min)).astimezone(pytz.utc).replace(tzinfo=None) for day in (date_from, date_to + timedelta(days=1)))
 
 
 def largest_remainder(total, raw, rounding):

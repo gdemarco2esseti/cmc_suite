@@ -14,7 +14,8 @@ from odoo.tests.common import new_test_user, tagged
 
 from odoo.addons.cmc_account.tests.e7_common import E7Common
 from odoo.addons.cmc_account.tests.f2_01b_common import NOV, NOV_DAY, OCT, OCT_28, OCT_DAY
-from odoo.addons.cmc_base.models.cmc_utils import month_end
+from odoo.addons.cmc_base.models.cmc_utils import month_end, month_start
+from odoo.addons.cmc_base.tests.day_common import SUMMER, WINTER, CompanyDayMixin
 
 DRIVER = "cmc_sale.cmc_measure_sale_orders"
 KEY = "sale_orders"
@@ -22,7 +23,7 @@ NO_LIMIT = 1e9
 
 
 @tagged("post_install", "-at_install")
-class TestF6SaleOrders(E7Common):
+class TestF6SaleOrders(CompanyDayMixin, E7Common):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -118,6 +119,17 @@ class TestF6SaleOrders(E7Common):
         self.assertEqual((self._counts(month=OCT), self._counts(month=NOV)), ({self.rossi: 1.0}, {}))
         self._collect(OCT, date_to=month_end(NOV))
         self.assertEqual((self._counts(month=OCT), self._counts(month=NOV)), ({self.rossi: 1.0}, {self.rossi: 1.0, self.bianchi: 1.0}))
+
+    def test_month_of_the_company_whoever_collects(self):
+        """DL-547: an order of 00:30 of the first of the month is of that month, once, for every caller."""
+        self._set_company_zone(self.company)
+        for moment, day in (WINTER, SUMMER):
+            self._order(self.rossi).date_order = moment
+            before = month_start(moment.date())
+            for env in self._callers(self.analyst):
+                for month in (before, day):
+                    env["cmc.measure.quantity"]._cmc_refresh_feeders(month, month_end(month), company=self.company, keys=[KEY])
+                self.assertEqual((self._counts(month=before), self._counts(month=day)), ({}, {self.rossi: 1.0}))
 
     # ---- RN-147: the customer is the commercial partner ---------------------------------------------------------------
 

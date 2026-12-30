@@ -129,3 +129,18 @@ class TestCostDay(Fs0112MrpCommon):
         line.date = date(2026, 1, 31)
         self._correct_material(mo, 30.0)
         self.assertRecordValues(mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids, [{"date": date(2026, 1, 31), "amount": -600.0}])
+
+    def test_quantity_in_the_month_of_the_cost(self):
+        """DL-547: cost and produced quantity of one order never split over two months, whoever collects."""
+        Measure = self.env["cmc.measure.quantity"].sudo()
+        for moment, day in (WINTER, SUMMER):
+            mo = self._finished_at(moment, self._material_mo())
+            before = (day - timedelta(days=1)).replace(day=1)
+            for tz in ("America/New_York", False):
+                for month in (before, day):
+                    Measure.with_context(tz=tz)._cmc_refresh_feeders(month, month, company=self.company, keys=["mrp_produced_qty"])
+                facts = Measure.search([
+                    ("feeder_key", "=", "mrp_produced_qty"), ("company_id", "=", self.company.id), ("date", "in", [before, day]),
+                    ("cost_object_id.res_id", "=", mo.product_id.id)])
+                self.assertEqual(facts.mapped("date"), [day])
+                self.assertEqual(facts.date, mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids.date)

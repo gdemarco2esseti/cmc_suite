@@ -44,6 +44,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import tagged
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons.cmc_base.tests.day_common import CompanyDayMixin
+
 from .a_common import EQUATION, JAN_DAY, JAN_FROM, JAN_TO, TERM, TimeCase
 
 MEASURE, DETECTION, OBSERVATION = "cmc.abc.time.measure", "cmc.abc.time.detection", "cmc.abc.time.observation"
@@ -173,7 +175,7 @@ class BillCase(Fs0407Case):
 
 
 @tagged("post_install", "-at_install")
-class TestFs0407Bills(BillCase):
+class TestFs0407Bills(CompanyDayMixin, BillCase):
     # ---- US-01: the measure -----------------------------------------------------
 
     def test_ac01_measure_on_the_history(self):
@@ -186,6 +188,19 @@ class TestFs0407Bills(BillCase):
         }])
         defaults = self.env[MEASURE].default_get(["min_sample", "result_type"])
         self.assertEqual(defaults, {"min_sample": 30, "result_type": "work"})
+
+    def test_events_after_midnight_are_of_the_month_of_the_company(self):
+        # DL-547: posted at 23:50 of 31 January and at 00:30 of 1 February in Italy
+        self._set_company_zone(self.company_a)
+        self._post([(22, 50), (23, 30)], day=date(2027, 1, 31))
+        measure = self._bill_measure(max_factor=0)
+        for env in self._callers(self.analyst):
+            counts = []
+            for period in ((JAN_FROM, JAN_TO), (date(2027, 2, 1), date(2027, 2, 28))):
+                detection = env[DETECTION].create({"measure_id": measure.id, "date_from": period[0], "date_to": period[1]})
+                detection.action_cmc_detect()
+                counts.append(detection.event_count)
+            self.assertEqual(counts, [1, 1])
 
     def test_spread_of_the_times_warns_on_a_transaction_driver(self):
         # FS-0403 par. 11, rule 2: 10, 10, 100: spread 106 %: the count of the bills does not follow the work

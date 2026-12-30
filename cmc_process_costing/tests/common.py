@@ -132,6 +132,8 @@ class ProcessCase(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        # why: TODAY is the day in UTC, so the company works there and the suite does not depend on the hour (DL-547)
+        cls.company.resource_calendar_id.tz = "UTC"
         cls.AA = cls.env["account.analytic.account"]
         cls.AL = cls.env["account.analytic.line"]
         cls.mp = cls.env.ref("cmc_base.cmc_element_mp")

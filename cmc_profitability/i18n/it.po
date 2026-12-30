@@ -1514,10 +1514,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_service_pool__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_supplier__run_id
 #: model:ir.model.fields,field_description:cmc_profitability.field_cmc_profit_waterfall__run_id
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_channel_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_customer_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_fact_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_order_search
 #: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_product_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_sbu_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_segment_search
+#: model_terms:ir.ui.view,arch_db:cmc_profitability.view_cmc_profit_supplier_search
 msgid "Run"
 msgstr "Elaborazione"
 

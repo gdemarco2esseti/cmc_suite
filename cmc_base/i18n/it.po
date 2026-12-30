@@ -2068,6 +2068,8 @@ msgstr "Discrezionale"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_row_mixin__display_name
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_run_mixin__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__display_name
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__display_name
@@ -2158,8 +2160,12 @@ msgid "Driver"
 msgstr "Driver"
 
 #. module: cmc_base
+#: model:ir.actions.act_window,name:cmc_base.action_cmc_measure_quantity
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_quantity
 #: model:ir.ui.menu,name:cmc_base.menu_cmc_measure_quantity_responsible
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_list
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_pivot
+#: model_terms:ir.ui.view,arch_db:cmc_base.view_cmc_measure_quantity_search
 msgid "Driver Quantities"
 msgstr "Quantità dei driver"
 
@@ -2534,6 +2540,8 @@ msgstr "Modello titolare"
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_rate_holder_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_reclass_mixin__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_row_mixin__id
+#: model:ir.model.fields,field_description:cmc_base.field_cmc_reference_run_mixin__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_assignment__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_capital__id
 #: model:ir.model.fields,field_description:cmc_base.field_cmc_responsibility_center__id

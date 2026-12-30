@@ -23,6 +23,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 13. **Difetto più vecchio, in quattro maschere** (prenotazioni di capacità, obiettivi KPI, eccezioni di controllabilità, assegnazioni dei centri): un record
     nuovo cerca le voci senza azienda, quindi alcuni elenchi risultano vuoti. Letto nel codice, non visto a schermo. **Raccomandata: correggerlo a parte** (da fare).
 14. **Stampa del confronto tradizionale/ABC:** oggi si esportano solo gli elenchi. **Raccomandata: aggiungerla se il cliente la chiede** (da fare).
+15. **«Numero ordini» nella scheda del cliente** (redditività) conta le fatture registrate, non gli ordini. Era così già prima. **Raccomandata: chiamarlo
+    «Numero fatture»** (da fare).
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

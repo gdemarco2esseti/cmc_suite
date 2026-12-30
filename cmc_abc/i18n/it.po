@@ -6345,9 +6345,10 @@ msgid "Quantities and spending of the sheet cover these months."
 msgstr "Le quantità e le spese della scheda coprono questi mesi."
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__shown_qty
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count_line__quantity
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource_line__quantity
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_result__quantity
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count_line__quantity
 msgid "Quantity"
 msgstr "Quantità"
 
@@ -8385,11 +8386,12 @@ msgid "Understand markets and customers"
 msgstr "Comprendere mercati e clienti"
 
 #. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__shown_unit
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_resource__driver_id
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity__cost_level__unit
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_activity_cost__cost_level__unit
-#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__unit
 #: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_bill_line__cost_level__unit
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_cost_driver__cmc_abc_level__unit
 msgid "Unit"
 msgstr "Unità"
 
@@ -8686,12 +8688,13 @@ msgid "Waiting"
 msgstr "Attesa"
 
 #. module: cmc_abc
-#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__warning
-#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_check__status__warning
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_count__warning
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype__warning
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_prototype_line__warning
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_benchmark__warning
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_simulation__warning
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_variance__warning
+#: model:ir.model.fields.selection,name:cmc_abc.selection__cmc_abc_check__status__warning
 msgid "Warning"
 msgstr "Avviso"
 

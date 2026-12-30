@@ -50,13 +50,13 @@ quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/
 ## Verifiche
 | Riga | Esito | Evidenza |
 |---|---|---|
-| a. Test e lint | OK | Suite completa su `e461f4c`: **6.320 test, 0 rossi**. Ruff pulito. |
+| a. Test e lint | OK | Suite completa su `92ed7c5` (dopo, solo documenti): **6.320 test, 0 rossi**. Ruff pulito. |
 | b. Traduzioni | OK | Nessuna etichetta mancante; restano fuori solo sigle e un nome tecnico. |
 | c. Uso a schermo | {{UX}} | Due prove da utente per area, con profili non amministratori. |
-| d. Ronin | OK | Otto giri. Ultimo verdetto, sull'intera consegna: «nessuna obiezione bloccante». Le obiezioni bloccanti sono tutte corrette, con un test. |
+| d. Ronin | OK | Otto giri. Ultimo verdetto, sull'intera consegna (`e461f4c`): «nessuna obiezione bloccante». Dopo, solo testi, traduzioni, guida e l'installazione del modulo nuovo. Le obiezioni bloccanti sono tutte corrette, con un test. |
 | e. Popolazione | INCERTO | Provato fino a 9.000 documenti, non su volumi veri. |
 | f. Fedeltà | OK | Esempi numerici della specifica nei test. Copia con dati vecchi: 13 elaborazioni ricalcolate, cifre uguali al codice di prima. |
-| g. Rilascio | OK | Aggiornamento della copia con dati su `1bcbfc7`: 13 secondi, 0 errori, cifre identiche, modulo nuovo installato. La copia non ha gruppi di tempo. |
+| g. Rilascio | OK | Aggiornamento della copia con dati su `c3bffa0`: 13 secondi, 0 errori, cifre identiche, modulo nuovo installato. La copia non ha gruppi di tempo. |
 | h. Primo avvio | OK | Installazione da zero di tutta la suite nel database di regressione. |
 | i. Modello dati | OK | Nessuna cifra salvata riscritta dall'aggiornamento. |
 | j. Sicurezza | OK | Revisione dedicata, più i menu dei rapporti provati per quattro profili. |
@@ -65,7 +65,9 @@ quelle cambiate a mano dal cliente. Guida del modulo nuovo: `cmc_abc_comparison/
 domande aperte.
 
 ## Dove provarlo
-{{DOVE}}
+In locale: `bash /Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/prep/t08/gira.sh server`, poi `http://127.0.0.1:8250`. Utenti `t08_controller` e `t08_warehouse`
+(Responsabile), password nello stesso script. Menu «Controllo di gestione > Calcolo costi > Activity-Based Costing» e «Analisi e decisioni > Redditività».
+A ogni avvio i dati tornano a quelli di partenza. Non c'è ancora un ambiente condiviso: serve il push.
 
 ## Video (regola 28)
 {{VIDEO}}

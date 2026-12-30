@@ -2920,3 +2920,12 @@ corregge da solo il mese scorso e quello corrente; i mesi aperti più vecchi van
 
 **DL-550 — Il confronto con le giacenze di Odoo si ferma alla mezzanotte dell'azienda** (`cmc_full_costing_stock`, RN-001). Una data semplice Odoo la chiude alla mezzanotte UTC: un
 pezzo entrato all'una di notte del mese dopo dava una differenza che non esiste. · Scartata: tenere il taglio UTC per restare uguali al report di Odoo: quel report può avere una riga in più, il nostro confronto no.
+
+**DL-551 — Senza ordini di lavoro, i materiali di un ordine di produzione hanno il giorno della chiusura, non la fine prevista.** Odoo scrive la chiusura solo dopo aver
+scaricato i materiali: il costo prendeva la data pianificata, passata o futura. Ora sta nello stesso giorno della quantità prodotta. Le righe già registrate tengono la loro data.
+Scelta dell'utente il 30/12; chiude la domanda 17 dell'area 04.
+· Ribalta la scelta di prima, che usava la fine prevista per non spostare al mese dopo un ordine registrato in ritardo: Odoo non chiede quando la produzione è finita davvero, e la data
+pianificata non lo dice. Una produzione finita a novembre ma chiusa in Odoo a dicembre conta quindi a dicembre: per averla a novembre va chiusa entro il mese.
+· Gli ordini **con** ordini di lavoro non cambiano: materiali e trasferimento restano al giorno in cui finisce l'ultima lavorazione. Portarli alla chiusura li allinea alla quantità
+prodotta, ma stacca il trasferimento dalla riga che Odoo registra sul centro di lavoro (RN-001 di ronin): è la domanda 19.
+· Scartata: spostare le righe vecchie con l'aggiornamento. Possono stare in mesi già chiusi o consegnati; `scripts/count_mrp_cost_days.sql` le conta.

@@ -27,10 +27,11 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
     «Numero fatture»** (da fare).
 16. **Difetto più vecchio:** il Responsabile che filtra la distinta delle attività per oggetto di costo riceve un errore di accesso. **Raccomandata: togliere
     quel filtro dalla sua ricerca** (da fare).
-17. **Difetto più vecchio, in produzione:** un ordine senza ordini di lavoro registra i materiali alla **fine prevista**, non alla chiusura. Provato: ordine previsto per
-    il 20 novembre e chiuso il 30 dicembre, materiali al 20 novembre. **Raccomandata: usare la chiusura effettiva, come lavoro a parte** (da fare): cambia i mesi di
-    tutti gli ordini chiusi in ritardo o in anticipo.
+17. **Chiusa il 30/12 (DL-551):** i materiali di un ordine senza ordini di lavoro hanno il giorno della chiusura.
 18. **Chiusa il 30/12 (DL-547):** la regola del giorno dell'azienda vale ora in tutti i moduli.
+19. **Ordini con lavorazioni finite prima della chiusura:** ultima lavorazione il 30/11, ordine chiuso il 2/12. Materiali e trasferimento vanno al 30/11, la quantità prodotta e gli
+    scostamenti al 2/12. Usare la chiusura anche qui li allinea, ma il centro di lavoro resta con il costo a novembre e lo scarico a dicembre.
+    **Raccomandata: lasciare com'è**, e chiudere gli ordini entro il mese.
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

@@ -40,5 +40,5 @@ Un documento delle 00:30 dell'1 febbraio conta a febbraio, chiunque lanci il cal
 | Traduzioni, schermate, video | N/A | Nessuna stringa e nessuna vista cambiata. |
 
 ## Resta aperto
-- Domanda 17 dell'area 04: materiali alla fine prevista dell'ordine, invece che alla chiusura.
+- Domanda 17 dell'area 04: materiali alla fine prevista dell'ordine, invece che alla chiusura. **Corretta dopo, sul ramo `fix/cmc-material-date` (DL-551).**
 - «Versione di budget in corso»: usa la data del server del database. Conta solo a cavallo di un mese e non cambia nessun importo.

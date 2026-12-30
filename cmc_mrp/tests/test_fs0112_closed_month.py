@@ -23,18 +23,18 @@ class TestFs0112ClosedMonth(Fs0112MrpCommon):
 
     def test_ac04_materials_of_an_order_finished_in_a_closed_month(self):
         # FS-0112 AC-04: the operator concludes the order, the cost enters the first open month
-        mo = self._material_mo(finished_on=OCT_20)
+        mo = self._material_mo()
         self._close_month(OCT)
         self._consume(mo)
-        self._finish(mo)
+        self._finish(mo, day=OCT_20)
         self.assertRecordValues(self._material_lines(), [
             {"amount": -500.00, "date": NOV, "cmc_competence_date": OCT_20, "cmc_mrp_move_id": mo.move_raw_ids.id},
         ])
 
     def _october_order(self):
-        mo = self._material_mo(finished_on=OCT_20)
+        mo = self._material_mo()
         self._consume(mo)
-        self._finish(mo)
+        self._finish(mo, day=OCT_20)
         self.assertRecordValues(self._material_lines(), [{"amount": -500.00, "date": OCT_20, "cmc_competence_date": False}])
         return mo
 
@@ -541,9 +541,9 @@ class TestFs0112ClosedMonth(Fs0112MrpCommon):
         def measure(count):
             orders = self.env["mrp.production"]
             for _index in range(count):
-                mo = self._material_mo(finished_on=OCT_20)
+                mo = self._material_mo()
                 self._consume(mo)
-                self._finish(mo)
+                self._finish(mo, day=OCT_20)
                 orders |= mo
             self._material_lines().filtered(lambda line: line.cmc_mrp_move_id in orders.move_raw_ids).unlink()
             queries = self._queries(orders.sudo()._cmc_create_material_lines)

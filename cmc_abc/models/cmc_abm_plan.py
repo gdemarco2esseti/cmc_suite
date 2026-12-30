@@ -88,6 +88,7 @@ class CmcAbmInitiative(models.Model):
                 raise UserError(self.env._("The benefit is recorded on an action in progress."))
         res = super().write(vals)
         if vals.get("realized_benefit"):
+            super(CmcAbmInitiative, self.filtered(lambda a: not a.realized_benefit_date)).write({"realized_benefit_date": fields.Date.context_today(self)})
             self.filtered(lambda a: a.state == "in_progress")._cmc_set_state("realized")
         return res
 

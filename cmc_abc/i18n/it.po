@@ -5403,8 +5403,9 @@ msgid ""
 "No quantity in %(period)s: enter it in Cost Base > Driver Quantities or use "
 "Count from Odoo on the run, then compute again."
 msgstr ""
-"Nessuna quantità in %(period)s: inseriscila in Base costi > Quantità dei "
-"driver o usa «Conta da Odoo» sul calcolo, poi ricalcola."
+"Nessuna quantità in %(period)s: inseriscila in Rilevazione costi > Base di "
+"costo > Quantità dei driver o usa «Conta dal gestionale» sul calcolo, poi "
+"ricalcola."
 
 #. module: cmc_abc
 #: model_terms:ir.actions.act_window,help:cmc_abc.action_cmc_abc_model_resources
@@ -8019,8 +8020,8 @@ msgid ""
 "current edges are unchanged."
 msgstr ""
 "Non ci sono quantità dei driver delle attività per il periodo di questa "
-"elaborazione: inseriscile in Base di costo > Quantità dei driver, poi "
-"precompila di nuovo. Gli archi attuali non sono modificati."
+"elaborazione: inseriscile in Rilevazione costi > Base di costo > Quantità "
+"dei driver, poi precompila di nuovo. Gli archi attuali non sono modificati."
 
 #. module: cmc_abc
 #. odoo-python
@@ -8029,8 +8030,8 @@ msgid ""
 "These activities miss the cost center, the process or the activity driver: "
 "%s"
 msgstr ""
-"A queste attività manca il centro di costo, il processo o l'activity driver:"
-" %s"
+"A queste attività manca il centro di costo, il processo o il driver di "
+"attività: %s"
 
 #. module: cmc_abc
 #. odoo-python
@@ -9040,3 +9041,44 @@ msgstr ""
 #: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__driver_unit_qty
 msgid "Used Quantity in Driver Units"
 msgstr "Quantità usata in unità del driver"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abc_survey_form
+msgid ""
+"No activity to fill in: the cost center of the group has no activity in this"
+" model. Controlling adds the activities to the model."
+msgstr ""
+"Nessuna attività da compilare: il centro di costo del gruppo non ha attività"
+" in questo modello. Le attività le aggiunge il Controllo di gestione nel "
+"modello."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_refresh.py:0
+msgid ""
+"Refresh launched without surveys: no group assigned by % of time has "
+"changed."
+msgstr ""
+"Refresh lanciato senza questionari: nessun gruppo assegnato in % di "
+"tempo è cambiato."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abc_refresh.py:0
+msgid "Refresh launched: %s surveys to fill in."
+msgstr "Refresh lanciato: %s questionari da compilare."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abm_variance.py:0
+msgid "The ABM variance threshold cannot be negative."
+msgstr "La soglia di scostamento ABM non può essere negativa."
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_run__cmc_is_reference
+msgid ""
+"The last confirmed run of the company, the last computed one while none is "
+"confirmed; runs without costs do not count."
+msgstr ""
+"L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
+"nessuna è confermata; quelle senza costi non contano."

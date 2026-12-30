@@ -15,6 +15,11 @@ class ResCompany(models.Model):
 
     cmc_abm_variance_pct = fields.Float(string="ABM Variance Threshold (%)", default=15.0)
 
+    @api.constrains("cmc_abm_variance_pct")
+    def _check_cmc_abm_variance_pct(self):
+        if self.filtered(lambda company: company.cmc_abm_variance_pct < 0):
+            raise ValidationError(self.env._("The ABM variance threshold cannot be negative."))
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"

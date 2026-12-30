@@ -2859,3 +2859,9 @@ il costo delle attività a tempo.
 
 **DL-537 — Gli archi letti dalle quantità sono segnati «Dalle quantità» e «Calcola» li rilegge ogni volta, finché l'utente non ne cambia o elimina uno:** da lì gli archi di quell'attività
 sono suoi. Precisa la DL-525 (RN-177). Gli archi già presenti prima dell'aggiornamento restano come sono. · Scartata: riempirli solo la prima volta, che lasciava cifre vecchie senza dirlo.
+
+**DL-538 — L'ultima elaborazione dei report salta quelle senza costi.** Precisa la DL-523: calcolare un periodo vuoto apriva vuoti tutti i report. · Scartata: un avviso sopra ogni report.
+
+**DL-539 — Le quantità dei driver non hanno più il totale in elenco,** e la schermata ha lo stesso nome del menu. · Scartata: tenere un totale che somma unità diverse.
+
+**DL-540 — Registrare il beneficio di un'iniziativa mette la data di oggi se manca.** · Scartata: renderla obbligatoria, che blocca il salvataggio per un dato quasi sempre uguale a oggi.

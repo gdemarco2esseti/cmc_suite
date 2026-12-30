@@ -120,6 +120,9 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not id or line_ids">
+                        No activity to fill in: the cost center of the group has no activity in this model. Controlling adds the activities to the model.
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name" readonly="not cmc_prepares or state != 'to_fill'" placeholder="e.g. Model 1 - times 2027"/></h1>

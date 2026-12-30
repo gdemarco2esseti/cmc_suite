@@ -1,6 +1,9 @@
 """Defects found by the user test on the ABC screens."""
+from datetime import date
+
 from lxml import etree
 
+from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -55,8 +58,14 @@ class TestUx1Screens(A8Case):
         self.env.cr.execute("UPDATE cmc_abc_run SET state = 'done' WHERE id = %s", [no_period.id])
         self.env.invalidate_all()
         self.assertEqual(costs.env["cmc.abc.run"]._cmc_reference_run(), second, "a run without a period is not the last one")
+        self._e_compute(self._run_vals([], date_from=date(2030, 1, 1), date_to=date(2030, 1, 31)))
+        self.assertEqual(costs.env["cmc.abc.run"]._cmc_reference_run(), second, "a run without costs would open the reports empty")
         action = self.env.ref("cmc_abc.action_cmc_abc_process_costs")
         self.assertIn("search_default_reference_run", action.context)
+
+    def test_threshold_of_the_variance_is_not_negative(self):
+        with self.assertRaisesRegex(ValidationError, "cannot be negative"):
+            self.company_a.cmc_abm_variance_pct = -5
 
     def test_sensitivity_rows_add_up_to_the_totals(self):
         run = self._sustained_run()

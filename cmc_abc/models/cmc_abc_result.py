@@ -150,12 +150,13 @@ class CmcAbcRun(models.Model):
 
     cmc_is_reference = fields.Boolean(
         string="Last Run", compute="_compute_cmc_is_reference", search="_search_cmc_is_reference",
-        help="The last confirmed run of the company, the last computed one while none is confirmed.",
+        help="The last confirmed run of the company, the last computed one while none is confirmed; runs without costs do not count.",
     )
 
     @api.model
     def _cmc_reference_run(self):
-        company = [("company_id", "=", self.env.company.id)]
+        # a run without costs would open every report empty
+        company = [("company_id", "=", self.env.company.id), "|", ("total_resource_cost", "!=", 0), ("total_traced_cost", "!=", 0)]
         order = "date_to desc nulls last, id desc"
         return (self.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
                 or self.search(company + [("state", "=", "done")], order=order, limit=1))

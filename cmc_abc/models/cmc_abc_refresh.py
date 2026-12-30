@@ -200,7 +200,15 @@ class CmcAbcRefresh(models.Model):
             deadline = fields.Date.add(fields.Date.context_today(self), days=refresh.model_id.survey_deadline_days)
             refresh._cmc_send_surveys()
             refresh.sudo().write({"state": "launched", "deadline": deadline})
-        return True
+        surveys = len(self.group_ids.survey_id)
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {
+                "message": self.env._("Refresh launched: %s surveys to fill in.", surveys) if surveys else self.env._(
+                    "Refresh launched without surveys: no group assigned by % of time has changed."),
+                "type": "success" if surveys else "warning", "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
 
     def _cmc_send_surveys(self):
         Survey = self.env["cmc.abc.survey"]

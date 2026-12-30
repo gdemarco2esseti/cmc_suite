@@ -4,13 +4,13 @@
         <field name="name">cmc.measure.quantity.list</field>
         <field name="model">cmc.measure.quantity</field>
         <field name="arch" type="xml">
-            <list string="Measure Quantities" editable="bottom" open_form_view="True">
+            <list string="Driver Quantities" editable="bottom" open_form_view="True">
                 <field name="date"/>
                 <field name="driver_id"/>
                 <field name="version_id"/>
                 <field name="center_id"/>
                 <field name="cost_object_id"/>
-                <field name="quantity" sum="Total"/>
+                <field name="quantity"/>
                 <field name="origin" decoration-warning="origin == 'carried_forward'" readonly="origin != 'automatic'"/>
                 <field name="note" required="origin == 'manual' and not version_id" optional="show"/>
                 <field name="author_id" optional="show"/>
@@ -73,7 +73,7 @@
         <field name="name">cmc.measure.quantity.pivot</field>
         <field name="model">cmc.measure.quantity</field>
         <field name="arch" type="xml">
-            <pivot string="Measure Quantities">
+            <pivot string="Driver Quantities">
                 <field name="driver_id" type="row"/>
                 <field name="date" interval="month" type="col"/>
                 <field name="quantity" type="measure"/>
@@ -85,7 +85,7 @@
         <field name="name">cmc.measure.quantity.search</field>
         <field name="model">cmc.measure.quantity</field>
         <field name="arch" type="xml">
-            <search string="Measure Quantities">
+            <search string="Driver Quantities">
                 <field name="driver_id"/>
                 <field name="version_id"/>
                 <field name="center_id"/>
@@ -106,7 +106,7 @@
     </record>
 
     <record id="action_cmc_measure_quantity" model="ir.actions.act_window">
-        <field name="name">Measure Quantities</field>
+        <field name="name">Driver Quantities</field>
         <field name="res_model">cmc.measure.quantity</field>
         <field name="view_mode">list,form,pivot</field>
         <field name="help" type="html">

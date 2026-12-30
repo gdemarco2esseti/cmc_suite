@@ -515,6 +515,16 @@ class TestFs0403Drivers(Fs0403Case):
         run.action_compute()
         self._assert_costs(run, {c1: 2500.0, c2: 7500.0})
 
+    def test_compute_fills_the_activity_left_without_edges(self):
+        calls, orders = (self._a_driver(name, "F204R%s" % name[0], "transaction", "customer") for name in ("Calls", "Orders"))
+        (c1, c2) = (self._a_customer(name)[1] for name in ("R1", "R2"))
+        self._enter(orders, {c1: 50, c2: 50})
+        model, activities = self._pool_model([("Answer", calls, 1000, "customer"), ("Handle", orders, 10000, "customer")])
+        run = self._pool_run(model, compute=False)
+        run.line_ids = [Command.clear(), Command.create({"activity_id": activities[0].id, "cost_object_id": c1.id, "driver_qty": 7})]
+        run.action_compute()
+        self._assert_costs(run, {c1: 6000.0, c2: 5000.0})
+
     def test_computed_again_refreshes_the_intermediate_objects(self):
         model, urgent, (c08, c09, _c10) = self._urgencies()
         run = self._pool_run(model)

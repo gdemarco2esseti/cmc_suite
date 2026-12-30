@@ -47,7 +47,8 @@
                     </div>
                     <group>
                         <group string="Capacity of a Month">
-                            <field name="model_id" domain="[('state', '=', 'draft')]" options="{'no_create': True}"/>
+                            <field name="model_id" domain="[('state', '=', 'draft')]" options="{'no_create': True}"
+                                   readonly="resource_ids or equation_ids" force_save="1"/>
                             <field name="unit_count"/>
                             <field name="calendar_id" help="It proposes the theoretical minutes of one unit."/>
                             <field name="theoretical_minutes"/>

@@ -462,10 +462,11 @@ class CmcAbcRun(models.Model):
         return {}
 
     def _cmc_compute(self):
-        if self.model_id and self.date_from and self.date_to and (
-                not self.line_ids.filtered(lambda ln: ln.activity_id and ln.cost_object_id) or any(self.line_ids.mapped("prefilled"))):
-            # no edge typed to the objects, or edges read from the quantities: the same as the button, without its refusal when nothing was measured
-            self.with_context(cmc_prefill_auto=True).action_cmc_prefill_lines()
+        if self.model_id and self.date_from and self.date_to:
+            typed = self.line_ids.filtered(lambda ln: not ln.prefilled)
+            if typed != self.line_ids or self._cmc_prefill_activities(self._cmc_driver_activities()) - typed.activity_id:
+                # activities without an edge, or with edges read from the quantities: as the button, but what the user typed stays
+                self.with_context(cmc_prefill_auto=True).action_cmc_prefill_lines()
         done = super()._cmc_compute()
         if not self.model_id or done is False:
             return done

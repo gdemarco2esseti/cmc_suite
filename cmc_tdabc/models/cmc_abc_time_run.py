@@ -97,8 +97,7 @@ class CmcAbcRun(models.Model):
                 if minutes:
                     rates[act_id] = row["total_cost"] / minutes
                     row.update(used_qty=minutes, rate=rates[act_id], fixed_rate=row["fixed_cost"] / minutes,
-                               variable_rate=row["variable_cost"] / minutes, in_minutes=True,
-                               driver_unit_qty=self._cmc_minutes_in_driver_units(plan, row, minutes))
+                               variable_rate=row["variable_cost"] / minutes, in_minutes=True, **self._cmc_minutes_in_driver_units(plan, row, minutes))
         for flow in flows:
             act_id = flow.get("source_activity_id")
             if act_id in rates and flow["stage"] == "object":
@@ -121,14 +120,24 @@ class CmcAbcRun(models.Model):
         return super()._cmc_prefill_activities(activities) - self._cmc_direct(timed)
 
     def _cmc_minutes_in_driver_units(self, plan, row, minutes):
-        """Documents for a transaction driver or no driver, time for a duration driver in a unit of time, else 0 (DL-535)."""
+        """Values of ``driver_unit_qty`` and ``driver_unit_assumed`` of a timed activity: the cases of the table in DL-535."""
         driver = self.env["cmc.cost.driver"].browse(row["driver_id"] or [])
         if driver.measure_type == "duration" and driver.uom_id:
             hour = self.env.ref("uom.product_uom_hour")
-            return hour._compute_quantity(minutes / 60.0, driver.uom_id, round=False) if driver.uom_id._has_common_reference(hour) else 0.0
+            hours = hour._compute_quantity(minutes / 60.0, driver.uom_id, round=False) if driver.uom_id._has_common_reference(hour) else 0.0
+            return {"driver_unit_qty": hours}
         if driver and driver.measure_type != "transaction":
-            return 0.0
-        return len({(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]})
+            return {"driver_unit_qty": 0.0}
+        documents = {(cost["document_model"], cost["document_id"]) for cost in plan.costs if cost["activity_id"] == row["activity_id"]}
+        counted = driver.count_rule_ids.filtered(lambda rule: rule.count_kind == "documents").mapped("document_model")
+        if not driver or driver.count_rule_ids:
+            # a driver that counts something else (the lines of the order, an amount) is not the number of the timed documents
+            same = not driver or {model for model, _id in documents} <= set(counted)
+            return {"driver_unit_qty": len(documents) if same else 0.0}
+        # quantities typed by hand say whether the driver counts the documents; without them it is only assumed
+        typed = sum(self._cmc_edge_quantities(driver)[driver.id].values())
+        same = not typed or not float_compare(typed, len(documents), precision_digits=2)
+        return {"driver_unit_qty": len(documents) if same else 0.0, "driver_unit_assumed": not typed}
 
     def _cmc_warnings(self):
         warnings = super()._cmc_warnings()
@@ -139,7 +148,7 @@ class CmcAbcRun(models.Model):
         if mute:
             warnings.append(self.env._(
                 "Minutes cannot be told in the unit of the driver of these activities: no rate is published for them. "
-                "Use a driver that counts documents, or a duration driver in hours: %s", ", ".join(mute.mapped("name"))))
+                "Use a driver that counts the documents of the time equation, or a duration driver in hours: %s", ", ".join(mute.mapped("name"))))
         return warnings + plan.warnings
 
     def _cmc_executions_qty(self, row, executions):
@@ -150,7 +159,7 @@ class CmcAbcRun(models.Model):
 
     def _cmc_object_executions(self):
         # a driver of time keeps its hours: only what is counted in documents has executions
-        counted = self.activity_cost_ids.filtered(lambda r: r.in_minutes and r.driver_id.measure_type in (False, "transaction")).activity_id
+        counted = self.activity_cost_ids.filtered(lambda r: r.driver_unit_qty and r.driver_id.measure_type in (False, "transaction")).activity_id
         groups = self.env["cmc.abc.time.cost"]._read_group(
             [("run_id", "=", self.id), ("activity_id", "in", counted.ids), ("cost_object_id", "!=", False)],
             ["activity_id", "cost_object_id", "document_model"], ["document_id:count_distinct"])

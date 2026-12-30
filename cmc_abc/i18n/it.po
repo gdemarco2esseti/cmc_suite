@@ -9135,3 +9135,17 @@ msgstr "documenti"
 #: code:addons/cmc_abc/models/cmc_abc_result.py:0
 msgid "min"
 msgstr "min"
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abc_activity_cost__driver_unit_assumed
+msgid "Driver Unit Assumed"
+msgstr "Unità del driver per ipotesi"
+
+#. module: cmc_abc
+#: model:ir.model.fields,help:cmc_abc.field_cmc_abc_activity_cost__driver_unit_assumed
+msgid ""
+"The driver has neither counting rules nor quantities: one unit is assumed to"
+" be one document, and is not compared with quantities typed elsewhere."
+msgstr ""
+"Il driver non ha né regole di conteggio né quantità: si assume che un'unità "
+"sia un documento, e non la si confronta con quantità inserite altrove."

@@ -2,7 +2,7 @@
 from datetime import date
 
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import Form, tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -201,9 +201,33 @@ class TestUnitOfTheUsedQuantity(UxCase):
 
     def test_reports_show_documents_and_their_executions(self):
         run, row, _driver = self._timed_run("transaction")
-        self.assertEqual((row.shown_qty, row.shown_unit), (2.0, "Work"))
+        self.assertEqual((row.shown_qty, row.shown_unit), (2.0, "documents"))
         self.assertAlmostEqual(row.shown_rate * row.shown_qty, row.used_qty * row.rate, places=4)
         self.assertEqual(run._cmc_object_executions(), {(self.pick.id, self.obj_a.id): 2})
+
+    def test_driver_that_counts_lines_is_not_the_documents(self):
+        # RN-183: 2 documents, 8 order lines: no rate per line, no comparison
+        driver = self._a_driver("Lines", "UXLIN", "transaction")
+        self.pick.driver_id = driver
+        self._timed()
+        self._t_jobs("Pick", count=2, quantity=3)
+        self.env["cmc.measure.quantity"].create({
+            "driver_id": driver.id, "cost_object_id": self.obj_a.id, "quantity": 8, "date": JAN_FROM, "company_id": self.company_a.id, "note": "UX"})
+        run = self._t_run()
+        row = self._row(run)
+        self.assertEqual((row.driver_unit_qty, row.shown_qty, row.shown_unit), (0.0, 6.0, "min"))
+        self.assertFalse(self._published(driver))
+        self.assertIn("Pick", run.compute_warning)
+
+    def test_version_of_a_group_with_resources(self):
+        # RN-182: what the web client sends: the values of onchange, then web_save
+        group = self.group.with_user(self.controller)
+        other = self._a_model("Another version")
+        answer = group.onchange({"model_id": other.id}, ["model_id"], {"model_id": {}, "resource_ids": {"fields": {}}})
+        self.assertNotIn("resource_ids", answer["value"], "a line taken away by an onchange is deleted on save")
+        with self.assertRaisesRegex(ValidationError, "another model version"):
+            group.web_save({"model_id": other.id}, {"model_id": {}})
+        self.assertTrue(self.people.exists())
 
     def test_reports_show_minutes_without_a_driver_unit(self):
         run, row, _driver = self._timed_run("duration")
@@ -253,6 +277,12 @@ class TestUnitOfTheUsedQuantity(UxCase):
         run, row, _driver = self._timed_run("transaction")
         other = self.env["cmc.abc.activity.cost"].new({"activity_id": self.pick.id, "used_qty": 5.0})
         self.assertEqual(row._cmc_comparable_qty(row), (row.used_qty, row.used_qty), "both in minutes")
+        self.assertTrue(row.driver_unit_assumed)
+        self.assertIsNone(row._cmc_comparable_qty(other), "a document is only assumed to be a unit of the driver")
+        self.env["cmc.measure.quantity"].create({
+            "driver_id": row.driver_id.id, "cost_object_id": self.obj_a.id, "quantity": 2, "date": JAN_FROM, "company_id": self.company_a.id, "note": "UX"})
+        row = self._row(self._t_run())
+        self.assertFalse(row.driver_unit_assumed)
         self.assertEqual(row._cmc_comparable_qty(other), (2.0, 5.0), "one in minutes: units of the driver")
 
     def test_performance_reads_driver_units(self):

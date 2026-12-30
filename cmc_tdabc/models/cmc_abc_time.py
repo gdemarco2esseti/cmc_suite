@@ -55,11 +55,6 @@ class CmcAbcTimeGroup(models.Model):
         for group in self:
             group.company_id = group.model_id.company_id or self.env.company
 
-    @api.onchange("model_id")
-    def _onchange_model_id(self):
-        # the resources of another version would only be refused on save
-        self.resource_ids = self.resource_ids.filtered(lambda resource: resource.model_id == self.model_id)
-
     @api.depends("resource_ids.headcount")
     def _compute_unit_count(self):
         for group in self:
@@ -104,6 +99,13 @@ class CmcAbcTimeGroup(models.Model):
         for group in self:
             group.rate = group._cmc_rate()
             group.hourly_rate = group._cmc_rate() * 60.0
+
+    @api.constrains("model_id")
+    def _check_version_of_the_resources(self):
+        for group in self:
+            if (group.resource_ids.model_id | group.equation_ids.activity_id.model_id) - group.model_id:
+                raise ValidationError(self.env._(
+                    "%s: its resources and time equations belong to another model version. Remove them before changing the version.", group.name))
 
     @api.constrains("practical_percent", "unit_count", "theoretical_minutes", "standard_cost")
     def _check_capacity(self):

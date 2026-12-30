@@ -668,7 +668,7 @@ class CmcRunResultMixin(models.AbstractModel):
 
 
 class CmcReferenceRunMixin(models.AbstractModel):
-    """The one run of the company the reports open on (DL-538): the last confirmed, the last computed while none is confirmed."""
+    """The run the reports of a company open on (DL-538): the last confirmed, the last computed while none is confirmed."""
 
     _name = "cmc.reference.run.mixin"
     _description = "Reference Run of the Reports"
@@ -684,20 +684,22 @@ class CmcReferenceRunMixin(models.AbstractModel):
         return []
 
     @api.model
-    def _cmc_reference_run(self):
-        company = [("company_id", "=", self.env.company.id), *self._cmc_reference_domain()]
+    def _cmc_reference_run(self, domain=None):
+        """One run for each active company; ``domain``: what makes a run worth opening, by default ``_cmc_reference_domain``."""
         order = "date_to desc nulls last, id desc"
         # why sudo: the same run for every profile, also for who has no access to its costs; rows and fields stay under his rules
-        runs = self.sudo()
-        reference = (runs.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
-                     or runs.search(company + [("state", "=", "done")], order=order, limit=1))
-        return reference.with_env(self.env)
+        runs = references = self.sudo().browse()
+        for company in self.env.companies:
+            base = [("company_id", "=", company.id), *(self._cmc_reference_domain() if domain is None else domain)]
+            references |= (runs.search(base + [("cmc_confirmed", "=", True)], order=order, limit=1)
+                           or runs.search(base + [("state", "=", "done")], order=order, limit=1))
+        return references.with_env(self.env)
 
-    @api.depends_context("uid", "company")
+    @api.depends_context("uid", "allowed_company_ids")
     def _compute_cmc_is_reference(self):
-        reference = self._cmc_reference_run()
+        references = self._cmc_reference_run()
         for run in self:
-            run.cmc_is_reference = run == reference
+            run.cmc_is_reference = run in references
 
     def _search_cmc_is_reference(self, operator, value):
         if operator != "in":
@@ -713,14 +715,21 @@ class CmcReferenceRowMixin(models.AbstractModel):
 
     cmc_in_reference_run = fields.Boolean(string="In the Last Run", compute="_compute_cmc_in_reference_run", search="_search_cmc_in_reference_run")
 
-    @api.depends_context("uid", "company")
+    @api.model
+    def _cmc_reference_run(self):
+        """The last run that has rows of this report: a period of purchases only is the last for the suppliers, not for the customers."""
+        # why sudo: which run it is does not depend on the rows the user may read
+        filled = [run.id for (run,) in self.sudo()._read_group([("run_id.company_id", "in", self.env.companies.ids)], ["run_id"])]
+        return self.env[self._fields["run_id"].comodel_name]._cmc_reference_run([("id", "in", filled)])
+
+    @api.depends_context("uid", "allowed_company_ids")
     @api.depends("run_id")
     def _compute_cmc_in_reference_run(self):
-        reference = self.env[self._fields["run_id"].comodel_name]._cmc_reference_run()
+        references = self._cmc_reference_run()
         for row in self:
-            row.cmc_in_reference_run = row.run_id == reference
+            row.cmc_in_reference_run = row.run_id in references
 
     def _search_cmc_in_reference_run(self, operator, value):
         if operator != "in":
             return NotImplemented
-        return [("run_id", "in", self.env[self._fields["run_id"].comodel_name]._cmc_reference_run().ids)]
+        return [("run_id", "in", self._cmc_reference_run().ids)]

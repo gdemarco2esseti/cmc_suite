@@ -499,6 +499,13 @@ class CmcAbcRun(models.Model):
             ("date", "<=", self.date_to),
         ]) & Domain(list(extra))
 
+    def _cmc_driver_activities(self):
+        """The activities of the version whose cost follows an activity driver."""
+        return self.env["cmc.abc.activity"].search([
+            ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
+            ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
+        ])
+
     def action_cmc_prefill_lines(self):
         """A->CO edges from the actual facts of the activity drivers (index drivers: sum weight x component)."""
         self.ensure_one()
@@ -509,10 +516,7 @@ class CmcAbcRun(models.Model):
         # why sudo: engine; feeders and facts of the run company are not the user's business
         Fact = self.env["cmc.measure.quantity"].sudo()
         Fact._cmc_refresh_feeders(self.date_from, self.date_to, company=self.company_id)
-        activities = self.env["cmc.abc.activity"].search([
-            ("company_id", "in", [False] + self.company_id.ids), ("node_type", "=", "activity"), ("model_id", "=", self.model_id.id),
-            ("is_sustaining", "=", False), ("driver_id.measure_kind", "=", "allocation"),
-        ])
+        activities = self._cmc_driver_activities()
         # Compute refreshes the edges read from the quantities and leaves those the user touched
         auto = self.env.context.get("cmc_prefill_auto")
         typed = self.line_ids.filtered(lambda ln: auto and not ln.prefilled).activity_id

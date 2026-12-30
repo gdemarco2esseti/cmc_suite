@@ -39,6 +39,8 @@ class CmcAbcActivityCost(models.Model):
     driver_unit_qty = fields.Float(
         string="Used Quantity in Driver Units", aggregator=None,
         help="For an activity in minutes only: the same quantity in units of its driver. Empty when minutes cannot be told in that unit.")
+    driver_unit_assumed = fields.Boolean(
+        help="The driver has neither counting rules nor quantities: one unit is assumed to be one document, and is not compared with quantities typed elsewhere.")
     practical_capacity = fields.Float(aggregator=None)
     rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
     fixed_rate = fields.Float(min_display_digits=2, digits=(16, 6), aggregator=None)
@@ -67,14 +69,19 @@ class CmcAbcActivityCost(models.Model):
     cumulative_share = fields.Float(digits=(16, 4), help="% of the total activity cost up to this rank.", aggregator=None)
     pareto_class = fields.Selection([("A", "A (up to 80%)"), ("B", "B (up to 95%)"), ("C", "C")])
 
-    @api.depends("in_minutes", "driver_unit_qty", "used_qty", "rate", "driver_id")
+    @api.depends("in_minutes", "driver_unit_qty", "driver_unit_assumed", "used_qty", "rate", "driver_id")
     @api.depends_context("lang")
     def _compute_shown(self):
         for row in self:
-            driver, minutes = row.driver_id, row.in_minutes and not row.driver_unit_qty
+            driver = row.driver_id
             row.shown_qty = row._cmc_driver_qty() or row.used_qty
             row.shown_rate = row._cmc_unit_cost()
-            row.shown_unit = self.env._("min") if minutes else driver.uom_id.name or driver.name or (self.env._("documents") if row.in_minutes else False)
+            if row.in_minutes and not row.driver_unit_qty:
+                row.shown_unit = self.env._("min")
+            elif row.in_minutes and (row.driver_unit_assumed or not driver):
+                row.shown_unit = self.env._("documents")
+            else:
+                row.shown_unit = driver.uom_id.name or driver.name
 
     def _cmc_driver_qty(self):
         """The used quantity in units of the activity driver; 0 for minutes that have no driver unit."""
@@ -87,9 +94,9 @@ class CmcAbcActivityCost(models.Model):
 
     def _cmc_comparable_qty(self, other):
         """The used quantities of the activity in two runs, in one unit: driver units when only one of them is in minutes.
-        None when those minutes have no driver unit: the two runs cannot be compared, which is not a quantity of 0."""
+        None when those minutes have no sure driver unit: the two runs cannot be compared, which is not a quantity of 0."""
         if self and other and self.in_minutes != other.in_minutes:
-            if any(row.used_qty and not row._cmc_driver_qty() for row in (self, other)):
+            if any(row.used_qty and (row.driver_unit_assumed or not row._cmc_driver_qty()) for row in (self, other)):
                 return None
             return self._cmc_driver_qty(), other._cmc_driver_qty()
         return self.used_qty, other.used_qty

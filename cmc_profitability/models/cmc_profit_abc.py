@@ -251,7 +251,8 @@ class CmcProfitRun(models.Model):
         drivers = defaultdict(set)
         for (partner, activity), (amount, _quantity, _rate, units) in totals.items():
             process = activity.process_id.id
-            drivers[process].add(activity.driver_id.id or -activity.id)
+            # documents only assumed to be the units of the driver do not add up with real ones
+            drivers[process].add((activity.driver_id.id or -activity.id, activity in costs and costs[activity].driver_unit_assumed))
             for total in (own[partner, process], company[process]):
                 total[0] += amount
                 total[1] += units

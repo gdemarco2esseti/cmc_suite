@@ -494,7 +494,7 @@ class CmcAbmBenchmark(models.Model):
             # one unit of the driver each: a run may rate the activity per minute, another per driver unit
             unit = {cost: cost._cmc_unit_cost() for cost in costs}
             # a cost per minute without a driver unit is compared with its like only
-            key = {cost: (cost.activity_id.code, bool(cost._cmc_driver_qty())) for cost in costs}
+            key = {cost: (cost.activity_id.code, bool(cost._cmc_driver_qty()), cost.driver_unit_assumed) for cost in costs}
             best = {}
             for cost in costs:
                 best[key[cost]] = min(best.get(key[cost], unit[cost]), unit[cost])

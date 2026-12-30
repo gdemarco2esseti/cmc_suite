@@ -93,3 +93,7 @@ class TestUxProfitability(A5Case):
             rows = self.env(user=user)["cmc.profit.customer"].search([("cmc_in_reference_run", "=", True)])
             self.assertLessEqual(rows.sudo().run_id, last, user.login)
         self.assertEqual(self.env(user=self.analyst)["cmc.profit.run"]._cmc_reference_run(), last)
+        # with two companies, one run of each: the first one may have none
+        empty = self.env["res.company"].create({"name": "UX holding"})
+        both = self.env["cmc.profit.customer"].with_context(allowed_company_ids=[empty.id, last.company_id.id])
+        self.assertEqual(both.search([("cmc_in_reference_run", "=", True)]).run_id, last)

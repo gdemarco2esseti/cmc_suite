@@ -2851,7 +2851,10 @@ Nasce da RN-176, seconda obiezione sullo stesso punto. · Scartata: un'altra cor
 | Attività | Driver | Quantità usata | In unità del driver | Tariffa pubblicata |
 |---|---|---|---|---|
 | Senza equazione, o secondaria con equazione | qualsiasi | unità del driver | la stessa | per unità del driver |
-| Primaria con equazione | transazione, o nessuno | minuti | documenti | per documento medio |
+| Primaria con equazione | nessuno | minuti | documenti | nessuna (manca il driver) |
+| Primaria con equazione | transazione che conta i documenti dell'equazione (regola di conteggio, o quantità inserite uguali ai documenti) | minuti | documenti | per documento medio |
+| Primaria con equazione | transazione che conta altro (righe, importi, quantità diverse dai documenti) | minuti | non esiste | nessuna, con avviso |
+| Primaria con equazione | transazione senza regole né quantità | minuti | documenti, per ipotesi: a schermo si legge «documenti» e non si confronta con elaborazioni senza tempi | per documento medio |
 | Primaria con equazione | durata, in un'unità di tempo | minuti | minuti convertiti (ore) | per ora |
 | Primaria con equazione | durata senza unità di tempo, o intensità | minuti | non esiste | nessuna, con avviso |
 
@@ -2861,17 +2864,17 @@ Nasce da RN-176, seconda obiezione sullo stesso punto. · Scartata: un'altra cor
 il costo delle attività a tempo.
 
 **DL-537 — Gli archi letti dalle quantità sono segnati «Dalle quantità» e «Calcola» li rilegge ogni volta. Se l'utente ne aggiunge, cambia o elimina uno, tutti gli archi di quell'attività
-diventano suoi** e perdono il segno. Se li elimina tutti, l'attività torna senza scelta e «Calcola» la riempie di nuovo. «Calcola» riempie anche quando ci sono solo archi fra attività.
+diventano suoi** e perdono il segno. Se li elimina tutti, l'attività torna senza scelta e «Calcola» la riempie di nuovo. «Calcola» riempie ogni attività rimasta senza archi.
 Precisa la DL-525 (RN-177, RN-181). · Scartata: riempirli solo la prima volta, che lasciava cifre vecchie senza dirlo.
 
-**DL-538 — «Ultimo calcolo» è una sola elaborazione per azienda, uguale per tutti i profili** (Responsabile compreso, che ne vede solo le sue righe). Precisa la DL-523 (RN-178, RN-179).
+**DL-538 — «Ultimo calcolo» è una sola elaborazione per ogni azienda attiva, uguale per tutti i profili** (Responsabile compreso, che ne vede solo le sue righe). Precisa la DL-523 (RN-178, RN-179).
 
 | Elaborazioni dell'azienda | Quella di riferimento |
 |---|---|
 | Almeno una confermata con costi | la confermata con la data di fine più recente |
 | Nessuna confermata | la calcolata con la data di fine più recente |
 | Senza date | dopo tutte quelle con date |
-| Senza costi | mai: aprirebbe vuoti tutti i report |
+| Senza costi (report ABC), o senza righe del report (redditività) | mai: aprirebbe vuoto il report |
 
 Scartata: un avviso sopra ogni report.
 
@@ -2885,3 +2888,6 @@ Scartata: un avviso sopra ogni report.
 · Scartata: minuti ovunque, che accanto al nome del driver si leggevano come documenti.
 
 **DL-543 — Sconto e maggiorazione: importo fatturato meno listino.** Positivo = maggiorazione, negativo = sconto. Corregge la DL-533, che aveva le etichette al contrario. I valori salvati non cambiano.
+
+**DL-544 — La versione di un gruppo di tempo si cambia solo quando non ha risorse né equazioni;** altrimenti il campo è bloccato e il salvataggio rifiutato.
+· Scartata: togliere da sole le risorse dell'altra versione, che al salvataggio le cancellava dal database (RN-182).

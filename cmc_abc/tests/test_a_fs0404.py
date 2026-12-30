@@ -509,6 +509,8 @@ class TestFs0404Secondary(AbcRunCase):
 
     def test_compute_and_bill_query_count(self):
         # access cost: the loop, the results and the bill of 40 + 40 activities cost about the queries of 3 + 3
+        # an activity without edges: Compute looks for its quantities in both runs, a fixed cost that is not the one measured here
+        self._activity("Without edges", "V-IDLE", 0)
         computed, opened = [], []
         for size in (3, 40):
             self.staff_model.resource_ids.active = False

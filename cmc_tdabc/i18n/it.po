@@ -3232,3 +3232,25 @@ msgstr ""
 "Per queste attività i minuti non si possono esprimere nell'unità del driver:"
 " la loro tariffa non viene pubblicata. Usare un driver che conta i documenti"
 " o un driver di durata in ore: %s"
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time.py:0
+msgid ""
+"%s: its resources and time equations belong to another model version. Remove"
+" them before changing the version."
+msgstr ""
+"%s: le sue risorse e le sue equazioni di tempo sono di un'altra versione del"
+" modello. Vanno tolte prima di cambiare versione."
+
+#. module: cmc_tdabc
+#. odoo-python
+#: code:addons/cmc_tdabc/models/cmc_abc_time_run.py:0
+msgid ""
+"Minutes cannot be told in the unit of the driver of these activities: no "
+"rate is published for them. Use a driver that counts the documents of the "
+"time equation, or a duration driver in hours: %s"
+msgstr ""
+"Per queste attività i minuti non si possono esprimere nell'unità del driver:"
+" la loro tariffa non viene pubblicata. Usare un driver che conta i documenti"
+" dell'equazione di tempo o un driver di durata in ore: %s"

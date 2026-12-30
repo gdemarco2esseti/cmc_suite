@@ -2896,3 +2896,9 @@ Scartata: un avviso sopra ogni report.
 quantità inserite e contate; «Calcola» aggiorna prima quelle contate, e nei mesi bloccati da un'elaborazione confermata e mai caricati applica le regole del driver. Se tornano
 ma qualche documento non ha un oggetto di costo, la tariffa è per documento, su tutti i documenti, e non si confronta (RN-187, RN-188). I documenti senza oggetto di costo non entrano nel confronto, perché il driver non li conta. Completa la DL-535 (RN-183, RN-186).
 · Scartata: confrontare il tipo di documento della regola, che dava per uguali 20 consegne urgenti e 100 consegne.
+
+**DL-546 — I costi di un ordine di produzione hanno il giorno dell'azienda, non quello di chi lo chiude.** Fuso: quello del calendario di lavoro dell'azienda, che si vede
+e si corregge a schermo; senza calendario, quello del suo indirizzo; altrimenti UTC. Vale per materiali, lavorazioni, anomalie senza centro e componenti resi da uno smontaggio, anche sulle righe create da Odoo stesso (RN-002, RN-004). Le righe già registrate
+tengono la loro data.
+· Scartata: il fuso dell'utente, come fa `cmc_stock`: lo stesso ordine cambierebbe mese secondo chi lo chiude, e un lavoro pianificato userebbe UTC.
+· Scartata: riscrivere le righe vecchie con l'aggiornamento: possono stare in mesi già chiusi o consegnati.

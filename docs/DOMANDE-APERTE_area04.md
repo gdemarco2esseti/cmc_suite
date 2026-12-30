@@ -18,8 +18,8 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 9. **Nome del documento nelle osservazioni di tempo** (DL-496): nascosto, perché può contenere il nome di una persona. **Raccomandata: lasciarlo nascosto.**
 10. **Menu:** circa 50 voci in «Calcolo costi» e 47 nelle analisi. **Raccomandata: un riordino dei menu, a parte** (da fare).
 11. **Capofila di progetto:** non vede le attività delle sue commesse, perché la suite non ha quel perimetro. **Raccomandata: fuori dal primo impianto.**
-12. **Difetto più vecchio, in produzione:** i costi degli ordini chiusi fra mezzanotte e l'una (le due d'estate) prendono il giorno prima; il primo del mese
-    finiscono nel mese precedente (`cmc_mrp/models/mrp_production.py:150`, `mrp_workorder.py:111`). **Raccomandata: correggerlo a parte** (da fare).
+12. **Costi degli ordini chiusi dopo mezzanotte:** corretto sul ramo `fix/cmc-mrp-midnight-date` (DL-546). Le righe vecchie restano come sono; quante sono lo dice
+    `scripts/count_mrp_cost_days.sql` (non conta quelle di Odoo su progetto e dipendente). **Raccomandata: contarle dal cliente, poi correggere a mano solo i mesi ancora aperti.**
 13. **Difetto più vecchio, in quattro maschere** (prenotazioni di capacità, obiettivi KPI, eccezioni di controllabilità, assegnazioni dei centri): un record
     nuovo cerca le voci senza azienda, quindi alcuni elenchi risultano vuoti. Letto nel codice, non visto a schermo. **Raccomandata: correggerlo a parte** (da fare).
 14. **Stampa del confronto tradizionale/ABC:** oggi si esportano solo gli elenchi. **Raccomandata: aggiungerla se il cliente la chiede** (da fare).
@@ -27,6 +27,13 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
     «Numero fatture»** (da fare).
 16. **Difetto più vecchio:** il Responsabile che filtra la distinta delle attività per oggetto di costo riceve un errore di accesso. **Raccomandata: togliere
     quel filtro dalla sua ricerca** (da fare).
+17. **Difetto più vecchio, in produzione:** un ordine senza ordini di lavoro registra i materiali alla **fine prevista**, non alla chiusura. Provato: ordine previsto per
+    il 20 novembre e chiuso il 30 dicembre, materiali al 20 novembre. **Raccomandata: usare la chiusura effettiva, come lavoro a parte** (da fare): cambia i mesi di
+    tutti gli ordini chiusi in ritardo o in anticipo.
+18. **Stesso errore di fuso in altri moduli** (letto nel codice): quantità prodotte e altre raccolte per mese (`cmc_base`, già nell'area 01), costo per ordine di vendita
+    (`cmc_profitability`), documenti contati (`cmc_abc`, `cmc_tdabc`), puntualità delle consegne (`cmc_kpi`), movimenti di magazzino chiusi da un lavoro pianificato
+    (`cmc_stock`), scostamenti dai costi standard (`cmc_standard_cost`), avanzamento delle commesse (`cmc_job_costing`), data di approvazione in stampa (`cmc_direct_costing`). **Raccomandata: una correzione unica con la regola della DL-546, presto:** dopo la
+    correzione della domanda 12, costo e quantità dello stesso ordine notturno possono finire in due mesi (da fare).
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

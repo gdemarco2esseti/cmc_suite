@@ -10,6 +10,14 @@ _logger = logging.getLogger(__name__)
 MP_XMLID = "cmc_base.cmc_element_mp"
 
 
+def company_day(company, moment=None):
+    """Day of `moment` (UTC, now when empty) where the company works: it dates the production costs, whoever closes the order
+    (DL-546)."""
+    # why the calendar first: it always has a timezone and shows it, the one of the address is on no standard form
+    tz = company.resource_calendar_id.tz or company.partner_id.tz or "UTC"
+    return fields.Date.context_today(company.with_context(tz=tz), moment or fields.Datetime.now())
+
+
 class MrpProduction(models.Model):
     _inherit = "mrp.production"
 
@@ -147,7 +155,7 @@ class MrpProduction(models.Model):
                 for line in core_lines - lines if line.id in open_ids
             ]
             # core books the cost at the source document's date; today would push an order closed late into the wrong month
-            day = move.date.date() if unbuilt else (production.date_finished or fields.Datetime.now()).date()
+            day = company_day(production.company_id, move.date if unbuilt else production.date_finished)
             quantity = move._get_valued_qty()
             # the natural SVL sign: a return credits the material cost
             plan.append((lines | core_lines, -value, -quantity if unbuilt else quantity, {

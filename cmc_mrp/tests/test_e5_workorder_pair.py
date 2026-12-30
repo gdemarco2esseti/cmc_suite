@@ -57,7 +57,7 @@ class TestE5WorkorderPair(E5Common):
         wo = mo.workorder_ids
         internal, absorbed = self._ref(INTERNAL_XMLID), self._ref(ABSORBED_XMLID)
         product_object = mo.sudo()._cmc_product_object_ids()[mo.id]
-        day = mo.date_finished.date()
+        day = self._day(mo)
         self.assertRecordValues(self._legs(wo), [
             {"account_id": self.prd.id, "amount": -540.0, "unit_amount": 12.0, "cmc_cost_element_id": internal.id,
              "cmc_cost_object_id": product_object, "cmc_workorder_id": wo.id, "cmc_is_relocation": True, "date": day,
@@ -131,7 +131,7 @@ class TestE5WorkorderPair(E5Common):
         self.assertRecordValues(self._anomalies(wo), [{
             "kind": "missing_workcenter_center", "company_id": self.company.id, "quantity": 3.0, "amount": 90.0,
             "name": "The work center Collaudo has no cost center: 3.00 hours not transferred", "active": True,
-            "date": mo.date_finished.date(),
+            "date": self._day(mo),
         }])
 
     def test_ac03_anomaly_opens_the_work_order(self):
@@ -262,7 +262,7 @@ class TestE5WorkorderPair(E5Common):
         """RN-110: pair posted, centre removed from the work centre, month closed, duration 12 -> 18 h: the delta legs go to the
         accounts of the booked legs, the core line stays out of the base, nothing is counted twice."""
         mo = self._done_mo([(self.wc_line, 60.0)], [720.0])
-        wo, day = mo.workorder_ids, mo.date_finished.date()
+        wo, day = mo.workorder_ids, self._day(mo)
         booked = self._legs(wo)
         self._close(month_start(day), threshold=NO_LIMIT)
         self.wc_line.with_user(self.controller).cmc_center_id = False
@@ -279,7 +279,7 @@ class TestE5WorkorderPair(E5Common):
         """RN-111 / RN-107: no pair, month closed, the Production user raises the duration 12 -> 18 h: no error, the closed core
         line is not rewritten, the difference (-270.00) is a line of the first open month."""
         mo = self._done_mo([(self._plain_workcenter(), 60.0)], [720.0])
-        wo, day = mo.workorder_ids, mo.date_finished.date()
+        wo, day = mo.workorder_ids, self._day(mo)
         core = wo.sudo().wc_analytic_account_line_ids
         self._close(month_start(day), threshold=NO_LIMIT)
         closed_total = self._mon_cost()
@@ -319,7 +319,7 @@ class TestE5WorkorderPair(E5Common):
         """AD-206 / I1: the month of the MO is closed; the Production user raises the duration from 12 to 18 hours: no error, the
         closed pair is untouched, a delta pair of ±270.00 lands on the first day of the next month with competence = done date."""
         mo = self._done_mo([(self.wc_line, 60.0)], [720.0])
-        wo, day = mo.workorder_ids, mo.date_finished.date()
+        wo, day = mo.workorder_ids, self._day(mo)
         closed_legs = self._legs(wo)
         before = closed_legs.read(["date", "amount", "account_id", "unit_amount"])
         self._close(month_start(day), threshold=NO_LIMIT)
@@ -339,8 +339,8 @@ class TestE5WorkorderPair(E5Common):
         mo = self._done_mo([(self.wc_line, 60.0)], [720.0])
         next_month = self.month + relativedelta(months=1)
         self.assertRecordValues(self._legs(mo.workorder_ids), [
-            {"amount": -540.0, "date": next_month, "cmc_competence_date": mo.date_finished.date()},
-            {"amount": 540.0, "date": next_month, "cmc_competence_date": mo.date_finished.date()},
+            {"amount": -540.0, "date": next_month, "cmc_competence_date": self._day(mo)},
+            {"amount": 540.0, "date": next_month, "cmc_competence_date": self._day(mo)},
         ])
 
     # ---- 7. rights ----------------------------------------------------------------------------------------------------

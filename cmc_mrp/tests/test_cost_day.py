@@ -1,0 +1,131 @@
+"""The costs of an order closed just after midnight belong to the day the company lives, not to the UTC one (DL-546).
+
+Italy is one hour ahead of UTC in winter and two in summer: at 00:30 of the first of the month the UTC date is still the last
+day of the month before, and the cost would land in a month that may already be closed.
+"""
+
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
+
+from freezegun import freeze_time
+
+from odoo import fields
+from odoo.tests import tagged
+
+from .fs0112_common import Fs0112MrpCommon
+
+# (UTC instant, day in Italy): 00:30 of the first of the month, then the last minute before midnight
+WINTER = (datetime(2026, 1, 31, 23, 30), date(2026, 2, 1))
+SUMMER = (datetime(2026, 6, 30, 22, 30), date(2026, 7, 1))
+BEFORE_MIDNIGHT = (datetime(2026, 6, 30, 21, 59), date(2026, 6, 30))
+
+
+@tagged("post_install", "-at_install")
+class TestCostDay(Fs0112MrpCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company.partner_id.tz = "Asia/Tokyo"
+        # why: whoever closes the order must not decide its day
+        cls.env = cls.env(context={**cls.env.context, "tz": "America/New_York"})
+
+    def _finished_at(self, moment, mo):
+        if not mo.workorder_ids:
+            # why: without work orders core dates the order at its planned end until the materials are booked
+            mo.sudo().write({"date_start": moment - timedelta(hours=1), "date_finished": moment})
+        with freeze_time(moment), patch.object(self.env.cr, "now", fields.Datetime.now):
+            for workorder in mo.workorder_ids.with_user(self.production_user):
+                workorder.duration = 60.0
+            self._consume(mo)
+            self._finish(mo)
+        self.assertEqual(mo.date_finished, moment, "precondition: the instant of the closing")
+        return mo
+
+    def _material_day(self, moment):
+        mo = self._finished_at(moment, self._material_mo())
+        lines = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
+        self.assertEqual(len(lines), 1)
+        return lines.date
+
+    def test_material_line_winter(self):
+        self.assertEqual(self._material_day(WINTER[0]), WINTER[1])
+
+    def test_material_line_summer(self):
+        self.assertEqual(self._material_day(SUMMER[0]), SUMMER[1])
+
+    def test_material_line_before_midnight(self):
+        self.assertEqual(self._material_day(BEFORE_MIDNIGHT[0]), BEFORE_MIDNIGHT[1])
+
+    def test_work_order_pair_winter_and_summer(self):
+        for moment, day in (WINTER, SUMMER):
+            with self.subTest(moment=moment):
+                mo = self._finished_at(moment, self._mo([(self.wc_line, 60.0)]))
+                self.assertEqual(self._legs(mo.workorder_ids).mapped("date"), [day] * 2)
+
+    def test_missing_center_anomaly(self):
+        mo = self._finished_at(WINTER[0], self._mo([(self.wc_bare, 60.0)]))
+        anomaly = self.env["cmc.operational.anomaly"].sudo().search([
+            ("res_model", "=", "mrp.workorder"), ("res_id", "=", mo.workorder_ids.id),
+        ])
+        self.assertEqual(anomaly.date, WINTER[1])
+
+    def test_material_line_of_core_adopted(self):
+        """With a project whose account is the center, core books the material and the bridge adopts the line."""
+        mo = self._material_mo()
+        mo.sudo().project_id = self._project(self.mon)
+        self._finished_at(WINTER[0], mo)
+        lines = mo.sudo().move_raw_ids.analytic_account_line_ids
+        self.assertRecordValues(lines, [{"date": WINTER[1], "cmc_mrp_move_id": mo.move_raw_ids.id}])
+
+    def test_work_center_line_of_core_without_a_pair(self):
+        for moment, day in (WINTER, SUMMER):
+            with self.subTest(moment=moment):
+                mo = self._finished_at(moment, self._mo([(self.wc_plain, 60.0)]))
+                self.assertFalse(self._legs(mo.workorder_ids), "precondition: no pair")
+                self.assertEqual(mo.workorder_ids.sudo().wc_analytic_account_line_ids.mapped("date"), [day])
+
+    def test_employee_line_of_enterprise(self):
+        if "employee_analytic_account_line_ids" not in self.env["mrp.workorder"]._fields or not hasattr(
+            self.env["mrp.workcenter.productivity"], "_create_analytic_entry"
+        ):
+            self.skipTest("project_mrp_workorder_account is not installed: no cost line per employee")
+        employee = self.env["hr.employee"].sudo().create(
+            {"name": "Night shift", "hourly_cost": 30.0, "company_id": self.company.id}
+        )
+        mo = self._mo([(self.wc_plain, 60.0)])
+        mo.sudo().project_id = self._project(self.mon)
+        with freeze_time(WINTER[0]), patch.object(self.env.cr, "now", fields.Datetime.now):
+            self.env["mrp.workcenter.productivity"].sudo().create({
+                "workorder_id": mo.workorder_ids.id, "workcenter_id": self.wc_plain.id, "employee_id": employee.id,
+                "date_start": WINTER[0] - timedelta(hours=1), "date_end": WINTER[0], "company_id": self.company.id,
+                "loss_id": self.env.ref("mrp.block_reason7").id,
+            })
+            self.env.flush_all()
+        lines = mo.workorder_ids.sudo().employee_analytic_account_line_ids
+        self.assertTrue(lines, "precondition: Enterprise booked the hours of the employee")
+        self.assertEqual(set(lines.mapped("date")), {WINTER[1]})
+
+    def test_unbuild_winter_and_summer(self):
+        for closed_on, (moment, day) in ((datetime(2026, 1, 15, 12), WINTER), (datetime(2026, 6, 15, 12), SUMMER)):
+            with self.subTest(moment=moment):
+                mo = self._finished_at(closed_on, self._material_mo())
+                with freeze_time(moment), patch.object(self.env.cr, "now", fields.Datetime.now):
+                    self.env["mrp.unbuild"].with_user(self.production_user).create({
+                        "mo_id": mo.id, "product_id": mo.product_id.id, "product_qty": 1.0, "company_id": self.company.id,
+                    }).action_unbuild()
+                    self.env.flush_all()
+                lines = mo.sudo().unbuild_ids.produce_line_ids.cmc_mrp_analytic_line_ids
+                self.assertEqual(lines.mapped("date"), [day])
+
+    def test_timezone_of_the_address_without_a_calendar(self):
+        self.company.resource_calendar_id = False
+        # 15:30 UTC is 00:30 of the day after in Tokyo, 16:30 of the same day in Italy
+        self.assertEqual(self._material_day(datetime(2026, 1, 31, 15, 30)), date(2026, 2, 1))
+
+    def test_booked_line_keeps_its_day(self):
+        """A line booked before the fix is not moved by a later correction of the order: only its amount follows."""
+        mo = self._finished_at(WINTER[0], self._material_mo())
+        line = mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids
+        line.date = date(2026, 1, 31)
+        self._correct_material(mo, 30.0)
+        self.assertRecordValues(mo.sudo().move_raw_ids.cmc_mrp_analytic_line_ids, [{"date": date(2026, 1, 31), "amount": -600.0}])

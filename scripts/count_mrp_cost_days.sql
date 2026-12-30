@@ -1,8 +1,8 @@
--- Read-only, to run after the update (it needs cmc_workorder_id). Production cost lines whose day is not the one the order was
--- closed (or taken apart) on, in the timezone of the company (DL-546). Usage: psql -d <database> -f scripts/count_mrp_cost_days.sql
--- cause: "after midnight" = the UTC day was booked; "other date" = any other day, either the planned end of an order without
--- work orders, booked before cmc_mrp 19.0.1.9.3 (DL-551), or the end of the last work order of an order closed later, which is
--- the rule and not an error. A work order counts two lines (its pair), so its cost is counted twice in the amount.
+-- Read-only, to run after the update (it needs cmc_workorder_id). Production cost lines whose day is not the right one, in the
+-- timezone of the company (DL-546): the last end among the work orders done, never past the closing, or the closing of an order without any (DL-551,
+-- DL-552), or the day it was taken apart. Usage: psql -d <database> -f scripts/count_mrp_cost_days.sql
+-- cause: "after midnight" = the UTC day was booked; "other date" = any other day, mostly the planned end of the order, booked
+-- before cmc_mrp 19.0.1.9.4. A work order counts two lines (its pair), so its cost is counted twice in the amount.
 -- Read the first table first: where the timezone is UTC or wrong the other two prove nothing, a zero included.
 -- The third table counts the lines core books for a work center without a pair: their right day is the one they were
 -- recorded on. The lines of core on a project or, in Enterprise, on an employee are not counted.
@@ -15,7 +15,9 @@ SELECT c.id AS company_id, c.name AS company, COALESCE(rc.tz, p.tz, 'UTC') AS ti
 
 WITH booked AS (
     SELECT l.id, l.amount, l.company_id, COALESCE(l.cmc_competence_date, l.date) AS booked_day,
-           CASE WHEN m.unbuild_id IS NOT NULL THEN m.date ELSE mo.date_finished END AS closed_at
+           CASE WHEN m.unbuild_id IS NOT NULL THEN m.date
+                ELSE LEAST((SELECT max(o.date_finished) FROM mrp_workorder o WHERE o.production_id = mo.id AND o.state = 'done'),
+                              mo.date_finished) END AS closed_at
       FROM account_analytic_line l
       LEFT JOIN stock_move m ON m.id = l.cmc_mrp_move_id
       LEFT JOIN mrp_workorder wo ON wo.id = l.cmc_workorder_id

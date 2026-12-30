@@ -32,6 +32,7 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 19. **Ordini con lavorazioni finite prima della chiusura:** ultima lavorazione il 30/11, ordine chiuso il 2/12. Materiali e trasferimento vanno al 30/11, la quantità prodotta e gli
     scostamenti al 2/12. Usare la chiusura anche qui li allinea, ma il centro di lavoro resta con il costo a novembre e lo scarico a dicembre.
     **Raccomandata: lasciare com'è**, e chiudere gli ordini entro il mese.
+20. **Chiusa il 30/12 (DL-552):** con una lavorazione annullata, o finita fuori ordine, i costi hanno il giorno dell'ultima lavorazione conclusa.
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

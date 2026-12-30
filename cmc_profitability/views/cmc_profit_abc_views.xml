@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Result rows of the ABC statement (FS-0408). The columns that only it fills are hidden under a layered run: the run form passes
+         its method in the context, the menus pass none. -->
+    <record id="view_cmc_profit_activity_list" model="ir.ui.view">
+        <field name="name">cmc.profit.activity.list</field>
+        <field name="model">cmc.profit.activity</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="partner_id"/>
+                <field name="activity_id"/>
+                <field name="process_id" optional="show"/>
+                <field name="layer"/>
+                <field name="driver_qty"/>
+                <field name="unit" optional="show"/>
+                <field name="rate"/>
+                <field name="amount" sum="Total"/>
+                <field name="process_unit_cost" optional="hide"/>
+                <field name="process_unit_cost_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="can_open" column_invisible="1"/>
+                <button name="action_cmc_open_documents" type="object" icon="fa-list" title="Documents" invisible="not can_open"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_segment_list" model="ir.ui.view">
+        <field name="name">cmc.profit.segment.list</field>
+        <field name="model">cmc.profit.segment</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="segment_margin &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="segment_value_id"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="served_margin" sum="Customer Margin"/>
+                <field name="segment_cost" sum="Segment Cost"/>
+                <field name="capacity_cost" sum="Peak Capacity" optional="show"/>
+                <field name="segment_margin" sum="Segment Margin"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_cmc_open_bill" type="object" icon="fa-sitemap" title="Bill of activities"
+                        groups="cmc_base.group_cmc_direction"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_segment_search" model="ir.ui.view">
+        <field name="name">cmc.profit.segment.search</field>
+        <field name="model">cmc.profit.segment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="segment_value_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_profit_segment" model="ir.actions.act_window">
+        <field name="name">Segment Profitability</field>
+        <field name="res_model">cmc.profit.segment</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No segment results yet</p>
+            <p>Compute a profitability run with the ABC statement: the costs held for a segment of customers appear here.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_order_list" model="ir.ui.view">
+        <field name="name">cmc.profit.order.list</field>
+        <field name="model">cmc.profit.order</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="order_profit &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="cost_object_id"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="product_cost" sum="Product Cost"/>
+                <field name="product_margin" sum="Product Margin"/>
+                <field name="activity_cost" sum="Activity Cost"/>
+                <field name="order_profit" sum="Order Profit"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_cmc_open_bill" type="object" icon="fa-sitemap" title="Bill of activities"
+                        groups="cmc_base.group_cmc_direction"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_order_search" model="ir.ui.view">
+        <field name="name">cmc.profit.order.search</field>
+        <field name="model">cmc.profit.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="cost_object_id"/>
+                <field name="partner_id"/>
+                <field name="run_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <filter name="loss" string="Loss-making" domain="[('order_profit', '&lt;', 0)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_profit_order" model="ir.actions.act_window">
+        <field name="name">Order Profitability</field>
+        <field name="res_model">cmc.profit.order</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No order results yet</p>
+            <p>Compute a profitability run with the ABC statement on an ABC run that counts activities on the sales orders.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_full_service_list" model="ir.ui.view">
+        <field name="name">cmc.profit.full.service.list</field>
+        <field name="model">cmc.profit.full.service</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="activity_id"/>
+                <field name="abc_cost"/>
+                <field name="unused_cost"/>
+                <field name="sga_cost"/>
+                <field name="full_service_cost"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_check_list" model="ir.ui.view">
+        <field name="name">cmc.profit.check.list</field>
+        <field name="model">cmc.profit.check</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="label" string="Check"/>
+                <field name="expected"/>
+                <field name="actual"/>
+                <field name="difference"/>
+                <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-warning="status == 'warning'"
+                       decoration-danger="status == 'error'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- The profitability run: everything added is shown with the ABC statement only -->
+    <record id="view_cmc_profit_run_form_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.run.form.abc</field>
+        <field name="model">cmc.profit.run</field>
+        <field name="inherit_id" ref="view_cmc_profit_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-info" role="alert" invisible="not full_service_note">
+                    <field name="full_service_note" nolabel="1"/>
+                </div>
+            </xpath>
+            <field name="abc_run_id" position="after">
+                <!-- why the condition: without an ABC run there is nothing to choose, the form stays as it was -->
+                <field name="statement_method" widget="radio" options="{'horizontal': true}" readonly="state == 'done'"
+                       invisible="not abc_run_id and statement_method != 'abc'"/>
+                <field name="full_service_cost" readonly="state == 'done'" invisible="statement_method != 'abc'"/>
+                <field name="sga_rate" readonly="state == 'done'" invisible="statement_method != 'abc' or not full_service_cost"/>
+            </field>
+            <field name="quadrant_cost_threshold" position="after">
+                <field name="threshold_kind" groups="cmc_base.group_cmc_manager" invisible="statement_method != 'abc'"/>
+                <field name="threshold_margin_pct" groups="cmc_base.group_cmc_manager"
+                       invisible="statement_method != 'abc' or threshold_kind != 'fixed'"/>
+                <field name="threshold_cost_pct" groups="cmc_base.group_cmc_manager"
+                       invisible="statement_method != 'abc' or threshold_kind != 'fixed'"/>
+                <field name="threshold_kind" groups="!cmc_base.group_cmc_manager" readonly="1" invisible="statement_method != 'abc'"/>
+            </field>
+            <field name="product_ids" position="attributes">
+                <attribute name="context">{'cmc_statement': statement_method}</attribute>
+            </field>
+            <field name="sbu_ids" position="attributes">
+                <attribute name="context">{'cmc_statement': statement_method}</attribute>
+            </field>
+            <field name="whale_unrealized" position="after">
+                <field name="whale_peak_pct" invisible="statement_method != 'abc'"/>
+                <field name="whale_peak_rank" invisible="statement_method != 'abc'"/>
+                <field name="loss_count" invisible="statement_method != 'abc'"/>
+                <field name="loss_amount" invisible="statement_method != 'abc'"/>
+            </field>
+            <field name="reconciled_profit" position="after">
+                <field name="abc_traced_cost" invisible="statement_method != 'abc'"/>
+                <field name="segment_cost_total" invisible="statement_method != 'abc'"/>
+                <field name="unused_capacity_cost" invisible="statement_method != 'abc'"/>
+            </field>
+            <page name="missing" position="before">
+                <page string="Product whale curve" name="product_whale" invisible="state != 'done' or statement_method != 'abc'">
+                    <field name="cmc_product_whale_json" widget="cmc_whale" nolabel="1" class="w-100"/>
+                </page>
+                <page string="Segments" name="segments" invisible="state != 'done' or not segment_ids">
+                    <field name="segment_ids" readonly="1"/>
+                </page>
+                <page string="Orders" name="orders" invisible="state != 'done' or not order_ids">
+                    <field name="order_ids" readonly="1"/>
+                </page>
+                <page string="Activities" name="activities" invisible="state != 'done' or not activity_line_ids">
+                    <field name="activity_line_ids" readonly="1"/>
+                </page>
+                <page string="Full service cost" name="full_service" invisible="state != 'done' or not full_service_ids">
+                    <group>
+                        <field name="unused_capacity_rate"/>
+                    </group>
+                    <field name="full_service_ids" readonly="1"/>
+                </page>
+                <page string="Checks" name="checks" invisible="state != 'done' or statement_method != 'abc'">
+                    <field name="check_ids" readonly="1"/>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_product_list_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.product.list.abc</field>
+        <field name="model">cmc.profit.product</field>
+        <field name="inherit_id" ref="view_cmc_profit_product_list"/>
+        <field name="arch" type="xml">
+            <field name="avg_price" position="after">
+                <field name="categ_id" optional="hide" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+                <field name="abc_cost" sum="ABC Cost" optional="show" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+                <field name="abc_unit_cost" optional="show" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+                <field name="unit_margin" optional="hide" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+            </field>
+            <field name="currency_id" position="after">
+                <button name="action_cmc_open_bill" type="object" icon="fa-sitemap" title="Bill of activities"
+                        groups="cmc_base.group_cmc_direction" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_product_search_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.product.search.abc</field>
+        <field name="model">cmc.profit.product</field>
+        <field name="inherit_id" ref="view_cmc_profit_product_search"/>
+        <field name="arch" type="xml">
+            <filter name="group_sbu" position="after">
+                <filter name="group_categ" string="Product Family" context="{'group_by': 'categ_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_sbu_list_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.sbu.list.abc</field>
+        <field name="model">cmc.profit.sbu</field>
+        <field name="inherit_id" ref="view_cmc_profit_sbu_list"/>
+        <field name="arch" type="xml">
+            <field name="cash_flow" position="after">
+                <field name="capital_charge" sum="Capital charge" optional="show" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+                <field name="economic_profit" sum="Economic profit" optional="show" column_invisible="context.get('cmc_statement', 'abc') != 'abc'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_channel_list_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.channel.list.abc</field>
+        <field name="model">cmc.profit.channel</field>
+        <field name="inherit_id" ref="view_cmc_profit_channel_list"/>
+        <field name="arch" type="xml">
+            <field name="currency_id" position="after">
+                <button name="action_cmc_open_bill" type="object" icon="fa-sitemap" title="Bill of activities"
+                        groups="cmc_base.group_cmc_direction"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_customer_form_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.customer.form.abc</field>
+        <field name="model">cmc.profit.customer</field>
+        <field name="inherit_id" ref="view_cmc_profit_customer_form"/>
+        <field name="arch" type="xml">
+            <field name="cost_to_serve" position="after">
+                <field name="quadrant" invisible="not quadrant"/>
+                <field name="has_process_cost" invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='activity_line_ids']/list/field[@name='activity_id']" position="after">
+                <field name="process_id" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='activity_line_ids']/list/field[@name='amount']" position="after">
+                <field name="process_unit_cost" optional="show" column_invisible="not parent.has_process_cost" invisible="not process_unit_cost"/>
+                <field name="process_unit_cost_company" optional="show" invisible="not process_unit_cost_company" column_invisible="not parent.has_process_cost"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_customer_quadrant_list_abc" model="ir.ui.view">
+        <field name="name">cmc.profit.customer.quadrant.list.abc</field>
+        <field name="model">cmc.profit.customer</field>
+        <field name="inherit_id" ref="view_cmc_profit_customer_quadrant_list"/>
+        <field name="arch" type="xml">
+            <field name="quadrant" position="after">
+                <field name="customer_profit" string="Customer Margin"/>
+                <field name="suggested_actions" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -17,10 +17,11 @@
                 <field name="variable_cost" sum="Variable cost"/>
                 <field name="contribution_margin" sum="Contribution"/>
                 <field name="product_sustaining_cost" sum="Product-sustaining" optional="show"/>
-                <field name="discount_amount" sum="Discount" optional="hide"/>
+                <field name="discount_amount" string="Difference from List (negative: discount)" sum="Difference from list" optional="hide"/>
                 <field name="floor_status" widget="badge" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
-                <button name="action_cmc_open_journal_items" type="object" icon="fa-list" title="Journal items"/>
+                <field name="can_open" column_invisible="1"/>
+                <button name="action_cmc_open_journal_items" type="object" icon="fa-list" title="Journal items" invisible="not can_open"/>
             </list>
         </field>
     </record>
@@ -60,6 +61,7 @@
                 <field name="partner_id"/>
                 <field name="salesperson_id"/>
                 <filter name="below_floor" string="Below cost" domain="[('floor_status', '!=', 'ok')]"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
@@ -77,7 +79,7 @@
         <field name="name">Profit Facts</field>
         <field name="res_model">cmc.profit.fact</field>
         <field name="view_mode">pivot,graph,list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
@@ -92,16 +94,22 @@
             <list create="false" edit="false" delete="false" decoration-danger="customer_profit &lt; 0">
                 <field name="run_id" optional="hide"/>
                 <field name="partner_id"/>
-                <field name="segment_value_id" optional="show"/>
-                <field name="channel_value_id" optional="show"/>
+                <field name="caution_label" optional="show" invisible="caution_label == 'none'"/>
+                <field name="segment_value_id" optional="hide"/>
+                <field name="channel_value_id" optional="hide"/>
                 <field name="revenue" sum="Revenue"/>
-                <field name="contribution_margin" sum="M1"/>
-                <field name="product_margin" sum="M2"/>
-                <field name="served_margin" sum="M3"/>
-                <field name="customer_profit" sum="M4"/>
-                <field name="whatif_profit" sum="What-if profit" optional="show"/>
+                <field name="contribution_margin" sum="M1" optional="hide"/>
+                <field name="product_margin" string="Product Margin" sum="M2"/>
+                <field name="distribution_cost" string="Distribution" sum="Distribution"/>
+                <field name="service_cost" string="Service" sum="Service"/>
+                <field name="served_margin" sum="M3" optional="hide"/>
+                <field name="customer_profit" string="Customer Margin" sum="M4"/>
+                <field name="customer_margin_pct" string="Margin %"/>
+                <field name="quadrant" widget="badge"/>
+                <field name="whatif_profit" sum="What-if profit" optional="hide"/>
                 <field name="capital_charge" sum="Capital charge" optional="hide"/>
-                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="economic_profit" sum="Economic profit" optional="hide"/>
+                <field name="channel_cost" sum="Channel cost" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -121,14 +129,21 @@
                             <field name="contribution_margin"/>
                             <field name="product_sustaining_cost"/>
                             <field name="product_margin"/>
-                            <field name="cost_to_serve"/>
-                            <field name="served_margin"/>
-                            <field name="channel_cost"/>
-                            <field name="customer_profit"/>
+                            <field name="distribution_cost"/>
+                            <field name="distribution_margin"/>
+                            <field name="service_cost"/>
+                            <field name="served_margin" invisible="not channel_cost"/>
+                            <field name="channel_cost" invisible="not channel_cost"/>
+                            <field name="customer_profit" string="Customer Margin"/>
+                            <label for="customer_margin_pct"/>
+                            <div class="o_row"><field name="customer_margin_pct" class="oe_inline"/><span>%</span></div>
+                            <field name="caution_label" invisible="caution_label == 'none'"/>
+                            <field name="caution_hint" invisible="not caution_hint"/>
                         </group>
                         <group string="Price waterfall and capital">
                             <field name="list_amount"/>
-                            <field name="discount_amount"/>
+                            <field name="discount_amount" invisible="discount_amount &gt; 0"/>
+                            <field name="surcharge_over_list" invisible="discount_amount &lt;= 0"/>
                             <field name="off_invoice_amount"/>
                             <field name="pocket_amount"/>
                             <field name="receivable_balance"/>
@@ -138,6 +153,23 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
+                    <group>
+                        <field name="cost_to_serve"/>
+                        <field name="suggested_actions" invisible="not suggested_actions"/>
+                    </group>
+                    <field name="activity_line_ids" readonly="1" invisible="not activity_line_ids">
+                        <list create="false" edit="false" delete="false">
+                            <field name="activity_id"/>
+                            <field name="layer"/>
+                            <field name="driver_qty"/>
+                            <field name="unit"/>
+                            <field name="rate"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="can_open" column_invisible="1"/>
+                            <button name="action_cmc_open_documents" type="object" icon="fa-list" title="Documents" invisible="not can_open"/>
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>
@@ -162,6 +194,7 @@
                 <field name="run_id" optional="hide"/>
                 <field name="rank"/>
                 <field name="partner_id"/>
+                <field name="caution_label" invisible="caution_label == 'none'"/>
                 <field name="customer_profit"/>
                 <field name="cumulative_profit"/>
                 <field name="cumulative_profit_pct"/>
@@ -195,7 +228,7 @@
                 <field name="run_id" optional="hide"/>
                 <field name="partner_id"/>
                 <field name="list_amount" sum="List"/>
-                <field name="discount_amount" sum="On-invoice discount"/>
+                <field name="discount_amount" string="Difference from List (negative: discount)" sum="Difference from list"/>
                 <field name="revenue" sum="Invoice price"/>
                 <field name="off_invoice_amount" sum="Off-invoice"/>
                 <field name="pocket_amount" sum="Pocket price"/>
@@ -212,6 +245,7 @@
                 <field name="run_id"/>
                 <field name="partner_id"/>
                 <filter name="loss" string="Loss-making" domain="[('customer_profit', '&lt;', 0)]"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_segment" string="Segment" context="{'group_by': 'segment_value_id'}"/>
@@ -227,10 +261,11 @@
         <field name="res_model">cmc.profit.customer</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_cmc_profit_customer_list"/>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
+            <p>A Responsible reads here the customers of the channels, areas and agents the Controller assigned to them.</p>
         </field>
     </record>
 
@@ -239,7 +274,7 @@
         <field name="res_model">cmc.profit.customer</field>
         <field name="view_mode">list,graph</field>
         <field name="domain">[('rank', '&gt;', 0)]</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
@@ -261,10 +296,10 @@
     <record id="action_cmc_profit_quadrant" model="ir.actions.act_window">
         <field name="name">Customer Quadrants</field>
         <field name="res_model">cmc.profit.customer</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_cmc_profit_customer_quadrant_list"/>
         <field name="domain">[('rank', '&gt;', 0)]</field>
-        <field name="context">{'group_by': ['run_id', 'quadrant']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id', 'quadrant']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
@@ -276,7 +311,7 @@
         <field name="res_model">cmc.profit.customer</field>
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_cmc_profit_customer_waterfall_list"/>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="domain">[('partner_id', '!=', False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
@@ -292,16 +327,16 @@
             <list create="false" edit="false" delete="false" decoration-danger="floor_status == 'below_variable'"
                   decoration-warning="floor_status == 'below_full'">
                 <field name="run_id" optional="hide"/>
-                <field name="rank" optional="show"/>
-                <field name="product_id"/>
-                <field name="sbu_value_id" optional="show"/>
+                <field name="rank" optional="hide"/>
+                <field name="product_id" width="320px"/>
+                <field name="sbu_value_id" optional="hide"/>
                 <field name="quantity" sum="Quantity"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="contribution_margin" sum="M1"/>
                 <field name="product_margin" sum="M2"/>
-                <field name="avg_price"/>
-                <field name="variable_unit_cost" optional="show"/>
-                <field name="full_unit_cost" optional="show"/>
+                <field name="avg_price" optional="hide"/>
+                <field name="variable_unit_cost" optional="hide"/>
+                <field name="full_unit_cost" optional="hide"/>
                 <field name="floor_status" widget="badge"/>
                 <field name="cumulative_profit_pct" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -328,6 +363,7 @@
                 <field name="run_id"/>
                 <field name="product_id"/>
                 <filter name="below_floor" string="Below cost" domain="[('floor_status', '!=', 'ok')]"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_sbu" string="SBU" context="{'group_by': 'sbu_value_id'}"/>
@@ -341,7 +377,7 @@
         <field name="name">Product Profitability</field>
         <field name="res_model">cmc.profit.product</field>
         <field name="view_mode">list,graph</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
@@ -355,7 +391,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
                 <field name="run_id" optional="hide"/>
-                <field name="channel_value_id"/>
+                <field name="channel_label" string="Channel"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="served_margin" sum="M3"/>
                 <field name="channel_cost" sum="Channel cost"/>
@@ -365,14 +401,68 @@
         </field>
     </record>
 
+    <record id="view_cmc_profit_channel_search" model="ir.ui.view">
+        <field name="name">cmc.profit.channel.search</field>
+        <field name="model">cmc.profit.channel</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="channel_value_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_profit_channel" model="ir.actions.act_window">
         <field name="name">Channel Profitability</field>
         <field name="res_model">cmc.profit.channel</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_area_list" model="ir.ui.view">
+        <field name="name">cmc.profit.area.list</field>
+        <field name="model">cmc.profit.area</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="country_id"/>
+                <field name="country_state_id"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="product_margin" sum="Product Margin"/>
+                <field name="distribution_cost" sum="Distribution"/>
+                <field name="service_cost" sum="Service"/>
+                <field name="served_margin" sum="Customer Margin"/>
+                <field name="capital_charge" sum="Capital charge" optional="hide"/>
+                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_profit_agent_list" model="ir.ui.view">
+        <field name="name">cmc.profit.agent.list</field>
+        <field name="model">cmc.profit.agent</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-danger="served_margin &lt; 0">
+                <field name="run_id" optional="hide"/>
+                <field name="agent_label" string="Agent"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="product_margin" sum="Product Margin"/>
+                <field name="distribution_cost" sum="Distribution"/>
+                <field name="service_cost" sum="Service"/>
+                <field name="served_margin" sum="Customer Margin"/>
+                <field name="capital_charge" sum="Capital charge" optional="hide"/>
+                <field name="economic_profit" sum="Economic profit" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
         </field>
     </record>
 
@@ -409,11 +499,26 @@
         </field>
     </record>
 
+    <record id="view_cmc_profit_supplier_search" model="ir.ui.view">
+        <field name="name">cmc.profit.supplier.search</field>
+        <field name="model">cmc.profit.supplier</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="partner_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_profit_supplier" model="ir.actions.act_window">
         <field name="name">Supplier TCO</field>
         <field name="res_model">cmc.profit.supplier</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>
@@ -427,7 +532,7 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-danger="not sustainable">
                 <field name="run_id" optional="hide"/>
-                <field name="sbu_value_id"/>
+                <field name="sbu_label" string="SBU"/>
                 <field name="revenue" sum="Revenue"/>
                 <field name="mslc" sum="MSLC"/>
                 <field name="coin_open"/>
@@ -443,11 +548,26 @@
         </field>
     </record>
 
+    <record id="view_cmc_profit_sbu_search" model="ir.ui.view">
+        <field name="name">cmc.profit.sbu.search</field>
+        <field name="model">cmc.profit.sbu</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="sbu_value_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('cmc_in_reference_run', '=', True)]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_cmc_profit_sbu" model="ir.actions.act_window">
         <field name="name">SBU Report</field>
         <field name="res_model">cmc.profit.sbu</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No profitability results yet</p>
             <p>Compute a profitability run for the period: margins by product, customer and channel appear here.</p>

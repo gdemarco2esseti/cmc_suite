@@ -50,17 +50,20 @@
         <field name="name">cmc.abc.activity.list</field>
         <field name="model">cmc.abc.activity</field>
         <field name="arch" type="xml">
-            <list string="Activities">
-                <field name="code"/>
-                <field name="name"/>
-                <field name="node_type"/>
-                <field name="parent_id"/>
-                <field name="cost_level" optional="show"/>
-                <field name="driver_id"/>
-                <field name="is_sustaining" optional="show"/>
-                <field name="owner_id" optional="hide"/>
-                <field name="cmc_attribute_value_ids" widget="many2many_tags" optional="show"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+            <list string="Activities" multi_edit="1">
+                <field name="code" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="model_id" optional="show" readonly="1"/>
+                <field name="center_id" optional="show" options="{'no_create': True}"/>
+                <field name="process_id" optional="show" options="{'no_create': True}"/>
+                <field name="node_type" readonly="1" optional="hide"/>
+                <field name="parent_id" readonly="1" optional="hide"/>
+                <field name="cost_level" optional="show" readonly="1"/>
+                <field name="driver_id" domain="[('measure_kind', '=', 'allocation')]" options="{'no_create': True}"/>
+                <field name="is_sustaining" optional="hide" readonly="1"/>
+                <field name="owner_id" optional="hide" readonly="1"/>
+                <field name="cmc_attribute_value_ids" widget="many2many_tags" optional="hide" readonly="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide" readonly="1"/>
             </list>
         </field>
     </record>
@@ -71,10 +74,13 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="model_id"/>
+                <field name="center_id"/>
                 <filter name="processes" string="Processes" domain="[('node_type', '=', 'process')]"/>
                 <filter name="activities" string="Activities" domain="[('node_type', '=', 'activity')]"/>
                 <filter name="sustaining" string="Business-sustaining" domain="[('is_sustaining', '=', True)]"/>
                 <group>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
                     <filter name="group_parent" string="Process" context="{'group_by': 'parent_id'}"/>
                     <filter name="group_level" string="Cost level" context="{'group_by': 'cost_level'}"/>
                     <filter name="group_type" string="Type" context="{'group_by': 'node_type'}"/>
@@ -89,6 +95,9 @@
         <field name="arch" type="xml">
             <form string="Activity">
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not dictionary_warning">
+                        <field name="dictionary_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name"/></h1>
@@ -97,23 +106,52 @@
                         <group>
                             <field name="code"/>
                             <field name="node_type"/>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="process_id" options="{'no_create': True}" invisible="not model_id or node_type != 'activity'"/>
                             <field name="parent_id"
                                    domain="[('node_type', '=', 'process' if node_type == 'activity' else 'activity')]"
-                                   invisible="node_type == 'process'" required="node_type == 'task'"/>
+                                   invisible="(node_type == 'process' and not model_id) or (node_type == 'activity' and model_id)"
+                                   required="node_type == 'task'"/>
+                            <field name="center_id" options="{'no_create': True}" invisible="not model_id or node_type == 'process'"/>
+                            <field name="macro_id" context="{'default_model_id': model_id}" invisible="not model_id or node_type != 'activity'"/>
                             <field name="owner_id"/>
                         </group>
                         <group>
+                            <field name="activity_type" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="reassign_driver_id" domain="[('measure_kind', '=', 'allocation')]"
+                                   invisible="not model_id or activity_type != 'secondary'" required="model_id and activity_type == 'secondary'"/>
                             <field name="cost_level"/>
                             <field name="is_sustaining"/>
                             <field name="driver_id" domain="[('measure_kind', '=', 'allocation')]"
-                                   invisible="node_type != 'activity'"/>
+                                   invisible="node_type != 'activity' or (model_id and cost_level == 'facility' and not driver_id)"/>
+                            <field name="ideal_object_code" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="mission_role" invisible="not model_id or node_type != 'activity'"/>
+                            <field name="origin_id" invisible="not origin_id"/>
                             <field name="active"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
+                    <group invisible="not model_id">
+                        <field name="description" placeholder="The tasks that make up the activity"/>
+                        <field name="cost_cause" placeholder="What causes the workload, in words"/>
+                    </group>
                     <notebook>
                         <page string="Attributes" name="attributes">
-                            <field name="cmc_attribute_value_ids" widget="many2many_tags"/>
+                            <group name="judgements">
+                                <group>
+                                    <field name="cmc_value_added_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="cmc_importance_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="cmc_improvement_id" options="{'no_create': True, 'no_open': True}"/>
+                                </group>
+                                <group>
+                                    <field name="cmc_coq_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="cmc_performance_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="cmc_variability_id" options="{'no_create': True, 'no_open': True}"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="cmc_other_value_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
                         </page>
                         <page string="Performance Measures" name="measures" invisible="node_type != 'activity'">
                             <field name="measure_line_ids">
@@ -121,6 +159,16 @@
                                     <field name="role"/>
                                     <field name="measure_id" domain="[('measure_kind', '=', 'statistical')]"/>
                                     <field name="target"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attribute History" name="attribute_history" invisible="not attribute_log_ids" groups="cmc_base.group_cmc_direction">
+                            <field name="attribute_log_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="attribute_id"/>
+                                    <field name="value_id"/>
+                                    <field name="user_id"/>
                                 </list>
                             </field>
                         </page>
@@ -157,6 +205,7 @@
                 <field name="code"/>
                 <field name="name"/>
                 <field name="center_id"/>
+                <field name="model_id" optional="show"/>
                 <field name="cost_element_ids" widget="many2many_tags"/>
                 <field name="driver_basis"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -177,6 +226,7 @@
                     <group>
                         <group>
                             <field name="code"/>
+                            <field name="model_id" options="{'no_create': True}"/>
                             <field name="center_id"/>
                             <field name="cost_element_ids" widget="many2many_tags"/>
                         </group>
@@ -236,20 +286,20 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-warning" role="alert"
+                    <div class="alert alert-warning" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="not unallocated_amount">
                         Some activities carry cost but have no driver line in
                         this run: that cost is NOT allocated to any cost object.
                         Unallocated:
                         <field name="unallocated_amount" class="oe_inline"/>
                     </div>
-                    <div class="alert alert-warning" role="alert"
+                    <div class="alert alert-warning" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="not compute_warning">
                         <field name="compute_warning" nolabel="1" readonly="1"/>
                     </div>
-                    <div class="alert alert-info" role="alert"
+                    <div class="alert alert-info" role="alert" groups="cmc_base.group_cmc_direction"
                          invisible="state != 'done' or not unassigned_cost">
-                        Cost of the resource centers that no resource or direct trace picked up (reported, never charged):
+                        Cost of the resource centers not assigned: no resource or direct trace, hours not recorded or to classify (reported, never charged):
                         <field name="unassigned_cost" class="oe_inline"/>
                     </div>
                     <div class="oe_title">
@@ -258,6 +308,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="model_id" readonly="state == 'done'" options="{'no_create': True}"/>
                             <field name="date_from" readonly="state == 'done'"/>
                             <field name="date_to" readonly="state == 'done'"/>
                             <field name="trace_direct" readonly="state == 'done'"/>
@@ -277,7 +328,7 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Totals" invisible="state != 'done'">
+                    <group string="Totals" invisible="state != 'done'" groups="cmc_base.group_cmc_direction">
                         <group>
                             <field name="total_resource_cost"/>
                             <field name="total_traced_cost"/>
@@ -297,8 +348,8 @@
                         <page string="Resource Drivers" name="resource_lines">
                             <field name="resource_line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="resource_id"/>
-                                    <field name="activity_id" domain="[('node_type', '=', 'activity')]"/>
+                                    <field name="resource_id" domain="[('model_id', '=', parent.model_id)]"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="percent"/>
                                     <field name="quantity"/>
                                     <field name="company_id" column_invisible="1"/>
@@ -308,15 +359,16 @@
                         <page string="Network Edges" name="lines">
                             <field name="line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="activity_id"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="source_object_id"/>
-                                    <field name="target_activity_id"/>
-                                    <field name="cost_object_id"/>
+                                    <field name="target_activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="product_id" optional="hide"/>
                                     <field name="driver_id"/>
                                     <field name="output_units" optional="hide"/>
                                     <field name="batch_size" optional="hide"/>
                                     <field name="driver_qty"/>
+                                    <field name="prefilled" optional="show"/>
                                     <field name="company_id" column_invisible="1"/>
                                 </list>
                             </field>
@@ -324,7 +376,7 @@
                         <page string="Practical Capacity" name="capacity">
                             <field name="capacity_line_ids" readonly="state == 'done'">
                                 <list editable="bottom">
-                                    <field name="activity_id"/>
+                                    <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', parent.model_id)]"/>
                                     <field name="practical_capacity"/>
                                     <field name="company_id" column_invisible="1"/>
                                 </list>
@@ -336,16 +388,20 @@
                                     <field name="process_id"/>
                                     <field name="activity_id"/>
                                     <field name="cost_level" optional="hide"/>
+                                    <field name="center_id" optional="hide"/>
+                                    <field name="macro_id" optional="hide"/>
+                                    <field name="center_share" optional="hide"/>
+                                    <field name="materiality_warning" optional="hide" decoration-warning="materiality_warning"/>
                                     <field name="resource_cost" sum="Total"/>
-                                    <field name="received_cost" sum="Total"/>
+                                    <field name="received_cost" optional="hide" sum="Total"/>
                                     <field name="total_cost" sum="Total"/>
                                     <field name="fixed_cost" optional="hide"/>
                                     <field name="variable_cost" optional="hide"/>
-                                    <field name="used_qty"/>
+                                    <field name="used_qty" optional="hide"/>
                                     <field name="practical_capacity" optional="hide"/>
-                                    <field name="rate"/>
-                                    <field name="fixed_rate" optional="hide"/>
-                                    <field name="variable_rate" optional="hide"/>
+                                    <field name="rate" options="{'digits': [16, 4]}"/>
+                                    <field name="fixed_rate" options="{'digits': [16, 4]}" optional="hide"/>
+                                    <field name="variable_rate" options="{'digits': [16, 4]}" optional="hide"/>
                                     <field name="charged_cost" sum="Total"/>
                                     <field name="unused_cost" sum="Total"/>
                                     <field name="currency_id" column_invisible="1"/>
@@ -355,7 +411,7 @@
                         <page string="Results" name="results" invisible="state != 'done'">
                             <field name="result_ids" readonly="1">
                                 <list create="false" edit="false">
-                                    <field name="cost_object_id"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="traced_cost" sum="Total"/>
                                     <field name="activity_cost" sum="Total"/>
                                     <field name="object_cost" sum="Total"/>
@@ -364,9 +420,9 @@
                                     <field name="variable_amount" optional="hide"/>
                                     <field name="quantity" optional="hide"/>
                                     <field name="unit_cost" optional="show"/>
-                                    <field name="traditional_cost" optional="show"/>
-                                    <field name="distortion_percent" optional="show"/>
-                                    <field name="costing_flag" widget="badge" optional="show"/>
+                                    <field name="traditional_cost" optional="hide"/>
+                                    <field name="distortion_percent" optional="hide"/>
+                                    <field name="costing_flag" widget="badge" optional="hide"/>
                                     <field name="idle_burden" optional="hide"/>
                                     <field name="sustaining_burden" optional="hide"/>
                                     <field name="full_cost" optional="hide"/>
@@ -396,14 +452,14 @@
                                 <list create="false" edit="false">
                                     <field name="stage"/>
                                     <field name="center_id" optional="hide"/>
-                                    <field name="source_resource_id" optional="show"/>
+                                    <field name="source_resource_id" optional="hide"/>
                                     <field name="cost_element_id" optional="hide"/>
                                     <field name="source_activity_id"/>
                                     <field name="source_object_id" optional="hide"/>
                                     <field name="target_activity_id"/>
                                     <field name="target_object_id"/>
                                     <field name="driver_qty"/>
-                                    <field name="rate"/>
+                                    <field name="rate" options="{'digits': [16, 4]}"/>
                                     <field name="amount" sum="Total"/>
                                     <field name="fixed_amount" optional="hide"/>
                                     <field name="variable_amount" optional="hide"/>
@@ -415,7 +471,7 @@
                             <field name="activity_result_ids" readonly="1">
                                 <list create="false" edit="false">
                                     <field name="activity_id"/>
-                                    <field name="cost_object_id"/>
+                                    <field name="cost_object_id" options="{'no_create': True}"/>
                                     <field name="driver_qty"/>
                                     <field name="pool_amount"/>
                                     <field name="amount" sum="Total"/>
@@ -424,7 +480,21 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Reclassified" name="reclass">
+                        <page string="Checks" name="checks" invisible="state != 'done'">
+                            <field name="check_ids" readonly="1">
+                                <list create="false" edit="false" decoration-success="status == 'ok'" decoration-warning="status == 'warning'"
+                                      decoration-danger="status == 'error'">
+                                    <field name="label" string="Check"/>
+                                    <field name="expected"/>
+                                    <field name="actual" string="Computed"/>
+                                    <field name="difference"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-warning="status == 'warning'"
+                                           decoration-danger="status == 'error'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reclassified" name="reclass" groups="cmc_base.group_cmc_direction">
                             <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1"/>
                         </page>
                     </notebook>
@@ -441,6 +511,7 @@
                 <field name="name"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
+                <field name="model_id" optional="show"/>
                 <field name="state" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
@@ -448,7 +519,7 @@
     </record>
 
     <record id="action_cmc_abc_run" model="ir.actions.act_window">
-        <field name="name">Activity-Based Costing</field>
+        <field name="name">ABC Computation</field>
         <field name="res_model">cmc.abc.run</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -468,7 +539,7 @@
                 <field name="target_activity_id"/>
                 <field name="target_object_id"/>
                 <field name="driver_qty"/>
-                <field name="rate"/>
+                <field name="rate" options="{'digits': [16, 4]}"/>
                 <field name="amount" sum="Total"/>
                 <field name="fixed_amount" optional="hide" sum="Total"/>
                 <field name="variable_amount" optional="hide" sum="Total"/>
@@ -486,6 +557,7 @@
                 <field name="target_object_id"/>
                 <field name="target_activity_id"/>
                 <field name="source_activity_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('run_id.cmc_is_reference', '=', True)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_stage" string="Stage" context="{'group_by': 'stage'}"/>
@@ -498,8 +570,8 @@
         <field name="name">Bill of Activities</field>
         <field name="res_model">cmc.abc.flow</field>
         <field name="view_mode">list</field>
-        <field name="domain">[('stage', 'in', ('trace', 'object'))]</field>
-        <field name="context">{'group_by': ['run_id', 'target_object_id']}</field>
+        <field name="domain">[('stage', 'in', ('trace', 'object', 'peak'))]</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id', 'target_object_id']}</field>
     </record>
 
     <record id="action_cmc_abc_bill_of_costs" model="ir.actions.act_window">
@@ -507,7 +579,7 @@
         <field name="res_model">cmc.abc.flow</field>
         <field name="view_mode">list</field>
         <field name="domain">[('stage', 'in', ('resource', 'tag', 'activity'))]</field>
-        <field name="context">{'group_by': ['run_id', 'target_activity_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id', 'target_activity_id']}</field>
     </record>
 
     <record id="view_cmc_abc_result_list" model="ir.ui.view">
@@ -523,8 +595,21 @@
                 <field name="costing_flag" widget="badge"/>
                 <field name="unit_cost" optional="hide"/>
                 <field name="full_cost" optional="hide"/>
+                <field name="rate_note" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_result_search" model="ir.ui.view">
+        <field name="name">cmc.abc.result.search</field>
+        <field name="model">cmc.abc.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="run_id"/>
+                <field name="cost_object_id"/>
+                <filter name="reference_run" string="Last Run" domain="[('run_id.cmc_is_reference', '=', True)]"/>
+            </search>
         </field>
     </record>
 
@@ -533,7 +618,11 @@
         <field name="res_model">cmc.abc.result</field>
         <field name="view_mode">list</field>
         <field name="domain">[('costing_flag', '!=', False)]</field>
-        <field name="context">{'group_by': ['run_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to compare yet</p>
+            <p>Compute a run that compares with a traditional basis (field Compare With of the run): each object shows both costs.</p>
+        </field>
     </record>
 
     <record id="view_cmc_abc_activity_cost_list" model="ir.ui.view">
@@ -545,32 +634,31 @@
                 <field name="process_id"/>
                 <field name="activity_id"/>
                 <field name="cost_level" optional="hide"/>
+                <field name="center_id" optional="hide"/>
+                <field name="macro_id" optional="hide"/>
+                <field name="center_share" optional="hide"/>
+                <field name="materiality_warning" optional="hide" decoration-warning="materiality_warning"/>
                 <field name="resource_cost" sum="Total"/>
-                <field name="received_cost" sum="Total"/>
+                <field name="received_cost" optional="hide" sum="Total"/>
                 <field name="total_cost" sum="Total"/>
-                <field name="practical_capacity"/>
-                <field name="used_qty"/>
-                <field name="rate"/>
+                <field name="practical_capacity" optional="hide"/>
+                <field name="driver_id" optional="hide"/>
+                <field name="shown_qty"/>
+                <field name="shown_unit"/>
+                <field name="shown_rate"/>
                 <field name="charged_cost" sum="Total"/>
                 <field name="unused_cost" sum="Total"/>
+                <field name="rate_note" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
-    </record>
-
-    <record id="action_cmc_abc_unused_capacity" model="ir.actions.act_window">
-        <field name="name">Unused Capacity</field>
-        <field name="res_model">cmc.abc.activity.cost</field>
-        <field name="view_mode">list</field>
-        <field name="domain">[('unused_cost', '!=', 0)]</field>
-        <field name="context">{'group_by': ['run_id']}</field>
     </record>
 
     <record id="action_cmc_abc_process_costs" model="ir.actions.act_window">
         <field name="name">Cost by Process</field>
         <field name="res_model">cmc.abc.activity.cost</field>
         <field name="view_mode">list</field>
-        <field name="context">{'group_by': ['run_id', 'process_id']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'group_by': ['run_id', 'process_id']}</field>
     </record>
 
     <!-- Activity-Based Management (WP-08) -->
@@ -608,6 +696,7 @@
                 <field name="activity_id"/>
                 <field name="process_id"/>
                 <filter name="pareto_a" string="Class A" domain="[('pareto_class', '=', 'A')]"/>
+                <filter name="reference_run" string="Last Run" domain="[('run_id.cmc_is_reference', '=', True)]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_period" string="Month" context="{'group_by': 'period:month'}"/>
@@ -622,6 +711,7 @@
     <record id="action_cmc_abm_process" model="ir.actions.act_window">
         <field name="name">Process View</field>
         <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
         <field name="view_mode">pivot,list</field>
     </record>
 
@@ -642,7 +732,7 @@
         <field name="res_model">cmc.abc.flow</field>
         <field name="view_mode">pivot,list</field>
         <field name="domain">[('stage', 'in', ('resource', 'tag'))]</field>
-        <field name="context">{'search_default_group_run': 1}</field>
+        <field name="context">{'search_default_reference_run': 1, 'search_default_group_run': 1}</field>
     </record>
 
     <!-- Value-added roll-up per value-added class and activity -->
@@ -650,7 +740,7 @@
         <field name="name">Value-Added Roll-up</field>
         <field name="res_model">cmc.abc.activity.cost</field>
         <field name="view_mode">pivot,list</field>
-        <field name="context">{'pivot_row_groupby': ['va_class_value_id', 'activity_id'], 'pivot_column_groupby': ['run_id'], 'pivot_measures': ['resource_cost']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'pivot_row_groupby': ['va_class_value_id', 'activity_id'], 'pivot_column_groupby': ['run_id'], 'pivot_measures': ['resource_cost']}</field>
     </record>
 
     <record id="view_cmc_abc_result_pivot" model="ir.ui.view">
@@ -685,6 +775,7 @@
     <record id="action_cmc_abm_waste" model="ir.actions.act_window">
         <field name="name">Waste per Product (NVA)</field>
         <field name="res_model">cmc.abc.result</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
         <field name="view_mode">pivot,list</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cmc_abc_result_pivot')}),
@@ -723,6 +814,7 @@
     <record id="action_cmc_abm_pareto" model="ir.actions.act_window">
         <field name="name">Pareto of Activities</field>
         <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
         <field name="view_mode">graph,list</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cmc_abc_activity_cost_pareto_graph')}),
@@ -752,7 +844,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'pivot'}),
             (0, 0, {'view_mode': 'list', 'view_id': ref('view_cmc_abc_activity_cost_quadrant_list')})]"/>
-        <field name="context">{'pivot_row_groupby': ['va_class_value_id'], 'pivot_column_groupby': ['efficiency_value_id'], 'pivot_measures': ['resource_cost']}</field>
+        <field name="context">{'search_default_reference_run': 1, 'pivot_row_groupby': ['va_class_value_id'], 'pivot_column_groupby': ['efficiency_value_id'], 'pivot_measures': ['resource_cost']}</field>
     </record>
 
     <!-- Performance measures per activity -->
@@ -855,7 +947,7 @@
                 <field name="manual_saving" optional="hide"/>
                 <field name="expected_annual_saving" sum="Total"/>
                 <field name="one_time_cost" sum="Total"/>
-                <field name="payback_months" invisible="expected_annual_saving &lt;= 0"/>
+                <field name="payback_months" invisible="expected_annual_saving &lt;= 0" groups="cmc_base.group_cmc_direction"/>
                 <field name="realized_annual_saving" sum="Total"/>
                 <field name="realization_percent"/>
                 <field name="benefit_status" widget="badge" decoration-warning="benefit_status == 'not_assessable'"
@@ -880,16 +972,16 @@
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <group string="Case">
+                        <group string="Case" name="case">
                             <field name="activity_id"/>
                             <field name="project_type"/>
                             <field name="owner_id"/>
-                            <field name="baseline_run_id"/>
+                            <field name="baseline_run_id" options="{'no_create': True}"/>
                             <field name="expected_driver_reduction"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
-                        <group string="Business case">
+                        <group string="Business case" groups="cmc_base.group_cmc_direction">
                             <field name="baseline_annual_cost"/>
                             <field name="manual_saving"/>
                             <field name="expected_annual_saving" readonly="not manual_saving"/>
@@ -900,16 +992,20 @@
                             <span invisible="expected_annual_saving &gt; 0">n.a.</span>
                         </group>
                     </group>
-                    <group string="Realisation">
+                    <group string="Realisation" name="realisation">
                         <group>
-                            <field name="review_run_id"/>
+                            <field name="review_run_id" options="{'no_create': True}"/>
                             <field name="resource_action"/>
                         </group>
                         <group>
                             <field name="realized_annual_saving"/>
                             <field name="realization_percent"/>
-                            <field name="freed_capacity_qty"/>
-                            <field name="freed_capacity_cost"/>
+                            <field name="freed_capacity_unknown" invisible="1"/>
+                            <field name="freed_capacity_qty" invisible="freed_capacity_unknown"/>
+                            <field name="freed_capacity_cost" invisible="freed_capacity_unknown"/>
+                            <div class="text-warning" colspan="2" invisible="not freed_capacity_unknown">
+                                Freed capacity not available: only one of the two runs measures the activity in minutes, and they cannot be told in the unit of its driver, or some documents have no cost object.
+                            </div>
                         </group>
                     </group>
                 </sheet>
@@ -974,7 +1070,7 @@
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <field name="run_ids" widget="many2many_tags"/>
+                        <field name="run_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="company_id" groups="base.group_multi_company"/>
                     </group>
                     <field name="line_ids" readonly="1">
@@ -1030,6 +1126,7 @@
         <field name="model">cmc.abc.activity.cost</field>
         <field name="arch" type="xml">
             <pivot string="Cost of Quality">
+                <field name="coq_side" type="row"/>
                 <field name="coq_value_id" type="row"/>
                 <field name="period" interval="month" type="col"/>
                 <field name="resource_cost" type="measure"/>
@@ -1052,6 +1149,7 @@
     <record id="action_cmc_abm_coq" model="ir.actions.act_window">
         <field name="name">Cost of Quality</field>
         <field name="res_model">cmc.abc.activity.cost</field>
+        <field name="context">{'search_default_reference_run': 1}</field>
         <field name="view_mode">pivot,graph,list</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cmc_abc_activity_cost_coq_pivot')}),
@@ -1110,9 +1208,6 @@
     <menuitem id="menu_cmc_abc_traditional" name="ABC vs Traditional"
               parent="menu_cmc_sec_abc"
               action="action_cmc_abc_traditional" sequence="50"/>
-    <menuitem id="menu_cmc_abc_unused_capacity" name="Unused Capacity"
-              parent="menu_cmc_sec_abc"
-              action="action_cmc_abc_unused_capacity" sequence="60"/>
     <menuitem id="menu_cmc_cfg_abc"
               name="ABC &amp; ABM"
               parent="cmc_base.menu_cmc_config"

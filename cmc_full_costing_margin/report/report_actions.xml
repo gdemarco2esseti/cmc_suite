@@ -1,0 +1,15 @@
+<odoo>
+    <!-- why a template of its own: the model of a report is found by its name, and cmc_base.report_reclass is shared by other runs -->
+    <template id="report_costing_reconciliation">
+        <t t-call="cmc_base.report_reclass"/>
+    </template>
+
+    <record id="action_report_costing_reconciliation" model="ir.actions.report">
+        <field name="name">Direct/full costing reconciliation</field>
+        <field name="model">cmc.costing.reconciliation.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cmc_full_costing_margin.report_costing_reconciliation</field>
+        <field name="report_file">cmc_full_costing_margin.report_costing_reconciliation</field>
+        <field name="print_report_name">'Direct-full costing reconciliation'</field>
+    </record>
+</odoo>

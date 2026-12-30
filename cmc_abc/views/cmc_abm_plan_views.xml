@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Action plan on the improvement initiatives (FS-0410 US-07) ===== -->
+    <record id="view_cmc_abm_initiative_list_plan" model="ir.ui.view">
+        <field name="name">cmc.abm.initiative.list.plan</field>
+        <field name="model">cmc.abm.initiative</field>
+        <field name="inherit_id" ref="view_cmc_abm_initiative_list"/>
+        <field name="arch" type="xml">
+            <field name="activity_id" position="after">
+                <field name="scope" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'proposed'" decoration-success="state == 'realized'"
+                       decoration-muted="state == 'abandoned'"/>
+                <field name="expected_benefit" sum="Total" optional="show"/>
+                <field name="realized_benefit" sum="Total" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_initiative_search_plan" model="ir.ui.view">
+        <field name="name">cmc.abm.initiative.search.plan</field>
+        <field name="model">cmc.abm.initiative</field>
+        <field name="inherit_id" ref="view_cmc_abm_initiative_search"/>
+        <field name="arch" type="xml">
+            <filter name="filter_not_assessable" position="after">
+                <filter name="strategic" string="Strategic" domain="[('scope', '=', 'strategic')]"/>
+                <filter name="open_actions" string="Open" domain="[('state', 'in', ('proposed', 'approved', 'in_progress'))]"/>
+            </filter>
+            <filter name="group_status" position="before">
+                <filter name="group_state" string="Plan Status" context="{'group_by': 'state'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_initiative_form_plan" model="ir.ui.view">
+        <field name="name">cmc.abm.initiative.form.plan</field>
+        <field name="model">cmc.abm.initiative</field>
+        <field name="inherit_id" ref="view_cmc_abm_initiative_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='benefit_status']" position="replace">
+                <button name="action_cmc_approve" type="object" string="Approve" class="oe_highlight"
+                        groups="cmc_base.group_cmc_manager" invisible="not id or state != 'proposed'"/>
+                <button name="action_cmc_approve" type="object" string="Approve" class="oe_highlight"
+                        groups="cmc_base.group_cmc_direction,!cmc_base.group_cmc_user" invisible="not id or state != 'proposed' or scope != 'strategic'"/>
+                <button name="action_cmc_start" type="object" string="Start" class="oe_highlight"
+                        invisible="not cmc_moves or state != 'approved'"/>
+                <button name="action_cmc_abandon" type="object" string="Abandon" invisible="not id or not cmc_moves or state in ('realized', 'abandoned')"
+                        confirm="An abandoned action cannot be taken up again. Continue?"/>
+                <field name="state" widget="statusbar" statusbar_visible="proposed,approved,in_progress,realized"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not elimination_warning">
+                    <field name="elimination_warning" nolabel="1" class="d-block"/>
+                    <field name="elimination_confirmed" class="oe_inline"/>
+                    <label for="elimination_confirmed"/>
+                </div>
+                <field name="cmc_moves" invisible="1"/>
+                <field name="cmc_records" invisible="1"/>
+            </xpath>
+            <xpath expr="//group[@name='case']/field[@name='activity_id']" position="after">
+                <field name="scope" readonly="state != 'proposed'"/>
+                <field name="strategic_lever" invisible="scope != 'strategic'" readonly="state != 'proposed'"/>
+                <field name="cost_object_ids" widget="many2many_tags" options="{'no_create': True}" groups="cmc_base.group_cmc_direction"/>
+                <field name="simulation_id" options="{'no_create': True}" invisible="not simulation_id" groups="cmc_base.group_cmc_direction"/>
+            </xpath>
+            <xpath expr="//group[@name='realisation']" position="before">
+                <group string="Benefit of the Action" name="plan">
+                    <group>
+                        <field name="expected_benefit"/>
+                        <field name="expected_benefit_date"/>
+                        <field name="benefit_status" widget="badge"/>
+                    </group>
+                    <group>
+                        <field name="realized_benefit" readonly="not cmc_records or state not in ('in_progress', 'realized')"/>
+                        <field name="realized_benefit_date" readonly="not cmc_records or state not in ('in_progress', 'realized')"/>
+                        <field name="realized_evidence" readonly="not cmc_records or state not in ('in_progress', 'realized')"
+                               placeholder="Spending in the ledger or people redeployed"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- what the Responsible may read of his own actions: no run, simulation or cost object -->
+    <record id="view_cmc_abm_initiative_list_own" model="ir.ui.view">
+        <field name="name">cmc.abm.initiative.list.own</field>
+        <field name="model">cmc.abm.initiative</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="My Actions" create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="activity_id"/>
+                <field name="expected_benefit" sum="Total"/>
+                <field name="expected_benefit_date"/>
+                <field name="realized_benefit" sum="Total" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'proposed'" decoration-success="state == 'realized'"
+                       decoration-muted="state == 'abandoned'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_initiative_form_own" model="ir.ui.view">
+        <field name="name">cmc.abm.initiative.form.own</field>
+        <field name="model">cmc.abm.initiative</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <form string="My Action" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_cmc_start" type="object" string="Start" class="oe_highlight"
+                            invisible="not cmc_moves or state != 'approved'"/>
+                    <button name="action_cmc_abandon" type="object" string="Abandon" invisible="not cmc_moves or state in ('realized', 'abandoned')"
+                            confirm="An abandoned action cannot be taken up again. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="proposed,approved,in_progress,realized"/>
+                </header>
+                <sheet>
+                    <field name="cmc_moves" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="activity_id" options="{'no_open': True}"/>
+                            <field name="scope"/>
+                            <field name="strategic_lever" invisible="scope != 'strategic'"/>
+                            <field name="owner_id"/>
+                        </group>
+                        <group>
+                            <field name="expected_benefit"/>
+                            <field name="expected_benefit_date"/>
+                            <field name="realized_benefit"/>
+                            <field name="realized_benefit_date"/>
+                            <field name="realized_evidence"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abm_my_initiative" model="ir.actions.act_window">
+        <field name="name">My Actions</field>
+        <field name="res_model">cmc.abm.initiative</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('owner_id', '=', uid)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_cmc_abm_initiative_list_own')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_cmc_abm_initiative_form_own')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No action to carry out</p>
+            <p>Here are the actions where you remove or redeploy the resources.</p>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_plan_summary_form" model="ir.ui.view">
+        <field name="name">cmc.abm.plan.summary.form</field>
+        <field name="model">cmc.abm.plan.summary</field>
+        <field name="arch" type="xml">
+            <form string="Action Plan Summary" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="expected_benefit"/>
+                            <field name="realized_benefit"/>
+                            <field name="realization_percent"/>
+                        </group>
+                        <group>
+                            <field name="action_count"/>
+                            <field name="abandoned_count"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abm_plan_summary" name="Action Plan Summary" parent="menu_cmc_sec_abm"
+              action="action_cmc_abm_plan_summary" sequence="95"/>
+    <!-- not under the ABM section: that tab is closed to the Responsible -->
+    <menuitem id="menu_cmc_abm_my_initiative" name="My Actions" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abm_my_initiative" groups="cmc_base.group_cmc_responsible" sequence="91"/>
+</odoo>

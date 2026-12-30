@@ -1,11 +1,10 @@
 from collections import defaultdict
-from datetime import datetime, time
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
-from odoo.addons.cmc_base.models.cmc_utils import is_whole_months, prorate
+from odoo.addons.cmc_base.models.cmc_utils import company_bounds, is_whole_months, prorate
 
 from .cmc_standard_mixin import PRECISE
 
@@ -95,11 +94,11 @@ class CmcStandardVarianceRun(models.Model):
         self.env["cmc.standard.absorption.line"].create(absorption)
 
     def _cmc_std_productions(self):
+        start, stop = company_bounds(self.company_id, self.date_from, self.date_to)
         # why sudo: the controlling user needs no manufacturing rights (AD-115); the company of the run, which he can access, is the scope
         return self.env["mrp.production"].sudo().search([
             ("state", "=", "done"), ("company_id", "=", self.company_id.id), ("cmc_center_id", "!=", False),
-            ("date_finished", ">=", datetime.combine(self.date_from, time.min)),
-            ("date_finished", "<=", datetime.combine(self.date_to, time.max)),
+            ("date_finished", ">=", start), ("date_finished", "<", stop),
         ])
 
     def _cmc_std_output(self, mos):

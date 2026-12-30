@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abm_variance_list" model="ir.ui.view">
+        <field name="name">cmc.abm.variance.list</field>
+        <field name="model">cmc.abm.variance</field>
+        <field name="arch" type="xml">
+            <list string="ABM Variance">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="reference_run_id" optional="show"/>
+                <field name="threshold_pct" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abm_variance_form" model="ir.ui.view">
+        <field name="name">cmc.abm.variance.form</field>
+        <field name="model">cmc.abm.variance</field>
+        <field name="arch" type="xml">
+            <form string="ABM Variance">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="oe_highlight" groups="cmc_base.group_cmc_user"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not warning"><field name="warning" nolabel="1"/></div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. January"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id" options="{'no_create': True}"/>
+                            <field name="reference_run_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="threshold_pct"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="By Department" name="centers">
+                            <field name="center_line_ids">
+                                <list create="false" edit="false" delete="false" decoration-danger="over_threshold">
+                                    <field name="center_id"/>
+                                    <field name="actual_amount" sum="Total"/>
+                                    <field name="abc_amount" sum="Total"/>
+                                    <field name="variance_amount" sum="Total"/>
+                                    <field name="variance_percent"/>
+                                    <field name="over_threshold"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="By Resource" name="resources">
+                            <field name="line_ids">
+                                <list create="false" edit="false" delete="false" decoration-danger="over_threshold">
+                                    <field name="center_id"/>
+                                    <field name="resource_id"/>
+                                    <field name="actual_amount" sum="Total"/>
+                                    <field name="abc_amount" sum="Total"/>
+                                    <field name="variance_amount" sum="Total"/>
+                                    <field name="variance_percent"/>
+                                    <field name="over_threshold"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_cmc_abm" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cmc.abm</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cmc_base.res_config_settings_view_form_cmc"/>
+        <field name="arch" type="xml">
+            <block name="cmc_capacity_setting_container" position="after">
+                <block title="Activity-Based Management" name="cmc_abm_setting_container">
+                    <setting id="cmc_abm_variance_setting" string="ABM Variance Threshold" company_dependent="1"
+                             help="A variance on the ABC cost above it, either way, asks for attention.">
+                        <field name="cmc_abm_variance_pct"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abm_variance" name="ABM Variance" parent="menu_cmc_sec_abm" action="action_cmc_abm_variance" sequence="86"/>
+</odoo>

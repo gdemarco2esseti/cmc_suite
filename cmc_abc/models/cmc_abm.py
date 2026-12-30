@@ -7,7 +7,10 @@ from odoo.tools import float_compare, float_round
 from odoo.addons.cmc_base.models.cmc_utils import month_range, month_start, simple_payback
 
 # shipped attributes whose value is frozen on the activity costs at compute (AD-106 inv.3)
-ATTRIBUTE_SNAPSHOTS = {"VA_CLASS": "va_class_value_id", "COQ": "coq_value_id", "EFFICIENCY": "efficiency_value_id"}
+ATTRIBUTE_SNAPSHOTS = {
+    "VA_CLASS": "va_class_value_id", "COQ": "coq_value_id", "EFFICIENCY": "efficiency_value_id", "IMPORTANCE": "importance_value_id",
+    "PERFORMANCE": "performance_value_id", "IMPROVEMENT": "improvement_value_id",
+}
 COQ_BUCKETS = ("prevention", "appraisal", "internal_failure", "external_failure", "error_free", "unclassified")
 PARETO_A, PARETO_B = 80.0, 95.0
 PERCENT_TOLERANCE = 1e-6
@@ -44,7 +47,25 @@ class CmcAbcActivityMeasure(models.Model):
     role = fields.Selection(
         [("output", "Output volume"), ("cycle_time", "Cycle time"), ("quality", "Quality (defects)")], required=True,
     )
-    target = fields.Float(help="Target of the measure per period.")
+    target = fields.Float(help="Target of the measure per period.", aggregator=None)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if not lines.activity_id._cmc_copying():
+            lines.activity_id.model_id._cmc_check_editable()
+        return lines
+
+    def write(self, vals):
+        self.activity_id.model_id._cmc_check_editable()
+        res = super().write(vals)
+        if "activity_id" in vals:
+            self.activity_id.model_id._cmc_check_editable()
+        return res
+
+    def unlink(self):
+        self.activity_id.model_id._cmc_check_editable()
+        return super().unlink()
 
     @api.constrains("activity_id", "measure_id", "role")
     def _check_measure(self):
@@ -76,11 +97,11 @@ class CmcAbcActivityPerformance(models.Model):
     activity_id = fields.Many2one("cmc.abc.activity", required=True, index=True)
     month = fields.Date(index=True, help="First day of the month of the run.")
     activity_cost = fields.Monetary()
-    output_qty = fields.Float()
-    cost_per_output = fields.Monetary()
-    cycle_time = fields.Float(help="Cycle time measure per output unit.")
-    defect_qty = fields.Float()
-    quality_rate = fields.Float(help="Defects per 100 output units.")
+    output_qty = fields.Float(aggregator="avg")
+    cost_per_output = fields.Monetary(aggregator="avg")
+    cycle_time = fields.Float(help="Cycle time measure per output unit.", aggregator=None)
+    defect_qty = fields.Float(aggregator=None)
+    quality_rate = fields.Float(help="Defects per 100 output units.", aggregator="avg")
 
 
 class CmcAbcActivity(models.Model):
@@ -118,15 +139,16 @@ class CmcAbcRun(models.Model):
         if not self.ids:
             return
         # why sudo: the dependency must be seen whole whatever the user's rules; only names are reported
+        simulations = self.env["cmc.abm.simulation"].sudo().search([("run_id", "in", self.ids)])
         initiatives = self.env["cmc.abm.initiative"].sudo().search(
             ["|", ("baseline_run_id", "in", self.ids), ("review_run_id", "in", self.ids)]
         )
         benchmarks = self.env["cmc.abm.benchmark"].sudo().search([("run_ids", "in", self.ids)])
-        if initiatives or benchmarks:
+        if initiatives or benchmarks or simulations:
             raise UserError(
                 self.env._(
                     "These runs are read by other documents: %(names)s. Delete or change them first.",
-                    names=", ".join(initiatives.mapped("display_name") + benchmarks.mapped("display_name")),
+                    names=", ".join(initiatives.mapped("display_name") + benchmarks.mapped("display_name") + simulations.mapped("display_name")),
                 )
             )
 
@@ -153,8 +175,10 @@ class CmcAbcRun(models.Model):
                 pareto_rank=rank, cost_share=share, cumulative_share=cumulated,
                 pareto_class="A" if cumulated <= PARETO_A + PERCENT_TOLERANCE else "B" if cumulated <= PARETO_B + PERCENT_TOLERANCE else "C",
             )
-        nva = self.env.ref("cmc_base.cmc_attribute_value_nva", raise_if_not_found=False)
-        nva_activities = {row["activity_id"] for row in rows if nva and row["va_class_value_id"] == nva.id}
+        # VA3 and VA4 are not required work; NVA is its class of the old three-value scale
+        refs = [self.env.ref("cmc_base.cmc_attribute_value_%s" % code, raise_if_not_found=False) for code in ("va3", "va4", "nva")]
+        waste_ids = {ref.id for ref in refs if ref}
+        nva_activities = {row["activity_id"] for row in rows if row["va_class_value_id"] in waste_ids}
         waste = defaultdict(float)
         for flow in flows:
             if flow["stage"] in ("object", "sustaining") and flow.get("source_activity_id") in nva_activities:
@@ -170,12 +194,18 @@ class CmcAbcRun(models.Model):
         measure_of = defaultdict(dict)  # activity id -> {role: measure id}
         for line in lines:
             measure_of[line.activity_id.id][line.role] = line.measure_id.id
+        # a quantity recorded on the activity of an earlier version counts for this one (DL-376)
+        target_of = self._cmc_tag_targets(lines.activity_id)
         # why sudo: facts of the run company are engine input, whoever presses Compute
         groups = self.env["cmc.measure.quantity"].sudo()._read_group(
-            self._cmc_fact_domain([("activity_id", "in", lines.activity_id.ids), ("driver_id", "in", lines.measure_id.ids)]),
+            self._cmc_fact_domain([
+                ("activity_id", "in", [old for old, new in target_of.items() if new in measure_of]), ("driver_id", "in", lines.measure_id.ids),
+            ]),
             ["activity_id", "driver_id"], ["quantity:sum"],
         )
-        facts = {(activity.id, driver.id): qty for activity, driver, qty in groups}
+        facts = defaultdict(float)
+        for activity, driver, qty in groups:
+            facts[(target_of[activity.id], driver.id)] += qty
         month = month_start(self.date_from) if self.date_from else False
         vals = []
         for row in rows:
@@ -183,7 +213,7 @@ class CmcAbcRun(models.Model):
             if not roles:
                 continue
             fact = {role: facts.get((row["activity_id"], measure), 0.0) for role, measure in roles.items()}
-            output = fact.get("output", 0.0) if "output" in roles else row["used_qty"]
+            output = fact.get("output", 0.0) if "output" in roles else row["driver_unit_qty"] if row.get("in_minutes") else row["used_qty"]
             vals.append({
                 "run_id": self.id, "activity_id": row["activity_id"], "month": month, "activity_cost": row["total_cost"],
                 "output_qty": output, "cost_per_output": row["total_cost"] / output if output else 0.0,
@@ -265,6 +295,8 @@ class CmcAbcRun(models.Model):
             split["coq_total"] = split["conformance"] + split["nonconformance"]
             split["total"] = sum(split[bucket] for bucket in COQ_BUCKETS)
             split["coq_percent"] = split["coq_total"] / split["total"] * 100.0 if split["total"] else 0.0
+            for side in ("conformance", "nonconformance"):
+                split["%s_percent" % side] = split[side] / split["coq_total"] * 100.0 if split["coq_total"] else 0.0
         return splits
 
     def _cmc_coq_split(self):
@@ -310,25 +342,27 @@ class CmcAbmInitiative(models.Model):
         "cmc.abc.run", string="Review Run", check_company=True, ondelete="restrict", domain="[('state', '=', 'done')]",
         help="Run that repeats the model after the improvement, to verify the benefit.",
     )
-    expected_driver_reduction = fields.Float(string="Expected Reduction (%)")
-    baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True)
+    expected_driver_reduction = fields.Float(string="Expected Reduction (%)", aggregator=None)
+    # why the groups: with these the owner would read the cost of the activity during a blind campaign (DL-498)
+    baseline_annual_cost = fields.Monetary(compute="_compute_baseline_annual_cost", store=True, groups="cmc_base.group_cmc_direction")
     manual_saving = fields.Boolean(
         string="Manual amount",
         help="Off: the expected saving follows the baseline cost x the expected reduction. On: the amount you type is kept.",
     )
     expected_annual_saving = fields.Monetary(
-        compute="_compute_expected_annual_saving", store=True, readonly=False,
+        compute="_compute_expected_annual_saving", store=True, readonly=False, groups="cmc_base.group_cmc_direction",
         help="Baseline annual cost x expected reduction, unless the manual amount is set.",
     )
     one_time_cost = fields.Monetary()
-    payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4))
-    payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2))
-    realized_annual_saving = fields.Monetary(compute="_compute_benefit", store=True)
-    realization_percent = fields.Float(compute="_compute_benefit", store=True, digits=(16, 2))
-    freed_capacity_qty = fields.Float(compute="_compute_benefit", store=True)
+    payback_years = fields.Float(compute="_compute_payback", store=True, digits=(16, 4), aggregator=None)
+    payback_months = fields.Float(compute="_compute_payback", store=True, digits=(16, 2), aggregator=None)
+    realized_annual_saving = fields.Monetary(compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction")
+    realization_percent = fields.Float(compute="_compute_benefit", store=True, digits=(16, 2), aggregator=None)
+    freed_capacity_qty = fields.Float(compute="_compute_benefit", store=True, aggregator=None)
     freed_capacity_cost = fields.Monetary(
-        compute="_compute_benefit", store=True, help="Freed quantity x baseline rate: not a saving until spending falls."
+        compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction", help="Freed quantity x baseline rate: not a saving until spending falls."
     )
+    freed_capacity_unknown = fields.Boolean(compute="_compute_benefit", store=True)
     resource_action = fields.Selection([("grow", "Grow the business"), ("redeploy", "Redeploy"), ("remove", "Remove")])
     benefit_status = fields.Selection(
         [
@@ -349,19 +383,16 @@ class CmcAbmInitiative(models.Model):
                 raise ValidationError(self.env._("The review run must differ from the baseline run."))
 
     def _cmc_figures(self):
-        """{(run id, activity id): (total cost, used qty, rate)} in one grouped read."""
+        """{(run id, activity id): stored row of the activity} in one read."""
         runs = self.baseline_run_id | self.review_run_id
-        groups = self.env["cmc.abc.activity.cost"]._read_group(
-            [("run_id", "in", runs.ids), ("activity_id", "in", self.activity_id.ids)],
-            ["run_id", "activity_id"], ["total_cost:sum", "used_qty:sum", "rate:sum"],
-        )
-        return {(run.id, activity.id): figures for run, activity, *figures in groups}
+        rows = self.env["cmc.abc.activity.cost"].search([("run_id", "in", runs.ids), ("activity_id", "in", self.activity_id.ids)])
+        return {(row.run_id.id, row.activity_id.id): row for row in rows}
 
-    def _cmc_figure(self, figures, run, index):
-        return figures.get((run.id, self.activity_id.id), (0.0, 0.0, 0.0))[index]
+    def _cmc_figure(self, figures, run):
+        return figures.get((run.id, self.activity_id.id), self.env["cmc.abc.activity.cost"])
 
     def _cmc_monthly_cost(self, figures, run):
-        return self._cmc_figure(figures, run, 0) / run._cmc_span_months() if run else 0.0
+        return self._cmc_figure(figures, run).total_cost / run._cmc_span_months() if run else 0.0
 
     @api.depends(
         "activity_id", "baseline_run_id.date_from", "baseline_run_id.date_to", "baseline_run_id.activity_cost_ids.total_cost"
@@ -399,11 +430,15 @@ class CmcAbmInitiative(models.Model):
             realized = (monthly(figures, baseline) - monthly(figures, review)) * 12 if review else 0.0
             expected = initiative.expected_annual_saving
             percent = realized / expected * 100.0 if review and expected > 0 else 0.0
-            freed = initiative._cmc_figure(figures, baseline, 1) - initiative._cmc_figure(figures, review, 1) if review else 0.0
+            row = initiative._cmc_figure(figures, baseline)
+            pair = row._cmc_comparable_qty(initiative._cmc_figure(figures, review))
+            initiative.freed_capacity_unknown = bool(review and pair is None)
+            before, after = pair or (0.0, 0.0)
+            freed = before - after if review else 0.0
             initiative.realized_annual_saving = realized
             initiative.realization_percent = percent
             initiative.freed_capacity_qty = freed
-            initiative.freed_capacity_cost = freed * initiative._cmc_figure(figures, baseline, 2)
+            initiative.freed_capacity_cost = freed * (row.rate * row.used_qty / before if before else 0.0)
             initiative.benefit_status = (
                 "pending" if not review else "not_assessable" if expected <= 0 else "not_realized" if realized <= 0
                 else "partial" if float_compare(percent, 100.0, precision_digits=2) < 0 else "realized"
@@ -456,18 +491,21 @@ class CmcAbmBenchmark(models.Model):
             if bench.run_ids.filtered(lambda run: run.state != "done"):
                 raise UserError(self.env._("Only computed runs can be benchmarked."))
             costs = self.env["cmc.abc.activity.cost"].search([("run_id", "in", bench.run_ids.ids), ("used_qty", ">", 0)])
+            # one unit of the driver each: a run may rate the activity per minute, another per driver unit
+            unit = {cost: cost._cmc_unit_cost() for cost in costs}
+            # a cost per minute without a driver unit is compared with its like only
+            key = {cost: (cost.activity_id.code, bool(cost._cmc_driver_qty()), cost.driver_unit_assumed) for cost in costs}
             best = {}
             for cost in costs:
-                code = cost.activity_id.code
-                best[code] = min(best.get(code, cost.rate), cost.rate)
+                best[key[cost]] = min(best.get(key[cost], unit[cost]), unit[cost])
             vals = []
             for cost in costs:
-                top = best[cost.activity_id.code]
+                top = best[key[cost]]
                 vals.append({
                     "benchmark_id": bench.id, "run_id": cost.run_id.id, "activity_id": cost.activity_id.id,
-                    "activity_code": cost.activity_id.code, "unit_cost": cost.rate, "best_unit_cost": top,
-                    "gap_percent": (cost.rate - top) / top * 100.0 if top else 0.0,
-                    "is_best": not float_compare(cost.rate, top, precision_digits=6),
+                    "activity_code": cost.activity_id.code, "unit_cost": unit[cost], "best_unit_cost": top,
+                    "gap_percent": (unit[cost] - top) / top * 100.0 if top else 0.0,
+                    "is_best": not float_compare(unit[cost], top, precision_digits=6),
                 })
             bench.warning = bench._cmc_capacity_warning()
             # why sudo: the lines are results of this action; users only read them
@@ -487,7 +525,7 @@ class CmcAbmBenchmarkLine(models.Model):
     period = fields.Date(related="run_id.date_from", store=True)
     activity_id = fields.Many2one("cmc.abc.activity", ondelete="set null")
     activity_code = fields.Char(index=True)
-    unit_cost = fields.Float(digits=(16, 4))
-    best_unit_cost = fields.Float(digits=(16, 4))
-    gap_percent = fields.Float(digits=(16, 4), help="(unit cost - best) / best x 100.")
+    unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    best_unit_cost = fields.Float(digits=(16, 4), aggregator=None)
+    gap_percent = fields.Float(digits=(16, 4), help="(unit cost - best) / best x 100.", aggregator=None)
     is_best = fields.Boolean()

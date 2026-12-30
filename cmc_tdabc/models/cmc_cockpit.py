@@ -49,8 +49,11 @@ class CmcCockpit(models.TransientModel):
         data = self._cmc_dashboard_tdabc_readable() and self._cmc_dashboard_tdabc(period)
         if data and data["run"] and data["capacity"]:  # results unreadable or no run: tile omitted
             raw = data["capacity"]["unused"] if data["run"]["scope"] == "period" else None
+            # why: an ABC run that holds time groups is the hybrid model, its unused capacity comes before the stand-alone TDABC
+            abc = self._cmc_dashboard_abc_readable() and self._cmc_dashboard_abc(period)
+            hybrid = abc and abc["scope"] == "period" and self.env["cmc.abc.time.capacity"].search_count([("run_id", "=", abc["id"])], limit=1)
             kpis.append(self._cmc_dashboard_kpi(
-                "capacity", 10, "tdabc.capacity", self.env._("Unused capacity"), raw, "monetary", self.env._("from TDABC"),
+                "capacity", 25 if hybrid else 10, "tdabc.capacity", self.env._("Unused capacity"), raw, "monetary", self.env._("from TDABC"),
                 sub=None if raw is not None else self.env._("No data in this period")))
         return kpis
 

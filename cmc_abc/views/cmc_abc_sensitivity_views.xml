@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abc_sensitivity_form" model="ir.ui.view">
+        <field name="name">cmc.abc.sensitivity.form</field>
+        <field name="model">cmc.abc.sensitivity</field>
+        <field name="arch" type="xml">
+            <form string="Sensitivity">
+                <group>
+                    <field name="run_id" options="{'no_create': True}"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <p class="text-muted" invisible="line_ids">Left empty, the heavy activities (class A) are proposed with the change of the model.</p>
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="activity_id" options="{'no_create': True}" domain="[('node_type', '=', 'activity')]"/>
+                        <field name="change_percent"/>
+                    </list>
+                </field>
+                <group invisible="not result_ids">
+                    <group>
+                        <field name="base_total"/>
+                    </group>
+                    <group>
+                        <field name="new_total"/>
+                    </group>
+                </group>
+                <field name="result_ids" invisible="not result_ids">
+                    <list create="false" edit="false" delete="false">
+                        <field name="label"/>
+                        <field name="base_amount" sum="Total"/>
+                        <field name="new_amount" sum="Total"/>
+                        <field name="difference" sum="Total"/>
+                        <field name="difference_percent"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_run_form_sensitivity" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.sensitivity</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="%(action_cmc_abc_sensitivity)d" type="action" string="Sensitivity" context="{'default_run_id': id}"
+                        groups="cmc_base.group_cmc_user" invisible="state != 'done'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_sensitivity" name="Sensitivity" parent="menu_cmc_sec_abc" action="action_cmc_abc_sensitivity"
+              groups="cmc_base.group_cmc_user" sequence="98"/>
+</odoo>

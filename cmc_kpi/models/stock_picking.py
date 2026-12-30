@@ -1,6 +1,6 @@
-import pytz
-
 from odoo import api, fields, models
+
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 
 class StockPicking(models.Model):
@@ -12,14 +12,12 @@ class StockPicking(models.Model):
         help="Done no later than the day of the deadline (else of the scheduled date), in the company timezone.",
     )
 
-    @api.depends("state", "date_done", "date_deadline", "scheduled_date", "company_id.partner_id.tz")
+    @api.depends("state", "date_done", "date_deadline", "scheduled_date", "company_id.resource_calendar_id.tz", "company_id.partner_id.tz")
     def _compute_cmc_on_time(self):
         for picking in self:
             promised = picking.date_deadline or picking.scheduled_date
             if picking.state != "done" or not picking.date_done or not promised:
                 picking.cmc_on_time = False
                 continue
-            tz = pytz.timezone(picking.company_id.partner_id.tz or "UTC")
             # why: the promise is a day, not an instant; the day is the one of the company
-            day = lambda moment: pytz.utc.localize(moment).astimezone(tz).date()  # noqa: E731
-            picking.cmc_on_time = day(picking.date_done) <= day(promised)
+            picking.cmc_on_time = company_day(picking.company_id, picking.date_done) <= company_day(picking.company_id, promised)

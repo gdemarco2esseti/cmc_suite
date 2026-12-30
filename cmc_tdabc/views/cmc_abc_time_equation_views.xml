@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== New version of an equation: the user chooses the date ===== -->
+    <record id="view_cmc_abc_time_version_wizard_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.version.wizard.form</field>
+        <field name="model">cmc.abc.time.version.wizard</field>
+        <field name="arch" type="xml">
+            <form string="New Version">
+                <p class="text-muted">The current version ends the day before the date you give.</p>
+                <group>
+                    <field name="equation_id"/>
+                    <field name="date_from"/>
+                </group>
+                <footer>
+                    <button name="action_cmc_create_version" type="object" string="Create the Version" class="oe_highlight"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_time_new_version" model="ir.actions.act_window">
+        <field name="name">New Version</field>
+        <field name="res_model">cmc.abc.time.version.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== Time equations (FS-0406 par. 5.2) ===== -->
+    <record id="view_cmc_abc_time_equation_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.equation.list</field>
+        <field name="model">cmc.abc.time.equation</field>
+        <field name="arch" type="xml">
+            <list string="Time Equations">
+                <field name="activity_id"/>
+                <field name="name"/>
+                <field name="group_id"/>
+                <field name="document_model"/>
+                <field name="base_minutes"/>
+                <field name="version"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="validated_on"/>
+                <field name="model_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_equation_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.equation.search</field>
+        <field name="model">cmc.abc.time.equation</field>
+        <field name="arch" type="xml">
+            <search string="Time Equations">
+                <field name="name"/>
+                <field name="activity_id"/>
+                <field name="group_id"/>
+                <field name="model_id"/>
+                <filter name="to_validate" string="To Validate" domain="[('validated_on', '=', False)]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'activity_id'}"/>
+                    <filter name="group_resource_group" string="Resource Group" context="{'group_by': 'group_id'}"/>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_term_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.term.form</field>
+        <field name="model">cmc.abc.time.term</field>
+        <field name="arch" type="xml">
+            <form string="Term">
+                <field name="document_model" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="name" placeholder="e.g. dangerous goods"/>
+                        <field name="kind"/>
+                        <field name="minutes"/>
+                        <field name="quantity_path" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
+                               invisible="kind != 'quantity' or not document_model" required="kind == 'quantity'"
+                               help="A number of the document, or a list of rows to count."/>
+                        <field name="quantity_label" groups="!cmc_base.group_cmc_user" invisible="kind != 'quantity'"/>
+                        <field name="characteristic_id" invisible="kind != 'characteristic'" required="kind == 'characteristic'"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group string="Origin of the Time">
+                        <field name="source"/>
+                        <field name="source_date"/>
+                        <field name="source_user_id"/>
+                    </group>
+                </group>
+                <group invisible="kind != 'condition'" groups="!cmc_base.group_cmc_user">
+                    <field name="condition_label"/>
+                </group>
+                <group string="Condition" invisible="kind != 'condition' or not document_model" groups="cmc_base.group_cmc_user">
+                    <field name="condition_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
+                           colspan="2" required="kind == 'condition'"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_equation_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.equation.form</field>
+        <field name="model">cmc.abc.time.equation</field>
+        <field name="arch" type="xml">
+            <form string="Time Equation">
+                <header>
+                    <button name="action_cmc_validate" type="object" string="Validate Times" class="oe_highlight"
+                            groups="cmc_base.group_cmc_responsible" invisible="not id or not active or validated_on"/>
+                    <button name="%(action_cmc_time_new_version)d" type="action" string="New Version"
+                            context="{'default_equation_id': id}" groups="cmc_base.group_cmc_manager" invisible="not id or not active"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Fulfil the order"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '!=', False)]"
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}"/>
+                            <field name="group_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}"/>
+                            <field name="group_rate" invisible="not group_id"/>
+                            <field name="model_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="version"/>
+                            <field name="date_from" placeholder="Always"/>
+                            <field name="date_to" placeholder="No end"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                            <field name="validated_on" invisible="not validated_on"/>
+                            <field name="validated_by_id" invisible="not validated_on"/>
+                        </group>
+                    </group>
+                    <group string="Documents">
+                        <group>
+                            <field name="document_model"/>
+                            <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" required="1"
+                                   invisible="not document_model" groups="cmc_base.group_cmc_user"/>
+                            <field name="object_path" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"
+                                   groups="cmc_base.group_cmc_user"/>
+                            <field name="date_field_label" groups="!cmc_base.group_cmc_user"/>
+                            <field name="object_path_label" groups="!cmc_base.group_cmc_user"/>
+                        </group>
+                        <group>
+                            <field name="base_minutes"/>
+                            <field name="base_source"/>
+                            <field name="base_source_date"/>
+                            <field name="base_source_user_id"/>
+                        </group>
+                    </group>
+                    <group string="Only the Documents that Match" invisible="not document_model" groups="cmc_base.group_cmc_manager">
+                        <field name="document_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
+                               colspan="2"/>
+                    </group>
+                    <group string="Terms">
+                        <field name="term_ids" nolabel="1" colspan="2" context="{'default_document_model': document_model}">
+                            <list>
+                                <field name="name"/>
+                                <field name="kind"/>
+                                <field name="minutes"/>
+                                <field name="quantity_label" optional="show"/>
+                                <field name="condition_label" optional="show"/>
+                                <field name="characteristic_id" optional="hide"/>
+                                <field name="source" optional="show"/>
+                                <field name="source_date" optional="hide"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Try on a Document" name="try_box" invisible="not document_model" groups="cmc_base.group_cmc_manager">
+                        <field name="try_document" options="{'no_create': True, 'no_open': True, 'hide_model': False}"/>
+                        <field name="try_result" string="Result" invisible="not try_result"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_equation" model="ir.actions.act_window">
+        <field name="name">Time Equations</field>
+        <field name="res_model">cmc.abc.time.equation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write a time equation</p>
+            <p>Base time, plus minutes per unit and minutes when a condition holds, for each document of an activity.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_equation_validate" model="ir.actions.act_window">
+        <field name="name">Times to Validate</field>
+        <field name="res_model">cmc.abc.time.equation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_validate': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No time waits for your validation</p>
+            <p>Open an equation of an activity of your centres, check the times and validate them.</p>
+        </field>
+    </record>
+
+    <!-- ===== Carry the stand-alone TDABC into a model version (DL-367) ===== -->
+    <record id="view_cmc_tdabc_carry_form" model="ir.ui.view">
+        <field name="name">cmc.tdabc.carry.form</field>
+        <field name="model">cmc.tdabc.carry</field>
+        <field name="arch" type="xml">
+            <form string="Carry into a Model Version">
+                <p class="text-muted">One time group per resource, one activity and equation per activity. Codes already in the version are left alone.</p>
+                <group>
+                    <group>
+                        <field name="model_id" domain="[('state', '=', 'draft')]" options="{'no_create': True}"/>
+                        <field name="responsibility_id" options="{'no_create': True}"/>
+                        <field name="activity_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="document_model" required="1"/>
+                        <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"/>
+                        <field name="object_path" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"/>
+                    </group>
+                </group>
+                <group string="Only the Documents that Match" invisible="not document_model">
+                    <field name="document_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_cmc_carry" type="object" string="Carry" class="oe_highlight"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_tdabc_carry" model="ir.actions.act_window">
+        <field name="name">Carry into a Model Version</field>
+        <field name="res_model">cmc.tdabc.carry</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

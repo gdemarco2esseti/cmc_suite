@@ -32,8 +32,10 @@ class CmcRunRegister(models.Model):
     confirmed_by_id = fields.Many2one("res.users")
     confirmed_on = fields.Datetime()
     snapshot_ids = fields.One2many("cmc.run.snapshot", "register_id", string="Input Snapshot")
-    snapshot_total = fields.Monetary(compute="_compute_snapshot_total", store=True, currency_field="currency_id")
-    input_delta = fields.Monetary(compute="_compute_input_delta", currency_field="currency_id")
+    # why the group: both add up the costs of every center, past the perimeter of the Responsible
+    snapshot_total = fields.Monetary(
+        compute="_compute_snapshot_total", store=True, currency_field="currency_id", groups="cmc_base.group_cmc_direction")
+    input_delta = fields.Monetary(compute="_compute_input_delta", currency_field="currency_id", groups="cmc_base.group_cmc_direction")
     upstream_changed = fields.Boolean(compute="_compute_input_delta")
     measures_changed = fields.Boolean(compute="_compute_measures_changed")
     assumptions = fields.Text()

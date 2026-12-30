@@ -4,8 +4,8 @@ Capabilities: DC-03, DC-05, DC-08, DC-09, DIF-01, DIF-03, DIF-04, DIF-06 + G-1 (
 Sources: gap register rows; Cinquini II.2-II.6, III.3, III.4 (make-or-buy, drop line, replacement
 "120k a favore sostituzione", split-off); Cokins exec Ch.4/Ch.8 (rule-based quote, margin acceptance,
 decision-dependent inclusion of sustaining/idle); LCC Ch.5-6 and PCM Ch.2/Ch.4 (NPV, IRR, payback,
-inflation, r = 0); AD-101 (in place), AD-108 (rates), AD-113 (decision = run), AD-115, AD-118 (WP-10
-must: no multi-constraint LP), AD-119 (pure maths in cmc_utils).
+inflation, r = 0); AD-101 (in place), AD-108 (rates), AD-113 (decision = run), AD-115, AD-118 (several constraints:
+FS-0306, h3_common), AD-119 (pure maths in cmc_utils).
 
 CONTRACT (whole WP-10; each test file repeats the part it covers)
 ``cmc.decision`` (new, persisted, inherits ``cmc.run.mixin``: compute from draft, locked when done,
@@ -19,7 +19,7 @@ reset clears outputs and result rows; company rule parent_of; ``_check_company_a
   quote (full-cost quote, DIF-04; E11: was special_order, see test_acc_fs0310.py): ``quote_price`` Monetary, ``target_margin_pct`` Float (percent),
   ``capital_charge`` Monetary, ``include_idle`` / ``include_sustaining`` Boolean,
   ``idle_burden_pct`` / ``sustaining_burden_pct`` Float (percent of the activity cost).
-  mix (DC-03): ``resource_available`` Float (> 0 at Compute, else UserError), ``fixed_cost`` Monetary,
+  mix (DC-03): ``resource_available`` Float (> 0 at Compute when the demand is unbounded, else UserError; FS-0306), ``fixed_cost`` Monetary,
   ``mix_ranking`` Selection ``contribution`` (default, MC per unit of resource) / ``throughput`` (TOC).
   investment (DIF-06): ``discount_rate``, ``inflation_rate``, ``tax_rate`` Float (percent);
   ``rate_basis`` / ``flows_basis`` Selection ``nominal`` (default) / ``real``.

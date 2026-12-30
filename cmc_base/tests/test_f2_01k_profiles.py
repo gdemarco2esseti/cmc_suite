@@ -98,7 +98,9 @@ class TestF201kProfiles(F201kMixin, TransactionCase):
     def test_direction_reads_every_cdg_model_the_analyst_reads(self):
         # DL-117: «lettura su ogni model che l'Analista legge»
         self._f2k_require(DIRECTION)
-        missing = [m for m in self._cmc_models() if self._acl(self.analyst, m, "read") and not self._acl(self.direction, m, "read")]
+        # DL-428: the single observed events are not for the Direction, which reads their aggregates only
+        missing = [m for m in self._cmc_models() if self._acl(self.analyst, m, "read") and not self._acl(self.direction, m, "read")
+                   and m != "cmc.abc.time.observation"]
         self.assertFalse(missing, "Direction cannot read: %s" % ", ".join(sorted(missing)))
 
     def test_direction_writes_no_cdg_model(self):

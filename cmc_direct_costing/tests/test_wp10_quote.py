@@ -9,8 +9,8 @@ CONTRACT (part of wp10_common; decision_type ``quote`` - E11/FS-0310: the full-c
 - ``quote_cost`` = Σ cost lines ``amount_alternative`` (the order's own costs) + activity_cost + burdens +
   ``capital_charge``; ``quote_margin`` = ``quote_price`` - quote_cost; ``quote_margin_pct`` = margin /
   price x 100 (0 without price); ``differential`` = quote_margin.
-- ``verdict`` ``alternative`` (accept, label "Accept order") when quote_margin_pct >= target_margin_pct
-  (at 0.01) and margin > 0, else ``current`` (label "Reject order").
+- ``verdict`` ``alternative`` (accept, label "Submit the quote") when quote_margin_pct >= target_margin_pct
+  (at 0.01) and margin > 0, else ``current`` (label "Below the full cost / the target margin").
 """
 
 from odoo.exceptions import UserError
@@ -46,7 +46,7 @@ class TestWp10Quote(Wp10Case):
         quote.action_compute()
         self.assertRecordValues(quote, [{
             "activity_cost": 3000.0, "idle_burden": 0.0, "sustaining_burden": 0.0, "quote_cost": 7200.0,
-            "quote_margin": 2800.0, "quote_margin_pct": 28.0, "verdict": "alternative", "verdict_label": "Accept order",
+            "quote_margin": 2800.0, "quote_margin_pct": 28.0, "verdict": "alternative", "verdict_label": "Submit the quote",
         }])
         self.assertRecordValues(quote.activity_ids.sorted("id"), [
             {"rate_value": 120.0, "amount": 2400.0},
@@ -59,7 +59,7 @@ class TestWp10Quote(Wp10Case):
         quote.action_compute()
         self.assertRecordValues(quote, [{
             "idle_burden": 300.0, "sustaining_burden": 600.0, "quote_cost": 8100.0, "quote_margin": 1900.0,
-            "quote_margin_pct": 19.0, "verdict": "current", "verdict_label": "Reject order",
+            "quote_margin_pct": 19.0, "verdict": "current", "verdict_label": "Below the target margin: 19.0% against 20.0%",
         }])
 
     def test_only_sustaining_included(self):

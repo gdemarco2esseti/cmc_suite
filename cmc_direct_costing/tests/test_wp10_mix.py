@@ -1,6 +1,6 @@
 """WP-10 DC-03 - product mix under ONE scarce resource, ranked by margin per unit of the resource.
 
-CONTRACT (part of wp10_common; decision_type ``mix``; AD-118: multi-constraint LP is out of scope)
+CONTRACT (part of wp10_common; decision_type ``mix``; several constraints: FS-0306, test_h3_fs0306.py)
 - Per mix line: mc_unit = price - variable; ``mc_per_resource`` = mc_unit / resource_per_unit;
   ``throughput_per_resource`` = (price - material) / resource_per_unit (TOC T/CU).
 - Ranking by ``mix_ranking`` (contribution -> mc_per_resource desc, throughput -> throughput_per_resource
@@ -10,7 +10,7 @@ CONTRACT (part of wp10_common; decision_type ``mix``; AD-118: multi-constraint L
 - One ``cmc.decision.mix.result`` per mix line; header ``mix_total_mc`` = Σ planned_qty x mc_unit,
   ``mix_total_throughput`` = Σ planned_qty x (price - material), ``mix_result`` = mix_total_mc -
   ``fixed_cost``, ``resource_used`` = Σ; ``verdict`` False.
-- ``resource_per_unit`` <= 0 -> ValidationError; ``resource_available`` <= 0 at Compute -> UserError.
+- ``resource_per_unit`` <= 0 -> ValidationError; ``resource_available`` <= 0 at Compute -> UserError when the demand is unbounded.
 """
 
 from odoo.exceptions import UserError, ValidationError
@@ -84,10 +84,19 @@ class TestWp10Mix(Wp10Case):
             self._mix(mix_line_ids=[(0, 0, {"name": "Z", "price_unit": 10, "variable_unit": 5, "resource_per_unit": 0, "max_demand": 1})])
 
     def test_no_capacity_fails_loud(self):
-        # DC-03: a mix without the scarce resource quantity is not computable
-        decision = self._mix(resource_available=0.0)
+        # DC-03 + FS-0306 §11: without the scarce resource a mix with unlimited demand has no optimum
+        decision = self._mix(resource_available=0.0, mix_line_ids=[
+            (0, 0, {"name": "U", "price_unit": 100, "variable_unit": 60, "no_max_demand": True}),
+        ])
         with self.assertRaises(UserError):
             decision.action_compute()
+
+    def test_no_constraint_serves_the_bounded_demands(self):
+        # FS-0306 §11: no constraint: ranking by unit contribution, every demand served
+        decision = self._mix(resource_available=0.0)
+        decision.action_compute()
+        self.assertEqual([row.mix_line_id.name for row in decision.mix_result_ids.sorted("rank")], ["B", "A"])
+        self.assertRecordValues(decision, [{"mix_total_mc": 110000.0}])
 
     def test_results_are_engine_rows(self):
         # DC-03 / AD-001: mix results are written by Compute only

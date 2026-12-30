@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 
 from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 
 class StockMove(models.Model):
@@ -32,6 +33,13 @@ class StockMove(models.Model):
     def _create_analytic_move(self):
         # why also in cmc_stock: either bridge may be installed alone
         return super(StockMove, CmcOperational.on(self))._create_analytic_move()
+
+    def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
+        vals = super()._prepare_analytic_line_values(account_field_values, amount, unit_amount)
+        if self.raw_material_production_id or self.unbuild_id:
+            # why: as for the lines of the work orders (DL-546)
+            vals["date"] = company_day(self.company_id)
+        return vals
 
     def _cmc_realign_materials(self):
         """The material cost of a done order follows the value of its moves."""

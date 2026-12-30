@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Time measures (FS-0407 par. 5.1) ===== -->
+    <record id="view_cmc_abc_time_measure_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.measure.list</field>
+        <field name="model">cmc.abc.time.measure</field>
+        <field name="arch" type="xml">
+            <list string="Time Measures">
+                <field name="name"/>
+                <field name="activity_id"/>
+                <field name="source"/>
+                <field name="result_type"/>
+                <field name="document_model"/>
+                <field name="model_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_measure_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.measure.search</field>
+        <field name="model">cmc.abc.time.measure</field>
+        <field name="arch" type="xml">
+            <search string="Time Measures">
+                <field name="name"/>
+                <field name="activity_id"/>
+                <field name="model_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_source" string="Origin" context="{'group_by': 'source'}"/>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_measure_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.measure.form</field>
+        <field name="model">cmc.abc.time.measure</field>
+        <field name="arch" type="xml">
+            <form string="Time Measure">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Register the vendor bill"/></h1>
+                    </div>
+                    <group>
+                        <group string="What is Measured">
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="result_type"/>
+                            <field name="activity_id" domain="[('node_type', '=', 'activity'), ('model_id', '=', model_id)]"
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}" invisible="result_type == 'lead'"/>
+                            <field name="equation_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}"
+                                   invisible="result_type == 'lead'"/>
+                            <field name="term_id" domain="[('equation_id', '=', equation_id)]" options="{'no_create': True}"
+                                   invisible="not equation_id" placeholder="Base time"/>
+                            <field name="process_id" domain="[('node_type', '=', 'process'), ('model_id', '=', model_id)]"
+                                   context="{'cmc_show_version': True}" options="{'no_create': True}" invisible="result_type != 'lead'"/>
+                            <field name="calendar_id" invisible="result_type != 'lead'" required="result_type == 'lead'"/>
+                            <field name="active"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Where the Times Come From">
+                            <field name="source"/>
+                            <field name="document_model" invisible="source == 'estimate'" required="source != 'estimate' and active"/>
+                            <field name="date_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
+                                   invisible="source == 'estimate' or not document_model" required="source != 'estimate' and active"/>
+                            <field name="minutes_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
+                                   invisible="source != 'interval' or not document_model" required="source == 'interval' and active"/>
+                            <field name="date_field_label" groups="!cmc_base.group_cmc_user" invisible="source == 'estimate'"/>
+                            <field name="minutes_field_label" groups="!cmc_base.group_cmc_user" invisible="source != 'interval'"/>
+                        </group>
+                    </group>
+                    <group name="steps" invisible="source != 'event_log'">
+                        <group string="Start Step">
+                            <field name="start_event" required="source == 'event_log' and active"/>
+                            <field name="start_field" widget="field_selector" options="{'model': 'document_model'}" groups="cmc_base.group_cmc_user"
+                                   invisible="start_event not in ('enter', 'leave') or not document_model"
+                                   required="source == 'event_log' and active and start_event in ('enter', 'leave')"/>
+                            <field name="start_value" invisible="start_event not in ('enter', 'leave')" placeholder="e.g. assigned"
+                                   groups="cmc_base.group_cmc_user" required="source == 'event_log' and active and start_event in ('enter', 'leave')"/>
+                            <field name="start_field_label" groups="!cmc_base.group_cmc_user" invisible="start_event not in ('enter', 'leave')"/>
+                            <field name="start_value_label" invisible="start_event not in ('enter', 'leave') or not start_value_label"/>
+                        </group>
+                        <group string="End Step">
+                            <field name="end_event" required="source == 'event_log' and active"/>
+                            <field name="end_field" widget="field_selector" options="{'model': 'document_model'}" invisible="not document_model"
+                                   required="source == 'event_log' and active" groups="cmc_base.group_cmc_user"/>
+                            <field name="end_value" placeholder="e.g. posted" required="source == 'event_log' and active" groups="cmc_base.group_cmc_user"/>
+                            <field name="end_field_label" groups="!cmc_base.group_cmc_user"/>
+                            <field name="end_value_label" invisible="not end_value_label"/>
+                        </group>
+                    </group>
+                    <group invisible="source == 'estimate' or not document_model" groups="!cmc_base.group_cmc_user">
+                        <field name="condition_label"/>
+                    </group>
+                    <group string="Only the Documents that Match" invisible="source == 'estimate' or not document_model" groups="cmc_base.group_cmc_user">
+                        <field name="document_domain" widget="domain" options="{'model': 'document_model', 'foldable': True}" nolabel="1"
+                               colspan="2"/>
+                    </group>
+                    <group name="quality" invisible="source == 'estimate'">
+                        <group string="Quality Control">
+                            <field name="min_minutes" invisible="result_type == 'lead' or source == 'timesheet'"/>
+                            <field name="max_factor" invisible="source == 'timesheet'"/>
+                            <field name="outlier_rule"/>
+                            <field name="pause_minutes" invisible="source != 'event_log' or start_event != 'previous_same_user'"/>
+                            <field name="min_sample"/>
+                            <field name="min_coverage"/>
+                        </group>
+                        <group string="Permanent Change" invisible="result_type == 'lead'">
+                            <field name="deviation_threshold"/>
+                            <field name="variation_threshold"/>
+                            <field name="permanent_periods"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_measure" model="ir.actions.act_window">
+        <field name="name">Time Measures</field>
+        <field name="res_model">cmc.abc.time.measure</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a time measure</p>
+            <p>Which time of an equation is checked against the data, and where the data comes from.</p>
+        </field>
+    </record>
+
+    <!-- ===== Time detections (FS-0407 par. 5.2) ===== -->
+    <record id="view_cmc_abc_time_detection_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.detection.list</field>
+        <field name="model">cmc.abc.time.detection</field>
+        <field name="arch" type="xml">
+            <list string="Time Detections">
+                <field name="measure_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="valid_count"/>
+                <field name="excluded_count"/>
+                <field name="coverage"/>
+                <field name="average"/>
+                <field name="estimate" optional="show"/>
+                <field name="deviation" optional="show"/>
+                <field name="outcome" widget="badge" decoration-success="outcome == 'within'"
+                       decoration-warning="outcome in ('first_out', 'proposal')" decoration-muted="outcome == 'insufficient'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_detection_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.detection.search</field>
+        <field name="model">cmc.abc.time.detection</field>
+        <field name="arch" type="xml">
+            <search string="Time Detections">
+                <field name="measure_id"/>
+                <filter name="out" string="Out of the Threshold" domain="[('outcome', 'in', ('first_out', 'proposal'))]"/>
+                <separator/>
+                <filter name="date_from" string="Period" date="date_from"/>
+                <group>
+                    <filter name="group_measure" string="Measure" context="{'group_by': 'measure_id'}"/>
+                    <filter name="group_outcome" string="Outcome" context="{'group_by': 'outcome'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_detection_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.detection.form</field>
+        <field name="model">cmc.abc.time.detection</field>
+        <field name="arch" type="xml">
+            <form string="Time Detection">
+                <header>
+                    <button name="action_cmc_detect" type="object" string="Detect" class="oe_highlight" groups="cmc_base.group_cmc_user"
+                            invisible="outcome or event_count"/>
+                    <button name="action_cmc_detect" type="object" string="Detect Again" groups="cmc_base.group_cmc_user"
+                            invisible="not outcome and not event_count" confirm="The observations of this period are read again. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not message">
+                        <field name="message" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not driver_warning">
+                        <field name="driver_warning" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="measure_id" context="{'cmc_show_version': True}" options="{'no_create': True}" readonly="outcome or event_count"/>
+                            <field name="date_from" readonly="outcome or event_count"/>
+                            <field name="date_to" readonly="outcome or event_count"/>
+                            <field name="result_type" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" invisible="not measure_id"/>
+                        </group>
+                        <group invisible="result_type == 'lead'">
+                            <field name="outcome"/>
+                            <field name="proposal_id" invisible="not proposal_id"/>
+                        </group>
+                    </group>
+                    <group invisible="not event_count">
+                        <group string="Events">
+                            <field name="event_count"/>
+                            <field name="valid_count"/>
+                            <field name="excluded_count"/>
+                            <field name="below_min_count" invisible="not below_min_count"/>
+                            <field name="above_max_count" invisible="not above_max_count"/>
+                            <field name="outlier_count" invisible="not outlier_count"/>
+                            <field name="over_pause_count" invisible="not over_pause_count"/>
+                            <field name="no_previous_count" invisible="not no_previous_count"/>
+                            <field name="cancelled_count" invisible="not cancelled_count"/>
+                            <field name="coverage"/>
+                        </group>
+                        <group string="Times">
+                            <field name="average" invisible="result_type == 'lead'"/>
+                            <field name="median" invisible="result_type == 'lead'"/>
+                            <field name="average_hours" invisible="result_type != 'lead'"/>
+                            <field name="median_hours" invisible="result_type != 'lead'"/>
+                            <field name="estimate" invisible="result_type == 'lead'"/>
+                            <field name="deviation" invisible="result_type == 'lead'"/>
+                            <field name="variation" invisible="result_type == 'lead'"/>
+                        </group>
+                    </group>
+                    <notebook groups="cmc_base.group_cmc_user">
+                        <page string="Observations" name="observations">
+                            <field name="observation_ids">
+                                <list create="false" edit="false" delete="false" decoration-muted="status == 'excluded'">
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="minutes"/>
+                                    <field name="status"/>
+                                    <field name="reason"/>
+                                    <field name="can_open" column_invisible="1"/>
+                                    <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link" invisible="not can_open"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_detection" model="ir.actions.act_window">
+        <field name="name">Time Detections</field>
+        <field name="res_model">cmc.abc.time.detection</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No detection yet</p>
+            <p>A detection reads the times of a measure in a period and compares them with the estimate in use.</p>
+        </field>
+    </record>
+
+    <!-- ===== Time observations: never a person's name (DL-428, DL-476) ===== -->
+    <record id="view_cmc_abc_time_observation_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.observation.list</field>
+        <field name="model">cmc.abc.time.observation</field>
+        <field name="arch" type="xml">
+            <list string="Time Observations" create="false" edit="false" delete="false">
+                <field name="detection_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="minutes"/>
+                <field name="status"/>
+                <field name="reason"/>
+                <field name="can_open" column_invisible="1"/>
+                                    <button name="action_cmc_open_document" type="object" string="Open Document" icon="fa-external-link" invisible="not can_open"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_observation_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.observation.search</field>
+        <field name="model">cmc.abc.time.observation</field>
+        <field name="arch" type="xml">
+            <search string="Time Observations">
+                <field name="detection_id"/>
+                <filter name="valid" string="Valid" domain="[('status', '=', 'valid')]"/>
+                <filter name="excluded" string="Excluded" domain="[('status', '=', 'excluded')]"/>
+                <group>
+                    <filter name="group_detection" string="Detection" context="{'group_by': 'detection_id'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_observation" model="ir.actions.act_window">
+        <field name="name">Time Observations</field>
+        <field name="res_model">cmc.abc.time.observation</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ===== Update proposals (FS-0407 par. 5.3) ===== -->
+    <record id="view_cmc_abc_time_proposal_list" model="ir.ui.view">
+        <field name="name">cmc.abc.time.proposal.list</field>
+        <field name="model">cmc.abc.time.proposal</field>
+        <field name="arch" type="xml">
+            <list string="Time Update Proposals" create="false">
+                <field name="measure_id"/>
+                <field name="current_minutes"/>
+                <field name="proposed_minutes"/>
+                <field name="used_cost_effect"/>
+                <field name="unused_cost_effect" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'proposed'" decoration-success="state == 'approved'"
+                       decoration-muted="state == 'rejected'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_proposal_search" model="ir.ui.view">
+        <field name="name">cmc.abc.time.proposal.search</field>
+        <field name="model">cmc.abc.time.proposal</field>
+        <field name="arch" type="xml">
+            <search string="Time Update Proposals">
+                <field name="measure_id"/>
+                <filter name="proposed" string="To Decide" domain="[('state', '=', 'proposed')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_time_proposal_form" model="ir.ui.view">
+        <field name="name">cmc.abc.time.proposal.form</field>
+        <field name="model">cmc.abc.time.proposal</field>
+        <field name="arch" type="xml">
+            <form string="Time Update Proposal" create="false">
+                <header>
+                    <button name="action_cmc_approve" type="object" string="Approve" class="oe_highlight" groups="cmc_base.group_cmc_manager"
+                            invisible="state != 'proposed'"/>
+                    <button name="action_cmc_reject" type="object" string="Reject" groups="cmc_base.group_cmc_manager"
+                            invisible="state != 'proposed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="proposed,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="measure_id"/>
+                            <field name="equation_id"/>
+                            <field name="term_id" invisible="not term_id"/>
+                            <field name="current_minutes"/>
+                            <field name="proposed_minutes"/>
+                        </group>
+                        <group>
+                            <field name="used_cost_effect"/>
+                            <field name="unused_cost_effect"/>
+                            <field name="new_equation_id" invisible="not new_equation_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Reason" name="reason">
+                        <field name="reason" nolabel="1" colspan="2" readonly="state != 'proposed'"
+                               placeholder="Required to reject the proposal."/>
+                    </group>
+                    <group string="Supporting Periods">
+                        <field name="detection_ids" nolabel="1" colspan="2">
+                            <list>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="valid_count"/>
+                                <field name="average"/>
+                                <field name="deviation"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_time_proposal" model="ir.actions.act_window">
+        <field name="name">Time Update Proposals</field>
+        <field name="res_model">cmc.abc.time.proposal</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No time to update</p>
+            <p>A proposal appears when a measure stays out of its threshold for consecutive periods.</p>
+        </field>
+    </record>
+</odoo>

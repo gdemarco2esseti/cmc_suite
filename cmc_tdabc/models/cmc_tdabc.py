@@ -219,7 +219,7 @@ class CmcTdabcRun(models.Model):
     result_ids = fields.One2many("cmc.tdabc.result", "run_id")
     capacity_result_ids = fields.One2many("cmc.tdabc.capacity.result", "run_id")
     scenario_warning = fields.Text(
-        string="Scenario Warnings", readonly=True,
+        string="Scenario Warnings", readonly=True, copy=False,
         help="Activities left out of a scenario by the last computation, and why.",
     )
 

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cmc_abc_branch_type_list" model="ir.ui.view">
+        <field name="name">cmc.abc.branch.type.list</field>
+        <field name="model">cmc.abc.branch.type</field>
+        <field name="arch" type="xml">
+            <list string="Branch Types">
+                <field name="name"/>
+                <field name="cost_object_id"/>
+                <field name="branch_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_branch_type_form" model="ir.ui.view">
+        <field name="name">cmc.abc.branch.type.form</field>
+        <field name="model">cmc.abc.branch.type</field>
+        <field name="arch" type="xml">
+            <form string="Branch Type">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Small shop"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="cost_object_id" invisible="not cost_object_id"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="branch_ids">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_run_form_branch" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.branch</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Branches" name="branches" invisible="not branch_cost_ids" groups="cmc_base.group_cmc_direction">
+                    <group>
+                        <group>
+                            <field name="branch_count"/>
+                            <field name="branch_total_cost"/>
+                        </group>
+                    </group>
+                    <field name="branch_cost_ids" readonly="1">
+                        <list create="false" edit="false" delete="false">
+                            <field name="type_id"/>
+                            <field name="branch_id"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cmc_abc_branch" name="Branch Types" parent="menu_cmc_sec_abc" action="action_cmc_abc_branch" sequence="75"/>
+</odoo>

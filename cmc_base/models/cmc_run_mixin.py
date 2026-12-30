@@ -1,4 +1,7 @@
 from collections import defaultdict
+from copy import deepcopy
+
+from lxml.builder import E
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -117,19 +120,53 @@ class CmcRunMixin(models.AbstractModel):
             if (usage.origin_model, usage.origin_id) in changed:
                 runs.browse(usage.consumer_id).cmc_upstream_changed = True
 
+    # ---- views ------------------------------------------------------------
+
+    cmc_is_manager = fields.Boolean(string="Is Controller", compute="_compute_cmc_is_manager")
+
+    @api.depends_context("uid")
+    def _compute_cmc_is_manager(self):
+        self.cmc_is_manager = self.env.user.has_group("cmc_base.group_cmc_manager")
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Every run form says that the run is confirmed, and offers the reset of a confirmed run to the Controller only,
+        with a confirmation that names what is lost."""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == "form" and self._cmc_has_register:
+            for sheet in arch.iter("sheet") if not arch.xpath("//widget[@name='web_ribbon'][@invisible='not cmc_confirmed']") else ():
+                sheet.insert(0, E.widget(name="web_ribbon", title=self.env._("Confirmed"), bg_color="text-bg-success", invisible="not cmc_confirmed"))
+            for button in arch.xpath("//header//button[@name='action_reset_to_draft']"):
+                hidden = button.get("invisible")
+                if "cmc_confirmed" in (hidden or ""):
+                    continue
+                confirmed = deepcopy(button)
+                confirmed.set("invisible", "%snot cmc_confirmed or not cmc_is_manager" % ("(%s) or " % hidden if hidden else ""))
+                confirmed.set("confirm", self.env._("This run is confirmed: resetting deletes its confirmed results. Continue?"))
+                button.set("invisible", "%scmc_confirmed" % ("(%s) or " % hidden if hidden else ""))
+                button.addnext(confirmed)
+        return arch, view
+
     # ---- CRUD -----------------------------------------------------------
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self._cmc_state_unlocked() and any(set(CMC_CONFIRM_FIELDS) & vals.keys() for vals in vals_list):
-            raise UserError(self.env._("A run is confirmed with Confirm only."))
+        if not self._cmc_state_unlocked():
+            # planted by hand, the figures of a compute would falsify "what changed" at the next one
+            # why not the links: a document may be born from another one (the special order from its cost sheet)
+            outputs = {name for name in self._cmc_extended("_cmc_output_fields") if not self._fields[name].relational} - set(CMC_CONFIRM_FIELDS)
+            planted = {name for vals in vals_list for name in outputs & vals.keys() if vals[name]}
+            if planted or any(self.env.context.get("default_%s" % name) for name in outputs):
+                raise UserError(self.env._("The results of a run are written by Compute only."))
         runs = super().create(vals_list)
-        # checked on the records: a default_state in the context fills vals
-        # only inside super().create()
-        if not self._cmc_state_unlocked() and any(run.state != "draft" for run in runs):
-            raise UserError(
-                self.env._("A run is created in draft: compute it to make it computed.")
-            )
+        # checked on the records: a default_* in the context fills vals only inside super().create()
+        if not self._cmc_state_unlocked():
+            if any(run[fname] for run in runs for fname in CMC_CONFIRM_FIELDS):
+                raise UserError(self.env._("A run is confirmed with Confirm only."))
+            if any(run.state != "draft" for run in runs):
+                raise UserError(
+                    self.env._("A run is created in draft: compute it to make it computed.")
+                )
         return runs
 
     def write(self, vals):
@@ -182,10 +219,12 @@ class CmcRunMixin(models.AbstractModel):
                 # why sudo: rows left on a draft run by a pre-AD-001 reset
                 # (nothing else can write them now) must not be certified
                 engine.sudo()[fname].unlink()
-            engine._cmc_compute()
-            run._cmc_set_state("done")
-        self._cmc_register_sync(computed=True)
-        self._cmc_take_snapshot()
+            # why is False: an engine that refuses its own figures leaves the run in draft with what says why, without raising
+            if engine._cmc_compute() is not False:
+                run._cmc_set_state("done")
+        done = self.filtered(lambda run: run.state == "done")
+        done._cmc_register_sync(computed=True)
+        done._cmc_take_snapshot()
         return True
 
     def action_reset_to_draft(self):
@@ -251,7 +290,7 @@ class CmcRunMixin(models.AbstractModel):
 
     def _cmc_compute(self):
         """Build the results of one run. Called by action_compute, which then
-        marks the run computed."""
+        marks the run computed, unless it returns False."""
         raise NotImplementedError
 
     def _cmc_reset_values(self):
@@ -626,3 +665,71 @@ class CmcRunResultMixin(models.AbstractModel):
         self.check_access("unlink")
         self._cmc_check_results_open()
         return super().unlink()
+
+
+class CmcReferenceRunMixin(models.AbstractModel):
+    """The run the reports of a company open on (DL-538): the last confirmed, the last computed while none is confirmed."""
+
+    _name = "cmc.reference.run.mixin"
+    _description = "Reference Run of the Reports"
+
+    cmc_is_reference = fields.Boolean(
+        string="Last Run", compute="_compute_cmc_is_reference", search="_search_cmc_is_reference",
+        help="The last confirmed run of the company, the last computed one while none is confirmed; runs without figures do not count.",
+    )
+
+    @api.model
+    def _cmc_reference_domain(self):
+        """What makes a run worth opening: one without figures would open every report empty."""
+        return []
+
+    @api.model
+    def _cmc_reference_run(self, domain=None):
+        """One run for each active company; ``domain``: what makes a run worth opening, by default ``_cmc_reference_domain``."""
+        order = "date_to desc nulls last, id desc"
+        # why sudo: the same run for every profile, also for who has no access to its costs; rows and fields stay under his rules
+        runs = references = self.sudo().browse()
+        for company in self.env.companies:
+            base = [("company_id", "=", company.id), *(self._cmc_reference_domain() if domain is None else domain)]
+            references |= (runs.search(base + [("cmc_confirmed", "=", True)], order=order, limit=1)
+                           or runs.search(base + [("state", "=", "done")], order=order, limit=1))
+        return references.with_env(self.env)
+
+    @api.depends_context("uid", "allowed_company_ids")
+    def _compute_cmc_is_reference(self):
+        references = self._cmc_reference_run()
+        for run in self:
+            run.cmc_is_reference = run in references
+
+    def _search_cmc_is_reference(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        return [("id", "in", self._cmc_reference_run().ids)]
+
+
+class CmcReferenceRowMixin(models.AbstractModel):
+    """Rows of a ``cmc.reference.run.mixin`` read by who has no access to the run itself: the filter speaks of the row, not of the run."""
+
+    _name = "cmc.reference.row.mixin"
+    _description = "Row of the Reference Run"
+
+    cmc_in_reference_run = fields.Boolean(string="In the Last Run", compute="_compute_cmc_in_reference_run", search="_search_cmc_in_reference_run")
+
+    @api.model
+    def _cmc_reference_run(self):
+        """The last run that has rows of this report: a period of purchases only is the last for the suppliers, not for the customers."""
+        # why sudo: which run it is does not depend on the rows the user may read
+        filled = [run.id for (run,) in self.sudo()._read_group([("run_id.company_id", "in", self.env.companies.ids)], ["run_id"])]
+        return self.env[self._fields["run_id"].comodel_name]._cmc_reference_run([("id", "in", filled)])
+
+    @api.depends_context("uid", "allowed_company_ids")
+    @api.depends("run_id")
+    def _compute_cmc_in_reference_run(self):
+        references = self._cmc_reference_run()
+        for row in self:
+            row.cmc_in_reference_run = row.run_id in references
+
+    def _search_cmc_in_reference_run(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        return [("run_id", "in", self._cmc_reference_run().ids)]

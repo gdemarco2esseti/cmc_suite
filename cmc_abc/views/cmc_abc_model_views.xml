@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Version comparison ===== -->
+    <record id="view_cmc_abc_version_compare_form" model="ir.ui.view">
+        <field name="name">cmc.abc.version.compare.form</field>
+        <field name="model">cmc.abc.version.compare</field>
+        <field name="arch" type="xml">
+            <form string="Version Comparison">
+                <header>
+                    <button name="action_compute" type="object" string="Compare" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="base_run_id" options="{'no_create': True}"/>
+                            <field name="new_run_id" options="{'no_create': True}"
+                                   domain="[('state', '=', 'done'), ('model_id', '=', context.get('cmc_model_id'))] if context.get('cmc_model_id') else [('state', '=', 'done')]"/>
+                        </group>
+                        <group invisible="not line_ids">
+                            <field name="base_total"/>
+                            <field name="new_total"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not line_ids">
+                        <page string="Cost Objects" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="cost_object_id"/>
+                                    <field name="base_amount" sum="Total"/>
+                                    <field name="new_amount" sum="Total"/>
+                                    <field name="difference" sum="Total"/>
+                                    <field name="difference_percent" string="Difference (%)"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Changes of the New Version" name="log">
+                            <field name="log_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="kind"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_version_compare" model="ir.actions.act_window">
+        <field name="name">Compare Versions</field>
+        <field name="res_model">cmc.abc.version.compare</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <!-- content of one version, opened from its form -->
+    <record id="action_cmc_abc_model_activities" model="ir.actions.act_window">
+        <field name="name">ABC Activities</field>
+        <field name="res_model">cmc.abc.activity</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id', '=', active_id)]</field>
+        <field name="context">{'default_model_id': active_id, 'search_default_group_parent': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No activity in this version yet</p>
+            <p>Start from the processes, then add the activities as verb + object, e.g. "Set up the machine".</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_model_resources" model="ir.actions.act_window">
+        <field name="name">ABC Resources</field>
+        <field name="res_model">cmc.abc.resource</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id', '=', active_id)]</field>
+        <field name="context">{'default_model_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No resource in this version yet</p>
+            <p>A resource is the cost of a center that the activities consume.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_model_runs" model="ir.actions.act_window">
+        <field name="name">ABC Computation</field>
+        <field name="res_model">cmc.abc.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id', '=', active_id)]</field>
+        <field name="context">{'default_model_id': active_id}</field>
+    </record>
+
+    <!-- ===== Model versions (FS-0412 US-02) ===== -->
+    <record id="view_cmc_abc_model_list" model="ir.ui.view">
+        <field name="name">cmc.abc.model.list</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="arch" type="xml">
+            <list string="ABC Models">
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="maturity" optional="hide"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="origin_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_model_search" model="ir.ui.view">
+        <field name="name">cmc.abc.model.search</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_model_form" model="ir.ui.view">
+        <field name="name">cmc.abc.model.form</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="arch" type="xml">
+            <form string="ABC Model">
+                <header>
+                    <button name="action_cmc_approve" type="object" string="Approve" class="oe_highlight"
+                            groups="cmc_base.group_cmc_manager" invisible="state != 'draft'"/>
+                    <button name="action_cmc_new_version" type="object" string="Copy to New Version"
+                            groups="cmc_base.group_cmc_manager" invisible="not id"/>
+                    <button name="action_cmc_load_sample" type="object" string="Load Sample Dictionary"
+                            groups="cmc_base.group_cmc_manager" invisible="not id or state != 'draft'"/>
+                    <button name="%(action_cmc_abc_version_compare)d" type="action" string="Compare Versions"
+                            context="{'cmc_model_id': id}" groups="cmc_base.group_cmc_direction" invisible="not id"/>
+                    <button name="action_cmc_archive_version" type="object" string="Archive Version"
+                            groups="cmc_base.group_cmc_manager" invisible="not id or state == 'archived'"
+                            confirm="An archived version cannot go back to draft. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not approval_warning or state != 'draft'">
+                        <field name="approval_warning" nolabel="1" class="d-block"/>
+                        <field name="approval_confirmed" class="oe_inline" groups="cmc_base.group_cmc_manager"/>
+                        <label for="approval_confirmed" groups="cmc_base.group_cmc_manager"/>
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_cmc_abc_model_activities)d" type="action" class="oe_stat_button" icon="fa-tasks" string="Activities"
+                                context="{'default_model_id': id, 'default_company_id': company_id}" invisible="not id"/>
+                        <button name="%(action_cmc_abc_model_resources)d" type="action" class="oe_stat_button" icon="fa-users" string="Resources"
+                                context="{'default_model_id': id, 'default_company_id': company_id}" invisible="not id"/>
+                        <button name="%(action_cmc_abc_model_runs)d" type="action" class="oe_stat_button" icon="fa-calculator" string="Runs"
+                                context="{'default_model_id': id, 'default_company_id': company_id}" groups="cmc_base.group_cmc_direction"
+                                invisible="not id"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="cmc_readonly" placeholder="e.g. Model 1 - 2027"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind" readonly="cmc_readonly"/>
+                            <field name="maturity" readonly="cmc_readonly" invisible="kind == 'prototype'"/>
+                            <field name="date_from" readonly="cmc_readonly"/>
+                            <field name="date_to" readonly="cmc_readonly"/>
+                            <field name="origin_id" invisible="not origin_id"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="materiality_pct" readonly="cmc_readonly"/>
+                            <field name="max_activity_count" readonly="cmc_readonly"/>
+                            <field name="max_driver_count" readonly="cmc_readonly"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Assumptions" name="assumptions">
+                            <field name="assumptions" readonly="cmc_readonly"
+                                   placeholder="The assumptions of the period: they are needed to approve the model and to refresh it later."/>
+                        </page>
+                        <page string="Activities" name="activities">
+                            <field name="activity_ids" readonly="cmc_readonly"
+                                   context="{'default_model_id': id, 'default_company_id': company_id}">
+                                <list default_order="code">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="node_type"/>
+                                    <field name="process_id"/>
+                                    <field name="center_id"/>
+                                    <field name="cost_level"/>
+                                    <field name="activity_type" optional="show" invisible="node_type != 'activity'"/>
+                                    <field name="driver_id"/>
+                                    <field name="macro_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Resources" name="resources">
+                            <field name="resource_ids" readonly="cmc_readonly"
+                                   context="{'default_model_id': id, 'default_company_id': company_id}">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="center_id"/>
+                                    <field name="cost_element_ids" widget="many2many_tags"/>
+                                    <field name="driver_basis"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Macro-activities" name="macros">
+                            <field name="macro_ids" readonly="cmc_readonly">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="activity_ids" widget="many2many_tags" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Change Log" name="log" groups="cmc_base.group_cmc_direction">
+                            <field name="log_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="kind"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_model" model="ir.actions.act_window">
+        <field name="name">ABC Models</field>
+        <field name="res_model">cmc.abc.model</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first version of the ABC model</p>
+            <p>A version keeps the activities and resources of a period together: copy it to change them without losing the history.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_process" model="ir.actions.act_window">
+        <field name="name">ABC Processes</field>
+        <field name="res_model">cmc.abc.activity</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('node_type', '=', 'process')]</field>
+        <field name="context">{'default_node_type': 'process'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a process</p>
+            <p>Processes give the horizontal view: each activity sits under one.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_attribute" model="ir.actions.act_window">
+        <field name="name">Activity Attributes</field>
+        <field name="res_model">cmc.attribute</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('target_model_ids.model', '=', 'cmc.abc.activity')]</field>
+    </record>
+
+    <!-- from the run list: the two selected runs, the older one as the base -->
+    <record id="action_cmc_abc_run_compare" model="ir.actions.server">
+        <field name="name">Compare Versions</field>
+        <field name="model_id" ref="model_cmc_abc_run"/>
+        <field name="group_ids" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+runs = records.sorted("id") if records else env["cmc.abc.run"]
+action = env["ir.actions.act_window"]._for_xml_id("cmc_abc.action_cmc_abc_version_compare")
+action["context"] = {"default_base_run_id": runs[:1].id, "default_new_run_id": runs[1:2].id}
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_run_list_compare" model="ir.ui.view">
+        <field name="name">cmc.abc.run.list.compare</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(action_cmc_abc_run_compare)d" type="action" string="Compare Versions" groups="cmc_base.group_cmc_direction"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===== Menus ===== -->
+    <menuitem id="menu_cmc_abc_model" name="ABC Models" parent="menu_cmc_sec_abc" action="action_cmc_abc_model" sequence="5"/>
+    <menuitem id="menu_cmc_abc_version_compare" name="Compare Versions" parent="menu_cmc_sec_abc" action="action_cmc_abc_version_compare" sequence="80"/>
+    <menuitem id="menu_cmc_cfg_abc_model" name="ABC Models" parent="menu_cmc_cfg_abc" action="action_cmc_abc_model" sequence="5"/>
+    <menuitem id="menu_cmc_cfg_abc_process" name="ABC Processes" parent="menu_cmc_cfg_abc" action="action_cmc_abc_process" sequence="15"/>
+    <menuitem id="menu_cmc_cfg_abc_attribute" name="Activity Attributes" parent="menu_cmc_cfg_abc" action="action_cmc_abc_attribute" sequence="40"/>
+</odoo>

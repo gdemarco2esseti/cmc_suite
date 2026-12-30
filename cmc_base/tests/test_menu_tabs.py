@@ -137,6 +137,7 @@ ACTIONS_RESPONSIBLE = {
     # spec 02 (lots G1, G2): the cost analysis sheet and the charges inside the perimeter, the internal services
     "cmc_base.action_cmc_qac",
     "cmc_base.action_cmc_closing_quota",
+    "cmc_abc_comparison.action_cmc_abc_comparison_line",  # FS-0411: the products of the own centers
     "cmc_budget.action_cmc_capacity_booking",
     "cmc_budget.action_cmc_internal_price",
     "cmc_budget.action_cmc_closing_tariff",
@@ -156,10 +157,49 @@ ACTIONS_RESPONSIBLE = {
     "cmc_direct_costing.action_cmc_cvr_analysis",
     # FS-0307 §9: the Responsible reads the decisions of the centers of his perimeter
     "cmc_direct_costing.action_cmc_decision",
+    # FS-0412: the attributes a responsible judges during a campaign
+    "cmc_abc.action_cmc_abc_campaign_line_open",
+    "cmc_abc.action_cmc_abc_survey",  # FS-0402: the time surveys of his groups
+    # FS-0404, FS-0405: the pools and the capacity of his centers
+    "cmc_abc.action_cmc_abc_my_pools",
+    "cmc_abc.action_cmc_abc_my_capacity",
+    # FS-0406, FS-0407: the times of his centres to validate, the detections and proposals he reads and comments
+    "cmc_tdabc.action_cmc_abc_time_equation_validate",
+    "cmc_tdabc.action_cmc_abc_time_detection",
+    "cmc_tdabc.action_cmc_abc_time_proposal",
+    "cmc_abc.action_cmc_abm_my_initiative",  # FS-0410: the actions he carries out
 }
 ACTIONS_USER = ACTIONS_RESPONSIBLE | {
+    "cmc_abc.action_cmc_abc_capacity_sheet",
+    # spec 04 (FS-0403, FS-0412)
+    "cmc_abc.action_cmc_abc_campaign",
+    "cmc_abc.action_cmc_abc_count",
+    "cmc_abc.action_cmc_abc_model",
+    "cmc_abc.action_cmc_abc_version_compare",
+    "cmc_abc.action_cmc_abc_cam_report",  # FS-0405
+    # spec 04 (FS-0406, FS-0407): the reports of the time equations and of the measured times
+    "cmc_tdabc.action_cmc_time_cost",
+    "cmc_tdabc.action_cmc_time_capacity",
+    "cmc_tdabc.action_cmc_abc_time_observation",
+    "cmc_tdabc.action_cmc_lead_time",
+    "cmc_tdabc.action_cmc_process_path",
+    "cmc_profitability.action_cmc_profit_order",  # FS-0408
+    "cmc_profitability.action_cmc_profit_pricing",  # FS-0410 US-05
+    # FS-0410, FS-0412: ABM reports and tools of the model
+    "cmc_abc.action_cmc_abm_importance",
+    "cmc_abc.action_cmc_abm_improvement",
+    "cmc_abc.action_cmc_abm_process_cost",
+    "cmc_abc.action_cmc_abm_simulation",
+    "cmc_abc.action_cmc_abm_variance",
+    "cmc_abc.action_cmc_abm_plan_summary",
+    "cmc_abc.action_cmc_abc_prototype",
+    "cmc_abc.action_cmc_abc_refresh",
+    "cmc_abc.action_cmc_abc_aging",
+    "cmc_abc.action_cmc_abc_sensitivity",
+    "cmc_abc.action_cmc_abc_branch",
     # spec 03 (FS-0302)
     "cmc_full_costing_margin.action_cmc_costing_reconciliation",
+    "cmc_abc_comparison.action_cmc_abc_comparison",  # FS-0411
     # spec 02 (lot G4)
     "cmc_full_costing.action_cmc_inventory_valuation",
     "cmc_full_costing.action_cmc_income_statement",
@@ -257,6 +297,7 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
     "cmc_profitability.action_cmc_profit_channel",
     "cmc_profitability.action_cmc_profit_customer",
     "cmc_profitability.action_cmc_profit_fact",
+    "cmc_profitability.action_cmc_profit_segment",  # FS-0408
     "cmc_profitability.action_cmc_profit_product",
     "cmc_profitability.action_cmc_profit_quadrant",
     "cmc_profitability.action_cmc_profit_run",
@@ -285,6 +326,11 @@ ACTIONS_USER = ACTIONS_RESPONSIBLE | {
 # AD-006 (deliberate change): + the Setup Guide client action, reachable through the manager-only Configuration
 # tab (the client action itself carries no group_ids in Odoo 19: gating is the menu). 114 -> 115 actions.
 ACTIONS_MANAGER = ACTIONS_USER | {
+    # spec 04 (FS-0401, FS-0403)
+    "cmc_abc.action_cmc_abc_attribute",
+    "cmc_abc.action_cmc_abc_driver",
+    "cmc_abc.action_cmc_abc_intermediate",
+    "cmc_abc.action_cmc_abc_process",
     "cmc_direct_costing.action_cmc_margin_scheme",  # FS-0301: schemes under Configuration
     "cmc_full_costing.action_cmc_cost_pool",
     "cmc_full_costing.action_cmc_cost_configuration",
@@ -317,6 +363,10 @@ ACTIONS_MANAGER = ACTIONS_USER | {
     "cmc_profitability.action_cmc_profit_price_element",
     "cmc_standard_cost.action_cmc_standard_reconciliation",
     "cmc_target_lcc.action_cmc_design_guideline",
+    "cmc_tdabc.action_cmc_abc_time_group",
+    "cmc_tdabc.action_cmc_abc_time_equation",
+    "cmc_tdabc.action_cmc_abc_time_measure",
+    "cmc_tdabc.action_cmc_tdabc_carry",
     "cmc_tdabc.action_cmc_tdabc_activity",
     "cmc_tdabc.action_cmc_tdabc_char_value",
     "cmc_tdabc.action_cmc_tdabc_characteristic",

@@ -17,3 +17,9 @@ from . import test_rn_l4
 from . import test_h4_fs0312
 from . import test_h4_drop
 from . import test_security_audit_spec03
+from . import test_a_fs0408
+from . import test_a_fs0409
+from . import test_a_fs0410_pricing
+from . import test_a_profit_resources
+from . import test_a_views_a5
+from . import test_a_ux_screens

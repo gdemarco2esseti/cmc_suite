@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Resources (FS-0402 US-01, US-04) ===== -->
+    <record id="view_cmc_abc_resource_list_drivers" model="ir.ui.view">
+        <field name="name">cmc.abc.resource.list.drivers</field>
+        <field name="model">cmc.abc.resource</field>
+        <field name="inherit_id" ref="view_cmc_abc_resource_list"/>
+        <field name="arch" type="xml">
+            <field name="driver_basis" position="before">
+                <field name="cost_type" optional="show"/>
+                <field name="headcount" optional="hide"/>
+            </field>
+            <field name="driver_basis" position="after">
+                <field name="period_cost" optional="show" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_resource_form_drivers" model="ir.ui.view">
+        <field name="name">cmc.abc.resource.form.drivers</field>
+        <field name="model">cmc.abc.resource</field>
+        <field name="inherit_id" ref="view_cmc_abc_resource_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not resource_warning">
+                    <field name="resource_warning" nolabel="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]//field[@name='name']" position="attributes">
+                <attribute name="readonly">cmc_readonly</attribute>
+            </xpath>
+            <xpath expr="//sheet/group" position="replace">
+                <group>
+                    <group>
+                        <field name="code" readonly="cmc_readonly"/>
+                        <field name="model_id" options="{'no_create': True}" readonly="cmc_readonly"/>
+                        <field name="center_id" readonly="cmc_readonly"/>
+                        <field name="cost_element_ids" widget="many2many_tags" readonly="cmc_readonly"/>
+                        <field name="headcount" invisible="cost_type != 'effort'" readonly="cmc_readonly"/>
+                        <field name="period_cost" invisible="not model_id"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="cost_type" readonly="cmc_readonly"/>
+                        <field name="driver_basis" readonly="cmc_readonly"/>
+                        <field name="driver_id" readonly="cmc_readonly" invisible="model_id and driver_basis not in ('quantity', 'allocation')"
+                               required="model_id and driver_basis in ('quantity', 'allocation')"/>
+                        <field name="paid_hours_driver_id" readonly="cmc_readonly" invisible="driver_basis != 'timesheet'"/>
+                        <field name="active" readonly="cmc_readonly"/>
+                        <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Further Origins" name="origins">
+                        <field name="origin_ids" readonly="cmc_readonly">
+                            <list editable="bottom">
+                                <field name="center_id"/>
+                                <field name="cost_element_ids" widget="many2many_tags"/>
+                                <field name="company_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===== Time surveys (FS-0402 US-02): shares only, never an amount ===== -->
+    <record id="view_cmc_abc_survey_list" model="ir.ui.view">
+        <field name="name">cmc.abc.survey.list</field>
+        <field name="model">cmc.abc.survey</field>
+        <field name="arch" type="xml">
+            <list string="Time Surveys">
+                <field name="name"/>
+                <field name="group_name"/>
+                <field name="center_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date_from" optional="show"/>
+                <field name="date_to" optional="show"/>
+                <field name="total_percent"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'filled'"
+                       decoration-warning="state == 'to_fill'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_survey_search" model="ir.ui.view">
+        <field name="name">cmc.abc.survey.search</field>
+        <field name="model">cmc.abc.survey</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="center_id"/>
+                <field name="model_id"/>
+                <filter name="mine" string="My Surveys" domain="[('user_id', '=', uid)]"/>
+                <filter name="to_fill" string="To fill in" domain="[('state', '=', 'to_fill')]"/>
+                <filter name="filled" string="Filled in" domain="[('state', '=', 'filled')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_model" string="Model Version" context="{'group_by': 'model_id'}"/>
+                    <filter name="group_center" string="Cost Center" context="{'group_by': 'center_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_survey_form" model="ir.ui.view">
+        <field name="name">cmc.abc.survey.form</field>
+        <field name="model">cmc.abc.survey</field>
+        <field name="arch" type="xml">
+            <form string="Time Survey">
+                <header>
+                    <button name="action_cmc_fill" type="object" string="Mark as Filled In" class="oe_highlight" invisible="not id or state != 'to_fill'"/>
+                    <button name="action_cmc_reopen" type="object" string="Reopen"
+                            invisible="state == 'to_fill' or (state == 'approved' and not cmc_approves)"/>
+                    <button name="action_cmc_approve" type="object" string="Approve" class="oe_highlight"
+                            groups="cmc_base.group_cmc_manager" invisible="state != 'filled'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not id or line_ids">
+                        No activity to fill in: the cost center of the group has no activity in this model. Controlling adds the activities to the model.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="not cmc_prepares or state != 'to_fill'" placeholder="e.g. Model 1 - times 2027"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" options="{'no_create': True}" readonly="id"/>
+                            <field name="resource_id" options="{'no_create': True}" groups="cmc_base.group_cmc_direction"
+                                   readonly="not cmc_prepares or state != 'to_fill'"/>
+                            <field name="group_name" invisible="not id" groups="!cmc_base.group_cmc_direction"/>
+                            <field name="center_id" invisible="not id"/>
+                            <field name="headcount" readonly="not cmc_prepares"/>
+                        </group>
+                        <group>
+                            <field name="user_id" options="{'no_create': True}" widget="many2one_avatar_user" readonly="not cmc_prepares"/>
+                            <field name="date_from" readonly="not cmc_prepares or state != 'to_fill'"/>
+                            <field name="date_to" readonly="not cmc_prepares or state != 'to_fill'"/>
+                            <field name="total_percent"/>
+                            <field name="company_id" invisible="not id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Shares" name="shares">
+                            <field name="line_ids" readonly="state != 'to_fill'">
+                                <list editable="bottom">
+                                    <field name="activity_id" readonly="id" options="{'no_create': True, 'no_open': True}"
+                                           domain="[('model_id', '=', parent.model_id), ('node_type', '=', 'activity')]"/>
+                                    <field name="percent"/>
+                                    <field name="previous_percent"/>
+                                    <field name="ideal_driver"/>
+                                    <field name="ideal_object_code"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_survey" model="ir.actions.act_window">
+        <field name="name">Time Surveys</field>
+        <field name="res_model">cmc.abc.survey</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No time survey yet</p>
+            <p>The Controller opens the campaign from a model version: each group of people gets the activities of its center.</p>
+        </field>
+    </record>
+
+    <record id="action_cmc_abc_model_surveys" model="ir.actions.act_window">
+        <field name="name">Time Surveys</field>
+        <field name="res_model">cmc.abc.survey</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id', '=', active_id)]</field>
+        <field name="context">{'default_model_id': active_id}</field>
+    </record>
+
+    <!-- ===== Version: parameters, campaign, resources ===== -->
+    <record id="view_cmc_abc_model_form_resources" model="ir.ui.view">
+        <field name="name">cmc.abc.model.form.resources</field>
+        <field name="model">cmc.abc.model</field>
+        <field name="inherit_id" ref="view_cmc_abc_model_form"/>
+        <field name="arch" type="xml">
+            <button name="action_cmc_archive_version" position="before">
+                <button name="action_cmc_open_surveys" type="object" string="Open Time Surveys" groups="cmc_base.group_cmc_manager"
+                        invisible="not id or state == 'archived'"/>
+            </button>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_cmc_abc_model_surveys)d" type="action" class="oe_stat_button" icon="fa-clock-o" string="Time Surveys"
+                        groups="cmc_base.group_cmc_direction" invisible="not id"/>
+            </xpath>
+            <field name="max_driver_count" position="after">
+                <field name="survey_step_pct" readonly="cmc_readonly"/>
+                <field name="survey_max_pct" readonly="cmc_readonly"/>
+                <field name="coverage_min_pct" readonly="cmc_readonly"/>
+            </field>
+            <xpath expr="//field[@name='resource_ids']/list/field[@name='driver_basis']" position="before">
+                <field name="cost_type"/>
+                <field name="headcount" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='resource_ids']/list/field[@name='driver_basis']" position="after">
+                <field name="period_cost" optional="show" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_form_account" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.form.account</field>
+        <field name="model">cmc.abc.activity</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_form"/>
+        <field name="arch" type="xml">
+            <field name="owner_id" position="after">
+                <field name="analytic_account_id" options="{'no_create': True}" invisible="not model_id or node_type != 'activity'"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ===== Run: assignment mode, surveys read, hours to classify, bill of costs ===== -->
+    <record id="view_cmc_abc_run_form_resources" model="ir.ui.view">
+        <field name="name">cmc.abc.run.form.resources</field>
+        <field name="model">cmc.abc.run</field>
+        <field name="inherit_id" ref="view_cmc_abc_run_form"/>
+        <field name="arch" type="xml">
+            <button name="action_reset_to_draft" position="after">
+                <button name="action_cmc_unclassified_hours" type="object" string="Hours to Classify" groups="cmc_base.group_cmc_user"
+                        invisible="state != 'done' or not model_id"/>
+            </button>
+            <xpath expr="//field[@name='resource_line_ids']/list/field[@name='quantity']" position="after">
+                <field name="assignment_mode" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='activity_cost_ids']/list" position="inside">
+                <button name="action_cmc_bill_of_costs" type="object" string="Bill of Costs" icon="fa-list-ul"/>
+            </xpath>
+            <xpath expr="//field[@name='flow_ids']/list/field[@name='stage']" position="after">
+                <field name="assignment_mode" optional="show"/>
+                <field name="source_note" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='flow_ids']/list/field[@name='source_resource_id']" position="after">
+                <field name="group_resource_id" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='flow_ids']/list" position="inside">
+                <button name="action_cmc_open_lines" type="object" string="Ledger Lines" icon="fa-book" groups="cmc_base.group_cmc_user"
+                        invisible="stage not in ('resource', 'tag') or not center_id"/>
+            </xpath>
+            <xpath expr="//page[@name='checks']" position="before">
+                <page string="Time Surveys" name="surveys" invisible="not survey_ids">
+                    <field name="survey_ids">
+                        <list create="false" delete="false">
+                            <field name="group_name"/>
+                            <field name="user_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="total_percent"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_activity_cost_list_bill" model="ir.ui.view">
+        <field name="name">cmc.abc.activity.cost.list.bill</field>
+        <field name="model">cmc.abc.activity.cost</field>
+        <field name="inherit_id" ref="view_cmc_abc_activity_cost_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <button name="action_cmc_bill_of_costs" type="object" string="Bill of Costs" icon="fa-list-ul"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cmc_abc_flow_list_resources" model="ir.ui.view">
+        <field name="name">cmc.abc.flow.list.resources</field>
+        <field name="model">cmc.abc.flow</field>
+        <field name="inherit_id" ref="view_cmc_abc_flow_list"/>
+        <field name="arch" type="xml">
+            <field name="stage" position="after">
+                <field name="assignment_mode" optional="show"/>
+                <field name="source_note" optional="show"/>
+            </field>
+            <field name="source_resource_id" position="after">
+                <field name="group_resource_id" optional="hide"/>
+                <field name="center_id" optional="hide"/>
+            </field>
+            <xpath expr="//list" position="inside">
+                <button name="action_cmc_open_lines" type="object" string="Ledger Lines" icon="fa-book" groups="cmc_base.group_cmc_user"
+                        invisible="stage not in ('resource', 'tag') or not center_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- served by action_cmc_bill_of_costs only: the share means something when the rows are those of one activity -->
+    <record id="view_cmc_abc_flow_list_bill" model="ir.ui.view">
+        <field name="name">cmc.abc.flow.list.bill</field>
+        <field name="model">cmc.abc.flow</field>
+        <field name="inherit_id" ref="view_cmc_abc_flow_list_resources"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="bill_share" sum="Total"/>
+            </field>
+            <!-- always the same or empty on the rows of one activity -->
+            <field name="target_activity_id" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="target_object_id" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="source_object_id" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+            <field name="rate" options="{'digits': [16, 4]}" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- the hours behind "to classify": the activity is set here, on one line or on a selection -->
+    <record id="view_cmc_abc_hours_list" model="ir.ui.view">
+        <field name="name">cmc.abc.hours.list</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Hours to classify" create="false" delete="false" editable="bottom" multi_edit="1">
+                <field name="date" readonly="1"/>
+                <field name="cmc_center_id" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="unit_amount" readonly="1" sum="Total"/>
+                <field name="product_uom_id" readonly="1"/>
+                <field name="cmc_activity_id" domain="[('node_type', '=', 'activity')]" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===== Menus ===== -->
+    <menuitem id="menu_cmc_abc_survey" name="Time Surveys" parent="menu_cmc_sec_abc" action="action_cmc_abc_survey" sequence="72"/>
+    <!-- not under the ABC section: that tab is closed to the Responsible -->
+    <menuitem id="menu_cmc_abc_survey_responsibility" name="Time Surveys" parent="cmc_base.menu_cmc_sec_responsibility"
+              action="action_cmc_abc_survey" groups="cmc_base.group_cmc_responsible" sequence="93"/>
+</odoo>

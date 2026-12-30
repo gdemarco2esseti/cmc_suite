@@ -147,5 +147,59 @@
             <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
+        <record id="cmc_profit_activity_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.activity: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_activity"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_segment_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.segment: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_segment"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_order_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.order: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_order"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_full_service_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.full.service: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_full_service"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_check_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.check: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_check"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_pricing_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.pricing: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_pricing"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_pricing_line_company_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.pricing.line: multi-company</field>
+            <field name="model_id" ref="model_cmc_profit_pricing_line"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="cmc_profit_activity_perimeter_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.activity: perimeter</field>
+            <field name="model_id" ref="model_cmc_profit_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_responsible'))]"/>
+            <field name="domain_force">user._cmc_profit_perimeter_domain({'customer_row_id.channel_value_id': 'profit_channel_ids', 'customer_row_id.country_id': 'profit_country_ids', 'customer_row_id.country_state_id': 'profit_state_ids', 'customer_row_id.salesperson_ids': 'profit_salesperson_ids'}) + ['!', ('company_id.cmc_abc_campaign_ids', 'any', [('state', '=', 'open'), ('blind', '=', True)])]</field>
+        </record>
+        <record id="cmc_profit_activity_direction_rule" model="ir.rule">
+            <field name="name">CMC profitability cmc.profit.activity: direction</field>
+            <field name="model_id" ref="model_cmc_profit_activity"/>
+            <field name="groups" eval="[(4, ref('cmc_base.group_cmc_direction'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

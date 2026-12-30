@@ -9,6 +9,15 @@ export class CmcWhaleCurve extends Component {
     get data() {
         return this.props.record.data[this.props.name] || { rows: [], legend: [] };
     }
+
+    get isProduct() {
+        return this.props.name === "cmc_product_whale_json";
+    }
+
+    // only the payload of the ABC statement carries the note: there the customers are a share of their own profit
+    get isCustomerShare() {
+        return !this.isProduct && Boolean(this.data.note);
+    }
 }
 
 registry.category("fields").add("cmc_whale", {

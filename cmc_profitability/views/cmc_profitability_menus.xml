@@ -29,6 +29,12 @@
               parent="menu_cmc_sec_profitability"
               action="action_cmc_profit_channel"
               sequence="40"/>
+    <menuitem id="menu_cmc_profit_segment" name="Segment Margins" parent="menu_cmc_sec_profitability"
+              action="action_cmc_profit_segment" sequence="42"/>
+    <menuitem id="menu_cmc_profit_order" name="Order Profitability" parent="menu_cmc_sec_profitability"
+              action="action_cmc_profit_order" sequence="45"/>
+    <menuitem id="menu_cmc_profit_pricing" name="Pricing" parent="menu_cmc_sec_profitability"
+              action="action_cmc_profit_pricing" sequence="105"/>
     <menuitem id="menu_cmc_profit_whale"
               name="Whale Curve"
               parent="menu_cmc_sec_profitability"

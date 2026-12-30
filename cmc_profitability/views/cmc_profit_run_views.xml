@@ -26,11 +26,11 @@
                     <button name="action_compute" groups="cmc_base.group_cmc_user" string="Compute" type="object" class="oe_highlight" invisible="state == 'done'"/>
                     <button name="action_reset_to_draft" groups="cmc_base.group_cmc_user" string="Reset to Draft" type="object" invisible="state != 'done'"
                             confirm="Resetting deletes the computed results. Continue?"/>
-                    <button name="action_cmc_direct_costing_product" string="Direct costing by product" type="object"
+                    <button name="action_cmc_direct_costing_product" string="Direct costing by product" type="object" groups="cmc_base.group_cmc_user"
                             invisible="state != 'done'"/>
-                    <button name="action_cmc_direct_costing_customer" string="Direct costing by customer" type="object"
+                    <button name="action_cmc_direct_costing_customer" string="Direct costing by customer" type="object" groups="cmc_base.group_cmc_user"
                             invisible="state != 'done'"/>
-                    <button name="action_cmc_direct_costing_segment" string="Direct costing by segment" type="object"
+                    <button name="action_cmc_direct_costing_segment" string="Direct costing by segment" type="object" groups="cmc_base.group_cmc_user"
                             invisible="state != 'done'"/>
                     <button name="action_cmc_open_whale" string="Whale curve" type="object" invisible="state != 'done'"/>
                     <field name="state" widget="statusbar"/>
@@ -53,11 +53,13 @@
                     <field name="cmc_reclass_json" widget="cmc_reclass" nolabel="1" invisible="state != 'done'"/>
                     <notebook>
                         <page string="Customers" name="customers" invisible="state != 'done'">
-                            <field name="customer_ids" context="{'list_view_ref': 'cmc_profitability.view_cmc_profit_customer_list'}"/>
+                            <field name="customer_ids" readonly="1" context="{'list_view_ref': 'cmc_profitability.view_cmc_profit_customer_list'}"/>
                             <group>
                                 <group string="Quadrant thresholds">
-                                    <field name="quadrant_margin_threshold"/>
-                                    <field name="quadrant_cost_threshold"/>
+                                    <label for="quadrant_margin_threshold"/>
+                                    <div class="o_row"><field name="quadrant_margin_threshold" class="oe_inline"/><span>%</span></div>
+                                    <label for="quadrant_cost_threshold"/>
+                                    <div class="o_row"><field name="quadrant_cost_threshold" class="oe_inline"/><span>%</span></div>
                                 </group>
                                 <group string="What-if">
                                     <field name="whatif_surcharge"/>
@@ -66,16 +68,16 @@
                             </group>
                         </page>
                         <page string="Channels" name="channels" invisible="state != 'done'">
-                            <field name="channel_ids"/>
+                            <field name="channel_ids" readonly="1"/>
                         </page>
                         <page string="Areas" name="areas" invisible="state != 'done'">
-                            <field name="area_ids"/>
+                            <field name="area_ids" readonly="1"/>
                         </page>
                         <page string="Agents" name="agents" invisible="state != 'done'">
-                            <field name="agent_ids"/>
+                            <field name="agent_ids" readonly="1"/>
                         </page>
                         <page string="Products" name="products" invisible="state != 'done'">
-                            <field name="product_ids"/>
+                            <field name="product_ids" readonly="1"/>
                         </page>
                         <page string="Whale curve" name="whale" invisible="state != 'done'">
                             <group>
@@ -88,16 +90,16 @@
                             <field name="cmc_whale_json" widget="cmc_whale" nolabel="1" class="w-100"/>
                         </page>
                         <page string="SBU" name="sbus" invisible="state != 'done' or not sbu_ids">
-                            <field name="sbu_ids"/>
+                            <field name="sbu_ids" readonly="1"/>
                         </page>
                         <page string="Price elements" name="waterfall" invisible="state != 'done' or not waterfall_ids">
-                            <field name="waterfall_ids"/>
+                            <field name="waterfall_ids" readonly="1"/>
                         </page>
                         <page string="Suppliers" name="suppliers" invisible="state != 'done' or not supplier_ids">
-                            <field name="supplier_ids"/>
+                            <field name="supplier_ids" readonly="1"/>
                         </page>
                         <page string="Products without unit cost" name="missing" invisible="not missing_cost_product_ids">
-                            <field name="missing_cost_product_ids"/>
+                            <field name="missing_cost_product_ids" readonly="1"/>
                         </page>
                         <page string="Inputs" name="inputs">
                             <group>

@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 DEFAULT_TYPES = {
     "product.product": "product",
@@ -48,6 +49,18 @@ class CmcCostObject(models.Model):
             names[model] = dict(self.env[model].sudo().browse(ids).exists().mapped(lambda r: (r.id, r.display_name)))
         for obj in self:
             obj.display_name = names[obj.res_model].get(obj.res_id) or "%s,%s" % (obj.res_model, obj.res_id)
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        """The name is that of the product, partner or document behind: each model is searched as its own lists are."""
+        if operator.endswith("like") and not value:
+            return Domain.FALSE if operator in Domain.NEGATIVE_OPERATORS else Domain.TRUE
+        found = Domain.FALSE
+        # why sudo: as the name itself; who searches gets only the objects his own rules let him read
+        for model, ids in self.sudo()._read_group([("res_model", "in", list(self.env))], ["res_model"], ["res_id:array_agg"]):
+            records = self.env[model].sudo().with_context(active_test=False).search([("id", "in", ids), ("display_name", operator, value)])
+            found |= Domain("res_model", "=", model) & Domain("res_id", "in", records.ids)
+        return found
 
     @api.model
     def _cmc_ensure_objects(self, records, company=None, object_type=None):

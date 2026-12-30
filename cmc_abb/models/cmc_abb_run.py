@@ -132,9 +132,7 @@ class CmcAbbRun(models.Model):
                 [("run_id", "=", calibration.id), ("cost_object_id", "!=", False)], ["cost_object_id"], ["quantity:sum"]
             )
         }
-        edges = calibration.sudo().line_ids.filtered(lambda e: e.activity_id and e.cost_object_id).read(
-            ["activity_id", "cost_object_id", "driver_qty"], load=False
-        )
+        edges, mute = calibration.sudo()._cmc_consumption()
         bill = [
             Command.create({
                 "cost_object_id": e["cost_object_id"], "activity_id": e["activity_id"],
@@ -149,7 +147,17 @@ class CmcAbbRun(models.Model):
                 run=calibration.display_name,
             ))
         self.bill_line_ids = [Command.clear()] + bill
-        return True
+        if not mute:
+            return True
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {
+                "type": "warning", "sticky": True, "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                "message": self.env._(
+                    "Bill filled, without these activities: their minutes cannot be told in the unit of their driver. Add them by hand: %s",
+                    ", ".join(mute.mapped("name"))),
+            },
+        }
 
     def action_what_if(self):
         """A draft scenario copying the inputs of this computed run; it never writes budget lines nor rates."""
@@ -314,7 +322,9 @@ class CmcAbbActivityResult(models.Model):
     fixed_rate = fields.Float(digits=QTY)
     variable_rate = fields.Float(digits=QTY)
     assigned_cost = fields.Monetary()
-    capacity_qty = fields.Float(digits=QTY, help="Maximum driver units the activity can supply, given the use of the other activities, before its first constraining resource binds.")
+    capacity_qty = fields.Float(
+        digits=QTY,
+        help="Maximum driver units the activity can supply, given the use of the other activities, before its first constraining resource binds.")
     is_new = fields.Boolean(string="New Activity", help="Planned demand with no quantity in the calibration run.")
     constraining_resource_id = fields.Many2one("cmc.abc.resource")
 

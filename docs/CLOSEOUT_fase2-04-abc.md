@@ -70,7 +70,9 @@ In locale: `bash /Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/prep/t08/gir
 A ogni avvio i dati tornano a quelli di partenza. Non c'è ancora un ambiente condiviso: serve il push.
 
 ## Video (regola 28)
-{{VIDEO}}
+`/Volumes/WDEXSSD/2ST/05_DEV/odoo19/video-guide/cmc/out/t08_abc_tempi.mp4`, 6 minuti e 8 secondi, girato su `f981291` con Controller e Responsabile, dati
+inventati. Mostra modello, equazioni di tempo, calcolo, capacità non usata, margine del cliente, confronto tradizionale/ABC e convalida dei tempi.
+Controllato un fotogramma per battuta. **Da fare a orecchio:** la pronuncia, che nessuno ha ascoltato. Restano pause di lettura fino a 19 secondi.
 
 ## Limiti noti
 - **Prestazioni** oltre 9.000 documenti e **uso contemporaneo** di più utenti: non misurati.
@@ -81,6 +83,7 @@ A ogni avvio i dati tornano a quelli di partenza. Non c'è ancora un ambiente co
 - **Confronto tradizionale/ABC:** nessuna stampa propria, solo l'esportazione degli elenchi.
 - **Tariffe a tempo sui dati veri del cliente:** mai provate, la copia non ha gruppi di tempo.
 - **Menu lunghi** e alcune **intestazioni di colonna tagliate** sugli schermi piccoli.
+- **Quadranti dei clienti:** due voci dicono ancora «costo di servizio al cliente» invece di «costo per servire il cliente». Solo testo.
 - **Due elaborazioni** su 13 della copia non si ricalcolano: era così anche con il codice di prima.
 
 Domande aperte: `DOMANDE-APERTE_area04.md`.

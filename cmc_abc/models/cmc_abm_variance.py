@@ -43,6 +43,7 @@ class CmcAbmVariance(models.Model):
         "cmc.abc.run", string="Reference Run", ondelete="set null", check_company=True, domain="[('state', '=', 'done')]",
         help="Its unit costs give the ABC cost of the volume of the period. Empty: what the run charges at its own rates.",
     )
+    warning = fields.Text(readonly=True, copy=False)
     threshold_pct = fields.Float(
         string="Attention Threshold (%)", compute="_compute_threshold_pct", store=True, readonly=False, precompute=True)
     line_ids = fields.One2many("cmc.abm.variance.line", "variance_id", string="By Resource", readonly=True)
@@ -63,7 +64,7 @@ class CmcAbmVariance(models.Model):
         for report in self:
             if any(run.state != "done" for run in report.run_id | report.reference_run_id):
                 raise UserError(self.env._("A variance report reads computed runs."))
-            figures = report._cmc_figures()
+            figures, mute = report._cmc_figures()
             vals_list, by_center = [], defaultdict(lambda: [0.0, 0.0])
             for (center_id, resource_id), (actual, abc) in figures.items():
                 vals_list.append(report._cmc_variance_vals(actual, abc, center_id=center_id, resource_id=resource_id))
@@ -75,6 +76,9 @@ class CmcAbmVariance(models.Model):
             report.sudo().center_line_ids.unlink()
             self.env["cmc.abm.variance.line"].sudo().create(vals_list)
             self.env["cmc.abm.variance.center"].sudo().create(centers)
+            report.sudo().warning = mute and self.env._(
+                "The cost of these activities does not follow the volume: only one of the two runs measures them in minutes, "
+                "and minutes cannot be told in the unit of their driver: %s", ", ".join(mute.mapped("name")))
         return True
 
     def _cmc_variance_vals(self, actual, abc, **vals):
@@ -96,7 +100,7 @@ class CmcAbmVariance(models.Model):
         return [(resource, center.id or resource.center_id.id, activity, amount) for resource, center, activity, amount in groups]
 
     def _cmc_figures(self):
-        """{(center id, resource id): [actual spending, ABC cost]}."""
+        """({(center id, resource id): [actual spending, ABC cost]}, activities whose volume has no common unit in the two runs)."""
         self.ensure_one()
         run, reference = self.run_id, self.reference_run_id
         costs = {row.activity_id.id: row for row in run.activity_cost_ids}
@@ -108,8 +112,9 @@ class CmcAbmVariance(models.Model):
                 # the share the run does not leave as unused capacity
                 row = costs[activity.id]
                 figures[(center, resource.id)][1] += amount * (1 - row.unused_cost / row.total_cost) if row.total_cost else amount
+        mute = self.env["cmc.abc.activity"]
         if not reference:
-            return figures
+            return figures, mute
         # activities are matched through their origin, resources through their code
         ref_flows = self._cmc_resource_flows(reference)
         target_of = run._cmc_tag_targets(self.env["cmc.abc.activity"].union(*(activity for _r, _c, activity, _a in ref_flows)))
@@ -120,11 +125,14 @@ class CmcAbmVariance(models.Model):
             target = activity and target_of.get(activity.id)
             if not target:
                 continue
-            used, volume = ref_costs.get(activity.id, no_cost)._cmc_comparable_qty(costs.get(target, no_cost))
-            # an activity without a driver has a cost that does not follow the volume
+            pair = ref_costs.get(activity.id, no_cost)._cmc_comparable_qty(costs.get(target, no_cost))
+            if pair is None:
+                mute |= activity
+            used, volume = pair or (0.0, 0.0)
+            # an activity without a driver, or whose two quantities have no common unit, has a cost that does not follow the volume
             abc = amount / used * volume if used else (amount if target in costs else 0.0)
             figures[(center, resource_of.get((center, resource.code), resource.id))][1] += abc
-        return figures
+        return figures, mute
 
 
 class CmcAbmVarianceRow(models.AbstractModel):

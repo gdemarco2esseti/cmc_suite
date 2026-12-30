@@ -9059,8 +9059,8 @@ msgid ""
 "Refresh launched without surveys: no group assigned by % of time has "
 "changed."
 msgstr ""
-"Refresh lanciato senza questionari: nessun gruppo assegnato in % di "
-"tempo è cambiato."
+"Refresh lanciato senza questionari: nessun gruppo assegnato in % di tempo è "
+"cambiato."
 
 #. module: cmc_abc
 #. odoo-python
@@ -9082,3 +9082,30 @@ msgid ""
 msgstr ""
 "L'ultima elaborazione confermata dell'azienda, o l'ultima calcolata finché "
 "nessuna è confermata; quelle senza costi non contano."
+
+#. module: cmc_abc
+#: model:ir.model.fields,field_description:cmc_abc.field_cmc_abm_initiative__freed_capacity_unknown
+msgid "Freed Capacity Unknown"
+msgstr "Capacità liberata non nota"
+
+#. module: cmc_abc
+#: model_terms:ir.ui.view,arch_db:cmc_abc.view_cmc_abm_initiative_form
+msgid ""
+"Freed capacity not available: only one of the two runs measures the activity"
+" in minutes, and they cannot be told in the unit of its driver."
+msgstr ""
+"Capacità liberata non disponibile: solo una delle due elaborazioni misura "
+"l'attività in minuti, e i minuti non si possono esprimere nell'unità del suo"
+" driver."
+
+#. module: cmc_abc
+#. odoo-python
+#: code:addons/cmc_abc/models/cmc_abm_variance.py:0
+msgid ""
+"The cost of these activities does not follow the volume: only one of the two"
+" runs measures them in minutes, and minutes cannot be told in the unit of "
+"their driver: %s"
+msgstr ""
+"Il costo di queste attività non segue il volume: solo una delle due "
+"elaborazioni le misura in minuti, e i minuti non si possono esprimere "
+"nell'unità del loro driver: %s"

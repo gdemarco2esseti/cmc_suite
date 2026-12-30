@@ -201,6 +201,32 @@ class TestUnitOfTheUsedQuantity(UxCase):
         self.assertFalse(self._published(driver))
         self.assertIn("no rate is published", run.compute_warning)
         self.assertEqual(run._cmc_consumption(), ([], self.pick))
+        other = self.env["cmc.abc.activity.cost"].new({"activity_id": self.pick.id, "used_qty": 5.0})
+        self.assertIsNone(row._cmc_comparable_qty(other), "not comparable, which is not a quantity of 0")
+        self.assertEqual(row._cmc_comparable_qty(self.env["cmc.abc.activity.cost"]), (6.0, 0.0), "gone from the other run")
+
+    def test_unknown_unit_gives_no_figure_not_a_zero(self):
+        # RN-180: 1,000 units without times, then minutes that have no driver unit
+        driver = self._a_driver("Work", "UXWORK", "duration")
+        self.pick.driver_id = driver
+        self.people.time_group_id = False
+        before = self.env(user=self.analyst)["cmc.abc.run"].create(self._t_run_vals(
+            line_ids=[Command.create({"activity_id": self.pick.id, "cost_object_id": self.obj_a.id, "driver_qty": 1000})],
+            resource_line_ids=[Command.create({"resource_id": self.people.id, "activity_id": self.pick.id, "percent": 100})]))
+        before.action_compute()
+        self.people.time_group_id = self.group
+        self._timed()
+        self._t_jobs("Pick", count=2, quantity=3)
+        after = self._t_run()
+        initiative = self.env["cmc.abm.initiative"].create({
+            "name": "Faster picking", "company_id": self.company_a.id, "owner_id": self.controller.id, "activity_id": self.pick.id, "baseline_run_id": before.id, "review_run_id": after.id})
+        self.assertTrue(initiative.freed_capacity_unknown)
+        self.assertEqual((initiative.freed_capacity_qty, initiative.freed_capacity_cost), (0.0, 0.0))
+        report = self.env["cmc.abm.variance"].create({
+            "name": "Times", "company_id": self.company_a.id, "run_id": after.id, "reference_run_id": before.id})
+        report.action_compute()
+        self.assertIn("Pick", report.warning)
+        self.assertAlmostEqual(sum(report.line_ids.mapped("abc_amount")), self._row(before).total_cost, places=2)
 
     def test_quantities_of_two_runs(self):
         run, row, _driver = self._timed_run("transaction")

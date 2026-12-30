@@ -2836,7 +2836,7 @@ le singole osservazioni. · Scartata: osservazioni senza nome, che con una sola 
 **DL-530 — Un confronto fra elaborazioni legge unità del driver quando una sola delle due misura l'attività in minuti;** se sono tutte e due in minuti resta in minuti.
 Vale per iniziative, scostamenti ABM, confronto fra unità e calibrazione del budget. · Scartata: minuti contro documenti, che davano risparmi e scostamenti falsi.
 
-**DL-531 — La tariffa pubblicata è sempre per una unità del driver.** Prezzi, servizio completo e costo di processo contano invece un documento medio.
+**DL-531 — La tariffa pubblicata è sempre per una unità del driver.** Vale anche per il costo unitario di processo. Prezzi e servizio completo contano invece un documento medio.
 
 **DL-532 — Nel cruscotto la capacità inutilizzata viene dall'elaborazione ABC del periodo se contiene tempi;** il vecchio TDABC autonomo resta per chi non usa il modello ibrido.
 
@@ -2854,13 +2854,25 @@ Nasce da RN-176, seconda obiezione sullo stesso punto. · Scartata: un'altra cor
 | Primaria con equazione | durata, in un'unità di tempo | minuti | minuti convertiti (ore) | per ora |
 | Primaria con equazione | durata senza unità di tempo, o intensità | minuti | non esiste | nessuna, con avviso |
 
+«Non esiste» non è zero: iniziative, scostamenti ABM, costo di processo e calibrazione del budget non danno la cifra e lo dicono (RN-180).
+
 **DL-536 — La distinta del budget prende anche le attività a tempo,** in unità del driver; quelle senza unità le nomina in un avviso. · Scartata: solo gli archi, che perdeva in silenzio
 il costo delle attività a tempo.
 
-**DL-537 — Gli archi letti dalle quantità sono segnati «Dalle quantità» e «Calcola» li rilegge ogni volta, finché l'utente non ne cambia o elimina uno:** da lì gli archi di quell'attività
-sono suoi. Precisa la DL-525 (RN-177). Gli archi già presenti prima dell'aggiornamento restano come sono. · Scartata: riempirli solo la prima volta, che lasciava cifre vecchie senza dirlo.
+**DL-537 — Gli archi letti dalle quantità sono segnati «Dalle quantità» e «Calcola» li rilegge ogni volta. Se l'utente ne aggiunge, cambia o elimina uno, tutti gli archi di quell'attività
+diventano suoi** e perdono il segno. Se li elimina tutti, l'attività torna senza scelta e «Calcola» la riempie di nuovo. «Calcola» riempie anche quando ci sono solo archi fra attività.
+Precisa la DL-525 (RN-177, RN-181). · Scartata: riempirli solo la prima volta, che lasciava cifre vecchie senza dirlo.
 
-**DL-538 — L'ultima elaborazione dei report salta quelle senza costi.** Precisa la DL-523: calcolare un periodo vuoto apriva vuoti tutti i report. · Scartata: un avviso sopra ogni report.
+**DL-538 — «Ultimo calcolo» è una sola elaborazione per azienda, uguale per tutti i profili** (Responsabile compreso, che ne vede solo le sue righe). Precisa la DL-523 (RN-178, RN-179).
+
+| Elaborazioni dell'azienda | Quella di riferimento |
+|---|---|
+| Almeno una confermata con costi | la confermata con la data di fine più recente |
+| Nessuna confermata | la calcolata con la data di fine più recente |
+| Senza date | dopo tutte quelle con date |
+| Senza costi | mai: aprirebbe vuoti tutti i report |
+
+Scartata: un avviso sopra ogni report.
 
 **DL-539 — Le quantità dei driver non hanno più il totale in elenco,** e la schermata ha lo stesso nome del menu. · Scartata: tenere un totale che somma unità diverse.
 

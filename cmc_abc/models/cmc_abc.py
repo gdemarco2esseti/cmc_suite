@@ -515,7 +515,7 @@ class CmcAbcRun(models.Model):
         ])
         # Compute refreshes the edges read from the quantities and leaves those the user touched
         auto = self.env.context.get("cmc_prefill_auto")
-        typed = self.line_ids.filtered(lambda ln: auto and not ln.prefilled and ln.cost_object_id).activity_id
+        typed = self.line_ids.filtered(lambda ln: auto and not ln.prefilled).activity_id
         measured = self._cmc_prefill_activities(activities) - typed
         facts = self._cmc_edge_quantities(measured.driver_id)
         qty_step = qty_rounding(self.env)
@@ -765,10 +765,19 @@ class CmcAbcLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        return super().create(self._cmc_complete_vals(vals_list))
+        lines = super().create(self._cmc_complete_vals(vals_list))
+        lines.filtered(lambda ln: not ln.prefilled)._cmc_take_over()
+        return lines
+
+    def _cmc_take_over(self):
+        """An edge added, changed or deleted by hand: the others of its sender are the user's choice too, Compute leaves them."""
+        senders = {(line.run_id, line.activity_id, line.source_object_id) for line in self}
+        self.run_id.line_ids.filtered(
+            lambda ln: ln.prefilled and (ln.run_id, ln.activity_id, ln.source_object_id) in senders).prefilled = False
 
     def write(self, vals):
         if TYPED_EDGE_FIELDS & set(vals):
+            self._cmc_take_over()
             vals = {**vals, "prefilled": False}
         if vals.get("product_id") and "cost_object_id" not in vals:
             for company, lines in self.grouped(lambda ln: ln.run_id.company_id).items():
@@ -780,10 +789,7 @@ class CmcAbcLine(models.Model):
 
     def unlink(self):
         if not self.env.context.get("cmc_edges_from_facts"):
-            # an edge deleted by hand: the others of its sender are the user's choice too, or Compute would bring it back
-            origins = self.filtered("prefilled")
-            (origins.run_id.line_ids - self).filtered(lambda ln: ln.prefilled and (ln.run_id, ln.activity_id, ln.source_object_id) in {
-                (origin.run_id, origin.activity_id, origin.source_object_id) for origin in origins}).prefilled = False
+            self.filtered("prefilled")._cmc_take_over()
         return super().unlink()
 
 

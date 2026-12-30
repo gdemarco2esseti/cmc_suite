@@ -87,8 +87,8 @@ class CmcAbbRun(models.Model):
         rates = self._cmc_activity_rates(uses, resources, supply, demand)
         capacity = self._cmc_constraints(uses, resources, supply, demand, resource_demand, nonproductive)
         base = self._cmc_baseline(supply, demand)
-        calibration_qty, costed = self._cmc_calibration(months)
-        warnings = self._cmc_warnings(activities, demand, calibration_qty, costed, volume, {b["cost_object_id"] for b in bill})
+        calibration_qty, unknown, costed = self._cmc_calibration(months)
+        warnings = self._cmc_warnings(activities, demand, calibration_qty, unknown, costed, volume, {b["cost_object_id"] for b in bill})
 
         Result = self.env["cmc.abb.activity.result"].sudo()  # why sudo: results are read-only for users
         run = {"run_id": self.id}
@@ -305,17 +305,19 @@ class CmcAbbRun(models.Model):
     # ---- calibration (BUD-06 extrapolation warnings) ----------------------------------
 
     def _cmc_calibration(self, months):
-        """({activity id: used quantity of the calibration run in driver units, scaled to the span}, {cost object ids costed by the run})."""
+        """({activity id: used quantity of the calibration run in driver units, scaled to the span},
+        {activity ids used in minutes that have no driver unit}, {cost object ids costed by the run})."""
         calibration = self.calibration_run_id
         if not calibration:
-            return {}, set()
+            return {}, set(), set()
         scale = months / len(month_range(calibration.date_from, calibration.date_to)) if calibration.date_from and calibration.date_to else 1.0
         # why sudo: certified results of the calibration run, whoever presses Compute
         used = self.env["cmc.abc.activity.cost"].sudo().search([("run_id", "=", calibration.id)])
+        unknown = {row.activity_id.id for row in used if row.used_qty and not row._cmc_driver_qty()}
         costed = self.env["cmc.abc.result"].sudo()._read_group([("run_id", "=", calibration.id)], ["cost_object_id"])
-        return {row.activity_id.id: row._cmc_driver_qty() * scale for row in used}, {obj.id for (obj,) in costed}
+        return {row.activity_id.id: row._cmc_driver_qty() * scale for row in used if row._cmc_driver_qty() or not row.used_qty}, unknown, {obj.id for (obj,) in costed}
 
-    def _cmc_warnings(self, activities, demand, calibration_qty, costed, volume, billed):
+    def _cmc_warnings(self, activities, demand, calibration_qty, unknown, costed, volume, billed):
         deviation, new = {}, set()
         # M11: no bill of activities, no cost: the object is reported and gets no rate (a rate of 0 would read as free)
         rows = [{"warning_type": "no_bill", "cost_object_id": obj, "planned_qty": qty} for obj, qty in volume.items() if obj not in billed]
@@ -324,7 +326,8 @@ class CmcAbbRun(models.Model):
         for act_id in activities:
             calibrated = calibration_qty.get(act_id, 0.0)
             deviation[act_id] = (demand[act_id] - calibrated) / calibrated * 100.0 if calibrated else 0.0
-            is_new = not calibrated and demand[act_id] > 0
+            # used, in a unit that cannot be compared: neither new nor out of tolerance
+            is_new = not calibrated and demand[act_id] > 0 and act_id not in unknown
             if is_new:
                 new.add(act_id)
             if (calibrated and abs(deviation[act_id]) > self.calibration_tolerance) or is_new:

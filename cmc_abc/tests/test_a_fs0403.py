@@ -504,6 +504,17 @@ class TestFs0403Drivers(Fs0403Case):
         run.action_compute()
         self._assert_costs(run, {c2: 10000.0})
 
+    def test_edge_added_by_hand_freezes_its_activity(self):
+        orders = self._a_driver("Orders", "F204RO", "transaction", "customer")
+        (c1, c2) = (self._a_customer(name)[1] for name in ("R1", "R2"))
+        self._enter(orders, {c1: 50})
+        model, activity = self._pool_model([("Handle the orders", orders, 10000, "customer")])
+        run = self._pool_run(model, compute=False)
+        run.line_ids = [Command.create({"activity_id": activity.id, "cost_object_id": c2.id, "driver_qty": 150})]
+        self.assertFalse(any(run.line_ids.mapped("prefilled")), "the mark says what Compute does")
+        run.action_compute()
+        self._assert_costs(run, {c1: 2500.0, c2: 7500.0})
+
     def test_computed_again_refreshes_the_intermediate_objects(self):
         model, urgent, (c08, c09, _c10) = self._urgencies()
         run = self._pool_run(model)

@@ -63,6 +63,20 @@ class TestUx1Screens(A8Case):
         action = self.env.ref("cmc_abc.action_cmc_abc_process_costs")
         self.assertIn("search_default_reference_run", action.context)
 
+    def test_every_profile_opens_the_reports_on_the_same_run(self):
+        # DL-538: the Responsible reads no cost of a run, yet the reports open for him too
+        run = self._confirmed(self._run_vals([self._work("Handle the order", [(self.press, 1000)])]))
+        actions = self.env["ir.actions.act_window"].search([("context", "ilike", "search_default_reference_run")])
+        self.assertGreater(len(actions), 10)
+        for user in (self.responsible, self.analyst, self.controller):
+            for action in actions:
+                model = self.env(user=user)[action.res_model]
+                if not model.has_access("read"):
+                    continue
+                with self.subTest(user=user.login, action=action.name):
+                    rows = model.search([("run_id.cmc_is_reference", "=", True)])
+                    self.assertLessEqual(rows.sudo().run_id, run)
+
     def test_threshold_of_the_variance_is_not_negative(self):
         with self.assertRaisesRegex(ValidationError, "cannot be negative"):
             self.company_a.cmc_abm_variance_pct = -5

@@ -362,6 +362,7 @@ class CmcAbmInitiative(models.Model):
     freed_capacity_cost = fields.Monetary(
         compute="_compute_benefit", store=True, groups="cmc_base.group_cmc_direction", help="Freed quantity x baseline rate: not a saving until spending falls."
     )
+    freed_capacity_unknown = fields.Boolean(compute="_compute_benefit", store=True)
     resource_action = fields.Selection([("grow", "Grow the business"), ("redeploy", "Redeploy"), ("remove", "Remove")])
     benefit_status = fields.Selection(
         [
@@ -430,7 +431,9 @@ class CmcAbmInitiative(models.Model):
             expected = initiative.expected_annual_saving
             percent = realized / expected * 100.0 if review and expected > 0 else 0.0
             row = initiative._cmc_figure(figures, baseline)
-            before, after = row._cmc_comparable_qty(initiative._cmc_figure(figures, review))
+            pair = row._cmc_comparable_qty(initiative._cmc_figure(figures, review))
+            initiative.freed_capacity_unknown = bool(review and pair is None)
+            before, after = pair or (0.0, 0.0)
             freed = before - after if review else 0.0
             initiative.realized_annual_saving = realized
             initiative.realization_percent = percent

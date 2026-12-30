@@ -73,8 +73,11 @@ class CmcAbcActivityCost(models.Model):
         return self.rate * self.used_qty / quantity if quantity else self.rate
 
     def _cmc_comparable_qty(self, other):
-        """The used quantities of the activity in two runs, in one unit: driver units when only one of them is in minutes."""
+        """The used quantities of the activity in two runs, in one unit: driver units when only one of them is in minutes.
+        None when those minutes have no driver unit: the two runs cannot be compared, which is not a quantity of 0."""
         if self and other and self.in_minutes != other.in_minutes:
+            if any(row.used_qty and not row._cmc_driver_qty() for row in (self, other)):
+                return None
             return self._cmc_driver_qty(), other._cmc_driver_qty()
         return self.used_qty, other.used_qty
 
@@ -158,8 +161,11 @@ class CmcAbcRun(models.Model):
         # a run without costs would open every report empty
         company = [("company_id", "=", self.env.company.id), "|", ("total_resource_cost", "!=", 0), ("total_traced_cost", "!=", 0)]
         order = "date_to desc nulls last, id desc"
-        return (self.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
-                or self.search(company + [("state", "=", "done")], order=order, limit=1))
+        # why sudo: the same run for every profile, and the Responsible has no access to the costs of a run; rows and fields stay under his rules
+        runs = self.sudo()
+        reference = (runs.search(company + [("cmc_confirmed", "=", True)], order=order, limit=1)
+                     or runs.search(company + [("state", "=", "done")], order=order, limit=1))
+        return reference.with_env(self.env)
 
     @api.depends_context("uid", "company")
     def _compute_cmc_is_reference(self):

@@ -238,10 +238,13 @@ class CmcProfitRun(models.Model):
         customer_row = {row.partner_id.id: row.id for row in self.customer_ids.filtered("partner_id")}
         source = self.abc_run_id
         costs = {row.activity_id: row for row in source.activity_cost_ids}
-        per_execution = {
-            activity: source._cmc_executions_qty(costs[activity], 1) if activity in costs else 1.0
-            for activity in {activity for _partner, activity in totals}
-        }
+        # DL-535: a process adds up quantities of one driver, in the units of that driver
+        mute = {activity.process_id.id for activity, row in costs.items() if row.used_qty and not row._cmc_driver_qty()}
+
+        def driver_units(activity, quantity):
+            row = costs.get(activity)
+            return quantity * row._cmc_driver_qty() / row.used_qty if row and row.in_minutes and row.used_qty else quantity
+
         # [amount, quantity] of each process, for one customer and for all of them
         own, company = defaultdict(lambda: [0.0, 0.0]), defaultdict(lambda: [0.0, 0.0])
         drivers = defaultdict(set)
@@ -250,11 +253,11 @@ class CmcProfitRun(models.Model):
             drivers[process].add(activity.driver_id.id or -activity.id)
             for total in (own[partner, process], company[process]):
                 total[0] += amount
-                total[1] += quantity / (per_execution[activity] or 1.0)
+                total[1] += driver_units(activity, quantity)
 
         def unit_cost(total, process):
             # why: quantities of different drivers do not add up
-            return total[0] / total[1] if total[1] and len(drivers[process]) == 1 else 0.0
+            return total[0] / total[1] if total[1] and len(drivers[process]) == 1 and process not in mute else 0.0
 
         return [
             {

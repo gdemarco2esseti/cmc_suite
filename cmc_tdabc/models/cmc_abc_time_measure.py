@@ -3,7 +3,7 @@
 Privacy (DL-428): the user of an event is read while a detection runs and is written nowhere."""
 import ast
 import statistics
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 from pytz import utc
 
@@ -11,6 +11,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import float_compare, format_date, formatLang
+
+from odoo.addons.cmc_base.models.cmc_utils import company_bounds
 
 from .cmc_abc_time import ORIGINS
 
@@ -210,7 +212,7 @@ class CmcAbcTimeMeasure(models.Model):
                 for document in documents]
 
     def _cmc_log_events(self, date_from, date_to):
-        start, end = datetime.combine(date_from, time.min), datetime.combine(date_to + timedelta(days=1), time.min)
+        start, end = company_bounds(self.company_id, date_from, date_to)
         # why sudo: documents and history are engine input, as for the reader
         model = self.env[self.document_model].sudo().with_context(active_test=False)
         ended = self.env["mail.tracking.value"].sudo()._read_group([

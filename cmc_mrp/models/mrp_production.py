@@ -4,18 +4,11 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 _logger = logging.getLogger(__name__)
 
 MP_XMLID = "cmc_base.cmc_element_mp"
-
-
-def company_day(company, moment=None):
-    """Day of `moment` (UTC, now when empty) where the company works: it dates the production costs, whoever closes the order
-    (DL-546)."""
-    # why the calendar first: it always has a timezone and shows it, the one of the address is on no standard form
-    tz = company.resource_calendar_id.tz or company.partner_id.tz or "UTC"
-    return fields.Date.context_today(company.with_context(tz=tz), moment or fields.Datetime.now())
 
 
 class MrpProduction(models.Model):

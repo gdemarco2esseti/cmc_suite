@@ -4,8 +4,7 @@ Sostituisce gli elenchi nei close-out dei Lotti A, B1, B2, C1, D1, D2 e della fo
 Finché non c'è una risposta vale la raccomandata, che è il comportamento di oggi salvo dove è scritto «da fare».
 
 ## 1. Decide Giulia: lavoro da fare o no
-1. **Movimenti a cavallo del mese.** Le raccolte per data e ora seguono il fuso di chi le lancia. Esempio: un trasferimento fatto
-   l'1 novembre alle 00:30 può contare a ottobre, o in tutti e due i mesi. **Raccomandata: correggere** (da fare).
+1. **Chiusa il 30/12 (DL-547).** Movimenti a cavallo del mese: contano nel mese dell'azienda, chiunque lanci la raccolta.
 2. **Doppioni dei partner del gruppo** (D2): un controllo che elenchi i partner con la partita IVA di un'azienda del gruppo.
    **Raccomandata: farlo** (da fare, circa 2 ore).
 3. **Costo etichettato solo su una campagna** (DL-219): conta due volte nel prospetto. **Raccomandata: correggere** (da fare).

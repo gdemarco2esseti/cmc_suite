@@ -1,7 +1,7 @@
 {
     "name": "CMC - Time-Driven Activity-Based Costing",
     "summary": "TDABC: capacity cost rate, time equations inside the ABC run, measured times, isolated unused capacity",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.0.1",
     "category": "Accounting/Management Control",
     "license": "LGPL-3",
     "author": "Giulia De Marco",

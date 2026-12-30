@@ -49,7 +49,9 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
-from .evm_common import APR, FEB, FEB_END, JAN, MAR, MAR_END, MAY, EvmCase
+from odoo.addons.cmc_base.tests.day_common import CompanyDayMixin
+
+from .evm_common import APR, FEB, FEB_END, JAN, JAN_END, MAR, MAR_END, MAY, EvmCase
 
 JUL = date(2026, 7, 1)
 AUG = date(2026, 8, 1)
@@ -60,7 +62,7 @@ SERIES = "cmc.evm.curve.series"
 
 
 @tagged("post_install", "-at_install")
-class TestFixCourseC6Evm(EvmCase):
+class TestFixCourseC6Evm(CompanyDayMixin, EvmCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -251,6 +253,18 @@ class TestFixCourseC6Evm(EvmCase):
         mar.action_reset_to_draft()
         mar.action_compute()
         self.assertRecordValues(mar, [{"ev": 16800.0}])
+
+    def test_status_date_ends_at_midnight_of_the_company(self):
+        # DL-547: progress typed at 00:30 of 1 February and of 1 April in Italy belongs to the next report
+        self._set_company_zone(self.company_a)
+        baseline = self._baseline(risks=False)
+        self._track_progress("2026-01-31 22:30:00", {self.t1: 20.0})
+        self._track_progress("2026-01-31 23:30:00", {self.t1: 60.0})
+        self._track_progress("2026-03-31 21:30:00", {self.t1: 80.0})
+        self._track_progress("2026-03-31 22:30:00", {self.t1: 100.0})
+        for job_run, status_date, percent in ((self.job_jan, JAN_END, 20.0), (self.job_mar, MAR_END, 80.0)):
+            run = self._evm(baseline, job_run, status_date)
+            self.assertEqual(run.task_line_ids.filtered(lambda line: line.task_id == self.t1).percent_complete, percent)
 
     def test_m62_february_report_after_the_fact(self):
         # M62: a February report computed in April reads the February 10 progress: 5250 x 60 % + 23100 x 10 % = 5460

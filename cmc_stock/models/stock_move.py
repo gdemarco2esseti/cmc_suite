@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 
 from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 
 class StockMove(models.Model):
@@ -34,6 +35,8 @@ class StockMove(models.Model):
 
     def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
         vals = super()._prepare_analytic_line_values(account_field_values, amount, unit_amount)
+        # why: core gives its line no date, so it would take the day of whoever validates (DL-547)
+        vals["date"] = company_day(self.company_id)
         # why the link at creation: a core line (project picking) born in a closed month moves to the first open one
         # instead of being refused, so the warehouse user never meets a controlling error (AD-206)
         # why sudo: the nature is CdG configuration the warehouse user cannot read
@@ -103,7 +106,7 @@ class StockMove(models.Model):
             # the core estimate of a pick and the lines already booked are the same cost: only the difference is new
             lines = move.analytic_account_line_ids | move.cmc_stock_line_ids
             adopted += [(line.id, move._cmc_adopt_vals(line, target)) for line in lines if line.id in open_ids and not line.cmc_stock_source]
-            day = forced_date or fields.Date.context_today(move, move.date)
+            day = forced_date or company_day(company, move.date)
             account = target["account"]
             if not lines and not account:
                 anomalies.append(move._cmc_anomaly_vals(
@@ -141,7 +144,7 @@ class StockMove(models.Model):
         unvalued = moves.filtered(lambda move: move.picking_type_id.cmc_center_pick)
         self._cmc_create_anomalies([
             move._cmc_anomaly_vals(
-                "not_valued", fields.Date.context_today(move, move.date), self.env._(
+                "not_valued", company_day(move.company_id, move.date), self.env._(
                     "The move of %(product)s in %(reference)s is not valued by the stock: nothing is booked on the cost center",
                     product=move.product_id.default_code or move.product_id.name, reference=move.reference or move.display_name,
                 ),

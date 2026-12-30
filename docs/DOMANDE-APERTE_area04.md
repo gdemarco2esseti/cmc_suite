@@ -30,10 +30,7 @@ Finché non c'è una risposta vale la raccomandata, che è il comportamento di o
 17. **Difetto più vecchio, in produzione:** un ordine senza ordini di lavoro registra i materiali alla **fine prevista**, non alla chiusura. Provato: ordine previsto per
     il 20 novembre e chiuso il 30 dicembre, materiali al 20 novembre. **Raccomandata: usare la chiusura effettiva, come lavoro a parte** (da fare): cambia i mesi di
     tutti gli ordini chiusi in ritardo o in anticipo.
-18. **Stesso errore di fuso in altri moduli** (letto nel codice): quantità prodotte e altre raccolte per mese (`cmc_base`, già nell'area 01), costo per ordine di vendita
-    (`cmc_profitability`), documenti contati (`cmc_abc`, `cmc_tdabc`), puntualità delle consegne (`cmc_kpi`), movimenti di magazzino chiusi da un lavoro pianificato
-    (`cmc_stock`), scostamenti dai costi standard (`cmc_standard_cost`), avanzamento delle commesse (`cmc_job_costing`), data di approvazione in stampa (`cmc_direct_costing`). **Raccomandata: una correzione unica con la regola della DL-546, presto:** dopo la
-    correzione della domanda 12, costo e quantità dello stesso ordine notturno possono finire in due mesi (da fare).
+18. **Chiusa il 30/12 (DL-547):** la regola del giorno dell'azienda vale ora in tutti i moduli.
 
 ## 2. Controller del cliente
 1. **Titolare della capacità inutilizzata:** il responsabile del centro o la Direzione. **Raccomandata: il responsabile del centro.**

@@ -3,11 +3,11 @@ and the rows it adds. Every override falls back to the layered one when the stat
 from collections import defaultdict
 from datetime import date
 
-from odoo import fields, models
+from odoo import models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, formatLang
 
-from odoo.addons.cmc_base.models.cmc_utils import month_start, spread
+from odoo.addons.cmc_base.models.cmc_utils import company_day, month_start, spread
 
 
 class CmcProfitRun(models.Model):
@@ -284,7 +284,8 @@ class CmcProfitRun(models.Model):
             [("order_id", "in", orders.ids), ("product_id", "!=", False), ("is_downpayment", "=", False)],
             ["order_id", "product_id", "product_uom_id"], ["product_uom_qty:sum"],
         )
-        month_of = {row["id"]: month_start(row["date_order"].date()) for row in info}
+        day_of = {row["id"]: company_day(self.company_id, row["date_order"]) for row in info}
+        month_of = {order_id: month_start(day) for order_id, day in day_of.items()}
         unit_cost = self._cmc_order_unit_costs(orders.env["product.product"].union(*[line[1] for line in lines]), set(month_of.values()))
         cost = defaultdict(float)
         for order, product, uom, quantity in lines:
@@ -299,7 +300,7 @@ class CmcProfitRun(models.Model):
             product_cost = -rnd(cost[row["id"]])
             margin = rnd(revenue + product_cost)
             rows.append({
-                "cost_object_id": obj_id, "partner_id": commercial[row["partner_id"]], "date": fields.Date.to_date(row["date_order"]),
+                "cost_object_id": obj_id, "partner_id": commercial[row["partner_id"]], "date": day_of[row["id"]],
                 "revenue": revenue, "product_cost": product_cost, "product_margin": margin, "activity_cost": -rnd(activity_cost),
                 "order_profit": rnd(margin - activity_cost),
             })

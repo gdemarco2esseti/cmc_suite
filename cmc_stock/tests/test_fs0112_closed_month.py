@@ -6,12 +6,15 @@ A cost is a negative analytic amount (AD-005): the 300.00 of the specification i
 """
 
 from datetime import date
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests.common import new_test_user, tagged
+
+from odoo.addons.cmc_base.tests.day_common import SUMMER, WINTER, CompanyDayMixin
 
 from .e4_common import NO_LIMIT, E4Common
 
@@ -21,7 +24,7 @@ PERIOD_READS_PER_MOVE = 4
 
 
 @tagged("post_install", "-at_install")
-class TestFs0112ClosedMonth(E4Common):
+class TestFs0112ClosedMonth(CompanyDayMixin, E4Common):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -353,3 +356,28 @@ class TestFs0112ClosedMonth(E4Common):
             counts[key] = len(queries)
             self.assertEqual((self._lines(moves) - before).mapped("amount"), [-30.00] * len(moves), "precondition: one difference per move")
         self.assertLessEqual(counts["ten"], counts["one"] + 2, "the queries grow with the moves: %s" % counts)
+
+    # ---- the day of the company ----------------------------------------------------------------------------------------
+
+    def _transfer_at(self, moment, project=False, center=None):
+        with freeze_time(moment), patch.object(self.env.cr, "now", fields.Datetime.now):
+            picking = self._project_transfer([(self.r1, 1)]) if project else self._transfer([(self.r1, 1)], center=center)
+        self.assertEqual(picking.move_ids.date, moment, "precondition: the instant of the transfer")
+        return picking
+
+    def test_consumption_after_midnight_has_the_day_of_the_company(self):
+        # DL-547: 00:30 of the first of the month in Italy, whoever validates the pick
+        self._set_company_zone(self.company)
+        for moment, day in (WINTER, SUMMER):
+            for env in self._callers(self.warehouse_user):
+                self.env = env(user=self.env.uid)
+                picking = self._transfer_at(moment, center=self.man)
+                self.assertEqual(self._lines(picking.move_ids).mapped("date"), [day])
+
+    def test_consumption_line_of_core_has_the_day_of_the_company(self):
+        # DL-547: the line core books for a project and the bridge adopts
+        self._set_company_zone(self.company)
+        for env in self._callers(self.warehouse_user):
+            self.env = env(user=self.env.uid)
+            picking = self._transfer_at(WINTER[0], project=True)
+            self.assertEqual(self._lines(picking.move_ids).mapped("date"), [WINTER[1]])

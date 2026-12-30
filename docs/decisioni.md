@@ -2902,3 +2902,21 @@ e si corregge a schermo; senza calendario, quello del suo indirizzo; altrimenti 
 tengono la loro data.
 · Scartata: il fuso dell'utente, come fa `cmc_stock`: lo stesso ordine cambierebbe mese secondo chi lo chiude, e un lavoro pianificato userebbe UTC.
 · Scartata: riscrivere le righe vecchie con l'aggiornamento: possono stare in mesi già chiusi o consegnati.
+
+**DL-547 — Un solo giorno per tutta la suite: quello dell'azienda.** La regola della DL-546 passa in `cmc_base` (`company_tz`, `company_day`, `company_bounds` in
+`cmc_utils.py`) e vale per ogni data e ora che diventa un giorno o un mese: raccolte per mese, documenti contati e misurati a tempo, puntualità, righe di magazzino,
+scostamenti standard, avanzamento commesse, margine per ordine, giorno di firma delle decisioni, lavori notturni di raccolta, promemoria e centri di responsabilità.
+Una riga di magazzino con data contabile forzata tiene quella. Le date scritte da una persona («oggi» in una schermata) restano nel fuso di chi le scrive.
+· Scartata: il fuso di chi lancia. Lo stesso ordine cambiava mese secondo l'utente, e con un lavoro pianificato si usava UTC.
+· Scartata: il fuso dell'indirizzo, usato finora dalla puntualità: non si vede in nessuna schermata.
+
+**DL-548 — `cmc_base` dipende da `resource`** (modulo base di Odoo; i suoi menu stanno in Impostazioni → Funzioni tecniche, visibili solo in modalità sviluppatore). Dà a ogni azienda un calendario, dove il fuso si legge e si corregge. Un aggiornamento lo
+installa da solo se manca. · Scartata: usare il calendario solo se c'è: installare le Risorse umane dopo cambierebbe i mesi senza dirlo.
+
+**DL-549 — Niente si riscrive con l'aggiornamento.** Mesi chiusi, elaborazioni confermate, righe registrate e puntualità già calcolata restano come sono. Il lavoro notturno
+corregge da solo il mese scorso e quello corrente; i mesi aperti più vecchi vanno raccolti di nuovo, altrimenti un documento a cavallo conta in due mesi (RN-002). Due strumenti:
+`scripts/count_company_day_shift.sql` li elenca prima, `scripts/refresh_company_day_months.py` li raccoglie dopo. Accanto a un mese chiuso o a un'elaborazione confermata il doppione resta.
+· Scartata: ricalcolare tutto con una migrazione: cambierebbe numeri già consegnati.
+
+**DL-550 — Il confronto con le giacenze di Odoo si ferma alla mezzanotte dell'azienda** (`cmc_full_costing_stock`, RN-001). Una data semplice Odoo la chiude alla mezzanotte UTC: un
+pezzo entrato all'una di notte del mese dopo dava una differenza che non esiste. · Scartata: tenere il taglio UTC per restare uguali al report di Odoo: quel report può avere una riga in più, il nostro confronto no.

@@ -16,6 +16,8 @@ from freezegun import freeze_time
 from odoo import Command
 from odoo.tests import tagged
 
+from odoo.addons.cmc_base.tests.day_common import SUMMER, WINTER, CompanyDayMixin
+
 from .common import FEB, JAN, MAR, KpiCase, dt
 
 APR = date(2026, 4, 1)
@@ -26,7 +28,7 @@ def apr(day, hour, minute=0, second=0):
 
 
 @tagged("post_install", "-at_install")
-class TestKpiFeeders(KpiCase):
+class TestKpiFeeders(CompanyDayMixin, KpiCase):
     def _facts(self, xmlid):
         driver = self.env.ref(xmlid)
         facts = self.env["cmc.measure.quantity"].search(
@@ -151,3 +153,21 @@ class TestKpiFeeders(KpiCase):
         self._validate(back, at=apr(12, 10))
         self.assertRecordValues(back, [{"state": "done", "picking_type_code": "outgoing", "return_id": receipt.id}])
         self.assertEqual(self._refresh_april(), (0.0, 0.0))
+
+    def test_shipment_after_midnight_is_of_the_next_day_and_month(self):
+        # DL-547: promised for 30 June, done at 00:30 of 1 July in Italy: late, and a shipment of July, whoever collects
+        self._set_company_zone(self.company)
+        moment, day = SUMMER
+        picking = self._ship([(datetime(2026, 6, 30, 10), moment)])
+        self.assertEqual(picking.date_done, moment, "precondition")
+        self.assertFalse(picking.cmc_on_time)
+        for env in self._callers():
+            for month in (date(2026, 6, 1), day):
+                env["cmc.measure.quantity"]._cmc_refresh_feeders(month, month, company=self.company)
+            shipped = self._facts("cmc_kpi.cmc_measure_shipments")
+            self.assertEqual((shipped.get(date(2026, 6, 1), 0.0), shipped.get(day)), (0.0, 1.0))
+
+    def test_promise_of_after_midnight_is_kept_until_the_evening(self):
+        # DL-547: promised for 00:30 of 1 February, done that afternoon: the same day of the company
+        self._set_company_zone(self.company)
+        self.assertTrue(self._ship([(WINTER[0], datetime(2026, 2, 1, 15))]).cmc_on_time)

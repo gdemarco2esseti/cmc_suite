@@ -1,4 +1,6 @@
 """ABC statement (FS-0408): resources read by the ABC run without a resource line, and orders in a foreign currency."""
+from datetime import date
+
 from freezegun import freeze_time
 
 from odoo import Command
@@ -6,11 +8,13 @@ from odoo.tests.common import tagged
 
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
 
-from .a5_common import A5_DAY, A5Case
+from odoo.addons.cmc_base.tests.day_common import SUMMER, CompanyDayMixin
+
+from .a5_common import A5_DAY, A5_FROM, A5_TO, A5Case
 
 
 @tagged("post_install", "-at_install")
-class TestAbcStatementSources(A5Case):
+class TestAbcStatementSources(CompanyDayMixin, A5Case):
     def test_resource_with_flows_and_no_line_is_not_counted_twice(self):
         # a resource driven by a time survey, timesheets or a measure has no line: its ledger cost is read by the ABC run all the same
         customer = self._a5_partner("Served")
@@ -48,3 +52,26 @@ class TestAbcStatementSources(A5Case):
         abc = self._a5_abc({"ORD": [(self._a5_order_objects(order), 1)]})
         run = self._a5_run(abc, cost_version_id=standard.id)
         self.assertRecordValues(run.order_ids, [{"revenue": 500.0, "product_cost": -300.0, "activity_cost": -50.0, "order_profit": 150.0}])
+
+    def test_order_after_midnight_takes_the_cost_of_the_month_of_the_company(self):
+        # DL-547: 00:30 of 1 July in Italy: the date and the standard cost are those of July, not of June
+        if "sale.order" not in self.env:
+            self.skipTest("sale is not installed")
+        self._set_company_zone(self.company)
+        customer = self._a5_partner("Night buyer")
+        product = self.env["product.product"].create({"name": "Night item", "list_price": 100.0})
+        standard = self.env["cmc.plan.version"].create({
+            "name": "Two costs", "version_type": "budget", "company_id": self.company.id, "date_from": A5_FROM, "date_to": A5_TO})
+        self.env["cmc.rate"]._cmc_publish(standard, [
+            {"holder": self.env["cmc.cost.object"]._cmc_ensure_objects(product, company=self.company), "driver": self.units, "component": component,
+             "date": month, "value": cost}
+            for month, cost in ((date(2026, 6, 1), 30.0), (date(2026, 7, 1), 40.0)) for component in ("variable", "total")])
+        standard.action_approve()
+        order = self._a5_order(customer, product, 10)
+        order.date_order = SUMMER[0]
+        self._a5_activity("ORD", "Handle an order", 50, layer="distribution")
+        abc = self._a5_abc({"ORD": [(self._a5_order_objects(order), 1)]})
+        for env in self._callers(self.analyst):
+            run = self._a5_run(abc, cost_version_id=standard.id, compute=False).with_env(env)
+            run.action_compute()
+            self.assertRecordValues(run.order_ids, [{"date": SUMMER[1], "product_cost": -400.0}])

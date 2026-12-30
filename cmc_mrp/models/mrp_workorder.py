@@ -5,8 +5,7 @@ from odoo.tools.misc import formatLang
 from odoo.addons.cmc_base.models.account_analytic_line import CMC_AUTO, CMC_GL_DETACH
 from odoo.addons.cmc_base.models.cmc_control_period import CmcOperational
 from odoo.addons.cmc_base.models.cmc_run_mixin import CMC_RUN_STATE
-
-from .mrp_production import company_day
+from odoo.addons.cmc_base.models.cmc_utils import company_day
 
 INTERNAL_XMLID = "cmc_mrp.cmc_element_internal_processing"
 ABSORBED_XMLID = "cmc_mrp.cmc_element_absorbed_processing"
@@ -35,10 +34,9 @@ class MrpWorkorder(models.Model):
     def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
         # why: core gives its line no date, so it would take the day of whoever logs the time (DL-546); the lines of the
         # project and, in Enterprise, of the employee come from here too
-        # why sudo: the operator may not read the calendar of the company
         return {
             **super()._prepare_analytic_line_values(account_field_values, amount, unit_amount),
-            "date": company_day(self.sudo().company_id),
+            "date": company_day(self.company_id),
         }
 
     def _cmc_stop_timers(self):

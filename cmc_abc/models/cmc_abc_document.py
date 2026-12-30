@@ -1,10 +1,12 @@
 """One reader of the Odoo documents, limited to an allow-list (DL-368): counting rules, and later time equations and event logs."""
 import ast
-from datetime import datetime, time, timedelta
+from datetime import datetime
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
+
+from odoo.addons.cmc_base.models.cmc_utils import company_bounds, company_day
 
 DOCUMENT_MODELS = (
     "sale.order", "sale.order.line", "purchase.order", "purchase.order.line", "stock.picking", "stock.move", "account.move",
@@ -88,7 +90,7 @@ class CmcAbcDocumentMixin(models.AbstractModel):
         return True
 
     def _cmc_documents(self, date_from, date_to, company):
-        """Documents of ``company`` dated in the span (last day included, UTC); cancelled ones never."""
+        """Documents of ``company`` dated in the span (last day included, in the timezone of the company); cancelled ones never."""
         self.ensure_one()
         if self.document_model not in self.env:
             return self.browse()  # the module of the documents was uninstalled
@@ -96,8 +98,8 @@ class CmcAbcDocumentMixin(models.AbstractModel):
         model = self.env[self.document_model].sudo().with_context(active_test=False)
         domain = Domain(ast.literal_eval((self.document_domain or "[]").strip())) & Domain("company_id", "=", company.id)
         if self._cmc_walk_field(model, self.date_field).type == "datetime":
-            domain &= Domain(self.date_field, ">=", datetime.combine(date_from, time.min))
-            domain &= Domain(self.date_field, "<", datetime.combine(date_to + timedelta(days=1), time.min))
+            start, stop = company_bounds(company, date_from, date_to)
+            domain &= Domain(self.date_field, ">=", start) & Domain(self.date_field, "<", stop)
         else:
             domain &= Domain(self.date_field, ">=", date_from) & Domain(self.date_field, "<=", date_to)
         state = "parent_state" if model._name == "account.move.line" else "state"
@@ -112,6 +114,12 @@ class CmcAbcDocumentMixin(models.AbstractModel):
         for name in path.split("."):
             value = value[name]
         return value
+
+    def _cmc_document_day(self, document, company):
+        """Reference day of a document: that of the company when the field holds a date and time (DL-547)."""
+        self.ensure_one()
+        value = self._cmc_value(document, self.date_field)
+        return company_day(company, value) if isinstance(value, datetime) else value
 
     @api.model
     def _cmc_path_records(self, document, path):

@@ -44,6 +44,8 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import tagged
 
+from odoo.addons.cmc_base.tests.day_common import CompanyDayMixin
+
 from .a_common import JAN_FROM, JAN_TO, AbcModelCase
 
 DOCUMENT_MODELS = {
@@ -972,7 +974,7 @@ class TestFs0403Count(Fs0403Case):
 
 
 @tagged("post_install", "-at_install")
-class TestFs0403Reader(Fs0403Case):
+class TestFs0403Reader(CompanyDayMixin, Fs0403Case):
     def _rule(self, **vals):
         self._need("sale.order")
         return self._document_driver(**vals).count_rule_ids
@@ -995,11 +997,12 @@ class TestFs0403Reader(Fs0403Case):
                 self._assert_not_valid("The document type is not valid", document_model=model, document_domain="[]", date_field="create_date")
 
     def test_documents_of_the_span(self):
-        # FS-0403 par. 5.1: the reference date decides, the last day is whole
+        # FS-0403 par. 5.1: the reference date decides, the last day is whole. DL-547: the days are those of the company (Italy)
+        self._set_company_zone(self.company_a)
         partner = self._a_customer("C08")[0]
-        inside = self._a_sale(partner, when="2027-01-01 00:00:00") | self._a_sale(partner, when="2027-01-31 22:00:00")
-        self._a_sale(partner, when="2026-12-31 23:00:00")
-        self._a_sale(partner, when="2027-02-01 00:00:00")
+        inside = self._a_sale(partner, when="2026-12-31 23:00:00") | self._a_sale(partner, when="2027-01-31 22:59:59")
+        self._a_sale(partner, when="2026-12-31 22:59:59")
+        self._a_sale(partner, when="2027-01-31 23:00:00")
         documents = self._rule().with_user(self.analyst)._cmc_documents(JAN_FROM, JAN_TO, self.company_a)
         self.assertEqual(documents.ids and sorted(documents.ids), sorted(inside.ids))
 
@@ -1013,6 +1016,20 @@ class TestFs0403Reader(Fs0403Case):
             "date_from": JAN_FROM, "date_to": JAN_TO, "company_id": self.company_a.id, "driver_ids": [Command.set(driver.ids)],
         }).action_cmc_count()
         self.assertEqual(self._quantities(driver), {customer: 1.0})
+
+    def test_order_after_midnight_counts_in_the_month_of_the_company(self):
+        # DL-547: 00:30 of 1 February and of 1 July in Italy, still the month before in UTC
+        self._set_company_zone(self.company_a)
+        partner, customer = self._a_customer("C08")
+        driver = self._document_driver()
+        self._a_sale(partner, when="2027-01-31 23:30:00")
+        self._a_sale(partner, when="2027-06-30 22:30:00")
+        for env in self._callers(self.analyst):
+            env["cmc.abc.count"].create({
+                "date_from": JAN_FROM, "date_to": date(2027, 7, 31), "company_id": self.company_a.id, "driver_ids": [Command.set(driver.ids)],
+            }).action_cmc_count()
+            counts = [self._quantities(driver, date(2027, month, 1)) for month in (1, 2, 6, 7)]
+            self.assertEqual(counts, [{}, {customer: 1.0}, {}, {customer: 1.0}])
 
     def test_cancelled_documents_never_count(self):
         # FS-0403 par. 7.2: also with a filter that says nothing about the state

@@ -88,7 +88,7 @@ class CmcAbcCountRule(models.Model):
             documents = rule._cmc_documents(min(start_of.values()), month_end(months[-1]), company)
             dated = []
             for document in documents:
-                dated.append((fields.Date.to_date(rule._cmc_value(document, rule.date_field)), document))
+                dated.append((rule._cmc_document_day(document, company), document))
             keys_of = {}
             if rule.cost_object_id:
                 # why sudo: engine; the object is the one the Controller chose on the rule

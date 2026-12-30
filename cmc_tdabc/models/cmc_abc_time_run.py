@@ -231,7 +231,7 @@ class CmcAbcRun(models.Model):
                     found[equation.group_id.id][equation.activity_id.id].append({
                         "run_id": self.id, "document_model": equation.document_model, "document_id": document.id,
                         "document_name": document.display_name,
-                        "date": fields.Date.to_date(equation._cmc_value(document, equation.date_field)),
+                        "date": equation._cmc_document_day(document, self.company_id),
                         "activity_id": equation.activity_id.id, "equation_id": equation.id, "equation_version": equation.version,
                         "group_id": equation.group_id.id, "cost_object_id": oid, "minutes": time["minutes"] * weight / total,
                         "terms": time["terms"],
